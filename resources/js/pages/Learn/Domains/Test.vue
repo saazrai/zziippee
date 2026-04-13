@@ -250,7 +250,7 @@
 
 <script>
 import { Head, Link } from '@inertiajs/vue3'
-import LearnLayout from '@/layouts/LearnLayout.vue'
+import LearnLayout from '@/Layouts/LearnLayout.vue'
 import Timer from '@/Components/QuizTimer.vue'
 import Type1 from '@/Components/QuizTypes/Type1.vue'
 import Type2 from '@/Components/QuizTypes/Type2.vue'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import LearnLayout from '@/layouts/LearnLayout.vue';
+import LearnLayout from '@/Layouts/LearnLayout.vue';
 import { useTheme } from '@/composables/useTheme';
 import {
     BookOpenIcon,

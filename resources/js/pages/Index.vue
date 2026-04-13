@@ -546,7 +546,7 @@
 
 <script setup lang="ts">
 import { Link, Head } from "@inertiajs/vue3";
-import AppLayout from '@/layouts/AppLayout.vue';
+import AppLayout from '@/Layouts/AppLayout.vue';
 
 defineProps<{
     canLogin?: boolean

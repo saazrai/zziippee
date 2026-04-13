@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, Head } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
-import MainLayout from '@/layouts/MainLayout.vue';
+import MainLayout from '@/Layouts/MainLayout.vue';
 import type { Course } from '@/types';
 
 interface ProductPrice {

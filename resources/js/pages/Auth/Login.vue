@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Layout from '@/layouts/AppLayout.vue';
+import Layout from '@/Layouts/AppLayout.vue';
 import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
 import TextInput from '@/components/TextInput.vue';

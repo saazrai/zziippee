@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import LearnLayout from '@/layouts/LearnLayout.vue';
+import LearnLayout from '@/Layouts/LearnLayout.vue';
 import SecondaryButton from '@/components/SecondaryButton.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';

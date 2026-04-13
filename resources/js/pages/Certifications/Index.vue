@@ -195,7 +195,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
-import MainLayout from '@/layouts/MainLayout.vue';
+import MainLayout from '@/Layouts/MainLayout.vue';
 
 interface PriceRow {
     id: number;

@@ -294,7 +294,7 @@
 <script setup>
 import { ref, computed, onMounted, nextTick, watch } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
-import Layout from '@/layouts/LearnLayout.vue'
+import Layout from '@/Layouts/LearnLayout.vue'
 import { useTheme } from '@/Composables/useTheme'
 
 // Use theme composable for proper dark mode support

@@ -111,7 +111,7 @@
 
 <script setup>
 import { Link } from '@inertiajs/vue3'
-import StudyLayout from '@/layouts/StudyLayout.vue'
+import StudyLayout from '@/Layouts/StudyLayout.vue'
 
 const props = defineProps({
     course: Object,

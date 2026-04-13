@@ -7,8 +7,8 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/shadcn/ui/button';
 import { Input } from '@/components/shadcn/ui/input';
 import { Label } from '@/components/shadcn/ui/label';
-import MainLayout from '@/layouts/MainLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
+import MainLayout from '@/Layouts/MainLayout.vue';
+import SettingsLayout from '@/Layouts/settings/Layout.vue';
 import { type User } from '@/types';
 
 interface Props {

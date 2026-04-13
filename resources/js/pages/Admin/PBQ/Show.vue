@@ -233,7 +233,7 @@
  <script setup lang="ts">
   import { Link, router, useForm } from '@inertiajs/vue3'
   import { ref, onMounted } from 'vue'
-  import AdminLayout from '@/layouts/AdminLayout.vue'
+  import AdminLayout from '@/Layouts/AdminLayout.vue'
   import { ArrowLeft } from 'lucide-vue-next'
 
   interface PBQ {

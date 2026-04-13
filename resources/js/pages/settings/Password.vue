@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
-import MainLayout from '@/layouts/MainLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
+import MainLayout from '@/Layouts/MainLayout.vue';
+import SettingsLayout from '@/Layouts/settings/Layout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 

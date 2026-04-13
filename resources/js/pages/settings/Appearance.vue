@@ -4,8 +4,8 @@ import { ref, computed, onMounted } from 'vue';
 import { useTheme } from '@/composables/useTheme';
 import { Monitor, Moon, Sun, Check } from 'lucide-vue-next';
 
-import MainLayout from '@/layouts/MainLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
+import MainLayout from '@/Layouts/MainLayout.vue';
+import SettingsLayout from '@/Layouts/settings/Layout.vue';
 
 const { uiPreferences, setTheme } = useTheme();
 const isChanging = ref(false);

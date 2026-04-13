@@ -383,7 +383,7 @@
  <script setup lang="ts">
 import { ref, onMounted, inject } from 'vue'
 import { Head, useForm, router } from '@inertiajs/vue3'
-import AppLayout from '@/layouts/AppLayout.vue'
+import AppLayout from '@/Layouts/AppLayout.vue'
 
 defineOptions({
     layout: AppLayout,

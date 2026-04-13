@@ -212,7 +212,7 @@
 
 <script>
 import { Head, Link } from '@inertiajs/vue3'
-import LearnLayout from '@/layouts/LearnLayout.vue'
+import LearnLayout from '@/Layouts/LearnLayout.vue'
 
 export default {
     components: {
