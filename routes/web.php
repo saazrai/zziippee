@@ -1,0 +1,165 @@
+<?php
+
+use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Api\LibraryController;
+use App\Http\Controllers\BroadcastAuthController;
+use App\Http\Controllers\Catalog\CatalogController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Learn\DomainsController;
+use App\Http\Controllers\Learn\ExamsController;
+use App\Http\Controllers\Learn\FlashcardsController;
+use App\Http\Controllers\Learn\LearnController;
+use App\Http\Controllers\Learn\LessonsController;
+use App\Http\Controllers\Learn\ResourcesController;
+use App\Http\Controllers\Learn\StudyNotesController;
+use App\Http\Controllers\Learn\StudyPlanController;
+use App\Http\Controllers\Learn\VideosController;
+use App\Http\Controllers\Legal\PrivacyController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\WebhookController;
+use App\Http\Middleware\AdminAccess;
+use App\Models\Order;
+use App\Models\Product;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+// Override default broadcast authentication route - must be defined early
+Route::match(['get', 'post'], '/broadcasting/auth', [BroadcastAuthController::class, 'authenticate'])
+    ->middleware(['web', 'auth']);
+
+// Debug route to test auth
+Route::get('/debug/auth', function () {
+    $user = auth()->user();
+
+    return response()->json([
+        'authenticated' => auth()->check(),
+        'user' => $user ? [
+            'id' => $user->id,
+            'name' => $user->name,
+            'roles' => $user->roles->pluck('name'),
+        ] : null,
+        'session_id' => session()->getId(),
+    ]);
+})->middleware(['web', 'auth']);
+
+// PBQ (Performance-Based Question) demo route
+Route::get('/pbq', function () {
+    return Inertia::render('PBQ/Demo');
+})->name('pbq.demo');
+
+// PBQ Admin Builder
+Route::get('/admin/pbq-builder', function () {
+    return Inertia::render('Admin/PBQBuilder');
+})->name('admin.pbq-builder');
+
+Route::get('/', function () {
+    $products = Product::with(['course:id,name,code,vendor_id,exam_duration_minutes', 'course.vendor:id,name,code', 'activePrices'])
+        ->where('is_active', true)
+        ->orderByDesc('created_at')
+        ->limit(6)
+        ->get();
+
+    return Inertia::render('Index', [
+        'user' => auth()->user(),
+        'products' => $products,
+    ]);
+})->name('home');
+
+// PUBLIC — product catalog (no auth required)
+Route::get('/catalog', [CatalogController::class, 'index'])
+    ->name('catalog.index');
+Route::get('/catalog/{product}', [CatalogController::class, 'show'])
+    ->name('catalog.show');
+
+// Storefront aliases (same handlers as catalog; kept for Ziggy, emails, and older links)
+Route::get('/certifications', [ProductController::class, 'index'])
+    ->name('certifications.index');
+Route::get('/certifications/{product}', [ProductController::class, 'show'])
+    ->name('certifications.show');
+
+// AUTHENTICATED — checkout
+Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::get('/checkout/{product}', [CheckoutController::class, 'show'])
+        ->name('checkout.product');
+
+    Route::get('/order-status/{order:order_number}', function (Order $order) {
+        abort_if($order->user_id !== auth()->id(), 403);
+        $order->load(['items.product', 'payment']);
+
+        return Inertia::render('Commerce/OrderStatus', ['order' => $order]);
+    })->name('order.status');
+});
+
+// Member home (overview). Learn hub (enrolled courses) is /learn only.
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+
+Route::get('/library', [LibraryController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('library.index');
+
+Route::permanentRedirect('/my-courses', '/dashboard')->name('my-courses');
+
+// Static pages
+Route::get('/about', fn () => Inertia::render('About'))->name('info.about');
+
+// PBQ routes
+Route::prefix('assessments')->name('assessments.')->group(function () {
+    Route::get('/pbqs', fn () => Inertia::render('PBQ/Index'))->name('pbqs.index');
+});
+
+// Legal pages
+Route::get('/privacy', [PrivacyController::class, 'policy'])->name('privacy.policy');
+Route::get('/privacy/consent', [PrivacyController::class, 'showConsent'])->middleware('auth')->name('privacy.consent');
+Route::post('/privacy/consent', [PrivacyController::class, 'storePrivacyConsent'])->middleware('auth')->name('privacy.consent.store');
+Route::get('/privacy/settings', [PrivacyController::class, 'settings'])->middleware('auth')->name('privacy.settings');
+Route::post('/privacy/settings', [PrivacyController::class, 'updateSettings'])->middleware('auth')->name('privacy.settings.update');
+Route::get('/privacy/export', [PrivacyController::class, 'exportData'])->middleware('auth')->name('privacy.export');
+Route::delete('/privacy/delete', [PrivacyController::class, 'deleteAccount'])->middleware('auth')->name('privacy.delete');
+Route::get('/terms', [PrivacyController::class, 'terms'])->name('terms');
+Route::get('/cookies', [PrivacyController::class, 'cookies'])->name('cookies');
+
+// Cookie consent routes - ensure session is started
+Route::prefix('legal/privacy')->middleware(['web'])->group(function () {
+    Route::get('/cookie-consent-status', [PrivacyController::class, 'getConsentStatus']);
+    Route::post('/cookie-consent', [PrivacyController::class, 'storeCookiePreferences']);
+});
+
+// Admin routes (require admin permissions)
+// Admin routes (protected with admin middleware)
+Route::middleware(['auth', AdminAccess::class])->prefix('admin')->name('admin.')->group(function () {
+    require __DIR__.'/admin.php';
+});
+
+Route::middleware(['auth', 'verified', AdminAccess::class])->prefix('admin')->name('admin.')->group(function () {
+    // Audit logs (for compliance and debugging)
+    Route::get('audits', [AuditController::class, 'index'])->name('audits.index');
+    Route::get('audits/{audit}', [AuditController::class, 'show'])->name('audits.show');
+});
+
+// Learning path via product slug (preferred post-enrollment URL)
+Route::get('/learn/{product}', [LearnController::class, 'show'])
+    ->middleware(['auth', 'verified', 'enrolled'])
+    ->name('learn.product');
+
+// Learn sub-pages (all require enrollment in the product)
+Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->group(function () {
+    Route::get('study-notes', [StudyNotesController::class, 'index'])->name('learn.study-notes.index');
+    Route::get('study-notes/{topicSlug}', [StudyNotesController::class, 'show'])->name('learn.study-notes.slug');
+    Route::get('lessons', [LessonsController::class, 'index'])->name('learn.lessons.index');
+    Route::get('domains', [DomainsController::class, 'index'])->name('learn.domains.index');
+    Route::get('exams', [ExamsController::class, 'index'])->name('learn.exams.index');
+    Route::get('resources', [ResourcesController::class, 'index'])->name('learn.resources.index');
+    Route::get('resources/flashcards', [FlashcardsController::class, 'index'])->name('learn.resources.flashcards');
+    Route::get('resources/videos', [VideosController::class, 'index'])->name('learn.resources.videos');
+    Route::get('study-plan', [StudyPlanController::class, 'index'])->name('learn.study-plan.index');
+});
+
+Route::post('/webhooks/razorpay', [WebhookController::class, 'razorpay'])->name('webhooks.razorpay');
+Route::post('/webhooks/stripe', [WebhookController::class, 'stripe'])->name('webhooks.stripe');
+
+require __DIR__.'/settings.php';
+require __DIR__.'/auth.php';

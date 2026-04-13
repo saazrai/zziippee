@@ -1,0 +1,149 @@
+{
+  "id": "pbqf-certificates-ca-001",
+  "type": "diagram_control_mapping",
+  "title": "06A - Implement Certificates and Certificate Authorities",
+  "description": "Identify the most likely issue and solution(s) to the certificate problems based on user comments.",
+  "instructions": "Based on the user's comments, use the <strong>dropdown selectors</strong> to identify the most likely issue and solution(s) to the certificate problems. Solutions may be placed in any order.",
+  "background_image": "/images/pbq/F.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "To maintain confidentiality and integrity of information systems, certificates need admin to manage them from a security standpoint. Additionally, admin needs to mitigate certificate issues to ensure availability for the users in the organization. As a system administrator, you are regularly approached by users who are unable to accomplish their tasks due to these certificate issues. To help them resolve such issues, you need to understand the users' comments and your organization's certificate information, identify the issue, and define a solution.",
+    "footer_note": "All images (c) 123rf.com   |   To return this interactive to its initial state, click Reset."
+  },
+  "zoomable_images": [
+    {
+      "id": "zoom_cert_viewer",
+      "position": { "x": 326, "y": 264 },
+      "size": { "width": 231, "height": 96 },
+      "src": "/images/pbq/FA.png",
+      "label": "Certificate Viewer"
+    },
+    {
+      "id": "zoom_client_certs",
+      "position": { "x": 342, "y": 407 },
+      "size": { "width": 204, "height": 113 },
+      "src": "/images/pbq/FB.png",
+      "label": "Client Machine Certs"
+    }
+  ],
+  "options": [],
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "components": [
+    {
+      "id": "p1_issue",
+      "label": "Likely Issue:",
+      "label_above": true,
+      "description": "Junior Pen Tester — Likely Issue",
+      "position": { "x": 600, "y": 82 },
+      "size": { "width": 250, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["fqdn_cert"],
+      "options": [
+        { "value": "missing_chain", "label": "Client missing chain of trust" },
+        { "value": "fqdn_cert",     "label": "The cert is configured with a FQDN" },
+        { "value": "no_ssl",        "label": "The client is incapable of SSL" },
+        { "value": "server_down",   "label": "The server is inoperable" },
+        { "value": "malware",       "label": "The system is compromised with malware" }
+      ],
+      "justification": "The Junior Pen Tester browsed using the IP address (198.134.5.6), but the certificate is issued for *.comptia.org. Browsers reject it because the IP does not match the FQDN in the certificate's CN/SAN field."
+    },
+    {
+      "id": "p1_solution",
+      "label": "Likely Solution:",
+      "label_above": true,
+      "description": "Junior Pen Tester — Likely Solution",
+      "position": { "x": 600, "y": 188 },
+      "size": { "width": 250, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["connect_fqdn"],
+      "options": [
+        { "value": "connect_ip",       "label": "Connect using 198.134.5.6" },
+        { "value": "connect_fqdn",     "label": "Connect using https://www.comptia.org" },
+        { "value": "connect_http",     "label": "Connect via HTTP" },
+        { "value": "install_root_ca",  "label": "Install root CA-G2 Cert" },
+        { "value": "install_secure_ca","label": "Install secure CA-G2 Cert" },
+        { "value": "restart",          "label": "Restart computer" }
+      ],
+      "justification": "Connect using the FQDN (https://www.comptia.org) instead of the IP address. The wildcard cert *.comptia.org matches the hostname but not the IP."
+    },
+    {
+      "id": "p2_issue",
+      "label": "Likely Issue:",
+      "label_above": true,
+      "description": "Program Manager — Likely Issue",
+      "position": { "x": 600, "y": 302 },
+      "size": { "width": 250, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["missing_chain"],
+      "options": [
+        { "value": "missing_chain", "label": "Client missing chain of trust" },
+        { "value": "fqdn_cert",     "label": "The cert is configured with a FQDN" },
+        { "value": "no_ssl",        "label": "The client is incapable of SSL" },
+        { "value": "server_down",   "label": "The server is inoperable" },
+        { "value": "malware",       "label": "The system is compromised with malware" }
+      ],
+      "justification": "The server certificate is valid and properly configured. The Client Machine Certs do not include Go Daddy Root CA-G2 or Go Daddy Secure CA-G2, so the client cannot verify the full certificate chain."
+    },
+    {
+      "id": "p2_solution1",
+      "label": "Likely Solutions:",
+      "label_above": true,
+      "description": "Program Manager — Likely Solution 1",
+      "position": { "x": 600, "y": 400 },
+      "size": { "width": 250, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["install_root_ca"],
+      "options": [
+        { "value": "connect_ip",       "label": "Connect using 198.134.5.6" },
+        { "value": "connect_fqdn",     "label": "Connect using https://www.comptia.org" },
+        { "value": "connect_http",     "label": "Connect via HTTP" },
+        { "value": "install_root_ca",  "label": "Install root CA-G2 Cert" },
+        { "value": "install_secure_ca","label": "Install secure CA-G2 Cert" },
+        { "value": "restart",          "label": "Restart computer" }
+      ],
+      "justification": "The Go Daddy Root CA-G2 certificate is missing from the client's trust store. Both root and intermediate CA certs must be installed to establish the full chain of trust. Solutions may be placed in any order."
+    },
+    {
+      "id": "p2_solution2",
+      "label": "",
+      "label_above": false,
+      "description": "Program Manager — Likely Solution 2",
+      "position": { "x": 600, "y": 462 },
+      "size": { "width": 250, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["install_secure_ca"],
+      "options": [
+        { "value": "connect_ip",       "label": "Connect using 198.134.5.6" },
+        { "value": "connect_fqdn",     "label": "Connect using https://www.comptia.org" },
+        { "value": "connect_http",     "label": "Connect via HTTP" },
+        { "value": "install_root_ca",  "label": "Install root CA-G2 Cert" },
+        { "value": "install_secure_ca","label": "Install secure CA-G2 Cert" },
+        { "value": "restart",          "label": "Restart computer" }
+      ],
+      "justification": "The Go Daddy Secure CA-G2 (intermediate) certificate must also be installed alongside the root CA to complete the certificate chain."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-03T00:00:00Z",
+    "tags": ["certificates", "pki", "chain-of-trust", "fqdn", "comptia", "security+", "sy0-601"],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 10
+  }
+}

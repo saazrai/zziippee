@@ -1,0 +1,263 @@
+{
+  "id": "pbq-i",
+  "type": "security_setup",
+  "title": "Implement Identity and Account Types; Implement Account Policies",
+  "description": "Complete the Internal Systems password policy proposal by selecting NIST-aligned recommendations and the settings requested by the business owner.",
+  "instructions": "Based on the scenario, use the <strong>dropdown selectors</strong> to indicate the NIST recommended password policies and then the password policy settings requested by the business owner.",
+  "background_image": "/images/pbq/I.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "As a security consultant for a business, you will be remediating several significant security issues. One issue is the password policy for network access for users that utilize a Customer Relationship Management (CRM) application. The current settings have been in place for a long time and are outdated. They do not align with the latest password recommendations published by the National Institute of Standards and Technology (NIST).\n\nYour goal is to evaluate the current policies and note the NIST recommendations and then implement changes requested by the business owner accordingly. It is important to note that the business owner does not know the accurate terminology and will describe his request as he knows them.\n\nEmail from the business owner:\nHey, so about the password changes - we need the password to change every month and the history be in line with the changes for one year. I also need password reminders. I remember you mentioning what the NIST says is standard for password length, so let's go with whatever the NIST recommends, but increase the length by two to be extra secure. I can't stand crazy symbols or characters, so let's avoid those.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "components": [
+    {
+      "id": "nist_password_history",
+      "label": "",
+      "description": "Password History — NIST Recommendations",
+      "position": { "x": 500, "y": 98 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "6", "label": "6" },
+        { "value": "8", "label": "8" },
+        { "value": "10", "label": "10" },
+        { "value": "12", "label": "12" },
+        { "value": "16", "label": "16" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["na"],
+      "justification": "NIST SP 800-63B de-emphasizes fixed password-history counts as a primary control; for this item the NIST-aligned choice is N/A rather than mandating a specific number of remembered passwords."
+    },
+    {
+      "id": "req_password_history",
+      "label": "",
+      "description": "Password History — Requested Settings",
+      "position": { "x": 738, "y": 98 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "6", "label": "6" },
+        { "value": "8", "label": "8" },
+        { "value": "10", "label": "10" },
+        { "value": "12", "label": "12" },
+        { "value": "16", "label": "16" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["12"],
+      "justification": "The owner wants monthly password changes aligned with one year of history — remember the last 12 passwords (one per month)."
+    },
+    {
+      "id": "nist_aging",
+      "label": "",
+      "description": "Aging — NIST Recommendations",
+      "position": { "x": 500, "y": 152 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "30_days", "label": "30 Days" },
+        { "value": "60_days", "label": "60 Days" },
+        { "value": "90_days", "label": "90 Days" },
+        { "value": "120_days", "label": "120 Days" }
+      ],
+      "correct_answers": ["disabled"],
+      "justification": "NIST no longer recommends routine periodic password expiration solely based on time; aging is effectively disabled unless there is evidence of compromise."
+    },
+    {
+      "id": "req_aging",
+      "label": "",
+      "description": "Aging — Requested Settings",
+      "position": { "x": 738, "y": 152 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "30_days", "label": "30 Days" },
+        { "value": "60_days", "label": "60 Days" },
+        { "value": "90_days", "label": "90 Days" },
+        { "value": "120_days", "label": "120 Days" }
+      ],
+      "correct_answers": ["30_days"],
+      "justification": "The business owner asked for passwords to change every month — maximum password age of 30 days."
+    },
+    {
+      "id": "nist_complexity",
+      "label": "",
+      "description": "Complexity — NIST Recommendations",
+      "position": { "x": 500, "y": 206 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "enabled", "label": "Enabled" },
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["disabled"],
+      "justification": "NIST discourages mandatory arbitrary composition rules (e.g., forced symbol mixes) for memorized secrets; complexity requirements are Disabled in favor of length and breach checking."
+    },
+    {
+      "id": "req_complexity",
+      "label": "",
+      "description": "Complexity — Requested Settings",
+      "position": { "x": 738, "y": 206 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "enabled", "label": "Enabled" },
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["disabled"],
+      "justification": "The owner explicitly does not want crazy symbols or characters — disable traditional complexity rules."
+    },
+    {
+      "id": "nist_password_length",
+      "label": "",
+      "description": "Password Length — NIST Recommendations",
+      "position": { "x": 500, "y": 260 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "6", "label": "6" },
+        { "value": "8", "label": "8" },
+        { "value": "10", "label": "10" },
+        { "value": "12", "label": "12" },
+        { "value": "16", "label": "16" }
+      ],
+      "correct_answers": ["8"],
+      "justification": "NIST SP 800-63B recommends a minimum memorized secret length of 8 characters (longer is encouraged); 8 is the baseline NIST minimum in this PBQ."
+    },
+    {
+      "id": "req_password_length",
+      "label": "",
+      "description": "Password Length — Requested Settings",
+      "position": { "x": 738, "y": 260 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "6", "label": "6" },
+        { "value": "8", "label": "8" },
+        { "value": "10", "label": "10" },
+        { "value": "12", "label": "12" },
+        { "value": "16", "label": "16" }
+      ],
+      "correct_answers": ["10"],
+      "justification": "The owner wants the NIST minimum length plus two characters for extra security — 8 + 2 = 10."
+    },
+    {
+      "id": "nist_password_hint",
+      "label": "",
+      "description": "Password Hint — NIST Recommendations",
+      "position": { "x": 500, "y": 314 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "enabled", "label": "Enabled" },
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["disabled"],
+      "justification": "Password hints can weaken security by leaking information about the secret; NIST-aligned practice is to disable hints."
+    },
+    {
+      "id": "req_password_hint",
+      "label": "",
+      "description": "Password Hint — Requested Settings",
+      "position": { "x": 738, "y": 314 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "enabled", "label": "Enabled" },
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["enabled"],
+      "justification": "The owner asked for password reminders; in this simulation that maps to enabling password hint / reminder behavior as requested."
+    },
+    {
+      "id": "nist_repetition",
+      "label": "",
+      "description": "Repetition — NIST Recommendations",
+      "position": { "x": 500, "y": 368 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "enabled", "label": "Enabled" },
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["enabled"],
+      "justification": "Preventing reuse of recent passwords (repetition controls) should be enabled to support memorized-secret hygiene alongside breach checking."
+    },
+    {
+      "id": "req_repetition",
+      "label": "",
+      "description": "Repetition — Requested Settings",
+      "position": { "x": 738, "y": 368 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "enabled", "label": "Enabled" },
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["enabled"],
+      "justification": "With 12-password history and monthly rotation, repetition prevention must stay enabled so old passwords cannot be immediately reused."
+    },
+    {
+      "id": "nist_dictionary",
+      "label": "",
+      "description": "Dictionary — NIST Recommendations",
+      "position": { "x": 500, "y": 422 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "enabled", "label": "Enabled" },
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["enabled"],
+      "justification": "NIST requires checking memorized secrets against lists of commonly used or compromised passwords — dictionary / deny-list checking is enabled."
+    },
+    {
+      "id": "req_dictionary",
+      "label": "",
+      "description": "Dictionary — Requested Settings",
+      "position": { "x": 738, "y": 422 },
+      "size": { "width": 100, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "enabled", "label": "Enabled" },
+        { "value": "disabled", "label": "Disabled" },
+        { "value": "na", "label": "N/A" }
+      ],
+      "correct_answers": ["enabled"],
+      "justification": "Dictionary checking should remain enabled to block common and breached passwords, consistent with NIST and the owner's move toward stronger baseline security."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-04T00:00:00Z",
+    "tags": ["account-policies", "password-policy", "nist", "comptia", "security+", "sy0-601"],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 12
+  }
+}

@@ -1,0 +1,346 @@
+{
+  "id": "pbqa-security-controls-001",
+  "type": "diagram_control_mapping",
+  "title": "Security Controls Remediation",
+  "description": "Select the appropriate security controls to remediate each scenario presented by the IT company staff.",
+  "instructions": "Use the dropdown selectors to select the appropriate control category, control type, and control to remediate the issue stated in each scenario.",
+  "background_image": "/images/pbq/A.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "As a security consultant for a newly-launched Information Technology (IT) company, you have assisted in the security planning process to ensure that the best security controls are in place. However, an organization cannot realistically plan for every situation, so processes and procedures need to be fluid and adjusted as security issues arise. With all things considered, the company has asked you to extend your consulting work past the initial planning process to assist with any security issues that arise in the first few months of business. As well, you will help select security controls to resolve any such issues.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "options": [
+    {
+      "value": "corrective",
+      "label": "Corrective"
+    },
+    {
+      "value": "compensating",
+      "label": "Compensating"
+    },
+    {
+      "value": "detective",
+      "label": "Detective"
+    },
+    {
+      "value": "deterrent",
+      "label": "Deterrent"
+    },
+    {
+      "value": "managerial",
+      "label": "Managerial"
+    },
+    {
+      "value": "operational",
+      "label": "Operational"
+    },
+    {
+      "value": "physical",
+      "label": "Physical"
+    },
+    {
+      "value": "preventive",
+      "label": "Preventive"
+    },
+    {
+      "value": "technical",
+      "label": "Technical"
+    }
+  ],
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "components": [
+    {
+      "id": "s1_category",
+      "label": "",
+      "description": "Scenario 1 — IT Admin: identify malicious network activity",
+      "position": {
+        "x": 332,
+        "y": 73
+      },
+      "size": {
+        "width": 143,
+        "height": 0
+      },
+      "slots": 1,
+      "correct_answers": [
+        "detective"
+      ],
+      "justification": "An IDS is a detective control — it identifies and alerts on malicious activity already occurring on the network."
+    },
+    {
+      "id": "s1_type",
+      "label": "",
+      "description": "Scenario 1 — IT Admin: control type",
+      "position": {
+        "x": 560,
+        "y": 73
+      },
+      "size": {
+        "width": 143,
+        "height": 0
+      },
+      "slots": 1,
+      "correct_answers": [
+        "technical"
+      ],
+      "justification": "An IDS is a technical control implemented via hardware or software."
+    },
+    {
+      "id": "s1_remediation",
+      "label": "",
+      "description": "Scenario 1 — IT Admin: remediation action",
+      "position": {
+        "x": 786,
+        "y": 73
+      },
+      "size": {
+        "width": 163,
+        "height": 0
+      },
+      "slots": 1,
+      "correct_answers": [
+        "install_ids"
+      ],
+      "options": [
+        {
+          "value": "create_aup",
+          "label": "Create AUP"
+        },
+        {
+          "value": "create_permissions_policy",
+          "label": "Create Permissions Policy"
+        },
+        {
+          "value": "install_alarm",
+          "label": "Install Alarm"
+        },
+        {
+          "value": "install_barrier",
+          "label": "Install Barrier"
+        },
+        {
+          "value": "install_host_antivirus",
+          "label": "Install Host Antivirus"
+        },
+        {
+          "value": "install_ids",
+          "label": "Install IDS"
+        },
+        {
+          "value": "install_keycard_entry",
+          "label": "Install Keycard Entry"
+        },
+        {
+          "value": "perform_security_audit",
+          "label": "Perform Security Audit"
+        }
+      ],
+      "justification": "An Intrusion Detection System (IDS) directly addresses the need to identify malicious activity on the network."
+    },
+    {
+      "id": "s2_category",
+      "label": "",
+      "description": "Scenario 2 — CEO: employees visiting unsafe websites without a stated policy",
+      "position": {
+        "x": 330,
+        "y": 250
+      },
+      "size": {
+        "width": 143,
+        "height": 0
+      },
+      "slots": 1,
+      "correct_answers": [
+        "managerial"
+      ],
+      "justification": "An AUP is a managerial (administrative) control — it governs employee behaviour through policy."
+    },
+    {
+      "id": "s2_type",
+      "label": "",
+      "description": "Scenario 2 — CEO: control type",
+      "position": {
+        "x": 560,
+        "y": 250
+      },
+      "size": {
+        "width": 143,
+        "height": 0
+      },
+      "slots": 1,
+      "correct_answers": [
+        "operational"
+      ],
+      "justification": "An AUP is an operational control that shapes day-to-day user behaviour through documented procedures."
+    },
+    {
+      "id": "s2_remediation",
+      "label": "",
+      "description": "Scenario 2 — CEO: remediation action",
+      "position": {
+        "x": 786,
+        "y": 250
+      },
+      "size": {
+        "width": 163,
+        "height": 0
+      },
+      "slots": 1,
+      "correct_answers": [
+        "create_aup"
+      ],
+      "options": [
+        {
+          "value": "create_aup",
+          "label": "Create AUP"
+        },
+        {
+          "value": "create_permissions_policy",
+          "label": "Create Permissions Policy"
+        },
+        {
+          "value": "install_alarm",
+          "label": "Install Alarm"
+        },
+        {
+          "value": "install_barrier",
+          "label": "Install Barrier"
+        },
+        {
+          "value": "install_host_antivirus",
+          "label": "Install Host Antivirus"
+        },
+        {
+          "value": "install_ids",
+          "label": "Install IDS"
+        },
+        {
+          "value": "install_keycard_entry",
+          "label": "Install Keycard Entry"
+        },
+        {
+          "value": "perform_security_audit",
+          "label": "Perform Security Audit"
+        }
+      ],
+      "justification": "An Acceptable Use Policy (AUP) formally states what employees may and may not do — directly addressing that the rule has not yet been stated."
+    },
+    {
+      "id": "s3_category",
+      "label": "",
+      "description": "Scenario 3 — CIO: unauthorised physical access to server room",
+      "position": {
+        "x": 330,
+        "y": 430
+      },
+      "size": {
+        "width": 143,
+        "height": 0
+      },
+      "slots": 1,
+      "correct_answers": [
+        "physical"
+      ],
+      "justification": "Controlling who can enter the server room is a physical control."
+    },
+    {
+      "id": "s3_type",
+      "label": "",
+      "description": "Scenario 3 — CIO: control type",
+      "position": {
+        "x": 560,
+        "y": 430
+      },
+      "size": {
+        "width": 143,
+        "height": 0
+      },
+      "slots": 1,
+      "correct_answers": [
+        "preventive"
+      ],
+      "justification": "Keycard entry prevents unauthorised individuals from entering the server room before an incident occurs."
+    },
+    {
+      "id": "s3_remediation",
+      "label": "",
+      "description": "Scenario 3 — CIO: remediation action",
+      "position": {
+        "x": 786,
+        "y": 430
+      },
+      "size": {
+        "width": 163,
+        "height": 0
+      },
+      "slots": 1,
+      "correct_answers": [
+        "install_keycard_entry"
+      ],
+      "options": [
+        {
+          "value": "create_aup",
+          "label": "Create AUP"
+        },
+        {
+          "value": "create_permissions_policy",
+          "label": "Create Permissions Policy"
+        },
+        {
+          "value": "install_alarm",
+          "label": "Install Alarm"
+        },
+        {
+          "value": "install_barrier",
+          "label": "Install Barrier"
+        },
+        {
+          "value": "install_host_antivirus",
+          "label": "Install Host Antivirus"
+        },
+        {
+          "value": "install_ids",
+          "label": "Install IDS"
+        },
+        {
+          "value": "install_keycard_entry",
+          "label": "Install Keycard Entry"
+        },
+        {
+          "value": "perform_security_audit",
+          "label": "Perform Security Audit"
+        }
+      ],
+      "justification": "Keycard entry ensures only authorised personnel can access the server room, directly addressing the CIO's concern."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-03T00:00:00Z",
+    "tags": [
+      "security-controls",
+      "comptia",
+      "security+",
+      "sy0-601"
+    ],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 10
+  }
+}

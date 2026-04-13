@@ -1,0 +1,142 @@
+{
+  "id": "pbq-h",
+  "title": "Implement Account Policies",
+  "instructions": "Based on the scenario, use the <strong>dropdown selectors</strong> to complete the Windows CMD commands and select the appropriate management actions.",
+  "background_image": "/images/pbq/H.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "You are a systems administrator at a company where Bob, a privileged user (service administrator), has recently resigned. Bob had administrative access to multiple systems including Windows Server 2016/2019 domain controllers, network security devices, AD security groups, and Windows Server instances on Azure.\n\nAs part of the offboarding process, you must:\n1. Disable Bob's Windows user account using the appropriate CMD command.\n2. Change the Administrator password on the file server(s) that Bob had access to.\n3. Determine which other systems and management features require credential changes due to Bob's departure.\n\nUse the Windows Server 2016/2019 command prompt to execute the necessary account management commands and select the appropriate remediation actions for each affected system.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "components": [
+    {
+      "id": "disable_cmd",
+      "label": "",
+      "position": { "x": 250, "y": 46 },
+      "size": { "width": 118, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "net_administrators", "label": "net administrators" },
+        { "value": "net_localgroup",     "label": "net localgroup" },
+        { "value": "net_user",           "label": "net user" },
+        { "value": "useradd",            "label": "useradd" }
+      ],
+      "correct_answers": ["net_user"],
+      "justification": "The 'net user' command is the correct Windows CMD tool for managing local user accounts, including disabling accounts with the /active:no flag."
+    },
+    {
+      "id": "disable_username",
+      "label": "",
+      "position": { "x": 400, "y": 46 },
+      "size": { "width": 88, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "administrator", "label": "administrator" },
+        { "value": "alice",         "label": "alice" },
+        { "value": "bob",           "label": "bob" },
+        { "value": "hacker",        "label": "hacker" },
+        { "value": "sysadmin",      "label": "sysadmin" }
+      ],
+      "correct_answers": ["bob"],
+      "justification": "Bob is the departing employee whose account must be disabled. The command 'net user bob /active:no' disables his account immediately."
+    },
+    {
+      "id": "disable_active_flag",
+      "label": "",
+      "position": { "x": 618, "y": 46 },
+      "size": { "width": 68, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "no",  "label": "no" },
+        { "value": "set", "label": "set" },
+        { "value": "yes", "label": "yes" }
+      ],
+      "correct_answers": ["no"],
+      "justification": "Setting /active:no disables the user account, preventing the user from logging in while preserving the account and its associated data for audit purposes."
+    },
+    {
+      "id": "password_change_cmd",
+      "label": "",
+      "position": { "x": 250, "y": 118 },
+      "size": { "width": 118, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "net_administrators", "label": "net administrators" },
+        { "value": "net_localgroup",     "label": "net localgroup" },
+        { "value": "net_user",           "label": "net user" },
+        { "value": "useradd",            "label": "useradd" }
+      ],
+      "correct_answers": ["net_user"],
+      "justification": "The 'net user' command is also used to change account passwords. The syntax 'net user [account] [newpassword]' updates the password for the specified account."
+    },
+    {
+      "id": "password_change_account",
+      "label": "",
+      "position": { "x": 400, "y": 118 },
+      "size": { "width": 88, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "administrator", "label": "administrator" },
+        { "value": "alice",         "label": "alice" },
+        { "value": "bob",           "label": "bob" },
+        { "value": "hacker",        "label": "hacker" },
+        { "value": "sysadmin",      "label": "sysadmin" }
+      ],
+      "correct_answers": ["administrator"],
+      "justification": "The Administrator account password must be changed because Bob, as a service administrator, would have known this shared credential. Changing it prevents Bob from using it post-departure."
+    },
+    {
+      "id": "network_devices_action",
+      "label": "",
+      "position": { "x": 505, "y": 330 },
+      "size": { "width": 165, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "bobs_manager_decide",  "label": "Bob's Manager to Decide" },
+        { "value": "change_credentials",   "label": "Change Credentials" },
+        { "value": "delegate_changes",     "label": "Delegate Changes" },
+        { "value": "downgrade_access",     "label": "Downgrade Access" },
+        { "value": "no_change_needed",     "label": "No Change Needed" }
+      ],
+      "correct_answers": ["change_credentials"],
+      "justification": "Network Security Devices (firewalls, switches, routers) to which Bob had administrative access must have their credentials changed immediately. A departing privileged user's knowledge of these credentials poses a direct security risk."
+    },
+    {
+      "id": "ad_groups_action",
+      "label": "",
+      "position": { "x": 505, "y": 420 },
+      "size": { "width": 165, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "bobs_manager_decide",  "label": "Bob's Manager to Decide" },
+        { "value": "change_credentials",   "label": "Change Credentials" },
+        { "value": "delegate_changes",     "label": "Delegate Changes" },
+        { "value": "downgrade_access",     "label": "Downgrade Access" },
+        { "value": "no_change_needed",     "label": "No Change Needed" }
+      ],
+      "correct_answers": ["change_credentials"],
+      "justification": "AD Security Groups that Bob administered (Service Administrator, Data Administrator, Domain Controllers) must have service account credentials and group-managed passwords changed, as Bob had privileged access to manage these groups."
+    },
+    {
+      "id": "azure_server_action",
+      "label": "",
+      "position": { "x": 505, "y": 515 },
+      "size": { "width": 165, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "bobs_manager_decide",  "label": "Bob's Manager to Decide" },
+        { "value": "change_credentials",   "label": "Change Credentials" },
+        { "value": "delegate_changes",     "label": "Delegate Changes" },
+        { "value": "downgrade_access",     "label": "Downgrade Access" },
+        { "value": "no_change_needed",     "label": "No Change Needed" }
+      ],
+      "correct_answers": ["change_credentials"],
+      "justification": "Windows Server on Azure (Administrator, Alice, Bob accounts) must have credentials changed. Bob had direct access to the Azure Server Administrator account, and that shared credential is now compromised by his departure."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+/* Early paint before bundled app.css — same-origin (CSP style-src 'self'). */
+html {
+    background-color: #ffffff;
+    color: #1d1d1f;
+}
+
+html.dark {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+}

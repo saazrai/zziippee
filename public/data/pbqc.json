@@ -1,0 +1,197 @@
+{
+  "id": "pbqc-social-engineering-001",
+  "type": "diagram_control_mapping",
+  "title": "Compare and Contrast Social Engineering Techniques",
+  "description": "Analyse each helpdesk ticket and identify the social engineering diagnosis, adversary technique, and adversary tactic used.",
+  "instructions": "Based on the information provided in the tickets, use the dropdown selectors in each of the service tickets to select the appropriate diagnosis, adversary technique used, and adversary tactic used.",
+  "background_image": "/images/pbq/C.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "You are a new security support specialist for a large shipping and logistics organization. In your role, you provide support to your organization's internal users via a helpdesk ticketing system. Currently, you're reviewing, assessing, and diagnosing recent support tickets that are in your support system's ticket queue. Each ticket provides a description of the issue, and in some cases, additional notes from other technicians.\n\nIt is important to note that many end users are not technical-savvy; therefore, some descriptions may require close review to fully interpret and understand the users' issues.\n\nThere are three tickets that currently need your attention.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "options": [
+    { "value": "authority",    "label": "Authority"    },
+    { "value": "consensus",   "label": "Consensus"    },
+    { "value": "familiarity", "label": "Familiarity"  },
+    { "value": "social_proof","label": "Social Proof" },
+    { "value": "trust",       "label": "Trust"        },
+    { "value": "urgency",     "label": "Urgency"      }
+  ],
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "components": [
+    {
+      "id": "t1_diagnosis",
+      "label": "",
+      "description": "Ticket #5150 — Katherine James: diagnosis",
+      "position": { "x": 175, "y": 140 },
+      "size": { "width": 150, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["spear_phishing"],
+      "options": [
+        { "value": "hoaxing",        "label": "Hoaxing"        },
+        { "value": "phishing",       "label": "Phishing"       },
+        { "value": "smishing",       "label": "SMiShing"       },
+        { "value": "spear_phishing", "label": "Spear Phishing" },
+        { "value": "vishing",        "label": "Vishing"        }
+      ],
+      "justification": "The attacker specifically targeted Katherine using a known vendor relationship and a typosquatted domain (t0psupplymerchant.com), making this a targeted Spear Phishing attack."
+    },
+    {
+      "id": "t1_technique",
+      "label": "",
+      "description": "Ticket #5150 — Katherine James: adversary technique",
+      "position": { "x": 518, "y": 140 },
+      "size": { "width": 150, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["credential_harvesting"],
+      "options": [
+        { "value": "backdoor",             "label": "Backdoor"             },
+        { "value": "bot",                  "label": "Bot"                  },
+        { "value": "credential_harvesting","label": "Credential Harvesting"},
+        { "value": "keylogging",           "label": "Keylogging"           },
+        { "value": "logic_bomb",           "label": "Logic Bomb"           },
+        { "value": "pharming",             "label": "Pharming"             },
+        { "value": "spoofing",             "label": "Spoofing"             },
+        { "value": "typo_squatting",       "label": "Typo Squatting"       },
+        { "value": "watering_hole",        "label": "Watering Hole"        }
+      ],
+      "justification": "The fake purchase order document was designed to harvest Katherine's banking credentials."
+    },
+    {
+      "id": "t1_tactic",
+      "label": "",
+      "description": "Ticket #5150 — Katherine James: adversary tactic",
+      "position": { "x": 820, "y": 140 },
+      "size": { "width": 150, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["familiarity"],
+      "justification": "The attacker exploited Katherine's existing familiarity with the vendor (Top Supply Merchant) to gain her trust and cooperation."
+    },
+
+    {
+      "id": "t2_diagnosis",
+      "label": "",
+      "description": "Ticket #5253 — Evan Mann: diagnosis",
+      "position": { "x": 175, "y": 307 },
+      "size": { "width": 150, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["phishing"],
+      "options": [
+        { "value": "hoaxing",          "label": "Hoaxing"          },
+        { "value": "phishing",         "label": "Phishing"         },
+        { "value": "shoulder_surfing", "label": "Shoulder Surfing" },
+        { "value": "smishing",         "label": "SMiShing"         },
+        { "value": "spoofing",         "label": "Spoofing"         },
+        { "value": "vishing",          "label": "Vishing"          },
+        { "value": "whaling",          "label": "Whaling"          }
+      ],
+      "justification": "Evan received a fraudulent email impersonating the IT department — a classic Phishing attack using email as the delivery vector."
+    },
+    {
+      "id": "t2_technique",
+      "label": "",
+      "description": "Ticket #5253 — Evan Mann: adversary technique",
+      "position": { "x": 518, "y": 307 },
+      "size": { "width": 150, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["pharming"],
+      "options": [
+        { "value": "backdoor",          "label": "Backdoor"          },
+        { "value": "bot",               "label": "Bot"               },
+        { "value": "credential_harvesting","label":"Credential Harvesting"},
+        { "value": "keylogging",        "label": "Keylogging"        },
+        { "value": "lunchtime_attack",  "label": "Lunchtime Attack"  },
+        { "value": "logic_bomb",        "label": "Logic Bomb"        },
+        { "value": "pharming",          "label": "Pharming"          },
+        { "value": "spoofing",          "label": "Spoofing"          },
+        { "value": "typo_squatting",    "label": "Typo Squatting"    },
+        { "value": "watering_hole",     "label": "Watering Hole"     }
+      ],
+      "justification": "The attacker modified the DNS hosts file to redirect Evan's browser to malicious sites — the definition of Pharming."
+    },
+    {
+      "id": "t2_tactic",
+      "label": "",
+      "description": "Ticket #5253 — Evan Mann: adversary tactic",
+      "position": { "x": 820, "y": 307 },
+      "size": { "width": 150, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["authority"],
+      "justification": "Impersonating the IT department leveraged the perceived authority of the IT team to persuade Evan to grant remote access."
+    },
+
+    {
+      "id": "t3_diagnosis",
+      "label": "",
+      "description": "Ticket #5259 — Thomas Bond: diagnosis",
+      "position": { "x": 175, "y": 485 },
+      "size": { "width": 150, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["vishing"],
+      "options": [
+        { "value": "hoaxing",          "label": "Hoaxing"          },
+        { "value": "phishing",         "label": "Phishing"         },
+        { "value": "shoulder_surfing", "label": "Shoulder Surfing" },
+        { "value": "smishing",         "label": "SMiShing"         },
+        { "value": "spoofing",         "label": "Spoofing"         },
+        { "value": "vishing",          "label": "Vishing"          },
+        { "value": "whaling",          "label": "Whaling"          }
+      ],
+      "justification": "Thomas received a voice call (Vishing) from someone impersonating a VP to manipulate him into opening a malicious file."
+    },
+    {
+      "id": "t3_technique",
+      "label": "",
+      "description": "Ticket #5259 — Thomas Bond: adversary technique",
+      "position": { "x": 518, "y": 485 },
+      "size": { "width": 150, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["logic_bomb"],
+      "options": [
+        { "value": "backdoor",       "label": "Backdoor"       },
+        { "value": "bot",            "label": "Bot"            },
+        { "value": "keylogging",     "label": "Keylogging"     },
+        { "value": "logic_bomb",     "label": "Logic Bomb"     },
+        { "value": "rat",            "label": "RAT"            },
+        { "value": "spoofing",       "label": "Spoofing"       },
+        { "value": "typo_squatting", "label": "Typo Squatting" },
+        { "value": "zero_day",       "label": "Zero-Day"       }
+      ],
+      "justification": "The malicious file contained a Logic Bomb — a script placed in scheduled tasks that triggers a forced computer restart on a recurring timer."
+    },
+    {
+      "id": "t3_tactic",
+      "label": "",
+      "description": "Ticket #5259 — Thomas Bond: adversary tactic",
+      "position": { "x": 820, "y": 485 },
+      "size": { "width": 150, "height": 0 },
+      "slots": 1,
+      "correct_answers": ["authority"],
+      "justification": "The attacker impersonated a vice president, exploiting the authority of a senior executive to pressure Thomas (a new employee) into compliance."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-03T00:00:00Z",
+    "tags": ["social-engineering", "phishing", "vishing", "comptia", "security+", "sy0-601"],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 15
+  }
+}

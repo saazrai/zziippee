@@ -1,0 +1,318 @@
+{
+  "id": "cysa-1",
+  "type": "network_configuration",
+  "title": "CYSA+ — Network Hardening Discovery",
+  "description": "Use the console to discover hosts and services. For each device on the diagram, complete three fields: Role, IP address, and Non-Compliant Service (the protocol to disable per hardening guidelines).",
+  "instructions": "<strong>SIMULATION</strong> —<br><br>You are a penetration tester who is reviewing the system hardening guidelines for a company's distribution center. The company's hardening guidelines indicate the following:<br>• There must be one primary server or service per device.<br>• Only default ports should be used.<br>• Non-secure protocols should be disabled.<br>• The corporate Internet presence should be placed in a protected subnet.<br><br><strong>INSTRUCTIONS</strong> —<br><br>Using the tools available, discover devices on the corporate network and the services that are running on these devices.<br><br>For <strong>each device</strong>, you must fill in <strong>three</strong> items (labels on the diagram):<br>• <strong>Role</strong> — primary server or service for that host.<br>• <strong>IP address</strong> — address of that host.<br>• <strong>Non-Compliant Service</strong> — the service/protocol that should be disabled based on the hardening guidelines.<br><br>If at any time you would like to bring back the initial state of the simulation, please click the <strong>Reset All</strong> button.",
+  "background_image": "/images/pbq/CYSA1.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "SIMULATION -\n\nYou are a penetration tester who is reviewing the system hardening guidelines for a company's distribution center. The company's hardening guidelines indicate the following:\n• There must be one primary server or service per device.\n• Only default ports should be used.\n• Non-secure protocols should be disabled.\n• The corporate Internet presence should be placed in a protected subnet.\n\nINSTRUCTIONS -\n\nUsing the tools available, discover devices on the corporate network and the services that are running on these devices.\n\nFor each device, complete three fields on the diagram: Role, IP address, and Non-Compliant Service (the protocol to disable per the guidelines).\n\nIf at any time you would like to bring back the initial state of the simulation, please click the Reset All button."
+  },
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "zoomable_images": [
+    {
+      "id": "hotspot_console_pc1",
+      "label": "PC1",
+      "position": { "x": 42, "y": 474 },
+      "size": { "width": 160, "height": 92 },
+      "style": "hotspot",
+      "content": {
+        "type": "terminal",
+        "shell": "bash",
+        "clearCommand": "clear",
+        "instant_output": true,
+        "ping_targets": {
+          "candymancarl.local": "192.168.1.20",
+          "farmerlaura.local": "192.168.1.30",
+          "sandwichsara.local": "192.168.1.40",
+          "farmerted.local": "192.168.1.10",
+          "lunchtimemike.local": "10.10.10.25"
+        },
+        "ping_external_message": "From this lab jump box, ICMP echo to public Internet hosts (e.g. example.com) is blocked by policy.\nUse internal *.local names from the diagram or their 192.168.1.x / 10.10.10.x addresses, or run nmap <hostname> for services.",
+        "ping_unknown_message": "ping: cannot resolve host (not in this simulation). Use diagram hostnames (*.local) or listed IPs.",
+        "nmap_usage_example": "candymancarl.local",
+        "errorMessages": {
+          "commandNotFound": "bash: $COMMAND: command not found. Type help for allowed commands."
+        },
+        "commands": [
+          {
+            "pattern": "^help\\s*$",
+            "response": "Available commands:\n  nmap <hostname>   Port scan / service discovery for a host\n  ping <hostname>   ICMP reachability (internal lab hosts only)\n  ifconfig          Show interface addresses\n  nslookup <host>   Resolve internal hostnames\n  whoami            Current user\n  clear             Clear scrollback"
+          },
+          {
+            "pattern": "^nmap\\s+\\S*candymancarl\\S*\\s*$",
+            "response": "Starting Nmap 7.94 ( https://nmap.org )\nNmap scan report for CandyManCarl.Local (192.168.1.20)\nPORT      STATE SERVICE\n21/tcp    open  ftp\n135/tcp   open  msrpc\n139/tcp   open  netbios-ssn\n445/tcp   open  microsoft-ds\nMAC Address: 09:00:27:D9:8E:D4 (Symetrical Systems Industries Consortium)\nNmap done: 1 IP address (1 host up) scanned in 0.42 seconds"
+          },
+          {
+            "pattern": "^nmap\\s+\\S*farmerlaura\\S*\\s*$",
+            "response": "Starting Nmap 7.94 ( https://nmap.org )\nNmap scan report for FarmerLaura.Local (192.168.1.30)\nPORT      STATE SERVICE\n143/tcp   open  imap\n993/tcp   open  imaps\nMAC Address: 09:00:27:D9:8E:D3 (Symetrical Systems Industries Consortium)\nNmap done: 1 IP address (1 host up) scanned in 0.42 seconds"
+          },
+          {
+            "pattern": "^nmap\\s+\\S*sandwichsara\\S*\\s*$",
+            "response": "Starting Nmap 7.94 ( https://nmap.org )\nNmap scan report for SandwichSara.Local (192.168.1.40)\nPORT      STATE SERVICE\n22/tcp    open  ssh\n53/udp    open  dns\n3306/tcp  open  mysql\nMAC Address: 09:00:27:D9:8E:D1 (Symetrical Systems Industries Consortium)\nNmap done: 1 IP address (1 host up) scanned in 0.42 seconds"
+          },
+          {
+            "pattern": "^nmap\\s+\\S*farmerted\\S*\\s*$",
+            "response": "Starting Nmap 7.94 ( https://nmap.org )\nNmap scan report for FarmerTed.Local (192.168.1.10)\nPORT      STATE SERVICE\n22/tcp    open  ssh\n23/tcp    open  telnet\nMAC Address: 09:00:27:D9:8E:D6 (Symetrical Systems Industries Consortium)\nNmap done: 1 IP address (1 host up) scanned in 0.42 seconds"
+          },
+          {
+            "pattern": "^nmap\\s+\\S*lunchtimemike\\S*\\s*$",
+            "response": "Starting Nmap 7.94 ( https://nmap.org )\nNmap scan report for LunchTimeMike.Local (10.10.10.25)\nPORT      STATE SERVICE\n22/tcp    open  ssh\n80/tcp    open  http\n443/tcp   open  https\nMAC Address: 09:00:27:D9:8E:D5 (Symetrical Systems Industries Consortium)\nNmap done: 1 IP address (1 host up) scanned in 0.42 seconds"
+          },
+          {
+            "pattern": "^nmap\\s+(.+)$",
+            "response": "Nmap: could not resolve or reach host \"$1\". Check the hostname spelling (use .local names from the diagram).",
+            "isError": true
+          }
+        ]
+      }
+    }
+  ],
+  "options": [],
+  "components": [
+    {
+      "id": "cysa1_carl_role",
+      "label": "Role",
+      "description": "CandyManCarl.Local — primary role",
+      "position": { "x": 38, "y": 60 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "hide_on_diagram": false,
+      "option_group": "cysa1_role",
+      "correct_answers": ["role_file_server"],
+      "justification": "File-server role; FTP on 21 is cleartext and should be disabled per guidelines."
+    },
+    {
+      "id": "cysa1_carl_ip",
+      "label": "IP Address",
+      "description": "CandyManCarl.Local",
+      "position": { "x": 38, "y": 122 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "text_input",
+      "input_validation": "ipv4",
+      "label_above": true,
+      "correct_answers": ["192.168.1.20"],
+      "justification": "nmap resolves CandyManCarl.Local to 192.168.1.20."
+    },
+    {
+      "id": "cysa1_carl_svc",
+      "label": "Non-Compliant Service",
+      "description": "CandyManCarl.Local — service to disable",
+      "position": { "x": 38, "y": 184 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "option_group": "cysa1_noncompliant",
+      "correct_answers": ["ftp_21"],
+      "justification": "FTP (TCP 21) is non-secure; prefer encrypted alternatives."
+    },
+    {
+      "id": "cysa1_laura_role",
+      "label": "Role",
+      "description": "FarmerLaura.Local — primary role",
+      "position": { "x": 318, "y": 60 },
+      "size": { "width": 200, "height": 26 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "option_group": "cysa1_role",
+      "correct_answers": ["role_mail_server"],
+      "justification": "Mail server; cleartext IMAP 143 should be disabled when IMAPS is available."
+    },
+    {
+      "id": "cysa1_laura_ip",
+      "label": "IP Address",
+      "description": "FarmerLaura.Local",
+      "position": { "x": 318, "y": 122 },
+      "size": { "width": 200, "height": 26 },
+      "slots": 1,
+      "type": "text_input",
+      "input_validation": "ipv4",
+      "label_above": true,
+      "correct_answers": ["192.168.1.30"],
+      "justification": "nmap shows FarmerLaura.Local at 192.168.1.30."
+    },
+    {
+      "id": "cysa1_laura_svc",
+      "label": "Non-Compliant Service",
+      "description": "FarmerLaura.Local",
+      "position": { "x": 318, "y": 184 },
+      "size": { "width": 200, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "option_group": "cysa1_noncompliant",
+      "correct_answers": ["imap_143"],
+      "justification": "IMAP 143 is cleartext; IMAPS on 993 is already open."
+    },
+    {
+      "id": "cysa1_sara_role",
+      "label": "Role",
+      "description": "SandwichSara.Local — primary role",
+      "position": { "x": 598, "y": 60 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "option_group": "cysa1_role",
+      "correct_answers": ["role_database"],
+      "justification": "Primary role is database (MySQL); DNS 53 is an extra exposure on the same host."
+    },
+    {
+      "id": "cysa1_sara_ip",
+      "label": "IP Address",
+      "description": "SandwichSara.Local",
+      "position": { "x": 598, "y": 122 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "text_input",
+      "input_validation": "ipv4",
+      "label_above": true,
+      "correct_answers": ["192.168.1.40"],
+      "justification": "nmap shows SandwichSara.Local at 192.168.1.40."
+    },
+    {
+      "id": "cysa1_sara_svc",
+      "label": "Non-Compliant Service",
+      "description": "SandwichSara.Local",
+      "position": { "x": 598, "y": 184 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "option_group": "cysa1_noncompliant",
+      "correct_answers": ["dns_53"],
+      "justification": "One primary service per device: DNS should not run on the database server."
+    },
+    {
+      "id": "cysa1_ted_role",
+      "label": "Role",
+      "description": "FarmerTed.Local — primary role",
+      "position": { "x": 293, "y": 435 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "option_group": "cysa1_role",
+      "correct_answers": ["role_switch"],
+      "justification": "Infrastructure switch; Telnet management is insecure."
+    },
+    {
+      "id": "cysa1_ted_ip",
+      "label": "IP Address",
+      "description": "FarmerTed.Local",
+      "position": { "x": 293, "y": 497 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "text_input",
+      "input_validation": "ipv4",
+      "label_above": true,
+      "correct_answers": ["192.168.1.10"],
+      "justification": "nmap shows FarmerTed.Local at 192.168.1.10."
+    },
+    {
+      "id": "cysa1_ted_svc",
+      "label": "Non-Compliant Service",
+      "description": "FarmerTed.Local",
+      "position": { "x": 293, "y": 559 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "option_group": "cysa1_noncompliant",
+      "correct_answers": ["telnet_23"],
+      "justification": "Telnet (TCP 23) is cleartext; use SSH for management."
+    },
+    {
+      "id": "cysa1_mike_role",
+      "label": "Role",
+      "description": "LunchTimeMike.Local — DMZ web presence",
+      "position": { "x": 585, "y": 435 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "option_group": "cysa1_role",
+      "correct_answers": ["role_web_server"],
+      "justification": "Corporate web presence in DMZ subnet 10.10.10.0/24."
+    },
+    {
+      "id": "cysa1_mike_ip",
+      "label": "IP Address",
+      "description": "LunchTimeMike.Local",
+      "position": { "x": 585, "y": 497 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "text_input",
+      "input_validation": "ipv4",
+      "label_above": true,
+      "correct_answers": ["10.10.10.25"],
+      "justification": "nmap shows LunchTimeMike.Local at 10.10.10.25 (DMZ)."
+    },
+    {
+      "id": "cysa1_mike_svc",
+      "label": "Non-Compliant Service",
+      "description": "LunchTimeMike.Local",
+      "position": { "x": 585, "y": 559 },
+      "size": { "width": 200, "height": 28 },
+      "slots": 1,
+      "type": "dropdown",
+      "label_above": true,
+      "option_group": "cysa1_noncompliant",
+      "correct_answers": ["http_80"],
+      "justification": "HTTP 80 is cleartext; HTTPS 443 is available — disable cleartext web."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-05T00:00:00Z",
+    "tags": ["cysa+", "hardening", "nmap", "terminal"],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 18,
+    "option_groups": {
+      "cysa1_role": [
+        { "value": "role_web_server", "label": "Web Server" },
+        { "value": "role_file_server", "label": "File Server" },
+        { "value": "role_database", "label": "Database" },
+        { "value": "role_switch", "label": "Switch" },
+        { "value": "role_mail_server", "label": "Mail Server" }
+      ],
+      "cysa1_noncompliant": [
+        { "value": "imap_s_993", "label": "IMAP/S 993" },
+        { "value": "imap_143", "label": "IMAP 143" },
+        { "value": "https_443", "label": "HTTPS 443" },
+        { "value": "dns_53", "label": "DNS 53" },
+        { "value": "ftp_21", "label": "FTP 21" },
+        { "value": "telnet_23", "label": "Telnet 23" },
+        { "value": "smtp_25", "label": "SMTP 25" },
+        { "value": "rpc_135", "label": "RPC 135" },
+        { "value": "smb_445", "label": "SMB/CIFS 445" },
+        { "value": "ssh_22", "label": "SSH 22" },
+        { "value": "mysql_3306", "label": "MYSQL 3306" },
+        { "value": "http_80", "label": "HTTP 80" },
+        { "value": "netbios_139", "label": "NetBIOS 139" }
+      ]
+    }
+  }
+}

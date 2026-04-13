@@ -1,0 +1,205 @@
+{
+  "id": "pbq-t",
+  "title": "Explain Risk Management Processes and Concepts",
+  "instructions": "Based on the scenario, use the <strong>write-in fields</strong>, <strong>dropdown selectors</strong> and <strong>radio selectors</strong> to calculate the Return on Security Investment (ROSI), a qualitative analysis, and a recommendation.",
+  "background_image": "/images/pbq/T.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "You are a new security engineer hired to work under the company's Chief Information Security Officer (CISO). Your company is dealing with remote network attacks that are targeting the company's intellectual property (IP). The company is evaluating a next-generation security information and event management (SIEM) solution from a major cybersecurity company to better address ongoing attacks. The next-generation SIEM software would incorporate features the company's existing SIEM does not have. Such features include user/entity behavior analytics (UEBA) and security orchestration, automation, and response (SOAR).\n\nThe CISO has already met with senior executives. During that meeting, the cybersecurity division did not convince the Chief Financial Officer (CFO) that the company should authorize the expense of a new SIEM. In contrast, the Chief Executive Officer (CEO) insisted that threats to the company's IP will be relentless. Your CISO assigns you to conduct a quantitative and qualitative risk analysis to help senior executives weigh the impact of the new SIEM solution.\n\nUse the following factors to conduct your analyses:\n\u2022 The new SIEM selection should hinge on the Return on Security Investment (ROSI) metric, and not Return on Investment (ROI).\n\u2022 Each incident has previously cost the company approximately $50,000 in multiple expenses, primarily on lost productivity in engineering projects.\n\u2022 The new SIEM should reduce IP exfiltration attempts by 80%, or in other words, preventing 4 of the average of 5 attacks.\n\u2022 The company has suffered an average of five incidents (attacks) per year over the past 36 months.\n\u2022 The new SIEM will cost approximately $50,000 per year after factoring in all licensing fees.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "components": [
+    {
+      "id": "aro",
+      "label": "",
+      "type": "text_input",
+      "position": { "x": 690, "y": 4 },
+      "size": { "width": 70, "height": 30 },
+      "slots": 1,
+      "correct_answers": ["5"],
+      "justification": "The scenario states the company has suffered an average of five incidents (attacks) per year over the past 36 months. ARO = 5 attacks/year."
+    },
+    {
+      "id": "sle",
+      "label": "",
+      "type": "text_input",
+      "position": { "x": 690, "y": 39 },
+      "size": { "width": 70, "height": 30 },
+      "slots": 1,
+      "correct_answers": ["50000"],
+      "justification": "Each incident has previously cost the company approximately $50,000. SLE = $50,000."
+    },
+    {
+      "id": "ale",
+      "label": "",
+      "type": "text_input",
+      "position": { "x": 690, "y": 75 },
+      "size": { "width": 70, "height": 30 },
+      "slots": 1,
+      "correct_answers": ["250000"],
+      "justification": "Annual Loss Expectancy = ARO \u00d7 SLE = 5 \u00d7 $50,000 = $250,000."
+    },
+    {
+      "id": "alem",
+      "label": "",
+      "type": "text_input",
+      "position": { "x": 690, "y": 110 },
+      "size": { "width": 70, "height": 30 },
+      "slots": 1,
+      "correct_answers": ["80"],
+      "justification": "The new SIEM reduces IP exfiltration attempts by 80%. ALEm (Mitigation Ratio/Percent) = 80%."
+    },
+    {
+      "id": "calc_ale_alem",
+      "label": "",
+      "type": "dropdown",
+      "position": { "x": 442, "y": 157 },
+      "size": { "width": 135, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "25000x50", "label": "$25,000 * .50" },
+        { "value": "50000x80", "label": "$50,000 * .80" },
+        { "value": "100000x80", "label": "$100,000 * .80" },
+        { "value": "250000x40", "label": "$250,000 * .40" },
+        { "value": "250000x80", "label": "$250,000 * .80" }
+      ],
+      "correct_answers": ["250000x80"],
+      "justification": "ALE ($250,000) \u00d7 ALEm (80%) = $200,000. This represents the total loss the SIEM prevents annually."
+    },
+    {
+      "id": "calc_cost_numerator",
+      "label": "",
+      "type": "dropdown",
+      "position": { "x": 620, "y": 157 },
+      "size": { "width": 102, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "10000", "label": "$10,000" },
+        { "value": "25000", "label": "$25,000" },
+        { "value": "50000", "label": "$50,000" },
+        { "value": "100000", "label": "$100,000" },
+        { "value": "250000", "label": "$250,000" }
+      ],
+      "correct_answers": ["50000"],
+      "justification": "The Cost of Solution (subtracted in the numerator) is the SIEM annual cost: $50,000."
+    },
+    {
+      "id": "calc_cost_denominator",
+      "label": "",
+      "type": "dropdown",
+      "position": { "x": 525, "y": 215 },
+      "size": { "width": 100, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "10000", "label": "$10,000" },
+        { "value": "25000", "label": "$25,000" },
+        { "value": "50000", "label": "$50,000" },
+        { "value": "100000", "label": "$100,000" },
+        { "value": "250000", "label": "$250,000" }
+      ],
+      "correct_answers": ["50000"],
+      "justification": "The denominator (Cost of Solution) is the SIEM annual cost: $50,000."
+    },
+    {
+      "id": "rosi_pct",
+      "label": "",
+      "type": "dropdown",
+      "position": { "x": 412, "y": 262 },
+      "size": { "width": 100, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "200", "label": "200%" },
+        { "value": "260", "label": "260%" },
+        { "value": "300", "label": "300%" },
+        { "value": "350", "label": "350%" }
+      ],
+      "correct_answers": ["300"],
+      "justification": "ROSI = ((ALE \u00d7 ALEm) \u2013 Cost of Solution) / Cost of Solution = ($200,000 \u2013 $50,000) / $50,000 = $150,000 / $50,000 = 3.0 = 300%."
+    },
+    {
+      "id": "solution_saves",
+      "label": "",
+      "type": "dropdown",
+      "position": { "x": 795, "y": 255 },
+      "size": { "width": 105, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "50000", "label": "$50,000" },
+        { "value": "100000", "label": "$100,000" },
+        { "value": "150000", "label": "$150,000" },
+        { "value": "200000", "label": "$200,000" },
+        { "value": "250000", "label": "$250,000" }
+      ],
+      "correct_answers": ["150000"],
+      "justification": "Solution Saves = (ALE \u00d7 ALEm) \u2013 Cost of Solution = $200,000 \u2013 $50,000 = $150,000."
+    },
+    {
+      "id": "strategy_action",
+      "label": "",
+      "type": "dropdown",
+      "position": { "x": 493, "y": 325 },
+      "size": { "width": 110, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "accept", "label": "Accept" },
+        { "value": "avoid", "label": "Avoid" },
+        { "value": "mitigate", "label": "Mitigate" },
+        { "value": "transfer", "label": "Transfer" }
+      ],
+      "correct_answers": ["mitigate"],
+      "justification": "A ROSI of 300% means the SIEM investment significantly outweighs its cost. Mitigate is the appropriate risk action\u2014implement the control to actively reduce IP theft risk."
+    },
+    {
+      "id": "recommendation",
+      "label": "",
+      "type": "dropdown",
+      "position": { "x": 493, "y": 400 },
+      "size": { "width": 350, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "conduct_analysis", "label": "Conduct additional analysis" },
+        { "value": "do_not_purchase", "label": "Do not purchase Next-Gen SIEM" },
+        { "value": "negative_payback", "label": "Do not purchase; provides negative payback" },
+        { "value": "purchase_siem", "label": "Purchase Next-Gen SIEM with UEBA/SOAR" },
+        { "value": "wait", "label": "Wait to purchase Next-Gen SIEM" }
+      ],
+      "correct_answers": ["purchase_siem"],
+      "justification": "With a 300% ROSI, the Next-Gen SIEM is financially justified. Adding UEBA and SOAR capabilities directly addresses the relentless IP exfiltration attacks described in the scenario."
+    },
+    {
+      "id": "impact",
+      "label": "Impact",
+      "type": "radio_group",
+      "position": { "x": 490, "y": 410 },
+      "size": { "width": 26, "height": 26 },
+      "slots": 1,
+      "radio_buttons": [
+        { "value": "high",   "position": { "x": 490, "y": 475 } },
+        { "value": "medium", "position": { "x": 594, "y": 475 } },
+        { "value": "low",    "position": { "x": 719, "y": 475 } }
+      ],
+      "correct_answers": ["high"],
+      "justification": "Intellectual property theft has High business impact\u2014it directly affects competitive advantage, engineering value, and potential revenue loss from stolen IP."
+    },
+    {
+      "id": "ip_theft_prob",
+      "label": "IP Theft Probability",
+      "type": "radio_group",
+      "position": { "x": 490, "y": 440 },
+      "size": { "width": 26, "height": 26 },
+      "slots": 1,
+      "radio_buttons": [
+        { "value": "high",   "position": { "x": 490, "y": 508 } },
+        { "value": "medium", "position": { "x": 594, "y": 508 } },
+        { "value": "low",    "position": { "x": 719, "y": 508 } }
+      ],
+      "correct_answers": ["high"],
+      "justification": "The CEO confirmed that threats to the company's IP will be 'relentless,' and the company has averaged 5 successful attacks per year. This indicates a High probability of ongoing IP theft."
+    }
+  ]
+}

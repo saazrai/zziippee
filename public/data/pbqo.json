@@ -1,0 +1,96 @@
+{
+  "id": "pbq-o",
+  "title": "Implement Mobile Device Management",
+  "instructions": "Based on the scenario, drag the <strong>action</strong> that would aid in resolving the issue or need.",
+  "background_image": "/images/pbq/O.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "Bring-Your-Own-Device (BYOD) and associated policies, like Corporate Owned, Personally-Enabled (COPE), can create growing pains for some organizations. As a cybersecurity manager for an organization that has just given its employees the option to use their own devices, you have already run into a number of security issues and requests that you need to help resolve. Some current issues are as follows:\n\n• The CISO wants to install enterprise software that tightly sandboxes enterprise mobile apps and prevents data loss.\n• The network administration team is clamoring for tighter controls on the types of apps mobile users are authorized to use.\n• The CISO is requesting a baseline of mobile-user behavior to address some concerns regarding the company's assets.\n• The CIO and CTO want specific mobile phone functions restricted in and out of the company building.\n• The finance and accounting teams have expressed concerns about data confidentiality.\n• The sales division wants help in keeping mobile devices secure during travel.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "drag_items": [
+    { "id": "microsd",         "label": "MicroSD Hardware Security Module" },
+    { "id": "remote_wipe",     "label": "Perform Remote Wipe" },
+    { "id": "containerize",    "label": "Mobile Containerization" },
+    { "id": "emm",             "label": "App Management Through EMM" },
+    { "id": "geofencing",      "label": "Enable Geofencing" },
+    { "id": "context_aware",   "label": "Context-Aware Management" }
+  ],
+  "components": [
+    {
+      "id": "security_engineer",
+      "label": "Security Engineer",
+      "type": "drag_target",
+      "description": "Security Engineer — Action Needed",
+      "position": { "x": 648, "y": 38 },
+      "size": { "width": 122, "height": 48 },
+      "slots": 1,
+      "correct_answers": ["containerize"],
+      "justification": "Mobile Containerization isolates enterprise apps from personal apps, enforces storage segmentation, can mandate VPN usage, and enables Data Loss Prevention (DLP) controls — matching exactly what the CISO-authorised software described."
+    },
+    {
+      "id": "ciso",
+      "label": "CISO",
+      "type": "drag_target",
+      "description": "CISO — Action Needed",
+      "position": { "x": 648, "y": 96 },
+      "size": { "width": 122, "height": 44 },
+      "slots": 1,
+      "correct_answers": ["context_aware"],
+      "justification": "Context-Aware Management establishes a baseline of normal device and user behaviour on the MDM, then flags or alerts on deviations — directly addressing the CISO's request to baseline and monitor MDM activity."
+    },
+    {
+      "id": "cio",
+      "label": "CIO",
+      "type": "drag_target",
+      "description": "CIO — Action Needed",
+      "position": { "x": 648, "y": 150 },
+      "size": { "width": 122, "height": 50 },
+      "slots": 1,
+      "correct_answers": ["geofencing"],
+      "justification": "Enable Geofencing uses location boundaries to restrict or change device functionality depending on whether the device is inside or outside company premises — exactly matching the CIO's request to limit device functions in/out of the building."
+    },
+    {
+      "id": "network_admin",
+      "label": "Network Admin",
+      "type": "drag_target",
+      "description": "Network Admin — Action Needed",
+      "position": { "x": 648, "y": 210 },
+      "size": { "width": 122, "height": 44 },
+      "slots": 1,
+      "correct_answers": ["emm"],
+      "justification": "App Management Through EMM (Enterprise Mobility Management) enforces app whitelisting, ensuring only approved applications can execute when the device is in workspace mode — addressing the Network Admin's requirement."
+    },
+    {
+      "id": "finance_manager",
+      "label": "Finance Manager",
+      "type": "drag_target",
+      "description": "Finance Manager — Action Needed",
+      "position": { "x": 648, "y": 264 },
+      "size": { "width": 122, "height": 50 },
+      "slots": 1,
+      "correct_answers": ["microsd"],
+      "justification": "A MicroSD Hardware Security Module provides hardware-level AES-256 encryption for Android devices, offering the strongest encryption possible for sensitive financial data at rest on mobile devices."
+    },
+    {
+      "id": "sales_executive",
+      "label": "Sales Executive",
+      "type": "drag_target",
+      "description": "Sales Executive — Action Needed",
+      "position": { "x": 648, "y": 328 },
+      "size": { "width": 122, "height": 52 },
+      "slots": 1,
+      "correct_answers": ["remote_wipe"],
+      "justification": "Perform Remote Wipe allows the MDM administrator to remotely erase all corporate data from the stolen COPE iPhone, preventing unauthorised access to company information after the device was lost at the conference."
+    }
+  ],
+  "scoring": {
+    "total_points": 6,
+    "passing_score": 4
+  }
+}

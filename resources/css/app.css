@@ -1,0 +1,199 @@
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './theme.css';
+@import './theme-tokens.css';
+
+/* Material Icons */
+.material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    display: inline-block;
+    text-transform: none;
+    word-wrap: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.material-symbols-outlined.text-5xl { font-size: 48px; }
+.material-symbols-outlined.text-4xl { font-size: 40px; }
+.material-symbols-outlined.text-3xl { font-size: 36px; }
+.material-symbols-outlined.text-2xl { font-size: 30px; }
+.material-symbols-outlined.text-xl { font-size: 24px; }
+.material-symbols-outlined.text-lg { font-size: 20px; }
+.material-symbols-outlined.text-base { font-size: 16px; }
+.material-symbols-outlined.text-sm { font-size: 14px; }
+
+/* Enable class-based dark mode for Tailwind CSS v4 */
+@variant dark (&:where(.dark, .dark *));
+
+@layer utilities {
+    body,
+    html {
+        --font-sans:
+            'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    }
+}
+
+/* All theme variables are defined in theme.css for single source of truth */
+
+@layer base {
+    * {
+        border-color: hsl(var(--border));
+        outline-color: hsl(var(--ring) / 0.5);
+    }
+    body {
+        background-color: hsl(var(--background));
+        color: hsl(var(--foreground));
+    }
+    
+    /* Force form elements to respect theme colors */
+    input[type="text"]:not(.pbq-diagram-text-input),
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="datetime-local"],
+    input[type="date"],
+    input[type="time"],
+    input[type="month"],
+    input[type="week"],
+    select,
+    textarea {
+        background-color: hsl(var(--background)) !important;
+        border-color: hsl(var(--border)) !important;
+        color: hsl(var(--foreground)) !important;
+    }
+    
+    /* Ensure form elements in dark mode are properly styled */
+    .dark input[type="text"]:not(.pbq-diagram-text-input),
+    .dark input[type="email"],
+    .dark input[type="password"],
+    .dark input[type="search"],
+    .dark input[type="url"],
+    .dark input[type="tel"],
+    .dark input[type="number"],
+    .dark input[type="datetime-local"],
+    .dark input[type="date"],
+    .dark input[type="time"],
+    .dark input[type="month"],
+    .dark input[type="week"],
+    .dark select,
+    .dark textarea {
+        background-color: hsl(var(--input)) !important;
+        border-color: hsl(var(--border)) !important;
+        color: hsl(var(--foreground)) !important;
+    }
+    
+    /* Ensure placeholders have proper contrast in dark mode */
+    .dark input:not(.pbq-diagram-text-input)::placeholder,
+    .dark textarea::placeholder {
+        color: hsl(var(--muted-foreground)) !important;
+        opacity: 1;
+    }
+    
+    /* Focus states for form elements */
+    input:not(.pbq-diagram-text-input):focus,
+    select:focus,
+    textarea:focus {
+        border-color: hsl(var(--ring)) !important;
+        box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2) !important;
+    }
+    
+    /* Ensure buttons respect theme colors */
+    button {
+        color: inherit;
+    }
+    
+    /* Labels should respect theme text color */
+    label {
+        color: hsl(var(--foreground));
+    }
+    
+    .dark label {
+        color: hsl(var(--foreground));
+    }
+    
+    /* Override any potential webkit autofill styles */
+    input:not(.pbq-diagram-text-input):-webkit-autofill,
+    input:not(.pbq-diagram-text-input):-webkit-autofill:hover,
+    input:not(.pbq-diagram-text-input):-webkit-autofill:focus {
+        -webkit-text-fill-color: hsl(var(--foreground)) !important;
+        -webkit-box-shadow: 0 0 0px 1000px hsl(var(--background)) inset !important;
+        transition: background-color 5000s ease-in-out 0s !important;
+    }
+    
+    /* Ensure dropdown/select backgrounds are themed */
+    select option {
+        background-color: hsl(var(--background));
+        color: hsl(var(--foreground));
+    }
+    
+    /* Fix any potential card backgrounds */
+    .card,
+    [class*="card"] {
+        background-color: hsl(var(--card));
+        color: hsl(var(--card-foreground));
+    }
+}
+
+/*
+ * PBQ diagram text fields: light surface (excluded from @layer base input rules via :not).
+ */
+.dark .pbq-content input.pbq-diagram-text-input,
+.pbq-content input.pbq-diagram-text-input {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+    border-color: #9ca3af !important; /* gray-400 — same as diagram selects */
+    color-scheme: light !important;
+    box-shadow: none !important;
+}
+
+.dark .pbq-content input.pbq-diagram-text-input::placeholder {
+    color: #6b7280 !important;
+    opacity: 1;
+}
+
+.dark .pbq-content input.pbq-diagram-text-input:hover:not(:disabled),
+.pbq-content input.pbq-diagram-text-input:hover:not(:disabled) {
+    border-color: #3b82f6 !important; /* blue-500 — matches .pbq-select */
+}
+
+.dark .pbq-content input.pbq-diagram-text-input:focus,
+.pbq-content input.pbq-diagram-text-input:focus {
+    outline: none !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 1px rgb(59 130 246 / 0.25) !important; /* matches .pbq-select:focus */
+}
+
+.dark .pbq-content input.pbq-diagram-text-input:disabled,
+.pbq-content input.pbq-diagram-text-input:disabled {
+    background-color: #f9fafb !important;
+    color: #6b7280 !important;
+    -webkit-text-fill-color: #6b7280 !important;
+    opacity: 1;
+}
+
+.dark .pbq-content input.pbq-diagram-text-input:-webkit-autofill,
+.pbq-content input.pbq-diagram-text-input:-webkit-autofill,
+.dark .pbq-content input.pbq-diagram-text-input:-webkit-autofill:hover,
+.pbq-content input.pbq-diagram-text-input:-webkit-autofill:hover,
+.dark .pbq-content input.pbq-diagram-text-input:-webkit-autofill:focus,
+.pbq-content input.pbq-diagram-text-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #111827 !important;
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    transition: background-color 5000s ease-in-out 0s !important;
+}
+
+.pbq-content .pbq-text-input-wrap {
+    background-color: #ffffff !important;
+    color-scheme: light !important;
+    isolation: isolate;
+}

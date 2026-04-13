@@ -1,0 +1,36 @@
+---
+description: Laravel migration rules — never create new migrations in dev, always modify originals
+globs: database/migrations/**/*.php
+alwaysApply: true
+---
+
+# Laravel Migration Rules
+
+## 🚫 NEVER create new migrations in development
+
+**ALWAYS modify the original migration file.** This is the single most important database rule.
+
+```php
+// ❌ WRONG — creating a new migration to add a column
+php artisan make:migration add_slug_to_pbqs_table
+
+// ✅ CORRECT — open the original and add the column there
+// File: 2026_04_02_000001_create_pbqs_table.php
+$table->string('slug', 100)->unique()->nullable(); // Added: human-readable ID
+```
+
+After modifying original migrations, reset with:
+```bash
+php artisan migrate:fresh --seed
+```
+
+## When this rule applies
+- ✅ Active development (before production deployment)
+- ✅ Working on feature branches
+- ✅ Before first production deployment
+- ❌ NOT in production (use new migrations for live systems with real data)
+
+## Why
+- Keeps schema definition in one place per table
+- Avoids migration chains that are hard to reason about
+- `migrate:fresh` always reflects the true intended schema

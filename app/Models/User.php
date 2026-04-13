@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use OwenIt\Auditing\Contracts\Auditable;
+use Spatie\Permission\Traits\HasRoles;
+
+class User extends Authenticatable implements Auditable, MustVerifyEmail
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, Notifiable, \OwenIt\Auditing\Auditable;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'google_id',
+        'avatar',
+        'email_verified_at',
+        'ui_preferences',
+        'is_active',
+        'last_login_at',
+        'login_count',
+        'remember_token',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'ui_preferences' => 'array',
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
+            'login_count' => 'integer',
+        ];
+    }
+
+    /**
+     * Audit configuration
+     */
+    protected $auditExclude = [
+        'password',
+        'remember_token',
+        'email_verified_at',
+    ];
+
+    protected $auditStrict = true;
+
+    /**
+     * Find a user by email address
+     */
+    public static function findByEmail(string $email): ?self
+    {
+        return static::where('email', $email)->first();
+    }
+
+    /**
+     * Privacy consent relationship
+     */
+    public function privacyConsents()
+    {
+        return $this->hasMany(PrivacyConsent::class);
+    }
+
+    /**
+     * Privacy settings relationship
+     */
+    public function privacySetting()
+    {
+        return $this->hasOne(PrivacySetting::class);
+    }
+
+    /**
+     * User course enrollments relationship
+     */
+    public function enrollments()
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    /**
+     * Enrolled courses relationship
+     */
+    public function enrolledCourses()
+    {
+        return $this->belongsToMany(Course::class, 'enrollments')
+            ->withPivot('status', 'enrolled_at')
+            ->withTimestamps();
+    }
+
+    /**
+     * Check whether user has paid access to a product.
+     */
+    public function hasAccessToProduct(Product $product): bool
+    {
+        return OrderItem::query()
+            ->where('product_id', $product->id)
+            ->whereHas('order', function ($query) {
+                $query->where('user_id', $this->id)
+                    ->where('status', Order::STATUS_PAID);
+            })
+            ->exists();
+    }
+
+    /**
+     * Check whether user has paid access to a course.
+     */
+    public function hasAccessToCourse(Course $course): bool
+    {
+        return OrderItem::query()
+            ->where('course_id', $course->id)
+            ->whereHas('order', function ($query) {
+                $query->where('user_id', $this->id)
+                    ->where('status', Order::STATUS_PAID);
+            })
+            ->exists();
+    }
+
+    /**
+     * Get user's consent status for cookie banner
+     */
+    public function getConsentStatus(): array
+    {
+        return app(\App\Services\PrivacyConsentService::class)->getConsentStatus($this);
+    }
+
+    /**
+     * Check if user has given privacy policy consent (mandatory)
+     */
+    public function hasGivenPrivacyConsent(): bool
+    {
+        return app(\App\Services\PrivacyConsentService::class)->hasGivenPrivacyConsent($this);
+    }
+
+    /**
+     * Check if user needs to provide consent (legacy - for cookie consent)
+     *
+     * @deprecated Use hasGivenPrivacyConsent() for privacy policy consent
+     */
+    public function needsConsent(): bool
+    {
+        return app(\App\Services\PrivacyConsentService::class)->needsConsent($this);
+    }
+}

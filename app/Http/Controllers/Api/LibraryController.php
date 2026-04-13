@@ -1,0 +1,412 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Models\Domain;
+use App\Models\Lesson;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\Topic;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class LibraryController extends Controller
+{
+    /**
+     * Display enrolled courses for authenticated user (Library hub)
+     */
+    public function index()
+    {
+        $orderItems = OrderItem::query()
+            ->with([
+                'product:id,name,slug,course_id',
+                'course.vendor',
+                'course.domains' => function ($q) {
+                    $q->with('topics')->orderBy('number')->orderBy('name');
+                },
+                'order:id,user_id,status,created_at',
+            ])
+            ->whereHas('order', function ($query) {
+                $query->where('user_id', auth()->id())
+                    ->where('status', Order::STATUS_PAID);
+            })
+            ->orderByDesc('created_at')
+            ->get()
+            ->unique('course_id')
+            ->values();
+
+        return Inertia::render('Library', [
+            'enrollments' => $orderItems->map(function ($item) {
+                return [
+                    'id' => $item->course_id,
+                    'course' => $item->course,
+                    'product' => $item->product ? [
+                        'id' => $item->product->id,
+                        'name' => $item->product->name,
+                        'slug' => $item->product->slug,
+                    ] : null,
+                    'enrolled_at' => optional($item->order?->created_at)->toIso8601String(),
+                    'status' => 'active',
+                ];
+            }),
+        ]);
+    }
+
+    /**
+     * Display course progress page for enrolled users
+     */
+    public function progress(Course $course)
+    {
+        // Verify user has paid access via a purchased product for this course
+        $orderItem = OrderItem::query()
+            ->with('product:id,name,slug,course_id')
+            ->where('course_id', $course->id)
+            ->whereHas('order', function ($query) {
+                $query->where('user_id', auth()->id())
+                    ->where('status', Order::STATUS_PAID);
+            })
+            ->latest('id')
+            ->first();
+
+        if (! $orderItem) {
+            return redirect()->route('courses.show', $course)
+                ->with('error', 'Purchase is required to access this course.');
+        }
+
+        $course->load(['vendor:id,name,code', 'domains' => function ($q) {
+            $q->with('topics')
+                ->orderBy('number')
+                ->orderBy('name');
+        }]);
+
+        return Inertia::render('Courses/Progress', [
+            'course' => $course->toArray(),
+            'enrollment' => [
+                'status' => 'active',
+                'enrolled_at' => optional($orderItem->created_at)?->toIso8601String(),
+                'product_id' => $orderItem->product_id,
+                'product' => $orderItem->product ? [
+                    'id' => $orderItem->product->id,
+                    'name' => $orderItem->product->name,
+                    'slug' => $orderItem->product->slug,
+                ] : null,
+            ],
+        ]);
+    }
+
+    public function learn(Product $product): Response
+    {
+        $course = $product->course()->with(['domains' => fn ($q) => $q->orderBy('number')->orderBy('name')])->firstOrFail();
+        $domainIds = $course->domains->pluck('id');
+
+        $totalLessons = Schema::hasTable('lessons')
+            ? DB::table('lessons')->whereIn('domain_id', $domainIds)->count()
+            : 0;
+
+        $totalStudyNotes = Schema::hasTable('study_notes')
+            ? DB::table('study_notes')->whereIn('topic_id', function ($q) use ($domainIds) {
+                $q->select('id')->from('topics')->whereIn('domain_id', $domainIds);
+            })->count()
+            : 0;
+        $totalVideos = Schema::hasTable('videos')
+            ? DB::table('videos')->where('course_id', $course->id)->count()
+            : 0;
+        $totalFlashcards = Schema::hasTable('flashcards')
+            ? DB::table('flashcards')->where('course_id', $course->id)->count()
+            : 0;
+
+        $routeMap = $this->productTypeRouteMap();
+
+        $types = $product->productTypes()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($type) => [
+                'id' => $type->id,
+                'name' => $type->name,
+                'slug' => $type->slug,
+                'route' => $routeMap[$type->slug] ?? null,
+            ])
+            ->values()
+            ->all();
+
+        return Inertia::render('Learn/ProductHome', [
+            'course' => $this->courseOutlineForProduct($product),
+            'product' => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'description' => $product->description,
+                'short_description' => $product->short_description,
+                'types' => $types,
+            ],
+            'progress' => [
+                'completed_lessons' => 0,
+                'total_lessons' => $totalLessons,
+            ],
+            'stats' => [
+                'totalDomains' => $course->domains->count(),
+                'totalStudyNotes' => $totalStudyNotes,
+                'totalFlashcards' => $totalFlashcards,
+                'totalVideos' => $totalVideos,
+            ],
+        ]);
+    }
+
+    public function studyNotes(Product $product): Response
+    {
+        return Inertia::render('Learn/StudyNotes/Index', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => $this->courseOutlineForProduct($product),
+            'component' => null,
+        ]);
+    }
+
+    /**
+     * Display a specific study note by topic
+     */
+    public function studyNotesTopic(Product $product, $topicId)
+    {
+        $course = $product->course()->firstOrFail();
+        $domainIds = $course->domains->pluck('id');
+
+        // Find topic by ID
+        $topic = DB::table('topics')
+            ->whereIn('domain_id', $domainIds)
+            ->where('id', $topicId)
+            ->first();
+
+        if (! $topic) {
+            return redirect()->route('learn.study-notes.index', ['product' => $product->slug])
+                ->with('error', 'Study note not found.');
+        }
+
+        // Get study note for this topic
+        $studyNote = DB::table('study_notes')
+            ->where('topic_id', $topic->id)
+            ->where('is_active', true)
+            ->first();
+
+        // Get study note blocks
+        $blocks = $studyNote ? DB::table('study_note_blocks')
+            ->where('study_note_id', $studyNote->study_note_id)
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get() : [];
+
+        // Get next/previous topics
+        $allTopics = DB::table('topics')
+            ->whereIn('domain_id', $domainIds)
+            ->select('id', 'slug', 'name')
+            ->orderBy('domain_id')
+            ->orderBy('lesson_id')
+            ->orderBy('order')
+            ->get();
+
+        $currentTopicIndex = $allTopics->search(function ($t) use ($topic) {
+            return $t->id === $topic->id;
+        });
+
+        $previousNote = $currentTopicIndex > 0 ? $allTopics[$currentTopicIndex - 1] : null;
+        $nextNote = $currentTopicIndex < $allTopics->count() - 1 ? $allTopics[$currentTopicIndex + 1] : null;
+
+        return Inertia::render('Learn/StudyNotes/Show', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => $this->courseOutlineForProduct($product),
+            'topic' => (array) $topic,
+            'studyNote' => $studyNote ? (array) $studyNote : null,
+            'blocks' => $blocks ? $blocks->toArray() : [],
+            'previousNote' => $previousNote ? (array) $previousNote : null,
+            'nextNote' => $nextNote ? (array) $nextNote : null,
+            'needsGeneration' => ! $studyNote,
+        ]);
+    }
+
+    public function lessons(Product $product): Response
+    {
+        return Inertia::render('Learn/Lessons/Index', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => $this->courseOutlineForProduct($product),
+            'latestAssessments' => [],
+        ]);
+    }
+
+    public function domains(Product $product): Response
+    {
+        $course = $product->course()->firstOrFail();
+        $domains = Domain::where('course_id', $course->id)
+            ->with(['lessons' => fn ($q) => $q->orderBy('number')])
+            ->orderBy('number')
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($domain) => [
+                'id' => $domain->id,
+                'number' => $domain->number,
+                'name' => $domain->name,
+                'slug' => $domain->slug,
+                'description' => $domain->description ?? null,
+                'questions_count' => 0,
+                'lessons' => $domain->lessons->map(fn ($l) => [
+                    'id' => $l->id,
+                    'number' => $l->number,
+                    'name' => $l->name,
+                    'slug' => $l->slug,
+                ])->values()->all(),
+            ])
+            ->values()
+            ->all();
+
+        return Inertia::render('Learn/Domains/Index', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'domains' => $domains,
+            'latestAssessments' => [],
+        ]);
+    }
+
+    public function exams(Product $product): Response
+    {
+        $course = $product->course()->firstOrFail();
+
+        return Inertia::render('Learn/Exams/Index', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'examSettings' => ['canTakeExam' => true, 'cooldownEndsAt' => null],
+            'userExams' => [],
+        ]);
+    }
+
+    public function resources(Product $product): Response
+    {
+        $course = $product->course()->firstOrFail();
+        $domainIds = Domain::where('course_id', $course->id)->pluck('id');
+
+        $totalVideos = Schema::hasTable('videos') ? DB::table('videos')->where('course_id', $course->id)->count() : 0;
+        $totalFlashcards = Schema::hasTable('flashcards') ? DB::table('flashcards')->where('course_id', $course->id)->count() : 0;
+
+        return Inertia::render('Learn/Resources/Index', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'stats' => ['videos' => $totalVideos, 'documents' => 0, 'flashcards' => $totalFlashcards],
+        ]);
+    }
+
+    public function flashcards(Product $product): Response
+    {
+        return Inertia::render('Learn/FlashCards/Index', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => $this->courseOutlineForProduct($product),
+            'component' => null,
+        ]);
+    }
+
+    public function videos(Product $product): Response
+    {
+        return Inertia::render('Learn/Videos/Index', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => $this->courseOutlineForProduct($product),
+            'component' => null,
+        ]);
+    }
+
+    public function studyPlan(Product $product): Response
+    {
+        return Inertia::render('Learn/StudyPlan/Dashboard', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => $this->courseOutlineForProduct($product),
+            'studyPlan' => null,
+            'insights' => null,
+            'weeklySchedule' => [],
+            'todaySchedule' => [],
+            'adaptationAvailable' => false,
+        ]);
+    }
+
+    private function productTypeRouteMap(): array
+    {
+        return [
+            'study-notes' => 'learn.study-notes.index',
+            'lesson' => 'learn.lessons.index',
+            'domain' => 'learn.domains.index',
+            'exam' => 'learn.exams.index',
+            'flashcards' => 'learn.resources.flashcards',
+            'videos' => 'learn.resources.videos',
+            'resources' => 'learn.resources.index',
+            'activities' => null,
+        ];
+    }
+
+    /**
+     * Domains → lessons → topics → study notes (metadata) for learner navigation.
+     *
+     * Matches the catalog model: {@see Lesson::topics()}, {@see Topic}'s topic_id on study_notes.
+     */
+    protected function courseOutlineForProduct(Product $product): array
+    {
+        $course = $product->course()->firstOrFail();
+        $domains = Domain::where('course_id', $course->id)->orderBy('number')->orderBy('name')->get();
+        $lessons = Lesson::whereIn('domain_id', $domains->pluck('id'))
+            ->orderBy('number')
+            ->orderBy('code')
+            ->get()
+            ->groupBy('domain_id');
+        $topics = Topic::whereIn('domain_id', $domains->pluck('id'))->orderBy('order')->get()->groupBy('lesson_id');
+
+        $topicIds = $topics->flatten()->pluck('id')->unique()->values()->all();
+        $studyNotesByTopic = collect();
+        if (Schema::hasTable('study_notes') && count($topicIds) > 0) {
+            $studyNotesByTopic = DB::table('study_notes')
+                ->whereIn('topic_id', $topicIds)
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->get()
+                ->groupBy('topic_id');
+        }
+
+        return [
+            'id' => $course->id,
+            'name' => $course->name,
+            'code' => $course->code,
+            'domains' => $domains->map(function ($domain) use ($lessons, $topics, $studyNotesByTopic) {
+                $domainLessons = ($lessons[$domain->id] ?? collect())->map(function ($lesson) use ($topics, $studyNotesByTopic) {
+                    $lessonTopics = ($topics[$lesson->id] ?? collect())->map(function ($topic) use ($studyNotesByTopic) {
+                        $notes = $studyNotesByTopic->get($topic->id, collect());
+
+                        return [
+                            'id' => $topic->id,
+                            'name' => $topic->name,
+                            'code' => $topic->code,
+                            'slug' => $topic->slug,
+                            'study_notes' => $notes->map(fn ($n) => [
+                                'study_note_id' => $n->study_note_id,
+                                'title' => $n->title,
+                            ])->values()->all(),
+                        ];
+                    })->values()->all();
+
+                    return [
+                        'id' => $lesson->id,
+                        'number' => $lesson->number ?? 0,
+                        'code' => $lesson->code,
+                        'name' => $lesson->name,
+                        'slug' => $lesson->slug,
+                        'topics' => $lessonTopics,
+                    ];
+                })->values()->all();
+
+                return [
+                    'id' => $domain->id,
+                    'number' => $domain->number,
+                    'name' => $domain->name,
+                    'slug' => $domain->slug,
+                    'lessons' => $domainLessons,
+                ];
+            })->values()->all(),
+        ];
+    }
+}

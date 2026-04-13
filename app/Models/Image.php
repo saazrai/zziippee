@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\Storage;
+
+class Image extends BaseModel
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'filename',
+        'disk',
+        'path',
+        'url',
+        'mime_type',
+        'size',
+        'width',
+        'height',
+        'alt_text',
+        'type',
+        'imageable_type',
+        'imageable_id',
+        'uploaded_by',
+    ];
+
+    protected $casts = [
+        'size' => 'integer',
+        'width' => 'integer',
+        'height' => 'integer',
+    ];
+
+    /**
+     * Get the owning imageable model
+     */
+    public function imageable()
+    {
+        return $this->morphTo();
+    }
+
+    /**
+     * Get the user who uploaded the image
+     */
+    public function uploader()
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    /**
+     * Get the full URL to the image
+     */
+    public function getFullUrlAttribute(): string
+    {
+        if (filter_var($this->url, FILTER_VALIDATE_URL)) {
+            return $this->url;
+        }
+
+        return Storage::disk($this->disk)->url($this->path);
+    }
+
+    /**
+     * Delete the image file from storage
+     */
+    public function deleteFile(): bool
+    {
+        if (Storage::disk($this->disk)->exists($this->path)) {
+            return Storage::disk($this->disk)->delete($this->path);
+        }
+
+        return true;
+    }
+
+    /**
+     * Check if the image is an avatar
+     */
+    public function isAvatar(): bool
+    {
+        return $this->type === 'avatar';
+    }
+
+    /**
+     * Scope to filter by type
+     */
+    public function scopeOfType($query, string $type)
+    {
+        return $query->where('type', $type);
+    }
+
+    /**
+     * Scope to filter avatars
+     */
+    public function scopeAvatars($query)
+    {
+        return $query->where('type', 'avatar');
+    }
+}

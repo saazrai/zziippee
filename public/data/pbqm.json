@@ -1,0 +1,208 @@
+{
+  "id": "pbq-m",
+  "type": "security_setup",
+  "title": "Implement Secure Application Protocols",
+  "description": "Configure secure email client settings for IMAP and SMTP, then answer the troubleshooting question.",
+  "instructions": "Based on the scenario, use the <strong>dropdown selectors</strong> to securely set up the employees' email clients on the \"CompTIA\" network, then answer the troubleshooting question.",
+  "background_image": "/images/pbq/M.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "As the systems administrator for your organization, you are in charge of helping employees set up their email clients to securely access an Internet-based email server, CompTIAMail.com. Problems will inevitably arise due to human error, so you may need to troubleshoot issues after the initial setup.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "components": [
+    {
+      "id": "imap_server",
+      "label": "",
+      "description": "Incoming Mail — IMAP Server hostname",
+      "position": { "x": 465, "y": 100 },
+      "size": { "width": 148, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "comptiamail_com",      "label": "comptiamail.com"      },
+        { "value": "comptia_com",          "label": "comptia.com"          },
+        { "value": "imap_comptiamail_com", "label": "imap.comptiamail.com" },
+        { "value": "imap",                 "label": "imap"                 },
+        { "value": "smtp_comptiamail_com", "label": "smtp.comptiamail.com" },
+        { "value": "smtp",                 "label": "smtp"                 },
+        { "value": "pop_comptiamail_com",  "label": "pop.comptiamail.com"  },
+        { "value": "pop",                  "label": "pop"                  }
+      ],
+      "correct_answers": ["imap_comptiamail_com"],
+      "justification": "The IMAP server hostname must be imap.comptiamail.com — the subdomain specifies the IMAP service endpoint. Using the root domain or the wrong subdomain would cause a certificate CN mismatch."
+    },
+    {
+      "id": "imap_requires_ssl",
+      "label": "",
+      "description": "Incoming Mail — Requires SSL (for IMAPS)",
+      "position": { "x": 342, "y": 143 },
+      "size": { "width": 92, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no",  "label": "No"  }
+      ],
+      "correct_answers": ["yes"],
+      "justification": "IMAPS (IMAP over SSL/TLS) requires SSL to be enabled. Without SSL the connection to imap.comptiamail.com on port 993 will fail."
+    },
+    {
+      "id": "imaps_port",
+      "label": "",
+      "description": "Incoming Mail — IMAPS Port",
+      "position": { "x": 638, "y": 143 },
+      "size": { "width": 110, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "25",  "label": "25"  },
+        { "value": "110", "label": "110" },
+        { "value": "143", "label": "143" },
+        { "value": "443", "label": "443" },
+        { "value": "465", "label": "465" },
+        { "value": "587", "label": "587" },
+        { "value": "993", "label": "993" }
+      ],
+      "correct_answers": ["993"],
+      "justification": "Port 993 is the standard IMAPS (IMAP over SSL/TLS) port. Plain IMAP uses 143; IMAPS on 993 wraps the session in TLS from the start."
+    },
+    {
+      "id": "smtp_server",
+      "label": "",
+      "description": "Outgoing Mail — SMTP Server hostname",
+      "position": { "x": 465, "y": 275 },
+      "size": { "width": 148, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "comptiamail_com",      "label": "comptiamail.com"      },
+        { "value": "comptia_com",          "label": "comptia.com"          },
+        { "value": "imap_comptiamail_com", "label": "imap.comptiamail.com" },
+        { "value": "imap",                 "label": "imap"                 },
+        { "value": "smtp_comptiamail_com", "label": "smtp.comptiamail.com" },
+        { "value": "smtp",                 "label": "smtp"                 },
+        { "value": "pop_comptiamail_com",  "label": "pop.comptiamail.com"  },
+        { "value": "pop",                  "label": "pop"                  }
+      ],
+      "correct_answers": ["smtp_comptiamail_com"],
+      "justification": "The SMTP server must be smtp.comptiamail.com — the smtp subdomain identifies the correct outgoing mail endpoint and matches the server's TLS certificate CN."
+    },
+    {
+      "id": "smtp_requires_auth",
+      "label": "",
+      "description": "Outgoing Mail — Requires Authentication",
+      "position": { "x": 342, "y": 318 },
+      "size": { "width": 92, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no",  "label": "No"  }
+      ],
+      "correct_answers": ["yes"],
+      "justification": "SMTP authentication (SMTP AUTH) is required to prevent open relay abuse. Employees must authenticate with their credentials before the server will relay outgoing messages."
+    },
+    {
+      "id": "smtp_requires_ssl",
+      "label": "",
+      "description": "Outgoing Mail — Requires SSL",
+      "position": { "x": 342, "y": 358 },
+      "size": { "width": 92, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no",  "label": "No"  }
+      ],
+      "correct_answers": ["no"],
+      "justification": "The outgoing mail configuration uses STARTTLS (not implicit SSL/SMTPS). Requires SSL is No because the session upgrades to TLS via STARTTLS on port 587 rather than opening with SSL on port 465."
+    },
+    {
+      "id": "smtp_ssl_port",
+      "label": "",
+      "description": "Outgoing Mail — SSL Port",
+      "position": { "x": 638, "y": 358 },
+      "size": { "width": 110, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "25",  "label": "25"  },
+        { "value": "110", "label": "110" },
+        { "value": "143", "label": "143" },
+        { "value": "443", "label": "443" },
+        { "value": "465", "label": "465" },
+        { "value": "587", "label": "587" },
+        { "value": "993", "label": "993" }
+      ],
+      "correct_answers": ["465"],
+      "justification": "Port 465 is SMTPS — SMTP over implicit SSL/TLS. Even though the primary outgoing path uses STARTTLS on 587, port 465 is the designated SSL port field for SMTP in email client settings."
+    },
+    {
+      "id": "smtp_requires_tls",
+      "label": "",
+      "description": "Outgoing Mail — Requires TLS",
+      "position": { "x": 342, "y": 398 },
+      "size": { "width": 92, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no",  "label": "No"  }
+      ],
+      "correct_answers": ["yes"],
+      "justification": "Requires TLS must be Yes so the client negotiates STARTTLS with smtp.comptiamail.com, encrypting the outgoing session after the initial handshake on port 587."
+    },
+    {
+      "id": "smtp_tls_port",
+      "label": "",
+      "description": "Outgoing Mail — TLS/STARTTLS Port",
+      "position": { "x": 638, "y": 398 },
+      "size": { "width": 110, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "25",  "label": "25"  },
+        { "value": "110", "label": "110" },
+        { "value": "143", "label": "143" },
+        { "value": "443", "label": "443" },
+        { "value": "465", "label": "465" },
+        { "value": "587", "label": "587" },
+        { "value": "993", "label": "993" }
+      ],
+      "correct_answers": ["587"],
+      "justification": "Port 587 is the SMTP submission port for STARTTLS (TLS/STARTTLS). It is the modern recommended port for authenticated outgoing mail that upgrades to TLS with STARTTLS."
+    },
+    {
+      "id": "troubleshoot_cn_error",
+      "label": "",
+      "description": "Troubleshooting — Why does the certificate CN name not match?",
+      "position": { "x": 282, "y": 453 },
+      "size": { "width": 460, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "certs_not_installed",    "label": "Employees' digital certificates aren't installed" },
+        { "value": "used_pop_server",        "label": "The employees used pop.comptiamail.com"           },
+        { "value": "ssl_not_enabled",        "label": "SSL isn't enabled"                                },
+        { "value": "email_server_down",      "label": "The email server is down"                        }
+      ],
+      "correct_answers": ["used_pop_server"],
+      "justification": "The error 'The certificate's CN name doesn't match the passed value' occurs when the server name in the client settings does not match the CN on the server's certificate. Using pop.comptiamail.com for an IMAP/SMTP connection points to a different server whose certificate CN is 'pop.comptiamail.com', not 'imap.comptiamail.com' or 'smtp.comptiamail.com'."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-04T00:00:00Z",
+    "tags": ["email-protocols", "imap", "smtp", "ssl", "tls", "imaps", "starttls", "comptia", "security+", "sy0-601"],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 14
+  }
+}

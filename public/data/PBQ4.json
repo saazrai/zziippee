@@ -1,0 +1,73 @@
+{
+  "id": "pbq-4",
+  "type": "security_setup",
+  "title": "Passwordless SSH — Command Sequence",
+  "description": "Drag commands into the SSH Client area. The drop zone can hold all listed commands so you can try different orderings; only the first three positions are graded (the minimum correct sequence).",
+  "instructions": "<strong>DRAG DROP</strong> —<br><br>A security engineer is setting up passwordless authentication for the first time.<br><br><strong>INSTRUCTIONS</strong> —<br><br>Drag and drop the <strong>MINIMUM</strong> set of commands to set this up and verify that it works. Commands may only be used once, and not all will be used.<br><br>If at any time you would like to bring back the initial state of the simulation, please click the <strong>Reset All</strong> button.",
+  "background_image": "/images/pbq/PBQ4.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "DRAG DROP -\n\nA security engineer is setting up passwordless authentication for the first time.\n\nINSTRUCTIONS -\n\nDrag and drop the MINIMUM set of commands to set this up and verify that it works. Commands may only be used once, and not all will be used.\n\nIf at any time you would like to bring back the initial state of the simulation, please click the Reset All button."
+  },
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false,
+    "min_answers": 3
+  },
+  "options": [],
+  "drag_items": [
+    { "id": "cmd_chmod_777_authkeys", "label": "chmod 777 ~/.ssh/authorized_keys" },
+    { "id": "cmd_openssl_x509_wrong", "label": "openssl x509 -in ~/ssh/id_rsa.pub -text -noout" },
+    { "id": "cmd_ssh_root", "label": "ssh root@server" },
+    { "id": "cmd_scp_private_to_authkeys", "label": "scp ~/.ssh/id_rsa user@server:.ssh/authorized_keys" },
+    { "id": "cmd_ssh_keygen_rsa", "label": "ssh-keygen -t rsa" },
+    { "id": "cmd_ssh_copy_id", "label": "ssh-copy-id -i ~/.ssh/id_rsa.pub user@server" },
+    { "id": "cmd_ssh_identity_file", "label": "ssh -i ~/.ssh/id_rsa user@server" }
+  ],
+  "components": [
+    {
+      "id": "ssh_client_sequence",
+      "label": "SSH Client",
+      "type": "drag_target",
+      "description": "SSH Client — ordered list (grade first three positions only)",
+      "position": { "x": 621, "y": 60 },
+      "size": { "width": 525, "height": 520 },
+      "slots": 7,
+      "correct_answers": [
+        "cmd_ssh_keygen_rsa",
+        "cmd_ssh_copy_id",
+        "cmd_ssh_identity_file"
+      ],
+      "justification": "Minimum path: (1) ssh-keygen -t rsa creates the key pair; (2) ssh-copy-id installs only the public key on the server; (3) ssh -i ~/.ssh/id_rsa verifies passwordless login. Other commands are unsafe, incorrect, or unnecessary for this goal."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-04T00:00:00Z",
+    "tags": [
+      "drag-drop",
+      "ssh",
+      "linux",
+      "authentication",
+      "comptia",
+      "linux+"
+    ],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 6,
+    "drag_bank_in_footer": true,
+    "custom_css": "[data-pbq-id=\"pbq-4\"] .pbq-type3-avail-chip,\n[data-pbq-id=\"pbq-4\"] .pbq-type3-seq-chip {\n  min-height: 56px !important;\n  width: 100% !important;\n  box-sizing: border-box !important;\n  border-radius: 10px !important;\n}\n[data-pbq-id=\"pbq-4\"] .pbq-type3-avail-chip {\n  background: linear-gradient(180deg, #ff9a2e 0%, #ff7a00 100%) !important;\n  color: #fff !important;\n  border: 1px solid rgba(0, 0, 0, 0.16) !important;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;\n  align-items: center !important;\n}\n[data-pbq-id=\"pbq-4\"] .pbq-diagram-drag-chip {\n  background: linear-gradient(180deg, #ff9a2e 0%, #ff7a00 100%) !important;\n  color: #fff !important;\n  border: 1px solid rgba(0, 0, 0, 0.14) !important;\n  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18) !important;\n  justify-content: flex-start !important;\n  padding: 4px 10px !important;\n}\n[data-pbq-id=\"pbq-4\"] .pbq-diagram-drag-chip span {\n  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace;\n  font-size: 11px;\n  line-height: 1.3;\n  overflow: hidden;\n  display: -webkit-box;\n  -webkit-line-clamp: 3;\n  -webkit-box-orient: vertical;\n}\n"
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "id": "pbq-d",
+  "title": "Implement Knowledge-Based Authentication",
+  "instructions": "Based on the information provided, use the <strong>dropdown selectors</strong> to identify the password attack, the tool most likely used, and a protection method that would render the attacker's efforts ineffective.",
+  "background_image": "/images/pbq/D.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "As a security specialist dealing with threat intelligence, you must reconstruct the methods of an attack so that you can attempt to attribute the Tactics, Techniques, and Procedures (TTPs) to a group of threat actors. Recently, three of your organization's consulting clients have been pwned (compromised) and you need to determine how the attackers accomplished it. This knowledge will not only assist in identifying the attackers involved, but also in hardening your client's defenses. The forensic evidence revealed that each of your clients fell victim to password attacks, and each case involved attackers leveraging internal files as follows:\n\nAttacker 1 targeted a privileged user (system administrator) in an organization that relies heavily on current and legacy Microsoft server technologies. Forensic evidence indicates evidence of privilege escalation in which the attacker interacted with Windows 10 desktops and Windows Server 2016 domain controllers used by the sysadmin. The attacker engaged in enumeration of the Security Account Manager (SAM) registry hive file and eventually extracted it.\n\nAttacker 2 exploited weaknesses in the credentials used by a privileged database administrator (DBA) with access to the Oracle Database 19c running on Amazon Linux. The DBA's database and operating system credentials were identical. The attacker used a wordlist of common passwords and a file containing previously captured hashes.\n\nAttacker 3 targeted a cloud administrator with privileged access to Enterprise Azure Active Directory. Forensic logs indicate the attacker leveraged a precomputed list of SHA-1 password hashes ordered by frequency of use.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "components": [
+    {
+      "id": "attacker1_attack",
+      "label": "",
+      "position": { "x": 315, "y": 50 },
+      "size": { "width": 120, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "brute_force",    "label": "Brute Force Attack" },
+        { "value": "dictionary",     "label": "Dictionary Attack" },
+        { "value": "hybrid",         "label": "Hybrid Attack" },
+        { "value": "offline",        "label": "Offline Attack" },
+        { "value": "online",         "label": "Online Attack" },
+        { "value": "rainbow_table",  "label": "Rainbow Table Attack" }
+      ],
+      "correct_answers": ["offline"],
+      "justification": "Attacker 1 extracted the SAM registry hive (samdump::hashes) and worked on it locally — this is an Offline Attack because the hashes are cracked without interacting with the live authentication system."
+    },
+    {
+      "id": "attacker1_tool",
+      "label": "",
+      "position": { "x": 460, "y": 50 },
+      "size": { "width": 95, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "cewl",           "label": "CeWL" },
+        { "value": "hashcat",        "label": "Hashcat" },
+        { "value": "john",           "label": "John the Ripper" },
+        { "value": "medusa",         "label": "Medusa" },
+        { "value": "mimikatz",       "label": "Mimikatz" },
+        { "value": "thc_hydra",      "label": "THC-Hydra" }
+      ],
+      "correct_answers": ["mimikatz"],
+      "justification": "Mimikatz is the tool specifically designed to extract password hashes and credentials from the Windows Security Account Manager (SAM) registry hive and LSASS memory."
+    },
+    {
+      "id": "attacker1_protection",
+      "label": "",
+      "position": { "x": 635, "y": 50 },
+      "size": { "width": 155, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "complex_password",  "label": "Complex, Long Password (32+ characters)" },
+        { "value": "hardware_key_fob",  "label": "Hardware Key Fob" },
+        { "value": "otp_code",          "label": "One-Time Password (OTP) Code" },
+        { "value": "password_manager",  "label": "Password manager software" },
+        { "value": "2fa_otp",           "label": "2-Factor Authentication (Password + OTP code)" },
+        { "value": "3fa_smartcard",     "label": "3-Factor Authentication (Password + Smartcard + Biometric)" }
+      ],
+      "correct_answers": ["3fa_smartcard"],
+      "justification": "3-Factor Authentication (Password + Smartcard + Biometric) provides the strongest protection against credential theft. Even if hashes are extracted from the SAM, the attacker still cannot authenticate without the physical smartcard and a matching biometric."
+    },
+    {
+      "id": "attacker2_attack",
+      "label": "",
+      "position": { "x": 315, "y": 198 },
+      "size": { "width": 120, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "brute_force",    "label": "Brute Force Attack" },
+        { "value": "dictionary",     "label": "Dictionary Attack" },
+        { "value": "hybrid",         "label": "Hybrid Attack" },
+        { "value": "offline",        "label": "Offline Attack" },
+        { "value": "online",         "label": "Online Attack" },
+        { "value": "rainbow_table",  "label": "Rainbow Table Attack" }
+      ],
+      "correct_answers": ["dictionary"],
+      "justification": "Attacker 2 used /wordlists/rockyou.txt.gz (a well-known dictionary wordlist) combined with captured_hash.txt — this is a Dictionary Attack, testing passwords from a predefined list against captured hashes."
+    },
+    {
+      "id": "attacker2_tool",
+      "label": "",
+      "position": { "x": 460, "y": 198 },
+      "size": { "width": 95, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "cewl",           "label": "CeWL" },
+        { "value": "hashcat",        "label": "Hashcat" },
+        { "value": "john",           "label": "John the Ripper" },
+        { "value": "medusa",         "label": "Medusa" },
+        { "value": "mimikatz",       "label": "Mimikatz" },
+        { "value": "thc_hydra",      "label": "THC-Hydra" }
+      ],
+      "correct_answers": ["hashcat"],
+      "justification": "Hashcat is the industry-standard GPU-accelerated tool for cracking password hashes using wordlists, rules, and masks — the ideal choice for cracking hashes from captured_hash.txt with the rockyou wordlist."
+    },
+    {
+      "id": "attacker2_protection",
+      "label": "",
+      "position": { "x": 635, "y": 198 },
+      "size": { "width": 155, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "complex_password",   "label": "Complex, Long Password (32+ characters)" },
+        { "value": "hardware_key_fob",   "label": "Hardware Key Fob" },
+        { "value": "otp_code",           "label": "One-Time Password (OTP) Code" },
+        { "value": "password_manager",   "label": "Password manager software" },
+        { "value": "2fa_otp",            "label": "2-Factor Authentication (Password + OTP code)" },
+        { "value": "3fa_geolocation",    "label": "3-Factor Authentication (Password + Key fob + Geolocation)" }
+      ],
+      "correct_answers": ["complex_password"],
+      "justification": "A Complex, Long Password (32+ characters) defeats dictionary attacks because the rockyou wordlist and similar dictionaries do not contain long, complex passphrases. A password not in any wordlist cannot be cracked by dictionary methods."
+    },
+    {
+      "id": "attacker3_attack",
+      "label": "",
+      "position": { "x": 315, "y": 348 },
+      "size": { "width": 120, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "brute_force",    "label": "Brute Force Attack" },
+        { "value": "dictionary",     "label": "Dictionary Attack" },
+        { "value": "hybrid",         "label": "Hybrid Attack" },
+        { "value": "offline",        "label": "Offline Attack" },
+        { "value": "online",         "label": "Online Attack" },
+        { "value": "rainbow_table",  "label": "Rainbow Table Attack" }
+      ],
+      "correct_answers": ["rainbow_table"],
+      "justification": "Attacker 3 used pwned-passwords-sha1-ordered-by-count-v6.7z — a precomputed set of SHA-1 password hashes. Using a precomputed hash list to look up plaintext passwords is the definition of a Rainbow Table Attack."
+    },
+    {
+      "id": "attacker3_tool",
+      "label": "",
+      "position": { "x": 460, "y": 348 },
+      "size": { "width": 95, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "cewl",           "label": "CeWL" },
+        { "value": "hashcat",        "label": "Hashcat" },
+        { "value": "john",           "label": "John the Ripper" },
+        { "value": "medusa",         "label": "Medusa" },
+        { "value": "mimikatz",       "label": "Mimikatz" },
+        { "value": "thc_hydra",      "label": "THC-Hydra" }
+      ],
+      "correct_answers": ["hashcat"],
+      "justification": "Hashcat supports rainbow table and precomputed hash lookup attacks against SHA-1 hashes, making it the most appropriate tool for leveraging the pwned-passwords-sha1 dataset."
+    },
+    {
+      "id": "attacker3_protection",
+      "label": "",
+      "position": { "x": 635, "y": 348 },
+      "size": { "width": 155, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "complex_password",   "label": "Complex, Long Password (32+ characters)" },
+        { "value": "hardware_key_fob",   "label": "Hardware Key Fob" },
+        { "value": "otp_code",           "label": "One-Time Password (OTP) Code" },
+        { "value": "password_manager",   "label": "Password manager software" },
+        { "value": "2fa_long_pin",       "label": "2-Factor Authentication (Long Password + PIN)" },
+        { "value": "2fa_totp",           "label": "2-Factor Authentication (Password + Time-based OTP code)" }
+      ],
+      "correct_answers": ["2fa_totp"],
+      "justification": "2-Factor Authentication with a Time-based OTP (TOTP) defeats rainbow table attacks because even if the attacker finds the correct password hash in the precomputed list, they still cannot authenticate without the current time-based OTP token."
+    }
+  ]
+}

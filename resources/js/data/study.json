@@ -1,0 +1,76 @@
+{
+    "domains": [
+        {
+            "id": 1,
+            "code": "D01",
+            "name": "Sample domain",
+            "lessons": [
+                {
+                    "id": 1,
+                    "code": "L01",
+                    "name": "Sample lesson",
+                    "topics": [
+                        {
+                            "id": 1,
+                            "name": "Welcome",
+                            "study_note": {
+                                "blocks": [
+                                    {
+                                        "id": "b1",
+                                        "type": "text",
+                                        "title": "Introduction",
+                                        "difficulty_levels": ["beginner", "intermediate", "advanced"],
+                                        "content": {
+                                            "markdown": "# Hello\n\nThis is placeholder mobile study content. Replace `resources/js/data/study.json` with real course data when available."
+                                        }
+                                    },
+                                    {
+                                        "id": "b2",
+                                        "type": "quiz",
+                                        "title": "Quick check",
+                                        "difficulty_levels": ["beginner", "intermediate", "advanced"],
+                                        "content": {
+                                            "questions": [
+                                                {
+                                                    "question": "What is 2 + 2?",
+                                                    "options": ["3", "4", "5"],
+                                                    "correct_index": 1
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "b3",
+                                        "type": "case_study",
+                                        "title": "Scenario",
+                                        "difficulty_levels": ["beginner", "intermediate", "advanced"],
+                                        "content": {
+                                            "markdown": "You are reviewing a short scenario. In production this would be full case text."
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 2,
+                            "name": "Second topic",
+                            "study_note": {
+                                "blocks": [
+                                    {
+                                        "id": "b4",
+                                        "type": "text",
+                                        "title": "Next steps",
+                                        "difficulty_levels": ["beginner", "intermediate", "advanced"],
+                                        "content": {
+                                            "markdown": "You reached the second topic in the sample outline."
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

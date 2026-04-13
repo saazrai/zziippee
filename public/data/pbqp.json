@@ -1,0 +1,104 @@
+{
+  "id": "pbq-p",
+  "title": "Implement Secure Script Environments",
+  "instructions": "Based on the information provided, use the <strong>dropdown selectors</strong> to identify the attack and answer the questions, then use the <strong>radio selector</strong>, <strong>dropdown selector</strong>, and <strong>checkboxes</strong> to answer the questions about the attacks.",
+  "background_image": "/images/pbq/P.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "You're the chief security analyst for your company. While examining web server logs you notice a few HyperText Transfer Protocol (HTTP) GET requests that look suspicious. You need to examine the strings to investigate the activity. Also, part of your investigation should include the type of attack(s), attribution of the attack(s), evidence for your conclusion(s), and potentially recommendations for future protection against similar activity.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "components": [
+    {
+      "id": "attack_1_type",
+      "label": "",
+      "description": "Attack 1 — What type of attack is depicted?",
+      "position": { "x": 715, "y": 70 },
+      "size": { "width": 170, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "csrf",                "label": "CSRF" },
+        { "value": "directory_traversal", "label": "Directory Traversal" },
+        { "value": "sql_injection",       "label": "SQL Injection" },
+        { "value": "xml_injection",       "label": "XML Injection" },
+        { "value": "xss",                 "label": "XSS" }
+      ],
+      "correct_answers": ["sql_injection"],
+      "justification": "The URL parameter `pagename=user-in'%20'fo.php` contains a single-quote character, a classic SQL injection attempt to break out of a string literal and manipulate the underlying query."
+    },
+    {
+      "id": "attack_2_type",
+      "label": "",
+      "description": "Attack 2 — What type of attack is depicted?",
+      "position": { "x": 715, "y": 220 },
+      "size": { "width": 170, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "csrf",                "label": "CSRF" },
+        { "value": "directory_traversal", "label": "Directory Traversal" },
+        { "value": "sql_injection",       "label": "SQL Injection" },
+        { "value": "xml_injection",       "label": "XML Injection" },
+        { "value": "xss",                 "label": "XSS" }
+      ],
+      "correct_answers": ["directory_traversal"],
+      "justification": "The URL `page=..%2f..%2f..%2f..%2fetc%2fpasswd` decodes to `../../../../etc/passwd` — a textbook directory (path) traversal attack attempting to read the system password file."
+    },
+    {
+      "id": "same_actor",
+      "label": "Same Actor",
+      "type": "radio_group",
+      "description": "Could these attacks be from the same actor?",
+      "position": { "x": 310, "y": 252 },
+      "size": { "width": 26, "height": 26 },
+      "slots": 1,
+      "radio_buttons": [
+        { "value": "yes", "position": { "x": 410, "y": 323 } },
+        { "value": "no",  "position": { "x": 527, "y": 323 } }
+      ],
+      "correct_answers": ["yes"],
+      "justification": "Both requests carry an identical User-Agent string (`Mozilla/5.0 (iPhone; CPU iPhone OS 5_1 like Mac OS`) and arrived within 53 seconds from the same host — strongly attributing both attacks to the same mobile device/actor."
+    },
+    {
+      "id": "web_controls",
+      "label": "",
+      "description": "What controls on the web server will prevent these attacks?",
+      "position": { "x": 565, "y": 375 },
+      "size": { "width": 200, "height": 30 },
+      "slots": 1,
+      "options": [
+        { "value": "anti_malware",    "label": "Anti-malware" },
+        { "value": "port_81_deny",    "label": "Inbound Port 81 Deny" },
+        { "value": "input_validation","label": "Input Validation" },
+        { "value": "logging",         "label": "Logging Enabled" }
+      ],
+      "correct_answers": ["input_validation"],
+      "justification": "Input Validation — sanitising and whitelisting acceptable characters in URL parameters — would prevent both the SQL Injection (block quote characters) and the Directory Traversal (block encoded slash sequences `%2f`)."
+    },
+    {
+      "id": "traffic_evidence",
+      "label": "Traffic Evidence",
+      "type": "checkbox_group",
+      "description": "What piece(s) of evidence point to the nature of the traffic's origin?",
+      "position": { "x": 5, "y": 350 },
+      "size": { "width": 26, "height": 26 },
+      "slots": 1,
+      "checkboxes": [
+        { "id": "traffic_datetime", "position": { "x": 5,   "y": 485 } },
+        { "id": "http_1_1",         "position": { "x": 270, "y": 485 } },
+        { "id": "attack_type",      "position": { "x": 410, "y": 485 } },
+        { "id": "user_agent",       "position": { "x": 645, "y": 485 } }
+      ],
+      "correct_answers": ["http_1_1", "user_agent"],
+      "justification": "The User-Agent String explicitly identifies the source as an Apple iPhone running iOS 5.1. HTTP/1.1 (rather than HTTP/2) is also consistent with older mobile client software. Neither the traffic timestamp nor the attack attempt type reveals the nature of the traffic's origin."
+    }
+  ],
+  "scoring": {
+    "total_points": 5,
+    "passing_score": 3
+  }
+}

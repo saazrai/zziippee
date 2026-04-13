@@ -1,0 +1,168 @@
+{
+  "id": "pbqk-wireless-infrastructure-001",
+  "type": "network_configuration",
+  "title": "09C - Implement Secure Wireless Infrastructure",
+  "description": "Configure the Wireless Controller Interface with the correct settings for a high-security enterprise wireless network.",
+  "instructions": "Based on the scenario, use the <strong>dropdown selectors</strong>, <strong>checkbox</strong>, and <strong>radio selectors</strong> to select the appropriate wireless settings.",
+  "background_image": "/images/pbq/K.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "You are a system administrator for a medium-sized defense contractor, SecGen1 Corp. You must set up a WLAN comprised of an enterprise controller and two enterprise Wireless Access Points (WAPs). The first AP will be indoors, and the second AP will face a private courtyard in the company building. The objective of the wireless networks is to enforce and support social distancing standards following a national viral outbreak.\n\nYou produce a wireless site survey and heat maps to determine the best location for the wireless devices. Security is a concern on this network, as the company engages in classified government work, and you want to mitigate malicious activity to the highest extent possible. The company will not allow backward compatibility to previous Wi-Fi generations, choosing to enforce security over convenience for all users. You will segment and isolate the wireless network from the core corporate network and make it exclusive to employees. Guests or a guest network cannot have access. After discussing the wireless site survey and heat maps with management, your tasks on the controller interface supporting the APs are as follows:\n\n• Select an authentication method that enforces the strongest enterprise authentication with certificate-based validation\n• Select a wireless network mode compatible with Wi-Fi 6 with no legacy backward compatibility\n• Configure SSID visibility to maximise security\n• Select wireless channel settings appropriate for 5GHz/6GHz operation\n• Configure Management Protection Frames (MPF) appropriately\n• Select an enterprise security mode with no backward compatibility\n• Select the strongest available encryption algorithms\n• Set the channel width for optimal high-throughput operation",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "options": [],
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "components": [
+    {
+      "id": "core_auth_mode",
+      "label": "",
+      "type": "dropdown",
+      "description": "Core Settings — Enterprise Authentication Mode",
+      "position": { "x": 394, "y": 90 },
+      "size": { "width": 142, "height": 28 },
+      "slots": 1,
+      "correct_answers": ["eap_tls_radius"],
+      "options": [
+        { "value": "pake",         "label": "PAKE" },
+        { "value": "psk",          "label": "Pre-Shared Key (PSK)" },
+        { "value": "sae",          "label": "Simultaneous Authentication of Equals (SAE)" },
+        { "value": "wifi_open",    "label": "Wi-Fi Enhanced Open" },
+        { "value": "dot1x",        "label": "802.1X Enterprise" },
+        { "value": "eap_tls_radius","label": "802.1X EAP-TLS, RADIUS" }
+      ],
+      "justification": "For a defense contractor handling classified government work, 802.1X EAP-TLS with RADIUS provides certificate-based mutual authentication — the strongest available enterprise auth method."
+    },
+    {
+      "id": "core_network_mode",
+      "label": "",
+      "type": "dropdown",
+      "description": "Core Settings — Wireless Network Mode",
+      "position": { "x": 394, "y": 132 },
+      "size": { "width": 142, "height": 28 },
+      "slots": 1,
+      "correct_answers": ["ax"],
+      "options": [
+        { "value": "ac",   "label": "ac (Wi-Fi 5)" },
+        { "value": "ax",   "label": "ax (Wi-Fi 6)" },
+        { "value": "mixed","label": "Mixed Mode" },
+        { "value": "n",    "label": "n (Wi-Fi 4)" }
+      ],
+      "justification": "ax (Wi-Fi 6) is selected because the company will not allow backward compatibility to previous Wi-Fi generations. Mixed Mode would allow legacy clients."
+    },
+    {
+      "id": "core_hide_ssid",
+      "label": "",
+      "type": "checkbox",
+      "description": "Core Settings — Hide SSID checkbox",
+      "position": { "x": 265, "y": 175 },
+      "size": { "width": 26, "height": 26 },
+      "slots": 1,
+      "correct_answers": ["checked"],
+      "justification": "Hiding the SSID reduces casual discovery of the network, consistent with a high-security defense contractor environment."
+    },
+    {
+      "id": "core_channel_settings",
+      "label": "",
+      "type": "dropdown",
+      "description": "Core Settings — Wireless Channel Settings",
+      "position": { "x": 394, "y": 218 },
+      "size": { "width": 142, "height": 28 },
+      "slots": 1,
+      "correct_answers": ["channels_5_6ghz"],
+      "options": [
+        { "value": "auto",          "label": "Auto" },
+        { "value": "channels_2ghz", "label": "1-13/2.4GHz Channels" },
+        { "value": "channels_5_6ghz","label": "1-200+/5-6GHz Channels" }
+      ],
+      "justification": "The interface is configured for 5GHz/802.11ax. Selecting 1-200+/5-6GHz Channels uses the 5GHz/6GHz spectrum, which has less interference and supports Wi-Fi 6."
+    },
+    {
+      "id": "core_mpf",
+      "label": "Management Protection Frames (MPF)",
+      "type": "radio_group",
+      "description": "Core Settings — Management Protection Frames",
+      "position": { "x": 340, "y": 258 },
+      "size": { "width": 14, "height": 14 },
+      "slots": 1,
+      "correct_answers": ["enable"],
+      "radio_buttons": [
+        { "value": "enable",  "position": { "x": 340, "y": 261 } },
+        { "value": "disable", "position": { "x": 440, "y": 261 } }
+      ],
+      "justification": "Management Protection Frames (IEEE 802.11w) must be Enabled. It protects management frames from spoofing and replay attacks and is required by WPA3-Enterprise."
+    },
+    {
+      "id": "security_mode",
+      "label": "",
+      "type": "dropdown",
+      "description": "Enterprise Security — Security Mode",
+      "position": { "x": 394, "y": 350 },
+      "size": { "width": 142, "height": 28 },
+      "slots": 1,
+      "correct_answers": ["wpa3_enterprise"],
+      "options": [
+        { "value": "wpa2_enterprise", "label": "WPA2-Enterprise" },
+        { "value": "wpa3_enterprise", "label": "WPA3-Enterprise" },
+        { "value": "wpa3_personal",   "label": "WPA3-Personal" },
+        { "value": "wpa3_sae",        "label": "WPA3-Simultaneous Authentication SAE" }
+      ],
+      "justification": "WPA3-Enterprise is the most secure option for an enterprise network. It enforces 192-bit cryptographic strength and does not support backward compatibility with WPA2 clients."
+    },
+    {
+      "id": "security_algorithms",
+      "label": "",
+      "type": "dropdown",
+      "description": "Enterprise Security — Algorithms",
+      "position": { "x": 394, "y": 390 },
+      "size": { "width": 142, "height": 28 },
+      "slots": 1,
+      "correct_answers": ["gcmp_192"],
+      "options": [
+        { "value": "ccmp_128", "label": "128-bit AES Cipher Block Chaining (CCMP)" },
+        { "value": "gcmp_128", "label": "128-bit AES Galois Counter Mode Protocol (GCMP)" },
+        { "value": "ccmp_192", "label": "192-bit AES Cipher Block Chaining (CCMP)" },
+        { "value": "gcmp_192", "label": "192-bit AES Galois Counter Mode Protocol (GCMP)" }
+      ],
+      "justification": "192-bit AES GCMP (Galois Counter Mode Protocol) provides the highest available security and is the required algorithm for WPA3-Enterprise 192-bit mode used in government/defense environments."
+    },
+    {
+      "id": "throughput_channel_width",
+      "label": "",
+      "type": "dropdown",
+      "description": "Throughput Settings — Channel Width",
+      "position": { "x": 394, "y": 476 },
+      "size": { "width": 142, "height": 28 },
+      "slots": 1,
+      "correct_answers": ["vht_80"],
+      "options": [
+        { "value": "st_20",  "label": "20 MHz Standard Throughput (ST)" },
+        { "value": "ht_40",  "label": "40 MHz High Throughput (HT)" },
+        { "value": "vht_80", "label": "80 MHz Very High Throughput (VHT)" }
+      ],
+      "justification": "80 MHz VHT provides the highest throughput available in these settings, appropriate for 802.11ax (Wi-Fi 6) on the 5GHz band in an enterprise deployment."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-03T00:00:00Z",
+    "tags": ["wireless", "wpa3", "802.11ax", "wifi6", "enterprise", "comptia", "security+", "sy0-601"],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 10
+  }
+}

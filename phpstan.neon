@@ -1,0 +1,20 @@
+parameters:
+    level: 6
+    paths:
+        - app/
+        - tests/
+    excludePaths:
+        - tests/Browser/
+        - tests/js/
+    strictRules:
+        -
+            message: '#^Method .*::.*\(\) returns.*with no value but is used as if it.*#n'
+            paths:
+                - app/Http/Controllers/
+                - app/Services/
+            tips:
+                - Add return type declaration or remove return value.
+    phpVersions:
+        - 8.2
+    treatPhpDocTypesAsDefaults: true
+    memLimit: 512M

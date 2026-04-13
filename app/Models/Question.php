@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use OwenIt\Auditing\Auditable as Auditing;
+use OwenIt\Auditing\Contracts\Auditable;
+
+class Question extends BaseModel implements Auditable
+{
+    use Auditing;
+    use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     */
+    protected $fillable = [
+        'content',
+        'type_id',
+        'options',
+        'correct_options',
+        'justifications',
+        'settings',
+        'difficulty_id',
+        'bloom_id',
+        'status',
+        'irt_difficulty_b',
+        'irt_discrimination_a',
+        'irt_guessing_c',
+        'lesson_id',
+        'domain_id',
+    ];
+
+    protected $casts = [
+        'options' => 'array',
+        'correct_options' => 'array',
+        'justifications' => 'array',
+        'settings' => 'array',
+    ];
+
+    /**
+     * Scope a query to only include published questions.
+     */
+    public function scopePublished($query)
+    {
+        return $query->where('status', 'published');
+    }
+
+    /**
+     * Scope a query to only include draft questions.
+     */
+    public function scopeDraft($query)
+    {
+        return $query->where('status', 'draft');
+    }
+
+    /**
+     * Scope a query to only include retired questions.
+     */
+    public function scopeRetired($query)
+    {
+        return $query->where('status', 'retired');
+    }
+
+    /**
+     * Scope a query to include active questions (published).
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'published');
+    }
+
+    public function topics()
+    {
+        return $this->belongsToMany(Topic::class, 'question_topic')
+            ->withPivot('sort_order', 'is_core')
+            ->withTimestamps();
+    }
+
+    public function difficulty()
+    {
+        return $this->belongsTo(DifficultyLevel::class, 'difficulty_id');
+    }
+
+    public function bloom()
+    {
+        return $this->belongsTo(Bloom::class, 'bloom_id');
+    }
+
+    public function type()
+    {
+        return $this->belongsTo(QuestionType::class, 'type_id');
+    }
+
+    /**
+     * Get domains through topics -> lessons -> domain relationship
+     */
+    public function domain()
+    {
+        return $this->topics()
+            ->join('lesson_topic', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->join('lessons', 'lesson_topic.lesson_id', '=', 'lessons.id')
+            ->join('domains', 'lessons.domain_id', '=', 'domains.id')
+            ->select('domains.*');
+    }
+
+    public function image()
+    {
+        return $this->morphOne(Image::class, 'imageable');
+    }
+}

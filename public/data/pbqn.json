@@ -1,0 +1,115 @@
+{
+  "id": "pbq-n",
+  "title": "Implement Secure Remote Access Protocols",
+  "instructions": "Based on the scenario, drag the appropriate <strong>VPN protocols</strong> for supporting remote MacOS and Windows clients with encryption, then use the <strong>dropdown selectors</strong> to select the tunnel method and the firewall ports to allow.",
+  "background_image": "/images/pbq/N.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "As a systems administrator for your company, you are in charge of setting up new remote users with Virtual Private Network (VPN) access so that they may access corporate resources. With the new policy of your coworkers using their personal computers, you are going to have to adapt the VPN protocols used, as well as what traffic is allowed through your corporate firewall. To that end, you'll need to perform the following:\n\n• Select the VPN protocols needed to support the remote MacOS and remote Windows clients while supporting 256-bit encryption\n• Select the tunnel method that is mediated by the corporate network\n• Select the firewall ports to allow.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "drag_items": [
+    { "id": "sstp",    "label": "SSTP" },
+    { "id": "openvpn", "label": "OpenVPN" },
+    { "id": "l2tp",    "label": "L2TP/IPSEC" },
+    { "id": "pptp",    "label": "PPTP" },
+    { "id": "ike",     "label": "IKE" }
+  ],
+  "components": [
+    {
+      "id": "mac_tunnel_method",
+      "label": "",
+      "description": "Remote MacOS Client — Tunnel Method",
+      "position": { "x": 35, "y": 52 },
+      "size": { "width": 95, "height": 0 },
+      "slots": 1,
+      "options": [
+        { "value": "split_tunnel", "label": "Split Tunnel" },
+        { "value": "full_tunnel",  "label": "Full Tunnel" }
+      ],
+      "correct_answers": ["full_tunnel"],
+      "justification": "A Full Tunnel sends all client traffic through the corporate VPN concentrator, giving the network team full visibility and control — this is 'mediated by the corporate network'."
+    },
+    {
+      "id": "mac_vpn_protocol",
+      "label": "VPN Protocol",
+      "type": "drag_target",
+      "description": "Remote MacOS Client — VPN Protocol",
+      "position": { "x": 283, "y": 105 },
+      "size": { "width": 134, "height": 42 },
+      "slots": 1,
+      "correct_answers": ["ike"],
+      "justification": "IKEv2/IPSec is natively supported on macOS and supports AES-256 encryption. It is the correct protocol for securing the MacOS remote client connection."
+    },
+    {
+      "id": "win_tunnel_method",
+      "label": "",
+      "description": "Remote Windows Client — Tunnel Method",
+      "position": { "x": 35, "y": 200 },
+      "size": { "width": 95, "height": 0 },
+      "slots": 1,
+      "options": [
+        { "value": "split_tunnel", "label": "Split Tunnel" },
+        { "value": "full_tunnel",  "label": "Full Tunnel" }
+      ],
+      "correct_answers": ["full_tunnel"],
+      "justification": "A Full Tunnel routes all Windows client traffic through the VPN concentrator, ensuring corporate network mediation as required by the scenario."
+    },
+    {
+      "id": "win_vpn_protocol",
+      "label": "VPN Protocol",
+      "type": "drag_target",
+      "description": "Remote Windows Client — VPN Protocol",
+      "position": { "x": 283, "y": 363 },
+      "size": { "width": 134, "height": 42 },
+      "slots": 1,
+      "correct_answers": ["sstp"],
+      "justification": "SSTP (Secure Socket Tunneling Protocol) is Windows-native, uses SSL/TLS over port 443, and supports AES-256 encryption — the correct choice for a Windows client requiring 256-bit encryption."
+    },
+    {
+      "id": "mac_fw_port",
+      "label": "",
+      "description": "MacOS Client — VPN Protocol Firewall Port",
+      "position": { "x": 500, "y": 100 },
+      "size": { "width": 112, "height": 0 },
+      "slots": 1,
+      "options": [
+        { "value": "161_udp",  "label": "161 – UDP" },
+        { "value": "443_tcp",  "label": "443 – TCP" },
+        { "value": "500_udp",  "label": "500 – UDP" },
+        { "value": "1701_udp", "label": "1701 – UDP" },
+        { "value": "1723_tcp", "label": "1723 – TCP" },
+        { "value": "3389_tcp", "label": "3389 – TCP" }
+      ],
+      "correct_answers": ["500_udp"],
+      "justification": "IKEv2/IPSec uses UDP port 500 for IKE (Internet Key Exchange) negotiation. This port must be open in the firewall for the MacOS VPN connection to function."
+    },
+    {
+      "id": "win_fw_port",
+      "label": "",
+      "description": "Windows Client — VPN Protocol Firewall Port",
+      "position": { "x": 500, "y": 258 },
+      "size": { "width": 112, "height": 0 },
+      "slots": 1,
+      "options": [
+        { "value": "161_udp",  "label": "161 – UDP" },
+        { "value": "443_tcp",  "label": "443 – TCP" },
+        { "value": "500_udp",  "label": "500 – UDP" },
+        { "value": "1701_udp", "label": "1701 – UDP" },
+        { "value": "1723_tcp", "label": "1723 – TCP" },
+        { "value": "3389_tcp", "label": "3389 – TCP" }
+      ],
+      "correct_answers": ["443_tcp"],
+      "justification": "SSTP operates over TCP port 443 (HTTPS). The firewall must allow 443/TCP for the Windows client SSTP tunnel to pass through to the VPN concentrator."
+    }
+  ],
+  "scoring": {
+    "total_points": 6,
+    "passing_score": 4
+  }
+}

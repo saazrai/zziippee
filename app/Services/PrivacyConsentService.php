@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+
+class PrivacyConsentService
+{
+    /**
+     * Get the user's full consent status for the cookie banner.
+     */
+    public function getConsentStatus(User $user): array
+    {
+        $latestConsent = $user->privacyConsents()
+            ->where('regulation', 'GDPR')
+            ->latest()
+            ->first();
+
+        if (!$latestConsent) {
+            return [
+                'consent_given' => false,
+                'consent_date' => null,
+                'categories' => [
+                    'strictly_necessary' => true,
+                    'functional' => false,
+                    'analytics' => false,
+                    'marketing' => false,
+                ],
+            ];
+        }
+
+        $preferences = $latestConsent->consent_preferences ?? [];
+
+        return [
+            'consent_given' => $latestConsent->is_consent_given && ($preferences['cookie_consent_given'] ?? false),
+            'consent_date' => $preferences['cookie_consent_date'] ?? $latestConsent->consent_given_at,
+            'categories' => [
+                'strictly_necessary' => $preferences['strictly_necessary'] ?? true,
+                'functional' => $preferences['functional'] ?? false,
+                'analytics' => $preferences['analytics'] ?? false,
+                'marketing' => $preferences['marketing'] ?? false,
+            ],
+        ];
+    }
+
+    /**
+     * Check whether the user has accepted the mandatory privacy policy.
+     */
+    public function hasGivenPrivacyConsent(User $user): bool
+    {
+        $consent = $user->privacyConsents()
+            ->where('regulation', 'GDPR')
+            ->where('is_consent_given', true)
+            ->latest()
+            ->first();
+
+        return (bool) $consent;
+    }
+
+    /**
+     * Check whether the user still needs to provide cookie consent.
+     *
+     * Returns true if no consent record exists, cookie consent was not
+     * explicitly given, or the existing consent is older than one year.
+     *
+     * @deprecated Use hasGivenPrivacyConsent() for privacy policy consent checks.
+     */
+    public function needsConsent(User $user): bool
+    {
+        $latestConsent = $user->privacyConsents()
+            ->where('regulation', 'GDPR')
+            ->latest()
+            ->first();
+
+        if (!$latestConsent) {
+            return true;
+        }
+
+        $preferences = $latestConsent->consent_preferences ?? [];
+
+        if (!($preferences['cookie_consent_given'] ?? false)) {
+            return true;
+        }
+
+        if ($latestConsent->consent_given_at && $latestConsent->consent_given_at->lt(now()->subYear())) {
+            return true;
+        }
+
+        return false;
+    }
+}

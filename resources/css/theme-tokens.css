@@ -1,0 +1,62 @@
+/* Mirrors resources/js/config/theme.js — class-based only, no JS setProperty (CSP). */
+html.light {
+    --color-base: 239 239 239;
+    --color-surface: 255 255 255;
+    --color-elevated: 249 250 251;
+    --color-border: 229 231 235;
+    --color-border-opacity: 0.5;
+    --color-border-subtle: 243 244 246;
+    --color-border-subtle-opacity: 1;
+    --color-text-primary: 17 24 39;
+    --color-text-secondary: 75 85 99;
+    --color-text-muted: 107 114 128;
+    --color-primary: 59 130 246;
+    --color-primary-hover: 37 99 235;
+    --color-secondary: 243 244 246;
+    --color-secondary-hover: 229 231 235;
+    --color-success: 5 150 105;
+    --color-success-bg: 220 252 231;
+    --color-success-bg-opacity: 1;
+    --color-danger: 220 38 38;
+    --color-danger-bg: 254 226 226;
+    --color-danger-bg-opacity: 1;
+    --color-warning: 217 119 6;
+    --color-warning-bg: 254 243 199;
+    --color-warning-bg-opacity: 1;
+    --color-card-bg: 255 255 255;
+    --color-card-border: 226 232 240;
+    --color-code-bg: 248 250 252;
+    --color-hover-bg: 243 244 246;
+    --color-hover-bg-opacity: 1;
+}
+
+html.dark {
+    --color-base: 15 23 42;
+    --color-surface: 30 41 59;
+    --color-elevated: 51 65 85;
+    --color-border: 148 163 184;
+    --color-border-opacity: 0.12;
+    --color-border-subtle: 71 85 105;
+    --color-border-subtle-opacity: 0.1;
+    --color-text-primary: 248 250 252;
+    --color-text-secondary: 226 232 240;
+    --color-text-muted: 203 213 225;
+    --color-primary: 59 130 246;
+    --color-primary-hover: 37 99 235;
+    --color-secondary: 55 65 81;
+    --color-secondary-hover: 75 85 99;
+    --color-success: 74 222 128;
+    --color-success-bg: 20 83 45;
+    --color-success-bg-opacity: 1;
+    --color-danger: 239 68 68;
+    --color-danger-bg: 127 29 29;
+    --color-danger-bg-opacity: 1;
+    --color-warning: 251 146 60;
+    --color-warning-bg: 124 45 18;
+    --color-warning-bg-opacity: 1;
+    --color-card-bg: 30 41 59;
+    --color-card-border: 71 85 105;
+    --color-code-bg: 15 23 42;
+    --color-hover-bg: 71 85 105;
+    --color-hover-bg-opacity: 0.2;
+}

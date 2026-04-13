@@ -1,0 +1,229 @@
+{
+   "id": "pbq-j",
+   "type": "security_setup",
+   "title": "Implement Account Policies",
+   "description": "Evaluate and configure account policies and account lockout settings for network security devices and Windows environments.",
+   "instructions": "Based on each scenario, use the <strong>dropdown selectors</strong> to select the proper CMD command, user account, and policy action.",
+   "background_image": "/images/pbq/J.png",
+   "background_containers": {
+     "use_percentage": false,
+     "width": 0,
+     "height": 0
+   },
+   "scenario": {
+     "title": "Scenario",
+     "text": "You are a network security administrator tasked with managing account policies for various environments including Network Security Devices (NSDs), Active Directory, and Windows Server 2016 on Azure VMs. Your senior security manager has identified two accounts that require immediate attention:\n\n**Account 1 (NSD - admin):** The 'admin' account on a Network Security Device has default credentials and is exposed to the internet. This is a critical security risk that must be remediated.\n\n**Account 2 (Azure AD - sysadmin):** The 'sysadmin' account on Azure VMs requires proper password complexity and lockout policies according to organizational security standards.\n\nYour tasks include:\n1. Running the appropriate CMD commands to manage user accounts\n2. Identifying the correct user accounts that require policy changes\n3. Selecting the proper actions to remediate security issues (change password, disable, delete, etc.)\n4. Configuring appropriate policies for account lockout thresholds and lockout durations",
+     "footer_note": "To return this interactive to its initial state, click Reset."
+   },
+   "constraints": {
+     "unique_options": false,
+     "options_per_component": 1,
+     "allow_partial_submission": false,
+     "show_hints_on_hover": false
+   },
+   "components": [
+     {
+       "id": "account1_command",
+       "label": "",
+       "description": "CMD command to manage NSD admin user account",
+       "position": { "x": 120, "y": 75 },
+       "size": { "width": 140, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "net_user", "label": "net user" },
+         { "value": "net_localgroup", "label": "net localgroup" },
+         { "value": "net_group", "label": "net group" },
+         { "value": "net_group_admins", "label": "net localgroup admins" },
+         { "value": "useradd", "label": "useradd" }
+       ],
+       "correct_answers": ["net_user"],
+       "justification": "The 'net user' command is the correct Windows CMD command to manage user accounts and their properties. It can view, create, modify, and delete user accounts on the system."
+     },
+     {
+       "id": "account1_user",
+       "label": "",
+       "description": "User account requiring remediation on NSD",
+       "position": { "x": 285, "y": 75 },
+       "size": { "width": 120, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "administrator", "label": "administrator" },
+         { "value": "admin", "label": "admin" },
+         { "value": "sysadmin", "label": "sysadmin" },
+         { "value": "guest", "label": "guest" },
+         { "value": "test", "label": "test" }
+       ],
+       "correct_answers": ["admin"],
+       "justification": "The 'admin' account is the one with default credentials exposed to the internet. This is a critical security risk requiring immediate remediation."
+     },
+     {
+       "id": "account1_action",
+       "label": "",
+       "description": "Action required for NSD admin account",
+       "position": { "x": 425, "y": 75 },
+       "size": { "width": 160, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "change_password", "label": "Change the password" },
+         { "value": "delete_account", "label": "Delete the account" },
+         { "value": "no_change", "label": "No change needed" },
+         { "value": "disable_account", "label": "Disable the account" },
+         { "value": "delegate_admin", "label": "Delegate to lower-level admin" }
+       ],
+       "correct_answers": ["change_password"],
+       "justification": "Changing the password is the most appropriate action because the admin account has default credentials that are known to attackers. The account needs a strong, unique password."
+     },
+     {
+       "id": "account1_flag",
+       "label": "",
+       "description": "Command flag to set account status",
+       "position": { "x": 610, "y": 75 },
+       "size": { "width": 140, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "yes_active", "label": "Yes (active = yes)" },
+         { "value": "no_active", "label": "No (active = no)" },
+         { "value": "no_active_temp", "label": "No (active = no) temporarily" },
+         { "value": "yes_temp", "label": "Yes temporarily" }
+       ],
+       "correct_answers": ["yes_active"],
+       "justification": "The account should remain active (active = yes) after password change because it's required for NSD management. The critical fix is changing the password, not disabling the account."
+     },
+     {
+       "id": "account2_command",
+       "label": "",
+       "description": "CMD command for Azure AD sysadmin account",
+       "position": { "x": 120, "y": 145 },
+       "size": { "width": 140, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "net_user", "label": "net user" },
+         { "value": "net_localgroup", "label": "net localgroup" },
+         { "value": "net_group", "label": "net group" },
+         { "value": "net_group_admins", "label": "net localgroup admins" },
+         { "value": "useradd", "label": "useradd" }
+       ],
+       "correct_answers": ["net_user"],
+       "justification": "The 'net user' command manages user accounts and can apply policy changes to the sysadmin account on the Azure VM."
+     },
+     {
+       "id": "account2_user",
+       "label": "",
+       "description": "User account requiring policy application",
+       "position": { "x": 285, "y": 145 },
+       "size": { "width": 120, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "administrator", "label": "administrator" },
+         { "value": "admin", "label": "admin" },
+         { "value": "sysadmin", "label": "sysadmin" },
+         { "value": "guest", "label": "guest" },
+         { "value": "test", "label": "test" }
+       ],
+       "correct_answers": ["sysadmin"],
+       "justification": "The 'sysadmin' account is the Azure VM administrative account that requires proper password complexity and lockout policies."
+     },
+     {
+       "id": "account2_lockout_action",
+       "label": "",
+       "description": "Action required for account lockout policy",
+       "position": { "x": 425, "y": 145 },
+       "size": { "width": 160, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "change_password", "label": "Change the password" },
+         { "value": "delete_account", "label": "Delete the account" },
+         { "value": "no_change", "label": "No change needed" },
+         { "value": "disable_account", "label": "Disable the account" },
+         { "value": "apply_lockout", "label": "Apply lockout policy" }
+       ],
+       "correct_answers": ["apply_lockout"],
+       "justification": "The sysadmin account requires lockout policy application to prevent brute force attacks. Account lockout thresholds and durations must be configured according to security standards."
+     },
+     {
+       "id": "account2_lockout_flag",
+       "label": "",
+       "description": "Lockout account command flag",
+       "position": { "x": 610, "y": 145 },
+       "size": { "width": 140, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "yes", "label": "yes" },
+         { "value": "no", "label": "no" }
+       ],
+       "correct_answers": ["no"],
+       "justification": "The lockout count should be set to 'no' to indicate that the account should not be permanently locked out after failed attempts. Instead, proper temporary lockout thresholds should be configured."
+     },
+     {
+       "id": "policy_lockout_threshold",
+       "label": "",
+       "description": "Account lockout threshold policy setting",
+       "position": { "x": 120, "y": 215 },
+       "size": { "width": 140, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "2", "label": "2" },
+         { "value": "3", "label": "3" },
+         { "value": "5", "label": "5" },
+         { "value": "10", "label": "10" },
+         { "value": "0", "label": "0 (never lock)" }
+       ],
+       "correct_answers": ["5"],
+       "justification": "The account lockout threshold defines how many failed login attempts trigger lockout. A value of 5 is a commonly recommended balance between security (prevent brute force) and usability (prevent easy DoS)."
+     },
+     {
+       "id": "policy_lockout_duration",
+       "label": "",
+       "description": "Account lockout duration policy",
+       "position": { "x": 285, "y": 215 },
+       "size": { "width": 140, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "5", "label": "5 (0 = permanent)" },
+         { "value": "10", "label": "10 (never lock)" },
+         { "value": "15", "label": "15" },
+         { "value": "30", "label": "30" },
+         { "value": "60", "label": "60" }
+       ],
+       "correct_answers": ["0"],
+       "justification": "Lockout duration of '0' means automatic account unlock. After an account is locked out, it should be automatically unlocked after a specified duration. A value of 0 disables permanent lockout."
+     },
+     {
+       "id": "policy_lockout_window",
+       "label": "",
+       "description": "Account lockout observation window",
+       "position": { "x": 450, "y": 215 },
+       "size": { "width": 140, "height": 28 },
+       "slots": 1,
+       "options": [
+         { "value": "5", "label": "5" },
+         { "value": "10", "label": "10" },
+         { "value": "15", "label": "15" },
+         { "value": "30", "label": "30" },
+         { "value": "60", "label": "60" }
+       ],
+       "correct_answers": ["15"],
+       "justification": "The lockout counter resets after the number of minutes specified. A 15-minute window is commonly recommended for detecting persistent brute force attempts while allowing for occasional user typos."
+     }
+   ],
+   "scoring": {
+     "method": "component_based",
+     "per_component_correct": 1,
+     "per_component_partial": 0,
+     "negative_marking": false
+   },
+   "metadata": {
+     "version": "1.0",
+     "created_at": "2026-04-04T00:00:00Z",
+     "tags": [
+       "account-policies",
+       "lockout-policy",
+       "net-user",
+       "comptia",
+       "security-plus",
+       "sy0-601"
+     ],
+     "difficulty": "intermediate",
+     "estimated_time_minutes": 13
+   }
+}

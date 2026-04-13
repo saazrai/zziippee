@@ -1,0 +1,194 @@
+{
+  "id": "pbq-3",
+  "type": "diagram_control_mapping",
+  "title": "Attack Types and Remediation",
+  "description": "Match each incident description to the correct attack classification and the best preventative or remediation action using the drop-down lists.",
+  "instructions": "<strong>HOTSPOT</strong> — Select the appropriate attack and remediation from each drop-down list to label the corresponding attack with its remediation.<br><br><strong>INSTRUCTIONS</strong> — Not all attacks and remediation actions will be used.<br><br>If at any time you would like to bring back the initial state of the simulation, please click the <strong>Reset All</strong> button.",
+  "background_image": "/images/pbq/pbq3.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "HOTSPOT -\nSelect the appropriate attack and remediation from each drop-down list to label the corresponding attack with its remediation.\n\nINSTRUCTIONS -\nNot all attacks and remediation actions will be used.\nIf at any time you would like to bring back the initial state of the simulation, please click the Reset All button."
+  },
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "options": [],
+  "components": [
+    {
+      "id": "row1_attack",
+      "label": "",
+      "description": "Row 1 — SYN flood from multiple sources (Web server) — attack type",
+      "position": { "x": 445, "y": 75 },
+      "size": { "width": 120, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_attacks",
+      "correct_answers": ["botnet"],
+      "justification": "Distributed SYN traffic from many sources indicates a botnet-driven flood; enabling DDoS protection mitigates volumetric attacks against the web server."
+    },
+    {
+      "id": "row1_remediation",
+      "label": "",
+      "description": "Row 1 — best remediation",
+      "position": { "x": 595, "y": 75 },
+      "size": { "width": 290, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_remediations",
+      "correct_answers": ["enable_ddos_protection"],
+      "justification": "DDoS protection (rate limiting, scrubbing, or cloud absorption) is the primary control against multi-source SYN floods."
+    },
+    {
+      "id": "row2_attack",
+      "label": "",
+      "description": "Row 2 — remote command execution (User) — attack type",
+      "position": { "x": 445, "y": 155 },
+      "size": { "width": 120, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_attacks",
+      "correct_answers": ["rat"],
+      "justification": "A persistent connection allowing remote commands matches a Remote Access Trojan; disabling unnecessary remote access services reduces the attack surface."
+    },
+    {
+      "id": "row2_remediation",
+      "label": "",
+      "description": "Row 2 — best remediation",
+      "position": { "x": 595, "y": 155 },
+      "size": { "width": 290, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_remediations",
+      "correct_answers": ["disable_remote_access_services"],
+      "justification": "Removing or hardening remote access limits the channels adversaries use to issue commands to compromised user systems."
+    },
+    {
+      "id": "row3_attack",
+      "label": "",
+      "description": "Row 3 — self-propagating compromise via weak SQL credentials (Database server) — attack type",
+      "position": { "x": 445, "y": 255 },
+      "size": { "width": 120, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_attacks",
+      "correct_answers": ["virus"],
+      "justification": "The item classifies this as a virus-style self-propagating threat; patching vulnerable systems removes weaknesses exploited as it spreads, including default or weak SQL credentials."
+    },
+    {
+      "id": "row3_remediation",
+      "label": "",
+      "description": "Row 3 — best remediation",
+      "position": { "x": 595, "y": 255 },
+      "size": { "width": 290, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_remediations",
+      "correct_answers": ["patch_vulnerable_systems"],
+      "justification": "Patching closes vulnerabilities and misconfigurations that automated or self-spreading malware chains often abuse."
+    },
+    {
+      "id": "row4_attack",
+      "label": "",
+      "description": "Row 4 — hardware capturing keystrokes (Executive) — attack type",
+      "position": { "x": 445, "y": 353 },
+      "size": { "width": 120, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_attacks",
+      "correct_answers": ["keylogger"],
+      "justification": "Hardware monitoring of keyboard input to steal credentials is characteristic of keylogging; push-based 2FA reduces reliance on passwords alone."
+    },
+    {
+      "id": "row4_remediation",
+      "label": "",
+      "description": "Row 4 — best remediation",
+      "position": { "x": 595, "y": 353 },
+      "size": { "width": 290, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_remediations",
+      "correct_answers": ["implement_2fa_push"],
+      "justification": "Push-notification 2FA helps ensure stolen keystroke-captured passwords are insufficient for account takeover."
+    },
+    {
+      "id": "row5_attack",
+      "label": "",
+      "description": "Row 5 — hidden access bypassing login in internal app (Application) — attack type",
+      "position": { "x": 445, "y": 440 },
+      "size": { "width": 120, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_attacks",
+      "correct_answers": ["backdoor"],
+      "justification": "Deliberate hidden access that bypasses authentication is a backdoor; secure code review finds malicious or unsafe logic before deployment."
+    },
+    {
+      "id": "row5_remediation",
+      "label": "",
+      "description": "Row 5 — best remediation",
+      "position": { "x": 595, "y": 440 },
+      "size": { "width": 290, "height": 30 },
+      "slots": 1,
+      "type": "dropdown",
+      "option_group": "pbq3_remediations",
+      "correct_answers": ["conduct_code_review"],
+      "justification": "Code review is the primary preventative control for backdoors and authentication bypasses in internally developed software."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-04T00:00:00Z",
+    "tags": [
+      "hotspot",
+      "threats",
+      "malware",
+      "remediation",
+      "comptia",
+      "security+"
+    ],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 8,
+    "option_groups": {
+      "pbq3_attacks": [
+        { "value": "botnet", "label": "Botnet" },
+        { "value": "rat", "label": "RAT" },
+        { "value": "logic_bomb", "label": "Logic Bomb" },
+        { "value": "backdoor", "label": "Backdoor" },
+        { "value": "virus", "label": "Virus" },
+        { "value": "spyware", "label": "Spyware" },
+        { "value": "worm", "label": "Worm" },
+        { "value": "adware", "label": "Adware" },
+        { "value": "ransomware", "label": "Ransomware" },
+        { "value": "keylogger", "label": "Keylogger" },
+        { "value": "phishing", "label": "Phishing" }
+      ],
+      "pbq3_remediations": [
+        { "value": "enable_ddos_protection", "label": "Enable DDoS protection" },
+        { "value": "patch_vulnerable_systems", "label": "Patch vulnerable systems" },
+        { "value": "disable_vulnerable_services", "label": "Disable vulnerable services" },
+        { "value": "change_default_system_password", "label": "Change the default system password" },
+        { "value": "update_cryptographic_algorithms", "label": "Update the cryptographic algorithms" },
+        { "value": "change_default_application_password", "label": "Change the default application password" },
+        { "value": "implement_2fa_push", "label": "Implement 2FA using push notification" },
+        { "value": "conduct_code_review", "label": "Conduct a code review" },
+        { "value": "implement_application_fuzzing", "label": "Implement application fuzzing" },
+        { "value": "implement_host_ips", "label": "Implement a host-based IPS" },
+        { "value": "disable_remote_access_services", "label": "Disable remote access services" }
+      ]
+    }
+  }
+}

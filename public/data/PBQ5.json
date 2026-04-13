@@ -1,0 +1,169 @@
+{
+  "id": "pbq-5",
+  "type": "diagram_control_mapping",
+  "title": "Data Classification and Destruction",
+  "description": "Assign each data scenario to the correct classification and the most appropriate disposal method using the numbered chips on the diagram.",
+  "instructions": "<strong>DRAG DROP</strong> —<br><br>A data owner has been tasked with assigning proper data classifications and destruction methods for various types of data contained within the environment.<br><br><strong>INSTRUCTIONS</strong> —<br><br>From the options below, drag each item to its appropriate <strong>classification</strong> as well as the <strong>most appropriate</strong> form of <strong>disposal</strong>.<br><br>If at any time you would like to bring back the initial state of the simulation, please click the <strong>Reset All</strong> button.",
+  "background_image": "/images/pbq/PBQ5.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "DRAG DROP -\n\nA data owner has been tasked with assigning proper data classifications and destruction methods for various types of data contained within the environment.\n\nINSTRUCTIONS -\n\nFrom the options below, drag each item to its appropriate classification as well as the MOST appropriate form of disposal.\n\nIf at any time you would like to bring back the initial state of the simulation, please click the Reset All button."
+  },
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "options": [],
+  "drag_items": [
+    {
+      "id": "pbq5_item_01",
+      "chip_display": "1",
+      "label": "Bound copies of internal audit reports from a private company",
+      "position": { "x": 308, "y": 98 },
+      "size": { "width": 40, "height": 40 }
+    },
+    {
+      "id": "pbq5_item_02",
+      "chip_display": "2",
+      "label": "Copies of financial audit reports from exchange-traded organizations on a flash drive",
+      "position": { "x": 308, "y": 182 },
+      "size": { "width": 40, "height": 40 }
+    },
+    {
+      "id": "pbq5_item_03",
+      "chip_display": "3",
+      "label": "Database containing driver's license information on a reusable backup tape",
+      "position": { "x": 308, "y": 266 },
+      "size": { "width": 40, "height": 40 }
+    },
+    {
+      "id": "pbq5_item_04",
+      "chip_display": "4",
+      "label": "Decommissioned mechanical hard drive containing application source code",
+      "position": { "x": 308, "y": 350 },
+      "size": { "width": 40, "height": 40 }
+    },
+    {
+      "id": "pbq5_item_05",
+      "chip_display": "5",
+      "label": "Employee records on an SSD",
+      "position": { "x": 308, "y": 434 },
+      "size": { "width": 40, "height": 40 }
+    },
+    {
+      "id": "pbq5_item_06",
+      "chip_display": "6",
+      "label": "Paper-based customer records, which include medical data",
+      "position": { "x": 308, "y": 518 },
+      "size": { "width": 40, "height": 40 }
+    }
+  ],
+  "components": [
+    {
+      "id": "pbq5_classify_pii",
+      "label": "PII",
+      "type": "drag_target",
+      "description": "Personally identifiable information",
+      "position": { "x": 392, "y": 86 },
+      "size": { "width": 258, "height": 76 },
+      "slots": 1,
+      "correct_answers": ["pbq5_item_05"],
+      "justification": "Employee records on an SSD typically contain PII (names, contact details, HR identifiers)."
+    },
+    {
+      "id": "pbq5_classify_phi",
+      "label": "PHI",
+      "type": "drag_target",
+      "description": "Protected health information",
+      "position": { "x": 392, "y": 174 },
+      "size": { "width": 258, "height": 76 },
+      "slots": 1,
+      "correct_answers": ["pbq5_item_06"],
+      "justification": "Customer records that include medical data are PHI under HIPAA-style framing."
+    },
+    {
+      "id": "pbq5_classify_ip",
+      "label": "Intellectual Property",
+      "type": "drag_target",
+      "description": "Intellectual property",
+      "position": { "x": 392, "y": 262 },
+      "size": { "width": 258, "height": 76 },
+      "slots": 1,
+      "correct_answers": ["pbq5_item_02"],
+      "justification": "Exchange-traded financial audit materials are sensitive business/IP and regulated disclosure-related assets."
+    },
+    {
+      "id": "pbq5_classify_corp_conf",
+      "label": "Corporate Confidential",
+      "type": "drag_target",
+      "description": "Corporate confidential",
+      "position": { "x": 392, "y": 350 },
+      "size": { "width": 258, "height": 76 },
+      "slots": 1,
+      "correct_answers": ["pbq5_item_02"],
+      "justification": "The same financial audit reports are also treated as corporate confidential; this item is intentionally placed in both IP and Corporate Confidential per the answer key."
+    },
+    {
+      "id": "pbq5_classify_public",
+      "label": "Public",
+      "type": "drag_target",
+      "description": "Public classification",
+      "position": { "x": 392, "y": 438 },
+      "size": { "width": 258, "height": 76 },
+      "slots": 1,
+      "correct_answers": ["pbq5_item_01"],
+      "justification": "Bound internal audit reports for a private company are aligned with Public in the provided answer key (exam-style mapping)."
+    },
+    {
+      "id": "pbq5_destroy_degauss",
+      "label": "Degaussing and Multi-Pass Wipe",
+      "type": "drag_target",
+      "description": "Magnetic media / logical sanitization",
+      "position": { "x": 718, "y": 102 },
+      "size": { "width": 368, "height": 248 },
+      "slots": 1,
+      "correct_answers": ["pbq5_item_03"],
+      "justification": "Reusable backup tape is magnetic media; degaussing and certified wiping are appropriate before reuse or disposal."
+    },
+    {
+      "id": "pbq5_destroy_shred",
+      "label": "Physical Destruction via Shredding",
+      "type": "drag_target",
+      "description": "Physical destruction",
+      "position": { "x": 718, "y": 378 },
+      "size": { "width": 368, "height": 278 },
+      "slots": 1,
+      "correct_answers": ["pbq5_item_04"],
+      "justification": "A decommissioned mechanical HDD with source code should be physically destroyed (e.g. shredding) when that is the approved disposal path."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-04T00:00:00Z",
+    "tags": [
+      "drag-drop",
+      "data-classification",
+      "data-destruction",
+      "comptia",
+      "security+"
+    ],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 8,
+    "drag_bank_infinite": true,
+    "drag_target_empty_style": "question_mark",
+    "custom_css": "[data-pbq-id=\"pbq-5\"] .pbq-slot-drag-chip.bg-teal-600 {\n  background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%) !important;\n  color: #713f12 !important;\n  border: 1px solid rgba(113, 63, 18, 0.35) !important;\n}\n[data-pbq-id=\"pbq-5\"] .pbq-native-drag-chip.bg-teal-600 {\n  background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%) !important;\n  color: #713f12 !important;\n}\n[data-pbq-id=\"pbq-5\"] .pbq-native-drag-chip.bg-teal-600:hover {\n  filter: brightness(1.04);\n}\n[data-pbq-id=\"pbq-5\"] .pbq-native-drag-chip.bg-gray-100 {\n  background: #e7e5e4 !important;\n  color: #a8a29e !important;\n  border: 1px solid #d6d3d1 !important;\n}\n[data-pbq-id=\"pbq-5\"] .pbq-diagram-drag-chip {\n  background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%) !important;\n  color: #713f12 !important;\n  justify-content: center !important;\n  box-sizing: border-box !important;\n}\n"
+  }
+}

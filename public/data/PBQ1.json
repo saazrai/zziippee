@@ -1,0 +1,1430 @@
+{
+  "id": "pbq-1",
+  "type": "security_setup",
+  "title": "Identify Infection Origin and Impact",
+  "description": "Review antivirus and firewall logs across the network to identify which host originated the infection and classify each remaining host as Clean or Infected.",
+  "instructions": "Click each <strong>host icon</strong> or the <strong>firewall</strong> to open its logs. Review the logs carefully, then use the radio buttons next to each host to classify it as <strong>Origin</strong>, <strong>Infected</strong>, or <strong>Clean</strong>.",
+  "background_image": "/images/pbq/PBQ1.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "You are a security administrator investigating a potential infection on a network that spans two segments:\n\n\u2022 R&D Network: 192.168.10.22, 192.168.10.37, 192.168.10.41\n\u2022 Engineering Network: 10.10.9.12, 10.10.9.18\n\nAll hosts run the same endpoint antivirus product and connect through a central firewall. On April 18, 2019, suspicious activity was detected. The malware svch0st.exe (a typosquatted filename mimicking the legitimate Windows process svchost.exe) appeared in antivirus logs on multiple machines.\n\nYour task:\n1. Click each host and the firewall to review their logs.\n2. Identify which host first introduced the infection (Origin).\n3. Classify each remaining host as Infected (threat could not be removed) or Clean (threat was successfully quarantined).\n\nKey clues to look for:\n\u2022 Timestamps \u2014 which host shows the earliest malware-related event?\n\u2022 Quarantine success or failure \u2014 was svch0st.exe removed or not?\n\u2022 Definition updates \u2014 did the host receive updated signatures before the scan?\n\u2022 Firewall entries \u2014 which internal hosts initiated unusual outbound or lateral connections?",
+    "footer_note": "Click the Reset button at any time to return to the initial state."
+  },
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false,
+    "min_answers": 5
+  },
+  "zoomable_images": [
+    {
+      "id": "log_192_168_10_22",
+      "label": "192.168.10.22 \u2014 Antivirus Log",
+      "position": {
+        "x": 368,
+        "y": 121
+      },
+      "size": {
+        "width": 44,
+        "height": 90
+      },
+      "content": {
+        "type": "log",
+        "rows": [
+          {
+            "timestamp": "4/17/2019 14:30",
+            "level": "Info",
+            "message": "Scheduled scan initiated"
+          },
+          {
+            "timestamp": "4/17/2019 14:31",
+            "level": "Info",
+            "message": "Checking for update"
+          },
+          {
+            "timestamp": "4/17/2019 14:32",
+            "level": "Info",
+            "message": "No update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:33",
+            "level": "Info",
+            "message": "Checking for definition update"
+          },
+          {
+            "timestamp": "4/17/2019 14:34",
+            "level": "Info",
+            "message": "No definition update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:35",
+            "level": "Info",
+            "message": "Scan type = full"
+          },
+          {
+            "timestamp": "4/17/2019 14:36",
+            "level": "Info",
+            "message": "Scan start"
+          },
+          {
+            "timestamp": "4/17/2019 14:37",
+            "level": "Info",
+            "message": "Scanning system files"
+          },
+          {
+            "timestamp": "4/17/2019 14:38",
+            "level": "Info",
+            "message": "Scanning temporary files"
+          },
+          {
+            "timestamp": "4/17/2019 14:39",
+            "level": "Info",
+            "message": "Scanning services"
+          },
+          {
+            "timestamp": "4/17/2019 14:40",
+            "level": "Info",
+            "message": "Scanning boot sector"
+          },
+          {
+            "timestamp": "4/17/2019 14:41",
+            "level": "Info",
+            "message": "Scan complete"
+          },
+          {
+            "timestamp": "4/17/2019 14:42",
+            "level": "Info",
+            "message": "Files removed: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:43",
+            "level": "Info",
+            "message": "Files quarantined: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:44",
+            "level": "Info",
+            "message": "Boot sector: clean"
+          },
+          {
+            "timestamp": "4/17/2019 14:45",
+            "level": "Info",
+            "message": "Next scheduled scan: 4/18/2019 14:30"
+          },
+          {
+            "timestamp": "4/18/2019 14:44",
+            "level": "Warn",
+            "message": "Scan disabled by process svch0st.exe"
+          },
+          {
+            "timestamp": "4/18/2019  2:32",
+            "level": "Warn",
+            "message": "Scheduled update disabled by process scvh0st.exe"
+          }
+        ]
+      },
+      "style": "hotspot"
+    },
+    {
+      "id": "log_192_168_10_37",
+      "label": "192.168.10.37 \u2014 Antivirus Log",
+      "position": {
+        "x": 577,
+        "y": 121
+      },
+      "size": {
+        "width": 44,
+        "height": 90
+      },
+      "content": {
+        "type": "log",
+        "rows": [
+          {
+            "timestamp": "4/17/2019 14:30",
+            "level": "Info",
+            "message": "Scheduled scan initiated"
+          },
+          {
+            "timestamp": "4/17/2019 14:31",
+            "level": "Info",
+            "message": "Checking for update"
+          },
+          {
+            "timestamp": "4/17/2019 14:32",
+            "level": "Info",
+            "message": "No update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:33",
+            "level": "Info",
+            "message": "Checking for definition update"
+          },
+          {
+            "timestamp": "4/17/2019 14:34",
+            "level": "Info",
+            "message": "No definition update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:35",
+            "level": "Info",
+            "message": "Scan type = full"
+          },
+          {
+            "timestamp": "4/17/2019 14:36",
+            "level": "Info",
+            "message": "Scan start"
+          },
+          {
+            "timestamp": "4/17/2019 14:37",
+            "level": "Info",
+            "message": "Scanning system files"
+          },
+          {
+            "timestamp": "4/17/2019 14:38",
+            "level": "Info",
+            "message": "Scanning temporary files"
+          },
+          {
+            "timestamp": "4/17/2019 14:39",
+            "level": "Info",
+            "message": "Scanning services"
+          },
+          {
+            "timestamp": "4/17/2019 14:40",
+            "level": "Info",
+            "message": "Scanning boot sector"
+          },
+          {
+            "timestamp": "4/17/2019 14:41",
+            "level": "Info",
+            "message": "Scan complete"
+          },
+          {
+            "timestamp": "4/17/2019 14:42",
+            "level": "Info",
+            "message": "Files removed: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:43",
+            "level": "Info",
+            "message": "Files quarantined: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:44",
+            "level": "Info",
+            "message": "Boot sector: clean"
+          },
+          {
+            "timestamp": "4/17/2019 14:45",
+            "level": "Info",
+            "message": "Next scheduled scan: 4/18/2019 14:30"
+          },
+          {
+            "timestamp": "4/18/2019 14:30",
+            "level": "Info",
+            "message": "Scheduled scan initiated"
+          },
+          {
+            "timestamp": "4/18/2019 14:31",
+            "level": "Info",
+            "message": "Checking for update"
+          },
+          {
+            "timestamp": "4/18/2019 14:32",
+            "level": "Info",
+            "message": "No update available"
+          },
+          {
+            "timestamp": "4/18/2019 14:33",
+            "level": "Info",
+            "message": "Checking for definition update"
+          },
+          {
+            "timestamp": "4/18/2019 14:34",
+            "level": "Info",
+            "message": "Update available v10.2.3.4440"
+          },
+          {
+            "timestamp": "4/18/2019 14:33",
+            "level": "Info",
+            "message": "Downloading update"
+          },
+          {
+            "timestamp": "4/18/2019 14:35",
+            "level": "Info",
+            "message": "Definition update complete"
+          },
+          {
+            "timestamp": "4/18/2019 14:35",
+            "level": "Info",
+            "message": "Scan type = full"
+          },
+          {
+            "timestamp": "4/18/2019 14:36",
+            "level": "Info",
+            "message": "Scan start"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Info",
+            "message": "Scanning system files"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Warn",
+            "message": "File found svch0st.exe match definition v10.2.3.4440"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Warn",
+            "message": "File quarantined svch0st.exe"
+          },
+          {
+            "timestamp": "4/18/2019 14:38",
+            "level": "Info",
+            "message": "Scanning temporary files"
+          },
+          {
+            "timestamp": "4/18/2019 14:39",
+            "level": "Info",
+            "message": "Scanning services"
+          },
+          {
+            "timestamp": "4/18/2019 14:40",
+            "level": "Info",
+            "message": "Scanning boot sector"
+          },
+          {
+            "timestamp": "4/18/2019 14:41",
+            "level": "Info",
+            "message": "Scan complete"
+          },
+          {
+            "timestamp": "4/18/2019 14:42",
+            "level": "Info",
+            "message": "Files removed: 0"
+          },
+          {
+            "timestamp": "4/18/2019 14:43",
+            "level": "Info",
+            "message": "Files quarantined: 1"
+          },
+          {
+            "timestamp": "4/18/2019 14:44",
+            "level": "Info",
+            "message": "Boot sector: clean"
+          },
+          {
+            "timestamp": "4/18/2019 14:45",
+            "level": "Info",
+            "message": "Next scheduled scan: 4/19/2019 14:30"
+          }
+        ]
+      },
+      "style": "hotspot"
+    },
+    {
+      "id": "log_192_168_10_41",
+      "label": "192.168.10.41 \u2014 Antivirus Log",
+      "position": {
+        "x": 787,
+        "y": 121
+      },
+      "size": {
+        "width": 44,
+        "height": 90
+      },
+      "content": {
+        "type": "log",
+        "rows": [
+          {
+            "timestamp": "4/17/2019 14:30",
+            "level": "Info",
+            "message": "Scheduled scan initiated"
+          },
+          {
+            "timestamp": "4/17/2019 14:31",
+            "level": "Info",
+            "message": "Checking for update"
+          },
+          {
+            "timestamp": "4/17/2019 14:32",
+            "level": "Info",
+            "message": "No update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:33",
+            "level": "Info",
+            "message": "Checking for definition update"
+          },
+          {
+            "timestamp": "4/17/2019 14:34",
+            "level": "Info",
+            "message": "No definition update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:35",
+            "level": "Info",
+            "message": "Scan type = full"
+          },
+          {
+            "timestamp": "4/17/2019 14:36",
+            "level": "Info",
+            "message": "Scan start"
+          },
+          {
+            "timestamp": "4/17/2019 14:37",
+            "level": "Info",
+            "message": "Scanning system files"
+          },
+          {
+            "timestamp": "4/17/2019 14:38",
+            "level": "Info",
+            "message": "Scanning temporary files"
+          },
+          {
+            "timestamp": "4/17/2019 14:39",
+            "level": "Info",
+            "message": "Scanning services"
+          },
+          {
+            "timestamp": "4/17/2019 14:40",
+            "level": "Info",
+            "message": "Scanning boot sector"
+          },
+          {
+            "timestamp": "4/17/2019 14:41",
+            "level": "Info",
+            "message": "Scan complete"
+          },
+          {
+            "timestamp": "4/17/2019 14:42",
+            "level": "Info",
+            "message": "Files removed: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:43",
+            "level": "Info",
+            "message": "Files quarantined: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:44",
+            "level": "Info",
+            "message": "Boot sector: clean"
+          },
+          {
+            "timestamp": "4/17/2019 14:45",
+            "level": "Info",
+            "message": "Next scheduled scan: 4/18/2019 14:30"
+          },
+          {
+            "timestamp": "4/18/2019 14:30",
+            "level": "Info",
+            "message": "Scheduled scan initiated"
+          },
+          {
+            "timestamp": "4/18/2019 14:31",
+            "level": "Info",
+            "message": "Checking for update"
+          },
+          {
+            "timestamp": "4/18/2019 14:32",
+            "level": "Info",
+            "message": "No update available"
+          },
+          {
+            "timestamp": "4/18/2019 14:33",
+            "level": "Info",
+            "message": "Checking for definition update"
+          },
+          {
+            "timestamp": "4/18/2019 14:34",
+            "level": "Error",
+            "message": "Unable to reach update server"
+          },
+          {
+            "timestamp": "4/18/2019 14:35",
+            "level": "Info",
+            "message": "Scan type = full"
+          },
+          {
+            "timestamp": "4/18/2019 14:36",
+            "level": "Info",
+            "message": "Scan start"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Info",
+            "message": "Scanning system files"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Warn",
+            "message": "File svch0st.exe match heuristic pattern 0c09488c08d0f3k"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Error",
+            "message": "Unable to quarantine file svch0st.exe"
+          },
+          {
+            "timestamp": "4/18/2019 14:38",
+            "level": "Info",
+            "message": "Scanning temporary files"
+          },
+          {
+            "timestamp": "4/18/2019 14:39",
+            "level": "Info",
+            "message": "Scanning services"
+          },
+          {
+            "timestamp": "4/18/2019 14:40",
+            "level": "Info",
+            "message": "Scanning boot sector"
+          },
+          {
+            "timestamp": "4/18/2019 14:41",
+            "level": "Info",
+            "message": "Scan complete"
+          },
+          {
+            "timestamp": "4/18/2019 14:42",
+            "level": "Info",
+            "message": "Files removed: 0"
+          },
+          {
+            "timestamp": "4/18/2019 14:43",
+            "level": "Info",
+            "message": "Files quarantined: 0"
+          },
+          {
+            "timestamp": "4/18/2019 14:43",
+            "level": "Warn",
+            "message": "File quarantine failed"
+          },
+          {
+            "timestamp": "4/18/2019 14:44",
+            "level": "Info",
+            "message": "Boot sector: clean"
+          },
+          {
+            "timestamp": "4/18/2019 14:45",
+            "level": "Info",
+            "message": "Next scheduled scan: 4/19/2019 14:30"
+          }
+        ]
+      },
+      "style": "hotspot"
+    },
+    {
+      "id": "log_firewall",
+      "label": "Firewall \u2014 Network Traffic Log",
+      "position": {
+        "x": 550,
+        "y": 293
+      },
+      "size": {
+        "width": 100,
+        "height": 90
+      },
+      "content": {
+        "type": "table",
+        "columns": [
+          "Timestamp",
+          "Source",
+          "Destination",
+          "Dest Port",
+          "Application",
+          "Action",
+          "Client Bytes",
+          "Server Bytes"
+        ],
+        "rows": [
+          [
+            "4/17/2019 16:01:44",
+            "10.10.9.18",
+            "57.203.54.183",
+            "443",
+            "ssl",
+            "Permit",
+            "6953",
+            "99427"
+          ],
+          [
+            "4/17/2019 16:01:58",
+            "192.168.10.37",
+            "57.203.54.221",
+            "443",
+            "ssl",
+            "Permit",
+            "9301",
+            "199386"
+          ],
+          [
+            "4/17/2019 16:17:06",
+            "192.168.10.22",
+            "10.10.9.12",
+            "135",
+            "rpc",
+            "Permit",
+            "175",
+            "1504"
+          ],
+          [
+            "4/17/2019 16:27:36",
+            "192.168.10.41",
+            "10.10.9.12",
+            "445",
+            "smbv1",
+            "Permit",
+            "345",
+            "34757"
+          ],
+          [
+            "4/17/2019 16:28:06",
+            "10.10.9.12",
+            "192.168.10.41",
+            "135",
+            "rpc",
+            "Permit",
+            "754",
+            "4771"
+          ],
+          [
+            "4/17/2019 16:33:31",
+            "10.10.9.18",
+            "192.168.10.22",
+            "135",
+            "rpc",
+            "Permit",
+            "643",
+            "2355"
+          ],
+          [
+            "4/17/2019 16:35:36",
+            "192.168.10.37",
+            "10.10.9.12",
+            "135",
+            "smbv2",
+            "Permit",
+            "649",
+            "5644"
+          ],
+          [
+            "4/17/2019 23:58:36",
+            "10.10.9.12",
+            "192.168.10.41",
+            "",
+            "icmp",
+            "Permit",
+            "128",
+            "128"
+          ],
+          [
+            "4/17/2019 23:58:43",
+            "10.10.9.12",
+            "192.168.10.22",
+            "",
+            "icmp",
+            "Permit",
+            "128",
+            "128"
+          ],
+          [
+            "4/17/2019 23:58:45",
+            "10.10.9.12",
+            "192.168.10.37",
+            "",
+            "icmp",
+            "Permit",
+            "128",
+            "128"
+          ],
+          [
+            "4/18/2019  2:31:36",
+            "10.10.9.18",
+            "192.168.10.41",
+            "445",
+            "smbv2",
+            "Permit",
+            "1874",
+            "23874"
+          ],
+          [
+            "4/18/2019  2:31:45",
+            "192.168.10.22",
+            "57.203.55.29",
+            "8080",
+            "http",
+            "Permit",
+            "7203",
+            "75997"
+          ],
+          [
+            "4/18/2019  2:31:51",
+            "10.10.9.18",
+            "57.203.56.201",
+            "443",
+            "ssl",
+            "Permit",
+            "9953",
+            "199730"
+          ],
+          [
+            "4/18/2019  2:31:02",
+            "192.168.10.22",
+            "57.203.55.234",
+            "443",
+            "http",
+            "Permit",
+            "4937",
+            "84937"
+          ],
+          [
+            "4/18/2019  2:39:11",
+            "192.168.10.41",
+            "57.203.53.89",
+            "8080",
+            "http",
+            "Permit",
+            "8201",
+            "133183"
+          ],
+          [
+            "4/18/2019  2:39:12",
+            "10.10.9.18",
+            "57.203.55.19",
+            "8080",
+            "ssl",
+            "Permit",
+            "1284",
+            "9102854"
+          ],
+          [
+            "4/18/2019  2:39:32",
+            "192.168.10.37",
+            "57.203.56.113",
+            "443",
+            "ssl",
+            "Permit",
+            "9341",
+            "9938"
+          ],
+          [
+            "4/18/2019 13:37:36",
+            "192.168.10.22",
+            "10.10.9.18",
+            "445",
+            "smbv3",
+            "Permit",
+            "1874",
+            "23874"
+          ],
+          [
+            "4/18/2019 13:39:43",
+            "192.168.10.22",
+            "10.10.9.18",
+            "135",
+            "rpc",
+            "Permit",
+            "673",
+            "41358"
+          ],
+          [
+            "4/18/2019 13:45:04",
+            "10.10.9.18",
+            "192.168.10.37",
+            "135",
+            "rpc",
+            "Permit",
+            "693",
+            "1952"
+          ],
+          [
+            "4/18/2019 13:47:44",
+            "10.10.9.12",
+            "192.168.10.41",
+            "445",
+            "smbv3",
+            "Permit",
+            "482",
+            "3505"
+          ],
+          [
+            "4/18/2019 13:52:57",
+            "10.10.9.18",
+            "192.168.10.22",
+            "135",
+            "rpc",
+            "Permit",
+            "545",
+            "9063"
+          ],
+          [
+            "4/18/2019 13:53:01",
+            "192.168.10.37",
+            "10.10.9.12",
+            "335",
+            "smbv3",
+            "Permit",
+            "876",
+            "8068"
+          ],
+          [
+            "4/18/2019 14:30:04",
+            "10.10.9.12",
+            "57.203.56.231",
+            "443",
+            "ssl",
+            "Permit",
+            "9901",
+            "199730"
+          ],
+          [
+            "4/18/2019 14:30:04",
+            "192.168.10.37",
+            "57.203.56.143",
+            "443",
+            "ssl",
+            "Permit",
+            "10092",
+            "209938"
+          ]
+        ]
+      },
+      "style": "hotspot"
+    },
+    {
+      "id": "log_10_10_9_12",
+      "label": "10.10.9.12 \u2014 Antivirus Log",
+      "position": {
+        "x": 473,
+        "y": 465
+      },
+      "size": {
+        "width": 42,
+        "height": 90
+      },
+      "content": {
+        "type": "log",
+        "rows": [
+          {
+            "timestamp": "4/17/2019 14:30",
+            "level": "Info",
+            "message": "Scheduled scan initiated"
+          },
+          {
+            "timestamp": "4/17/2019 14:31",
+            "level": "Info",
+            "message": "Checking for update"
+          },
+          {
+            "timestamp": "4/17/2019 14:32",
+            "level": "Info",
+            "message": "No update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:33",
+            "level": "Info",
+            "message": "Checking for definition update"
+          },
+          {
+            "timestamp": "4/17/2019 14:34",
+            "level": "Info",
+            "message": "No definition update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:35",
+            "level": "Info",
+            "message": "Scan type = full"
+          },
+          {
+            "timestamp": "4/17/2019 14:36",
+            "level": "Info",
+            "message": "Scan start"
+          },
+          {
+            "timestamp": "4/17/2019 14:37",
+            "level": "Info",
+            "message": "Scanning system files"
+          },
+          {
+            "timestamp": "4/17/2019 14:38",
+            "level": "Info",
+            "message": "Scanning temporary files"
+          },
+          {
+            "timestamp": "4/17/2019 14:39",
+            "level": "Info",
+            "message": "Scanning services"
+          },
+          {
+            "timestamp": "4/17/2019 14:40",
+            "level": "Info",
+            "message": "Scanning boot sector"
+          },
+          {
+            "timestamp": "4/17/2019 14:41",
+            "level": "Info",
+            "message": "Scan complete"
+          },
+          {
+            "timestamp": "4/17/2019 14:42",
+            "level": "Info",
+            "message": "Files removed: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:43",
+            "level": "Info",
+            "message": "Files quarantined: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:44",
+            "level": "Info",
+            "message": "Boot sector: clean"
+          },
+          {
+            "timestamp": "4/17/2019 14:45",
+            "level": "Info",
+            "message": "Next scheduled scan: 4/18/2019 14:30"
+          },
+          {
+            "timestamp": "4/18/2019 14:30",
+            "level": "Info",
+            "message": "Scheduled scan initiated"
+          },
+          {
+            "timestamp": "4/18/2019 14:31",
+            "level": "Info",
+            "message": "Checking for update"
+          },
+          {
+            "timestamp": "4/18/2019 14:32",
+            "level": "Info",
+            "message": "No update available"
+          },
+          {
+            "timestamp": "4/18/2019 14:33",
+            "level": "Info",
+            "message": "Checking for definition update"
+          },
+          {
+            "timestamp": "4/18/2019 14:34",
+            "level": "Info",
+            "message": "Update available v10.2.3.4440"
+          },
+          {
+            "timestamp": "4/18/2019 14:33",
+            "level": "Info",
+            "message": "Downloading update"
+          },
+          {
+            "timestamp": "4/18/2019 14:35",
+            "level": "Info",
+            "message": "Definition update complete"
+          },
+          {
+            "timestamp": "4/18/2019 14:35",
+            "level": "Info",
+            "message": "Scan type = full"
+          },
+          {
+            "timestamp": "4/18/2019 14:36",
+            "level": "Info",
+            "message": "Scan start"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Info",
+            "message": "Scanning system files"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Warn",
+            "message": "File found svch0st.exe match definition v10.2.3.4440"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Warn",
+            "message": "File quarantined svch0st.exe"
+          },
+          {
+            "timestamp": "4/18/2019 14:38",
+            "level": "Info",
+            "message": "Scanning temporary files"
+          },
+          {
+            "timestamp": "4/18/2019 14:39",
+            "level": "Info",
+            "message": "Scanning services"
+          },
+          {
+            "timestamp": "4/18/2019 14:40",
+            "level": "Info",
+            "message": "Scanning boot sector"
+          },
+          {
+            "timestamp": "4/18/2019 14:41",
+            "level": "Info",
+            "message": "Scan complete"
+          },
+          {
+            "timestamp": "4/18/2019 14:42",
+            "level": "Info",
+            "message": "Files removed: 0"
+          },
+          {
+            "timestamp": "4/18/2019 14:43",
+            "level": "Info",
+            "message": "Files quarantined: 1"
+          },
+          {
+            "timestamp": "4/18/2019 14:44",
+            "level": "Info",
+            "message": "Boot sector: clean"
+          },
+          {
+            "timestamp": "4/18/2019 14:45",
+            "level": "Info",
+            "message": "Next scheduled scan: 4/19/2019 14:30"
+          }
+        ]
+      },
+      "style": "hotspot"
+    },
+    {
+      "id": "log_10_10_9_18",
+      "label": "10.10.9.18 \u2014 Antivirus Log",
+      "position": {
+        "x": 683,
+        "y": 465
+      },
+      "size": {
+        "width": 42,
+        "height": 90
+      },
+      "content": {
+        "type": "log",
+        "rows": [
+          {
+            "timestamp": "4/17/2019 14:30",
+            "level": "Info",
+            "message": "Scheduled scan initiated"
+          },
+          {
+            "timestamp": "4/17/2019 14:31",
+            "level": "Info",
+            "message": "Checking for update"
+          },
+          {
+            "timestamp": "4/17/2019 14:32",
+            "level": "Info",
+            "message": "No update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:33",
+            "level": "Info",
+            "message": "Checking for definition update"
+          },
+          {
+            "timestamp": "4/17/2019 14:34",
+            "level": "Info",
+            "message": "No definition update available"
+          },
+          {
+            "timestamp": "4/17/2019 14:35",
+            "level": "Info",
+            "message": "Scan type = full"
+          },
+          {
+            "timestamp": "4/17/2019 14:36",
+            "level": "Info",
+            "message": "Scan start"
+          },
+          {
+            "timestamp": "4/17/2019 14:37",
+            "level": "Info",
+            "message": "Scanning system files"
+          },
+          {
+            "timestamp": "4/17/2019 14:38",
+            "level": "Info",
+            "message": "Scanning temporary files"
+          },
+          {
+            "timestamp": "4/17/2019 14:39",
+            "level": "Info",
+            "message": "Scanning services"
+          },
+          {
+            "timestamp": "4/17/2019 14:40",
+            "level": "Info",
+            "message": "Scanning boot sector"
+          },
+          {
+            "timestamp": "4/17/2019 14:41",
+            "level": "Info",
+            "message": "Scan complete"
+          },
+          {
+            "timestamp": "4/17/2019 14:42",
+            "level": "Info",
+            "message": "Files removed: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:43",
+            "level": "Info",
+            "message": "Files quarantined: 0"
+          },
+          {
+            "timestamp": "4/17/2019 14:44",
+            "level": "Info",
+            "message": "Boot sector: clean"
+          },
+          {
+            "timestamp": "4/17/2019 14:45",
+            "level": "Info",
+            "message": "Next scheduled scan: 4/18/2019 14:30"
+          },
+          {
+            "timestamp": "4/18/2019 14:30",
+            "level": "Info",
+            "message": "Scheduled scan initiated"
+          },
+          {
+            "timestamp": "4/18/2019 14:31",
+            "level": "Info",
+            "message": "Checking for update"
+          },
+          {
+            "timestamp": "4/18/2019 14:32",
+            "level": "Info",
+            "message": "No update available"
+          },
+          {
+            "timestamp": "4/18/2019 14:33",
+            "level": "Info",
+            "message": "Checking for definition update"
+          },
+          {
+            "timestamp": "4/18/2019 14:34",
+            "level": "Error",
+            "message": "Unable to reach update server"
+          },
+          {
+            "timestamp": "4/18/2019 14:35",
+            "level": "Info",
+            "message": "Scan type = full"
+          },
+          {
+            "timestamp": "4/18/2019 14:36",
+            "level": "Info",
+            "message": "Scan start"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Info",
+            "message": "Scanning system files"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Warn",
+            "message": "File svch0st.exe match heuristic pattern 0c09488c08d0f3k"
+          },
+          {
+            "timestamp": "4/18/2019 14:37",
+            "level": "Error",
+            "message": "Unable to quarantine file svch0st.exe"
+          },
+          {
+            "timestamp": "4/18/2019 14:38",
+            "level": "Info",
+            "message": "Scanning temporary files"
+          },
+          {
+            "timestamp": "4/18/2019 14:39",
+            "level": "Info",
+            "message": "Scanning services"
+          },
+          {
+            "timestamp": "4/18/2019 14:40",
+            "level": "Info",
+            "message": "Scanning boot sector"
+          },
+          {
+            "timestamp": "4/18/2019 14:41",
+            "level": "Info",
+            "message": "Scan complete"
+          },
+          {
+            "timestamp": "4/18/2019 14:42",
+            "level": "Info",
+            "message": "Files removed: 0"
+          },
+          {
+            "timestamp": "4/18/2019 14:43",
+            "level": "Info",
+            "message": "Files quarantined: 0"
+          },
+          {
+            "timestamp": "4/18/2019 14:43",
+            "level": "Warn",
+            "message": "File quarantine failed"
+          },
+          {
+            "timestamp": "4/18/2019 14:44",
+            "level": "Info",
+            "message": "Boot sector: clean"
+          },
+          {
+            "timestamp": "4/18/2019 14:45",
+            "level": "Info",
+            "message": "Next scheduled scan: 4/19/2019 14:30"
+          }
+        ]
+      },
+      "style": "hotspot"
+    }
+  ],
+  "components": [
+    {
+      "id": "host_192_168_10_22",
+      "type": "checkbox_group",
+      "label": "192.168.10.22",
+      "description": "Classify 192.168.10.22 as Origin, Infected, or Clean",
+      "position": {
+        "x": 370,
+        "y": 18
+      },
+      "size": {
+        "width": 18,
+        "height": 18
+      },
+      "slots": 1,
+      "correct_answers": [
+        "origin"
+      ],
+      "justification": "192.168.10.22 is the ORIGIN. Its log shows scheduled updates were disabled at 2:32 AM on 4/18 by process scvh0st.exe \u2014 the earliest infection-related timestamp across all hosts. The firewall confirms it made an outbound HTTP connection to 57.203.55.29 at 2:31:45 AM, and subsequently initiated lateral movement to 10.10.9.18 via SMBv3 at 13:37 that same day.",
+      "checkboxes": [
+        {
+          "id": "origin",
+          "position": {
+            "x": 368,
+            "y": 12
+          }
+        },
+        {
+          "id": "infected",
+          "position": {
+            "x": 368,
+            "y": 40
+          }
+        },
+        {
+          "id": "clean",
+          "position": {
+            "x": 368,
+            "y": 68
+          }
+        }
+      ]
+    },
+    {
+      "id": "host_192_168_10_37",
+      "type": "checkbox_group",
+      "label": "192.168.10.37",
+      "description": "Classify 192.168.10.37 as Origin, Infected, or Clean",
+      "position": {
+        "x": 403,
+        "y": 18
+      },
+      "size": {
+        "width": 18,
+        "height": 18
+      },
+      "slots": 1,
+      "correct_answers": [
+        "clean"
+      ],
+      "justification": "192.168.10.37 is CLEAN. Its log shows it received definition update v10.2.3.4440 on 4/18, successfully detected svch0st.exe by signature match, and quarantined the file. The updated antivirus definition eliminated the threat before it could persist or spread.",
+      "checkboxes": [
+        {
+          "id": "origin",
+          "position": {
+            "x": 580,
+            "y": 12
+          }
+        },
+        {
+          "id": "infected",
+          "position": {
+            "x": 580,
+            "y": 40
+          }
+        },
+        {
+          "id": "clean",
+          "position": {
+            "x": 580,
+            "y": 68
+          }
+        }
+      ]
+    },
+    {
+      "id": "host_192_168_10_41",
+      "type": "checkbox_group",
+      "label": "192.168.10.41",
+      "description": "Classify 192.168.10.41 as Origin, Infected, or Clean",
+      "position": {
+        "x": 790,
+        "y": 12
+      },
+      "size": {
+        "width": 18,
+        "height": 18
+      },
+      "slots": 1,
+      "correct_answers": [
+        "infected"
+      ],
+      "justification": "192.168.10.41 is INFECTED. Its log shows svch0st.exe was detected by heuristic pattern matching (0c09488c08d0f3k), but 'Error: Unable to quarantine file svch0st.exe' confirms the removal failed. This host lacked the updated definition, and the firewall shows inbound SMBv2 from 10.10.9.18 at 2:31:36 AM as the likely delivery vector.",
+      "checkboxes": [
+        {
+          "id": "origin",
+          "position": {
+            "x": 790,
+            "y": 12
+          }
+        },
+        {
+          "id": "infected",
+          "position": {
+            "x": 790,
+            "y": 40
+          }
+        },
+        {
+          "id": "clean",
+          "position": {
+            "x": 790,
+            "y": 68
+          }
+        }
+      ]
+    },
+    {
+      "id": "host_10_10_9_12",
+      "type": "checkbox_group",
+      "label": "10.10.9.12",
+      "description": "Classify 10.10.9.12 as Origin, Infected, or Clean",
+      "position": {
+        "x": 267,
+        "y": 592
+      },
+      "size": {
+        "width": 18,
+        "height": 18
+      },
+      "slots": 1,
+      "correct_answers": [
+        "clean"
+      ],
+      "justification": "10.10.9.12 is CLEAN. Its log shows it successfully downloaded definition update v10.2.3.4440, detected svch0st.exe by definition match, and quarantined the file on 4/18. The updated signature allowed the antivirus to fully remove the threat.",
+      "checkboxes": [
+        {
+          "id": "origin",
+          "position": {
+            "x": 471,
+            "y": 586
+          }
+        },
+        {
+          "id": "infected",
+          "position": {
+            "x": 471,
+            "y": 613
+          }
+        },
+        {
+          "id": "clean",
+          "position": {
+            "x": 471,
+            "y": 642
+          }
+        }
+      ]
+    },
+    {
+      "id": "host_10_10_9_18",
+      "type": "checkbox_group",
+      "label": "10.10.9.18",
+      "description": "Classify 10.10.9.18 as Origin, Infected, or Clean",
+      "position": {
+        "x": 546,
+        "y": 592
+      },
+      "size": {
+        "width": 18,
+        "height": 18
+      },
+      "slots": 1,
+      "correct_answers": [
+        "infected"
+      ],
+      "justification": "10.10.9.18 is INFECTED. Its log shows svch0st.exe was detected by heuristic pattern matching, but 'Error: Unable to quarantine file svch0st.exe' confirms removal failed. The firewall also shows this host initiated an SMBv2 connection to 192.168.10.41 at 2:31:36 AM \u2014 actively spreading the malware laterally after being infected by 192.168.10.22.",
+      "checkboxes": [
+        {
+          "id": "origin",
+          "position": {
+            "x": 682,
+            "y": 586
+          }
+        },
+        {
+          "id": "infected",
+          "position": {
+            "x": 682,
+            "y": 613
+          }
+        },
+        {
+          "id": "clean",
+          "position": {
+            "x": 682,
+            "y": 642
+          }
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-04T00:00:00Z",
+    "tags": [
+      "hotspot",
+      "malware",
+      "antivirus",
+      "incident-response",
+      "lateral-movement",
+      "network-security",
+      "comptia",
+      "security+",
+      "sy0-601"
+    ],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 15
+  }
+}

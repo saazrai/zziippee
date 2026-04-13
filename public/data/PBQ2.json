@@ -1,0 +1,1544 @@
+{
+  "id": "pbq-2",
+  "type": "network_configuration",
+  "title": "DR Site Firewall Rules",
+  "description": "Reconfigure edge firewall rules so cleartext web traffic is denied, management uses secure protocols, and users at the DR site can browse again. Firewall 2\u2019s answer key is the baseline policy for that path (select those values like the prior \u201cno changes\u201d exercise).",
+  "instructions": "<strong>SIMULATION</strong> — A company recently added a DR site and is redesigning the network. Users at the DR site are having issues browsing websites.<br><br><strong>INSTRUCTIONS</strong> — Click on each firewall to:<br>1. Deny cleartext web traffic.<br>2. Ensure secure management protocols are used.<br>3. Resolve issues at the DR site.<br><br>The ruleset order cannot be modified due to outside constraints.<br><br>If at any time you would like to bring back the initial state of the simulation, please click the <strong>Reset All</strong> button.",
+  "background_image": "/images/pbq/PBQ2.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "SIMULATION\n-\n\nA company recently added a DR site and is redesigning the network. Users at the DR site are having issues browsing websites.\n\n\nINSTRUCTIONS\n-\n\nClick on each firewall to do the following:\n\n1. Deny cleartext web traffic.\n2. Ensure secure management protocols are used.\n3. Resolve issues at the DR site.\n\nThe ruleset order cannot be modified due to outside constraints.\n\nIf at any time you would like to bring back the initial state of the simulation, please click the Reset All button."
+  },
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "zoomable_images": [
+    {
+      "id": "hotspot_fw1",
+      "label": "Firewall 1",
+      "position": {
+        "x": 556,
+        "y": 93
+      },
+      "size": {
+        "width": 98,
+        "height": 96
+      },
+      "style": "hotspot",
+      "content": {
+        "type": "firewall_rules",
+        "rules": [
+          {
+            "id": "dns",
+            "name": "DNS Rule"
+          },
+          {
+            "id": "https_out",
+            "name": "HTTPS Outbound"
+          },
+          {
+            "id": "mgmt",
+            "name": "Management"
+          },
+          {
+            "id": "https_in",
+            "name": "HTTPS Inbound"
+          },
+          {
+            "id": "http_in",
+            "name": "HTTP Inbound"
+          }
+        ],
+        "columns": [
+          {
+            "key": "source",
+            "label": "Source"
+          },
+          {
+            "key": "destination",
+            "label": "Destination"
+          },
+          {
+            "key": "service",
+            "label": "Service"
+          },
+          {
+            "key": "action",
+            "label": "Action"
+          }
+        ],
+        "column_option_groups": {
+          "source": "fw_address",
+          "destination": "fw_address",
+          "service": "fw_service",
+          "action": "fw_action"
+        },
+        "component_id_prefix": "fw1_"
+      }
+    },
+    {
+      "id": "hotspot_fw2",
+      "label": "Firewall 2",
+      "position": {
+        "x": 558,
+        "y": 299
+      },
+      "size": {
+        "width": 95,
+        "height": 95
+      },
+      "style": "hotspot",
+      "content": {
+        "type": "firewall_rules",
+        "rules": [
+          {
+            "id": "dns",
+            "name": "DNS Rule"
+          },
+          {
+            "id": "https_out",
+            "name": "HTTPS Outbound"
+          },
+          {
+            "id": "mgmt",
+            "name": "Management"
+          },
+          {
+            "id": "https_in",
+            "name": "HTTPS Inbound"
+          },
+          {
+            "id": "http_in",
+            "name": "HTTP Inbound"
+          }
+        ],
+        "columns": [
+          {
+            "key": "source",
+            "label": "Source"
+          },
+          {
+            "key": "destination",
+            "label": "Destination"
+          },
+          {
+            "key": "service",
+            "label": "Service"
+          },
+          {
+            "key": "action",
+            "label": "Action"
+          }
+        ],
+        "column_option_groups": {
+          "source": "fw_address",
+          "destination": "fw_address",
+          "service": "fw_service",
+          "action": "fw_action"
+        },
+        "component_id_prefix": "fw2_"
+      }
+    },
+    {
+      "id": "hotspot_fw3",
+      "label": "Firewall 3",
+      "position": {
+        "x": 558,
+        "y": 507
+      },
+      "size": {
+        "width": 95,
+        "height": 95
+      },
+      "style": "hotspot",
+      "content": {
+        "type": "firewall_rules",
+        "rules": [
+          {
+            "id": "dns",
+            "name": "DNS Rule"
+          },
+          {
+            "id": "https_out",
+            "name": "HTTPS Outbound"
+          },
+          {
+            "id": "mgmt",
+            "name": "Management"
+          },
+          {
+            "id": "https_in",
+            "name": "HTTPS Inbound"
+          },
+          {
+            "id": "http_in",
+            "name": "HTTP Inbound"
+          }
+        ],
+        "columns": [
+          {
+            "key": "source",
+            "label": "Source"
+          },
+          {
+            "key": "destination",
+            "label": "Destination"
+          },
+          {
+            "key": "service",
+            "label": "Service"
+          },
+          {
+            "key": "action",
+            "label": "Action"
+          }
+        ],
+        "column_option_groups": {
+          "source": "fw_address",
+          "destination": "fw_address",
+          "service": "fw_service",
+          "action": "fw_action"
+        },
+        "component_id_prefix": "fw3_"
+      }
+    }
+  ],
+  "options": [],
+  "components": [
+    {
+      "id": "fw1_dns_source",
+      "label": "Firewall 1 — DNS Rule — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_dns_destination",
+      "label": "Firewall 1 — DNS Rule — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_dns_service",
+      "label": "Firewall 1 — DNS Rule — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "DNS"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw1_dns_action",
+      "label": "Firewall 1 — DNS Rule — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw1_https_out_source",
+      "label": "Firewall 1 — HTTPS Outbound — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "10.0.0.1/24"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_https_out_destination",
+      "label": "Firewall 1 — HTTPS Outbound — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_https_out_service",
+      "label": "Firewall 1 — HTTPS Outbound — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "HTTPS"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw1_https_out_action",
+      "label": "Firewall 1 — HTTPS Outbound — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw1_mgmt_source",
+      "label": "Firewall 1 — Management — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_mgmt_destination",
+      "label": "Firewall 1 — Management — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_mgmt_service",
+      "label": "Firewall 1 — Management — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "SSH"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw1_mgmt_action",
+      "label": "Firewall 1 — Management — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw1_https_in_source",
+      "label": "Firewall 1 — HTTPS Inbound — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_https_in_destination",
+      "label": "Firewall 1 — HTTPS Inbound — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_https_in_service",
+      "label": "Firewall 1 — HTTPS Inbound — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "SSH"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw1_https_in_action",
+      "label": "Firewall 1 — HTTPS Inbound — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw1_http_in_source",
+      "label": "Firewall 1 — HTTP Inbound — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_http_in_destination",
+      "label": "Firewall 1 — HTTP Inbound — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw1_http_in_service",
+      "label": "Firewall 1 — HTTP Inbound — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "HTTPS"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw1_http_in_action",
+      "label": "Firewall 1 — HTTP Inbound — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw2_dns_source",
+      "label": "Firewall 2 — DNS Rule — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_dns_destination",
+      "label": "Firewall 2 — DNS Rule — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_dns_service",
+      "label": "Firewall 2 — DNS Rule — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "DNS"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw2_dns_action",
+      "label": "Firewall 2 — DNS Rule — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw2_https_out_source",
+      "label": "Firewall 2 — HTTPS Outbound — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_https_out_destination",
+      "label": "Firewall 2 — HTTPS Outbound — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_https_out_service",
+      "label": "Firewall 2 — HTTPS Outbound — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "HTTPS"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw2_https_out_action",
+      "label": "Firewall 2 — HTTPS Outbound — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw2_mgmt_source",
+      "label": "Firewall 2 — Management — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_mgmt_destination",
+      "label": "Firewall 2 — Management — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_mgmt_service",
+      "label": "Firewall 2 — Management — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "TELNET"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw2_mgmt_action",
+      "label": "Firewall 2 — Management — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw2_https_in_source",
+      "label": "Firewall 2 — HTTPS Inbound — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_https_in_destination",
+      "label": "Firewall 2 — HTTPS Inbound — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_https_in_service",
+      "label": "Firewall 2 — HTTPS Inbound — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "HTTP"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw2_https_in_action",
+      "label": "Firewall 2 — HTTPS Inbound — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw2_http_in_source",
+      "label": "Firewall 2 — HTTP Inbound — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_http_in_destination",
+      "label": "Firewall 2 — HTTP Inbound — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw2_http_in_service",
+      "label": "Firewall 2 — HTTP Inbound — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "HTTP"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw2_http_in_action",
+      "label": "Firewall 2 — HTTP Inbound — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw3_dns_source",
+      "label": "Firewall 3 — DNS Rule — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_dns_destination",
+      "label": "Firewall 3 — DNS Rule — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_dns_service",
+      "label": "Firewall 3 — DNS Rule — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "DNS"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw3_dns_action",
+      "label": "Firewall 3 — DNS Rule — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw3_https_out_source",
+      "label": "Firewall 3 — HTTPS Outbound — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "10.0.0.1/24"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_https_out_destination",
+      "label": "Firewall 3 — HTTPS Outbound — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_https_out_service",
+      "label": "Firewall 3 — HTTPS Outbound — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "HTTPS"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw3_https_out_action",
+      "label": "Firewall 3 — HTTPS Outbound — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw3_mgmt_source",
+      "label": "Firewall 3 — Management — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_mgmt_destination",
+      "label": "Firewall 3 — Management — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_mgmt_service",
+      "label": "Firewall 3 — Management — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "SSH"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw3_mgmt_action",
+      "label": "Firewall 3 — Management — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw3_https_in_source",
+      "label": "Firewall 3 — HTTPS Inbound — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_https_in_destination",
+      "label": "Firewall 3 — HTTPS Inbound — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_https_in_service",
+      "label": "Firewall 3 — HTTPS Inbound — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "HTTPS"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw3_https_in_action",
+      "label": "Firewall 3 — HTTPS Inbound — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "PERMIT"
+      ],
+      "option_group": "fw_action"
+    },
+    {
+      "id": "fw3_http_in_source",
+      "label": "Firewall 3 — HTTP Inbound — source",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_http_in_destination",
+      "label": "Firewall 3 — HTTP Inbound — destination",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "ANY"
+      ],
+      "option_group": "fw_address"
+    },
+    {
+      "id": "fw3_http_in_service",
+      "label": "Firewall 3 — HTTP Inbound — service",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "HTTP"
+      ],
+      "option_group": "fw_service"
+    },
+    {
+      "id": "fw3_http_in_action",
+      "label": "Firewall 3 — HTTP Inbound — action",
+      "description": "",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "slots": 1,
+      "type": "dropdown",
+      "hide_on_diagram": true,
+      "label_above": false,
+      "correct_answers": [
+        "DENY"
+      ],
+      "option_group": "fw_action"
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 12,
+    "option_groups": {
+      "fw_address": [
+        {
+          "value": "ANY",
+          "label": "ANY"
+        },
+        {
+          "value": "10.0.0.1/24",
+          "label": "10.0.0.1/24"
+        },
+        {
+          "value": "10.0.1.1/24",
+          "label": "10.0.1.1/24"
+        },
+        {
+          "value": "192.168.0.1/24",
+          "label": "192.168.0.1/24"
+        }
+      ],
+      "fw_service": [
+        {
+          "value": "ANY",
+          "label": "ANY"
+        },
+        {
+          "value": "DNS",
+          "label": "DNS"
+        },
+        {
+          "value": "HTTP",
+          "label": "HTTP"
+        },
+        {
+          "value": "HTTPS",
+          "label": "HTTPS"
+        },
+        {
+          "value": "TELNET",
+          "label": "TELNET"
+        },
+        {
+          "value": "SSH",
+          "label": "SSH"
+        }
+      ],
+      "fw_action": [
+        {
+          "value": "PERMIT",
+          "label": "PERMIT"
+        },
+        {
+          "value": "DENY",
+          "label": "DENY"
+        }
+      ]
+    }
+  }
+}

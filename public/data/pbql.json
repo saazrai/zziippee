@@ -1,0 +1,180 @@
+{
+  "id": "pbq-l",
+  "type": "security_setup",
+  "title": "Implement Firewalls and Proxy Servers",
+  "description": "Fix the misconfigured DMZ firewall ACL by selecting the correct destination port, destination, and action for each rule.",
+  "instructions": "Use the <strong>dropdown selectors</strong> to allow web traffic and domain name resolution to 198.134.5.6, disallow all traffic from 208.91.196.105, and ensure there is an implicit deny on the firewall rules.",
+  "background_image": "/images/pbq/L.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "One of your responsibilities as a network administrator is the maintenance of protective network devices between network segments. You realize that the firewall that protects the web servers in the Demilitarized Zone (DMZ) has been unintentionally misconfigured. You need to fix the firewall rules to minimize the impact to service for the organization's customers that rely on the website for information, as well as protect the web servers from any attackers that might notice the misconfiguration. To that end, you need to perform the following:\n\n• Allow web traffic and domain name resolution to 198.134.5.6\n• Disallow all traffic from 208.91.196.105\n• Ensure there is an implicit deny on the firewall rules",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "constraints": {
+    "unique_options": false,
+    "options_per_component": 1,
+    "allow_partial_submission": false,
+    "show_hints_on_hover": false
+  },
+  "components": [
+    {
+      "id": "row2_dest_port",
+      "label": "",
+      "description": "Row 2 — Destination Port (web traffic to 198.134.5.6 via TCP)",
+      "position": { "x": 478, "y": 107 },
+      "size": { "width": 122, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "any",  "label": "Any"  },
+        { "value": "80",   "label": "80"   },
+        { "value": "53",   "label": "53"   },
+        { "value": "3389", "label": "3389" }
+      ],
+      "correct_answers": ["80"],
+      "justification": "Port 80 is HTTP — the standard destination port for web traffic. Permitting TCP port 80 to 198.134.5.6 allows employees and customers to reach the web server."
+    },
+    {
+      "id": "row2_action",
+      "label": "",
+      "description": "Row 2 — Action (web traffic rule)",
+      "position": { "x": 804, "y": 107 },
+      "size": { "width": 155, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "any",    "label": "Any"    },
+        { "value": "permit", "label": "Permit" },
+        { "value": "deny",   "label": "Deny"   }
+      ],
+      "correct_answers": ["permit"],
+      "justification": "The rule must Permit inbound HTTP (TCP 80) traffic to the web server at 198.134.5.6 so customers can access the organization's website."
+    },
+    {
+      "id": "row3_action",
+      "label": "",
+      "description": "Row 3 — Action (DNS/UDP port 53 to 198.134.5.6)",
+      "position": { "x": 804, "y": 162 },
+      "size": { "width": 155, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "any",    "label": "Any"    },
+        { "value": "permit", "label": "Permit" },
+        { "value": "deny",   "label": "Deny"   }
+      ],
+      "correct_answers": ["permit"],
+      "justification": "Port 53 UDP is DNS. Permitting this allows domain name resolution to 198.134.5.6, which is required for customers to find the web server by name."
+    },
+    {
+      "id": "row4_destination",
+      "label": "",
+      "description": "Row 4 — Destination (block all traffic from attacker 208.91.196.105)",
+      "position": { "x": 320, "y": 217 },
+      "size": { "width": 122, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "any",             "label": "Any"             },
+        { "value": "198.134.5.6",     "label": "198.134.5.6"     },
+        { "value": "198.134.5.32",    "label": "198.134.5.32"    },
+        { "value": "208.91.196.105",  "label": "208.91.196.105"  },
+        { "value": "107.162.133.105", "label": "107.162.133.105" }
+      ],
+      "correct_answers": ["any"],
+      "justification": "Setting Destination to Any blocks all traffic from 208.91.196.105 regardless of where it is headed — this completely disallows the attacker IP from reaching any resource."
+    },
+    {
+      "id": "row4_action",
+      "label": "",
+      "description": "Row 4 — Action (block attacker 208.91.196.105)",
+      "position": { "x": 804, "y": 217 },
+      "size": { "width": 155, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "any",    "label": "Any"    },
+        { "value": "permit", "label": "Permit" },
+        { "value": "deny",   "label": "Deny"   }
+      ],
+      "correct_answers": ["deny"],
+      "justification": "All traffic originating from 208.91.196.105 must be Denied to disallow the known attacker IP from communicating with any internal resource."
+    },
+    {
+      "id": "row5_source",
+      "label": "",
+      "description": "Row 5 — Source (implicit deny catch-all rule)",
+      "position": { "x": 15, "y": 272 },
+      "size": { "width": 122, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "any",             "label": "Any"             },
+        { "value": "208.91.196.105",  "label": "208.91.196.105"  },
+        { "value": "107.162.133.105", "label": "107.162.133.105" }
+      ],
+      "correct_answers": ["any"],
+      "justification": "The implicit deny rule must match Any source — it is a catch-all that blocks everything not explicitly permitted by earlier rules."
+    },
+    {
+      "id": "row5_source_port",
+      "label": "",
+      "description": "Row 5 — Source Port (implicit deny catch-all rule)",
+      "position": { "x": 165, "y": 272 },
+      "size": { "width": 122, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "any",   "label": "Any"   },
+        { "value": "80",    "label": "80"    },
+        { "value": "49590", "label": "49590" },
+        { "value": "22",    "label": "22"    },
+        { "value": "69",    "label": "69"    }
+      ],
+      "correct_answers": ["any"],
+      "justification": "The implicit deny must use Any for source port so no traffic on any port bypasses the rule."
+    },
+    {
+      "id": "row5_protocol",
+      "label": "",
+      "description": "Row 5 — Protocol (implicit deny catch-all rule)",
+      "position": { "x": 623, "y": 272 },
+      "size": { "width": 110, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "any",     "label": "Any"     },
+        { "value": "tcp",     "label": "TCP"     },
+        { "value": "udp",     "label": "UDP"     },
+        { "value": "tcp_udp", "label": "TCP/UDP" }
+      ],
+      "correct_answers": ["any"],
+      "justification": "The implicit deny must apply to Any protocol to catch all unmatched traffic regardless of whether it is TCP, UDP, or other."
+    },
+    {
+      "id": "row5_action",
+      "label": "",
+      "description": "Row 5 — Action (implicit deny catch-all rule)",
+      "position": { "x": 804, "y": 272 },
+      "size": { "width": 155, "height": 26 },
+      "slots": 1,
+      "options": [
+        { "value": "any",    "label": "Any"    },
+        { "value": "permit", "label": "Permit" },
+        { "value": "deny",   "label": "Deny"   }
+      ],
+      "correct_answers": ["deny"],
+      "justification": "The final rule is an explicit implicit Deny, catching all traffic not matched by earlier Permit rules. This is a firewall best-practice catch-all."
+    }
+  ],
+  "scoring": {
+    "method": "component_based",
+    "per_component_correct": 1,
+    "per_component_partial": 0,
+    "negative_marking": false
+  },
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-04T00:00:00Z",
+    "tags": ["firewall", "acl", "dmz", "proxy-servers", "comptia", "security+", "sy0-601"],
+    "difficulty": "intermediate",
+    "estimated_time_minutes": 12
+  }
+}

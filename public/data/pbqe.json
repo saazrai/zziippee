@@ -1,0 +1,122 @@
+{
+  "id": "pbq-e",
+  "title": "Summarize Cryptographic Modes of Operation",
+  "instructions": "Based on the diagram, use the <strong>dropdown selectors</strong> to complete the steps that Alice and Bob follow to implement and verify a digital signature.",
+  "background_image": "/images/pbq/E.png",
+  "background_containers": {
+    "use_percentage": false,
+    "width": 0,
+    "height": 0
+  },
+  "scenario": {
+    "title": "Scenario",
+    "text": "Alice and Bob need to communicate securely. Alice wants to send Bob a message with a digital signature so that Bob can verify that the message has not been tampered with and that it genuinely came from Alice.\n\nAlice and Bob each have their own asymmetric key pairs (private key and public key). Alice's public key is known to Bob, and Bob's public key is known to Alice.\n\nAlice creates a SHA-1 hash (message digest) of her original message. She then applies a cryptographic operation using one of her keys to produce a digital signature. She attaches the signature to the message before delivering it to Bob.\n\nBob receives the combined package. He applies a cryptographic operation using one of Alice's keys to reveal the hash inside the digital signature. Bob independently computes a SHA-1 hash of the received message and compares the two hash values.\n\nExamine the steps in the diagram and select the correct values for each blank to complete the digital signature workflow.",
+    "footer_note": "To return this interactive to its initial state, click Reset."
+  },
+  "components": [
+    {
+      "id": "alice_encrypts_with",
+      "label": "",
+      "position": { "x": 427, "y": 46 },
+      "size": { "width": 118, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "alice_private_key",  "label": "Alice's Private Key" },
+        { "value": "alice_public_key",   "label": "Alice's Public Key" },
+        { "value": "bob_private_key",    "label": "Bob's Private Key" },
+        { "value": "bob_public_key",     "label": "Bob's Public Key" },
+        { "value": "digital_signature",  "label": "Digital Signature" },
+        { "value": "original_message",   "label": "Original Message" },
+        { "value": "sha1_hash",          "label": "SHA-1 Hash" }
+      ],
+      "correct_answers": ["alice_private_key"],
+      "justification": "To create a digital signature, Alice encrypts the SHA-1 hash with her own Private Key. This process is 'signing' — only Alice's public key can decrypt it, proving the message came from Alice."
+    },
+    {
+      "id": "alice_creates",
+      "label": "",
+      "position": { "x": 660, "y": 46 },
+      "size": { "width": 118, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "alice_private_key",  "label": "Alice's Private Key" },
+        { "value": "alice_public_key",   "label": "Alice's Public Key" },
+        { "value": "bob_private_key",    "label": "Bob's Private Key" },
+        { "value": "bob_public_key",     "label": "Bob's Public Key" },
+        { "value": "digital_signature",  "label": "Digital Signature" },
+        { "value": "original_message",   "label": "Original Message" },
+        { "value": "sha1_hash",          "label": "SHA-1 Hash" }
+      ],
+      "correct_answers": ["digital_signature"],
+      "justification": "The result of encrypting the SHA-1 hash with Alice's Private Key is the Digital Signature — the cryptographic proof that the message originated from Alice and has not been modified."
+    },
+    {
+      "id": "alice_attaches",
+      "label": "",
+      "position": { "x": 307, "y": 155 },
+      "size": { "width": 118, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "alice_private_key",  "label": "Alice's Private Key" },
+        { "value": "alice_public_key",   "label": "Alice's Public Key" },
+        { "value": "bob_private_key",    "label": "Bob's Private Key" },
+        { "value": "bob_public_key",     "label": "Bob's Public Key" },
+        { "value": "digital_signature",  "label": "Digital Signature" },
+        { "value": "original_message",   "label": "Original Message" },
+        { "value": "sha1_hash",          "label": "SHA-1 Hash" }
+      ],
+      "correct_answers": ["digital_signature"],
+      "justification": "Alice attaches the Digital Signature to the original message before sending. The recipient (Bob) needs both the message and the signature to verify authenticity and integrity."
+    },
+    {
+      "id": "bob_decrypts_containing",
+      "label": "",
+      "position": { "x": 295, "y": 262 },
+      "size": { "width": 118, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "alice_private_key",  "label": "Alice's Private Key" },
+        { "value": "alice_public_key",   "label": "Alice's Public Key" },
+        { "value": "bob_private_key",    "label": "Bob's Private Key" },
+        { "value": "bob_public_key",     "label": "Bob's Public Key" },
+        { "value": "digital_signature",  "label": "Digital Signature" },
+        { "value": "original_message",   "label": "Original Message" },
+        { "value": "sha1_hash",          "label": "SHA-1 Hash" }
+      ],
+      "correct_answers": ["digital_signature"],
+      "justification": "Bob decrypts the Digital Signature — the component he received that contains Alice's encrypted hash. He needs to decrypt it to retrieve the original SHA-1 hash Alice computed."
+    },
+    {
+      "id": "bob_using_key",
+      "label": "",
+      "position": { "x": 484, "y": 262 },
+      "size": { "width": 118, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "alice_private_key",  "label": "Alice's Private Key" },
+        { "value": "alice_public_key",   "label": "Alice's Public Key" },
+        { "value": "bob_private_key",    "label": "Bob's Private Key" },
+        { "value": "bob_public_key",     "label": "Bob's Public Key" },
+        { "value": "digital_signature",  "label": "Digital Signature" },
+        { "value": "original_message",   "label": "Original Message" },
+        { "value": "sha1_hash",          "label": "SHA-1 Hash" }
+      ],
+      "correct_answers": ["alice_public_key"],
+      "justification": "Bob decrypts the digital signature using Alice's Public Key. Because Alice signed with her Private Key, only her Public Key can decrypt it — this is what makes the signature verifiable by anyone without exposing Alice's private key."
+    },
+    {
+      "id": "bob_integrity_confirm",
+      "label": "",
+      "position": { "x": 730, "y": 368 },
+      "size": { "width": 90, "height": 28 },
+      "slots": 1,
+      "options": [
+        { "value": "yes",             "label": "Yes" },
+        { "value": "no",              "label": "No" },
+        { "value": "only_partially",  "label": "Only partially" }
+      ],
+      "correct_answers": ["no"],
+      "justification": "Bob's independently computed SHA-1 hash (9071845CE3...) does NOT match the hash recovered from Alice's digital signature (6071B45FC3...). Since the hashes differ, the message has been tampered with in transit and Bob CANNOT confirm integrity."
+    }
+  ]
+}
