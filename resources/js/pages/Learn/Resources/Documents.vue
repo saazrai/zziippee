@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import LearnLayout from '@/Layouts/LearnLayout.vue';
-import SecondaryButton from '@/components/SecondaryButton.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { useTheme } from '@/Composables/useTheme';

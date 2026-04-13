@@ -2,11 +2,11 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, watchEffect, provide } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-import Dropdown from '@/components/Dropdown.vue'
+import Dropdown from '@/Components/Dropdown.vue'
 import { safeRoute } from '@/Utils/route-helper'
 import { useTheme } from '@/Composables/useTheme'
-import CookieConsentBanner from '@/components/CookieConsentBanner.vue'
-import NavigationLoader from '@/components/NavigationLoader.vue'
+import CookieConsentBanner from '@/Components/CookieConsentBanner.vue'
+import NavigationLoader from '@/Components/NavigationLoader.vue'
 
 const page = usePage()
 const user = computed(() => page.props.auth?.user)

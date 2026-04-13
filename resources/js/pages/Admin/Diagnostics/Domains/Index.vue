@@ -635,7 +635,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/shadcn/ui/dialog'
+} from '@/Components/shadcn/ui/dialog'
 
 const props = defineProps({
   domains: {

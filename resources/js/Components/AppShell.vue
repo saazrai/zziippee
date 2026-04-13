@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SidebarProvider } from '@/components/shadcn/ui/sidebar';
+import { SidebarProvider } from '@/Components/shadcn/ui/sidebar';
 import { usePage } from '@inertiajs/vue3';
 
 interface Props {

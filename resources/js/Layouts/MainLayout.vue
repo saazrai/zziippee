@@ -2,11 +2,11 @@
 import { ref, computed, onMounted, onBeforeUnmount, watchEffect } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
-import LearnSidebar from '@/components/learn/LearnSidebar.vue';
-import Dropdown from '@/components/Dropdown.vue';
-import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
-import NavigationLoader from '@/components/NavigationLoader.vue';
-import { Button } from '@/components/shadcn/ui/button';
+import LearnSidebar from '@/Components/learn/LearnSidebar.vue';
+import Dropdown from '@/Components/Dropdown.vue';
+import CookieConsentBanner from '@/Components/CookieConsentBanner.vue';
+import NavigationLoader from '@/Components/NavigationLoader.vue';
+import { Button } from '@/Components/shadcn/ui/button';
 import { Moon, Sun } from 'lucide-vue-next';
 import { useTheme } from '@/Composables/useTheme';
 

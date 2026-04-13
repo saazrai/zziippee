@@ -1,7 +1,7 @@
-import { toast, type ToastProps } from '@/components/shadcn/ui/toast/use-toast';
+import { toast, type ToastProps } from '@/Components/shadcn/ui/toast/use-toast';
 import { h, type VNode } from 'vue';
-import { Button } from '@/components/shadcn/ui/button';
-import { ToastAction, ToastClose } from '@/components/shadcn/ui/toast';
+import { Button } from '@/Components/shadcn/ui/button';
+import { ToastAction, ToastClose } from '@/Components/shadcn/ui/toast';
 
 interface ConfirmResult {
     isConfirmed: boolean;

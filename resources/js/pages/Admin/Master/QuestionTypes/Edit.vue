@@ -159,16 +159,16 @@
  import { Link, router } from '@inertiajs/vue3';
  import AdminLayout from '@/Layouts/AdminLayout.vue';
  import { ChevronRight, ArrowLeft, AlertCircle } from 'lucide-vue-next';
- import { Input } from '@/components/shadcn/ui/input';
- import { Label } from '@/components/shadcn/ui/label';
+ import { Input } from '@/Components/shadcn/ui/input';
+ import { Label } from '@/Components/shadcn/ui/label';
  import {
      Select,
      SelectContent,
      SelectItem,
      SelectTrigger,
      SelectValue,
- } from '@/components/shadcn/ui/select';
- import { Card, CardContent } from '@/components/shadcn/ui/card';
+ } from '@/Components/shadcn/ui/select';
+ import { Card, CardContent } from '@/Components/shadcn/ui/card';
 
  const props = defineProps({
      questionType: Object,

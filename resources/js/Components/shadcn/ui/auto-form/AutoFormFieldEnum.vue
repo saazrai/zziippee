@@ -5,19 +5,19 @@ import {
   FormField,
   FormItem,
   FormMessage,
-} from '@/components/shadcn/ui/form';
-import { Label } from '@/components/shadcn/ui/label';
+} from '@/Components/shadcn/ui/form';
+import { Label } from '@/Components/shadcn/ui/label';
 import {
   RadioGroup,
   RadioGroupItem,
-} from '@/components/shadcn/ui/radio-group';
+} from '@/Components/shadcn/ui/radio-group';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/shadcn/ui/select';
+} from '@/Components/shadcn/ui/select';
 import AutoFormLabel from './AutoFormLabel.vue';
 import { beautifyObjectName } from './utils';
 

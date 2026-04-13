@@ -2,14 +2,14 @@
 import { Head, Link, router } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { Button } from '@/components/shadcn/ui/button'
-import { Badge } from '@/components/shadcn/ui/badge'
+import { Button } from '@/Components/shadcn/ui/button'
+import { Badge } from '@/Components/shadcn/ui/badge'
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from '@/components/shadcn/ui/dropdown-menu'
+} from '@/Components/shadcn/ui/dropdown-menu'
 import { useTheme } from '@/Composables/useTheme'
 import {
     ChevronLeft,

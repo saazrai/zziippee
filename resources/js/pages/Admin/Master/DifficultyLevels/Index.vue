@@ -203,7 +203,7 @@ import {
     Power
 } from 'lucide-vue-next';
 import { debounce } from 'lodash';
-import { Button, Input, Label } from '@/components/ui';
+import { Button, Input, Label } from '@/Components/ui';
 import DifficultyLevelModal from './DifficultyLevelModal.vue';
 
 const props = defineProps({

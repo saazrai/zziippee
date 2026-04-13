@@ -143,10 +143,10 @@
 import { ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/shadcn/ui/card'
-import { Button } from '@/components/shadcn/ui/button'
-import { Input } from '@/components/shadcn/ui/input'
-import { Label } from '@/components/shadcn/ui/label'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/Components/shadcn/ui/card'
+import { Button } from '@/Components/shadcn/ui/button'
+import { Input } from '@/Components/shadcn/ui/input'
+import { Label } from '@/Components/shadcn/ui/label'
 import { Shield, ArrowLeft, Loader2 } from 'lucide-vue-next'
 
 // Helper function to safely generate routes

@@ -326,9 +326,9 @@
   import { ref, reactive } from 'vue'
   import { router } from '@inertiajs/vue3'
   import AdminLayout from '@/Layouts/AdminLayout.vue'
-  import { Input } from '@/components/shadcn/ui/input'
-  import { Label } from '@/components/shadcn/ui/label'
-  import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/shadcn/ui/select'
+  import { Input } from '@/Components/shadcn/ui/input'
+  import { Label } from '@/Components/shadcn/ui/label'
+  import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/shadcn/ui/select'
   import { Users, Plus, Pencil, Trash2, Shield } from 'lucide-vue-next'
 
   const props = defineProps({

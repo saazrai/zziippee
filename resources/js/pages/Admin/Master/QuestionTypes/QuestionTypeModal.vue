@@ -185,15 +185,15 @@ import { ref, computed, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue';
 import { Shapes, X, AlertCircle, Check } from 'lucide-vue-next';
-import { Input } from '@/components/shadcn/ui/input';
-import { Label } from '@/components/shadcn/ui/label';
+import { Input } from '@/Components/shadcn/ui/input';
+import { Label } from '@/Components/shadcn/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/shadcn/ui/select';
+} from '@/Components/shadcn/ui/select';
 
 const props = defineProps({
     show: Boolean,

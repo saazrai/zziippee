@@ -189,7 +189,7 @@ import {
     Settings2
 } from 'lucide-vue-next';
 import { debounce } from 'lodash';
-import { Button, Input, Label } from '@/components/ui';
+import { Button, Input, Label } from '@/Components/ui';
 import QuestionLevelModal from './QuestionLevelModal.vue';
 
 const props = defineProps({

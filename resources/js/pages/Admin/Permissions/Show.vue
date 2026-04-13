@@ -169,9 +169,9 @@
 import { ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/shadcn/ui/card'
-import { Button } from '@/components/shadcn/ui/button'
-import { Label } from '@/components/shadcn/ui/label'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/Components/shadcn/ui/card'
+import { Button } from '@/Components/shadcn/ui/button'
+import { Label } from '@/Components/shadcn/ui/label'
 import { Shield, Users, ArrowLeft, Pencil, Plus, X } from 'lucide-vue-next'
 
 // Helper function to safely generate routes

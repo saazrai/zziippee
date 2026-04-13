@@ -2,7 +2,7 @@
 import { type NavItem, type User } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import { Badge } from '@/components/shadcn/ui/badge';
+import { Badge } from '@/Components/shadcn/ui/badge';
 import { useScrollPosition } from '@/Composables/useScrollPosition';
 
 // Initialize scroll position preservation

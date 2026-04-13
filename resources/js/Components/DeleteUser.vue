@@ -3,9 +3,9 @@ import { useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 // Components
-import HeadingSmall from '@/components/HeadingSmall.vue';
-import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/shadcn/ui/button';
+import HeadingSmall from '@/Components/HeadingSmall.vue';
+import InputError from '@/Components/InputError.vue';
+import { Button } from '@/Components/shadcn/ui/button';
 import {
     Dialog,
     DialogClose,
@@ -15,9 +15,9 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from '@/components/shadcn/ui/dialog';
-import { Input } from '@/components/shadcn/ui/input';
-import { Label } from '@/components/shadcn/ui/label';
+} from '@/Components/shadcn/ui/dialog';
+import { Input } from '@/Components/shadcn/ui/input';
+import { Label } from '@/Components/shadcn/ui/label';
 
 const passwordInput = ref<HTMLInputElement | null>(null);
 

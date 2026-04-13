@@ -4,7 +4,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/components/shadcn/ui/card';
+} from '@/Components/shadcn/ui/card';
 
 defineProps({
   title: { type: String, required: false },

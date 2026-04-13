@@ -5,8 +5,8 @@ import {
   FormField,
   FormItem,
   FormMessage,
-} from '@/components/shadcn/ui/form';
-import { Input } from '@/components/shadcn/ui/input';
+} from '@/Components/shadcn/ui/form';
+import { Input } from '@/Components/shadcn/ui/input';
 import AutoFormLabel from './AutoFormLabel.vue';
 import { beautifyObjectName } from './utils';
 
