@@ -222,20 +222,20 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import AdminLayout from '@/Layouts/AdminLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Shapes } from 'lucide-vue-next';
 import { debounce } from 'lodash';
-import { Input } from '@/Components/shadcn/ui/input';
-import { Label } from '@/Components/shadcn/ui/label';
-import { Textarea } from '@/Components/shadcn/ui/textarea';
-import { Button } from '@/Components/shadcn/ui/button';
+import { Input } from '@/components/shadcn/ui/input';
+import { Label } from '@/components/shadcn/ui/label';
+import { Textarea } from '@/components/shadcn/ui/textarea';
+import { Button } from '@/components/shadcn/ui/button';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@/Components/shadcn/ui/select';
+} from '@/components/shadcn/ui/select';
 import {
     Sheet,
     SheetContent,
@@ -243,7 +243,7 @@ import {
     SheetHeader,
     SheetTitle,
     SheetFooter,
-} from '@/Components/shadcn/ui/sheet';
+} from '@/components/shadcn/ui/sheet';
 
 const props = defineProps({
     questionTypes: Object,

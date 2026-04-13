@@ -1,24 +1,24 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3'
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { Button } from '@/Components/shadcn/ui/button'
-import { Input } from '@/Components/shadcn/ui/input'
-import { Badge } from '@/Components/shadcn/ui/badge'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import { Button } from '@/components/shadcn/ui/button'
+import { Input } from '@/components/shadcn/ui/input'
+import { Badge } from '@/components/shadcn/ui/badge'
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@/Components/shadcn/ui/select'
+} from '@/components/shadcn/ui/select'
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from '@/Components/shadcn/ui/dropdown-menu'
-import { useTheme } from '@/Composables/useTheme'
+} from '@/components/shadcn/ui/dropdown-menu'
+import { useTheme } from '@/composables/useTheme'
 import {
     ShoppingCart,
     DollarSign,

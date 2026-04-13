@@ -179,7 +179,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import AdminLayout from '@/Layouts/AdminLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { 
     Brain,
     Plus,
@@ -189,7 +189,7 @@ import {
     Settings2
 } from 'lucide-vue-next';
 import { debounce } from 'lodash';
-import { Button, Input, Label } from '@/Components/ui';
+import { Button, Input, Label } from '@/components/ui';
 import QuestionLevelModal from './QuestionLevelModal.vue';
 
 const props = defineProps({

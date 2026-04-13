@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import Layout from '@/Layouts/LearnLayout.vue';
+import Layout from '@/layouts/LearnLayout.vue';
 import FlashCards from './_Show.vue';
 
 export default {

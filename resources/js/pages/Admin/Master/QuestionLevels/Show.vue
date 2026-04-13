@@ -99,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import AdminLayout from '@/Layouts/AdminLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({

@@ -129,7 +129,7 @@
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
-import { showError, showSuccess, showConfirm, showLoading } from '@/Utils/dialog-service';
+import { showError, showSuccess, showConfirm, showLoading } from '@/utils/dialog-service';
 
 defineOptions({
     layout: AdminLayout

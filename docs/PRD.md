@@ -1,69 +1,54 @@
-# Product Requirements Document - SecureStart™ Certification Platform
+# Product Requirements Document - SecureStart™ PBQ Assessment Platform
 
 ## 📋 Executive Summary
 
-**Product**: Online certification course marketplace for IT security professionals  
-**Target**: IT security professionals preparing for CompTIA, ISC2, ISACA, and EC-Council certifications  
-**Core Value**: One-time purchase access to certification courses with flexible duration packages (1, 6, or 12 months)
+**Product**: Enterprise cybersecurity diagram-based assessment platform  
+**Target**: IT professionals and organizations needing information security skill assessment  
+**Core Value**: Apple-style UX delivering interactive PBQs with conversion-optimized guest flow
 
 ## 🎯 Product Vision & Goals
 
 ### **Primary Goal**
-Provide a straightforward marketplace where users can browse and purchase certification courses with flexible access periods.
+Create a clean, professional PBQ platform that converts visitors into qualified leads through value-first assessment experience.
 
 ### **Success Metrics**
 - **Conversion Rate**: 35%+ guest-to-registration conversion
-- **Purchase Completion**: 70%+ checkout completion rate
+- **Completion Rate**: 85%+ assessment completion rate  
 - **User Experience**: <2s page loads, mobile-responsive
-- **Product Coverage**: 50+ certification courses across target vendors
+- **Assessment Quality**: Accurate CompTIA-style diagram scoring
 
 ## 👥 Target Users
 
 ### **Primary: IT Security Professionals**
 - **Demographics**: 25-45 years old, 0-20 years experience
-- **Goals**: Certification preparation, career advancement, skill validation
-- **Pain Points**: Expensive courses, limited access periods, unclear pricing
-- **Behavior**: Mobile-first, values transparent pricing, prefers one-time payments
+- **Goals**: Career advancement, skill validation, certification preparation
+- **Pain Points**: Unclear skill gaps, expensive training, time constraints
+- **Behavior**: Mobile-first, values clean design, skeptical of lengthy signups
 
 ### **Secondary: IT Managers & HR**
-- **Goals**: Team training procurement, budget planning
-- **Pain Points**: Complex licensing, unclear team access
-- **Use Case**: Bulk course purchases for team development
+- **Goals**: Team skill assessment, training needs analysis
+- **Pain Points**: Difficulty assessing technical skills, budget constraints
+- **Use Case**: Team-wide diagram-based assessments
 
 ## ✨ Core Features & User Stories
 
-### **📖 Public Product Catalog (Primary)**
+### **🚀 Authenticated Assessment Flow (Primary)**
 ```
-As a visitor, I want to:
-1. Browse available certification courses without logging in
-2. Filter courses by vendor (CompTIA, ISC2, ISACA, EC-Council)
-3. View course details including exam duration, passing score, and description
-4. See pricing options (1, 6, or 12 month access)
-5. Click to purchase and be prompted to register/login
+As an authenticated user, I want to:
+1. Access PBQ assessments after login
+2. Complete diagram-based questions with dropdown/drag-and-drop interaction
+3. See immediate scoring and feedback
+4. Track assessment history over time
+5. View PBQ results and correct answers in review mode
+
 ```
 
 **UX Principles:**
-- **Clean Design**: Professional, trustworthy interface
-- **Transparent Pricing**: Clear display of all package options
-- **Seamless Conversion**: Guest users can browse, must login to purchase
+- **Apple-Style**: Clean, intuitive interface with glassmorphism
+- **Interactive**: Drag-and-drop and dropdown-based answering
+- **Progressive Disclosure**: Question → Results → Review
 
-### **🛒 Product Purchase Flow**
-```
-As a registered user, I want to:
-1. View product detail page with all pricing options
-2. Select desired access period (1/6/12 months)
-3. Proceed to checkout
-4. Complete purchase (payment gateway integration pending)
-5. Access course immediately after purchase
-```
-
-**Purchase Flow:**
-1. User selects product → views detail page
-2. User selects price plan (1/6/12 months)
-3. User clicks "Enroll" → redirected to checkout
-4. Checkout shows order summary
-5. Payment gateway integration (future)
-6. Upon successful payment → enrollment created, course access granted
+**Note**: V1 supports both authenticated and guest PBQ assessments.
 
 ### **🔐 Authentication System**
 ```
@@ -71,7 +56,7 @@ As a user, I want to:
 1. Register with email/password OR Google OAuth
 2. Log in securely with persistent sessions
 3. Recover password easily if forgotten
-4. View my enrolled courses in library
+4. Manage my account preferences
 ```
 
 **Technical Requirements:**
@@ -80,32 +65,29 @@ As a user, I want to:
 - Email verification flow
 - Secure password requirements
 
-### **📚 User Library**
+### **📊 PBQ Results & Analytics**
 ```
 As a registered user, I want to:
-1. View all my enrolled courses
-2. See access expiry dates
-3. Access courses while enrollment is active
-4. See course progress (if applicable)
+1. View PBQ results with correct answers and justifications
+2. Track assessment history over time
+3. Export results for personal/professional use
 ```
 
-### **👤 Admin Panel**
-```
-As an admin, I want to:
-1. Manage courses (CRUD operations)
-2. Manage products and pricing
-3. View orders and enrollments
-4. Manage vendors and course levels
-5. View basic analytics (sales, revenue)
-```
+**Data Visualization:**
+- Score percentage display
+- Component-by-component scoring breakdown
+- Actionable feedback messages
+- Professional result presentation
 
-**Admin Features:**
-- Course management (create, edit, list, delete)
-- Product management with multi-tier pricing
-- Vendor management
-- Course level management (beginner, intermediate, advanced)
-- Order and enrollment monitoring
-- Basic sales analytics
+
+### **🎨 Theme & Personalization**
+```
+As any user, I want to:
+1. Toggle between dark/light themes
+2. Have my preference remembered
+3. Experience consistent theming across all pages
+4. Enjoy professional, modern design
+```
 
 ## 🏗️ Technical Architecture
 
@@ -119,27 +101,21 @@ As an admin, I want to:
 - **Framework**: Laravel 12 + PHP 8.3+
 - **Database**: PostgreSQL for reliability and JSONB support
 - **Authentication**: Laravel Breeze + Laravel Socialite (Google)
-- **API**: RESTful APIs for course/product data
+- **API**: RESTful APIs for assessment data
 
 ### **Infrastructure**
-- **Deployment**: Laravel Cloud
+- **Deployment**: Github+ Laravel Cloud
 - **CDN**: CloudFlare for global performance
 - **Monitoring**: Laravel Telescope + Sentry
 - **Analytics**: Google Analytics 4
 
-### **Payment Integration (Future)**
-- Payment gateway to be integrated (Stripe, PayPal, or similar)
-- Currently supports free enrollment (100% discount)
-- Will support one-time payments (no subscriptions)
-- Order status tracking: pending, paid, refunded, failed
-
 ## 🎨 Design System
 
 ### **Visual Identity**
-- **Brand**: SecureStart™ Certification Platform - Professional, trustworthy, modern
+- **Brand**: SecureStart™ Diagnostics - Professional, trustworthy, modern
 - **Colors**: Professional gradients, high contrast, accessibility-compliant
 - **Typography**: System fonts (-apple-system, Segoe UI) for familiarity
-- **Components**: Clean cards, rounded corners, subtle shadows
+- **Components**: Glassmorphism effects, rounded corners, subtle shadows
 
 ### **Theme System**
 ```css
@@ -155,45 +131,30 @@ As an admin, I want to:
 ```
 
 ### **Component Library**
-- **Navigation**: Clean navbar with user menu
-- **Product Cards**: Course cards with vendor logo, pricing display
-- **Product Detail**: Course info, pricing options, enrollment CTA
-- **Checkout**: Order summary, payment method selection (future)
-- **Library**: User's enrolled courses with access status
+- **Navigation**: Apple-style glassmorphism navbar
+- **Cards**: Clean assessment cards with hover effects
+- **Forms**: Professional input styling with validation
+- **Buttons**: Consistent button hierarchy and states
 
 ## 📊 Database Schema
 
 ### **Core Tables**
 ```sql
--- Vendors (CompTIA, ISC2, ISACA, EC-Council, etc.)
-vendors: id, name, slug, code, description, website, logo_url, is_active, sort_order
+-- Users with social auth support
+users: id, name, email, google_id, email_verified_at, created_at
 
--- Course levels (beginner, intermediate, advanced)
-course_levels: id, name, code, description, min_experience, skill_level, job_roles, style, max_bloom_level, sort_order, is_active
+-- PBQ assessment sessions
+pbq_sessions: id, user_id, pbq_id, status, current_step, time_remaining, answers, started_at, submitted_at
 
--- Certification courses
-courses: id, vendor_id, course_level_id, name, slug, code, description, image_url, 
-         exam_duration_minutes, passing_score, total_questions, is_active, sort_order, 
-         price, currency, is_paid, created_at, updated_at
+-- PBQ definitions (JSON-driven)
+pbqs: id, pbq_id, slug, type, title, description, instructions, background_image, 
+      background_containers, scenario, options, zoomable_images, constraints, 
+      components, drag_items, scoring, metadata, status, is_published, published_at
 
--- Products (purchaseable items per course)
-products: id, course_id, name, slug, short_description, description, 
-          starts_at, ends_at, duration_days, access_type, is_active, created_at, updated_at, deleted_at
-
--- Product pricing tiers
-product_prices: id, product_id, currency_code, plan, duration, price, discount_percent, is_active
-
--- User enrollments
-enrollments: id, user_id, course_id, product_id, product_price_id, order_id, 
-             status, purchased_at, completed_at, revoked_at, expires_at
-
--- Orders
-orders: id, user_id, status, total_amount, currency, payment_method, 
-        payment_status, paid_at, created_at, updated_at
-
--- Order items
-order_items: id, order_id, product_id, course_id, product_price_id, 
-             quantity, unit_price, subtotal, created_at
+-- PBQ attempt records (user submissions)
+pbq_attempts: id, user_id, pbq_id, status, mode, current_step, time_remaining, 
+             answers, result, score, total, correct, incorrect, component_details,
+             started_at, submitted_at, graded_at, reviewed_at, expires_at, last_saved_at
 ```
 
 ### **Privacy & Compliance**
@@ -204,60 +165,44 @@ order_items: id, order_id, product_id, course_id, product_price_id,
 
 ## 🚀 Implementation Roadmap
 
-### **Phase 1: Foundation (Completed)**
+### **Phase 1: Foundation**
 - [x] Fresh Laravel 12 installation
 - [x] Authentication system (Breeze + Google OAuth)
 - [x] Database migrations for core tables
 - [x] Basic routing structure
 - [x] Theme system implementation
-- [x] Course, Product, Vendor, CourseLevel models
-- [x] Admin panel with CRUD for courses, products, vendors
 
-### **Phase 2: Public Catalog (Priority)**
-- [ ] Public product catalog page
-- [ ] Product detail page
-- [ ] Vendor filtering
-- [ ] Course level filtering
-- [ ] Responsive design implementation
-- [ ] SEO optimization
+### **Phase 2: PBQ Engine**
+- [ ] PBQ question creation (50+ PBQs total)
+- [ ] Diagram-based interface implementation
+- [ ] Scoring algorithm
+- [ ] Mobile-responsive UI
 
-### **Phase 3: Purchase Flow**
-- [ ] Checkout page
-- [ ] Cart functionality (if needed)
-- [ ] Enrollment creation on purchase
-- [ ] User library view
-- [ ] Access expiry handling
-
-### **Phase 4: Payment Integration (Future)**
-- [ ] Payment gateway integration
-- [ ] Webhook handling
-- [ ] Refund processing
-- [ ] Receipt/invoice generation
-
-### **Phase 5: Polish & Launch**
-- [ ] Analytics integration
+### **Phase 3: Results & UX**
+- [ ] Results display with scoring breakdown
+- [ ] Assessment history tracking
 - [ ] Performance optimization
 - [ ] Cross-browser testing
+
+### **Phase 4: Polish & Launch**
+- [ ] Admin panel for PBQ management
+- [ ] Analytics integration
+- [ ] SEO optimization
 - [ ] Security audit
 - [ ] Production deployment
 
 ## 📈 Business Model & Monetization
 
-### **V1: One-Time Purchase Model**
-- **Free Access**: All courses available at 100% discount initially
-- **Paid Tiers**: 
-  - 1-month access (basic preparation)
-  - 6-month access (standard preparation)
-  - 12-month access (extended preparation with retakes)
-- **No Subscriptions**: One-time payment per course
-- **Future**: Multiple payment gateways, regional pricing
+### **V1: Lead Generation Model**
+- **Free**: Basic diagnostic assessment + general recommendations
+- **Conversion**: Detailed results require registration (email capture)
+- **Upsell**: Enterprise team assessments, detailed training recommendations
 
-### **Product Structure**
-Each certification course can have multiple products:
-- Example: "CompTIA Security+ (SY0-701)"
-  - Product A: 1-month access - $49
-  - Product B: 6-month access - $99
-  - Product C: 12-month access - $149
+### **Future Monetization** (Post-V1)
+- Premium assessments for other certifications
+- Personalized study plans and content
+- Enterprise team management tools
+- White-label assessment platform
 
 ## 🛡️ Security & Privacy
 
@@ -267,8 +212,6 @@ Each certification course can have multiple products:
 - Rate limiting on authentication endpoints
 - Secure session management
 - Input validation and sanitization
-- SQL injection protection (parameterized queries)
-- XSS prevention (escaped outputs)
 
 ### **Privacy Compliance**
 - GDPR-compliant data collection
@@ -281,9 +224,9 @@ Each certification course can have multiple products:
 
 ### **Key Performance Indicators**
 - **User Acquisition**: Daily/weekly active users
-- **Conversion**: Guest-to-registration rate, registration-to-purchase rate
-- **Engagement**: Course completion rates, return visits
-- **Revenue**: Total sales, average order value, revenue by vendor
+- **Conversion**: Guest-to-registration conversion rate
+- **Engagement**: Assessment completion rate, return visits
+- **Quality**: Assessment accuracy, user satisfaction scores
 
 ### **Technical Metrics**
 - Page load speeds (<2s target)
@@ -294,41 +237,18 @@ Each certification course can have multiple products:
 ## 🎯 Success Criteria
 
 ### **Launch Readiness**
-- [ ] 50+ certification courses across target vendors
+- [ ] 100+ quality-tested PBQs across multiple types
 - [ ] <2s page load times on mobile and desktop
 - [ ] 99%+ uptime during beta testing period
 - [ ] Security audit with no critical vulnerabilities
 - [ ] GDPR compliance verification
-- [ ] Working purchase flow (free initially)
 
 ### **Post-Launch Success (3 months)**
-- 500+ registered users
-- 100+ course enrollments
-- 30%+ guest-to-registration conversion rate
+- 1,000+ completed PBQs
+- 35%+ guest-to-registration conversion rate
 - 4.5+ user satisfaction rating
-- Featured placement in certification communities
-
----
-
-## 📋 Product Type System
-
-### **Purpose**
-Product types categorize what's included with each product. Currently configured as:
-
-```
-1. Lesson Quiz - Quiz questions per lesson
-2. Domain Test - Domain-specific assessments
-3. Study Notes - Written study materials
-4. Flashcards - Flashcard study sets
-5. Videos - Video content
-6. Resources - Additional resources
-7. Activities - Interactive activities
-8. Exam - Practice exams
-9. PBQ - Performance-based questions
-```
-
-### **Usage**
-Products can have multiple product types linked. The default seeder links all types to products by default, but this can be customized per product as needed.
+- 85%+ PBQ completion rate
+- Featured placement in cybersecurity communities
 
 ---
 

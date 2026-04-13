@@ -38,7 +38,7 @@
 
 <script>
 import { Link } from '@inertiajs/vue3';
-import Layout from '@/Layouts/LearnLayout.vue';
+import Layout from '@/layouts/LearnLayout.vue';
 
 export default {
     components: {

@@ -129,11 +129,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { router, Link } from '@inertiajs/vue3';
-import AdminLayout from '@/Layouts/AdminLayout.vue';
-import { Input } from '@/Components/shadcn/ui/input';
-import { Label } from '@/Components/shadcn/ui/label';
-import { Textarea } from '@/Components/shadcn/ui/textarea';
-import { Button } from '@/Components/shadcn/ui/button';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Input } from '@/components/shadcn/ui/input';
+import { Label } from '@/components/shadcn/ui/label';
+import { Textarea } from '@/components/shadcn/ui/textarea';
+import { Button } from '@/components/shadcn/ui/button';
 
 const form = ref({
     name: '',

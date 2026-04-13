@@ -332,7 +332,7 @@
 <script setup lang="ts">
  import { ref, onMounted } from 'vue'
  import { Link, router, useForm } from '@inertiajs/vue3'
- import AdminLayout from '@/Layouts/AdminLayout.vue'
+ import AdminLayout from '@/layouts/AdminLayout.vue'
  import { ArrowLeft } from 'lucide-vue-next'
 
  const props = defineProps<{

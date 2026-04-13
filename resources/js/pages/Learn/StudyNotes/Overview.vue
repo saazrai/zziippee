@@ -246,7 +246,7 @@
 
 <script setup>
 import { inject, ref } from 'vue'
-import LearnLayout from '@/Layouts/LearnLayout.vue'
+import LearnLayout from '@/layouts/LearnLayout.vue'
 
 const props = defineProps({
     course: Object,

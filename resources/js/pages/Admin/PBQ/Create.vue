@@ -308,7 +308,7 @@
 
 <script setup lang="ts">
  import { Link, useForm } from '@inertiajs/vue3'
- import AdminLayout from '@/Layouts/AdminLayout.vue'
+ import AdminLayout from '@/layouts/AdminLayout.vue'
 
  const props = defineProps<{
   pbqTypes: string[]

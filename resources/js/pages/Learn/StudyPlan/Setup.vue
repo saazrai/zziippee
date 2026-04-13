@@ -264,7 +264,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
-import LearnLayout from '@/Layouts/LearnLayout.vue'
+import LearnLayout from '@/layouts/LearnLayout.vue'
 import { showError, showSuccess, showConfirm, showLoading } from '@/Utils/dialog-service'
 
 const props = defineProps({

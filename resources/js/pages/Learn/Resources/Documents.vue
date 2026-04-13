@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import LearnLayout from '@/Layouts/LearnLayout.vue';
-import SecondaryButton from '@/Components/SecondaryButton.vue';
+import LearnLayout from '@/layouts/LearnLayout.vue';
+import SecondaryButton from '@/components/SecondaryButton.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { useTheme } from '@/Composables/useTheme';
+import { useTheme } from '@/composables/useTheme';
 import { DocumentTextIcon, ArrowDownTrayIcon, StarIcon, FunnelIcon } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 

@@ -174,11 +174,11 @@ import {
     DialogTitle, 
     TransitionRoot, 
     TransitionChild 
-} from '@/Components/ui';
-import { Input } from '@/Components/shadcn/ui/input';
-import { Textarea } from '@/Components/shadcn/ui/textarea';
-import { Label } from '@/Components/shadcn/ui/label';
-import { Button } from '@/Components/shadcn/ui/button';
+} from '@/components/ui';
+import { Input } from '@/components/shadcn/ui/input';
+import { Textarea } from '@/components/shadcn/ui/textarea';
+import { Label } from '@/components/shadcn/ui/label';
+import { Button } from '@/components/shadcn/ui/button';
 import { Dribbble, X } from 'lucide-vue-next';
 
 const props = defineProps({

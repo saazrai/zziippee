@@ -188,13 +188,13 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
-import Dialog from '@/Components/ui/Dialog.vue';
-import DialogPanel from '@/Components/ui/DialogPanel.vue';
-import DialogOverlay from '@/Components/ui/DialogOverlay.vue';
-import DialogTitle from '@/Components/ui/DialogTitle.vue';
-import TransitionRoot from '@/Components/ui/TransitionRoot.vue';
-import TransitionChild from '@/Components/ui/TransitionChild.vue';
-import { Input, Label, Button, Textarea } from '@/Components/ui';
+import Dialog from '@/components/ui/Dialog.vue';
+import DialogPanel from '@/components/ui/DialogPanel.vue';
+import DialogOverlay from '@/components/ui/DialogOverlay.vue';
+import DialogTitle from '@/components/ui/DialogTitle.vue';
+import TransitionRoot from '@/components/ui/TransitionRoot.vue';
+import TransitionChild from '@/components/ui/TransitionChild.vue';
+import { Input, Label, Button, Textarea } from '@/components/ui';
 import { Brain, X } from 'lucide-vue-next';
 
 const props = defineProps({

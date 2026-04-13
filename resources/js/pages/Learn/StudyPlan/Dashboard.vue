@@ -394,7 +394,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { Head, Link } from '@inertiajs/vue3'
 import { router } from '@inertiajs/vue3'
-import Layout from '@/Layouts/LearnLayout.vue'
+import Layout from '@/layouts/LearnLayout.vue'
 import SessionTracker from './SessionTracker.vue'
 import SettingsModal from './SettingsModal.vue'
 import { useTheme } from '@/Composables/useTheme'
