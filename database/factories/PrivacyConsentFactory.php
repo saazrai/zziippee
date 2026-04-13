@@ -13,16 +13,16 @@ class PrivacyConsentFactory extends Factory
 {
     /**
      * The name of the factory's corresponding model.
-      *
+     *
      * @var string
-      */
+     */
     protected $model = PrivacyConsent::class;
 
     /**
      * Define the model's default state.
-      *
+     *
      * @return array<string, mixed>
-      */
+     */
     public function definition(): array
     {
         return [
@@ -36,69 +36,69 @@ class PrivacyConsentFactory extends Factory
             'withdrawn_at' => null,
             'withdrawal_ip' => null,
             'consent_preferences' => [
-                 'cookie_consent_given' => false,
-                 'strictly_necessary' => true,
-                 'functional' => false,
-                 'analytics' => false,
-                 'marketing' => false,
-             ],
-             'ip_address' => null,
-             'user_agent' => null,
-             'consent_region' => null,
-         ];
-     }
+                'cookie_consent_given' => false,
+                'strictly_necessary' => true,
+                'functional' => false,
+                'analytics' => false,
+                'marketing' => false,
+            ],
+            'ip_address' => null,
+            'user_agent' => null,
+            'consent_region' => null,
+        ];
+    }
 
-     /**
-      * Indicate that consent was given.
-      */
+    /**
+     * Indicate that consent was given.
+     */
     public function given(): static
     {
         return $this->state(fn (array $attributes) => [
-             'is_consent_given' => true,
-             'consent_given_at' => now(),
-             'consented_at' => now(),
-             'consent_preferences' => [
-                 'cookie_consent_given' => true,
-                 'strictly_necessary' => true,
-                 'functional' => true,
-                 'analytics' => true,
-                 'marketing' => true,
-             ],
-         ]);
-     }
+            'is_consent_given' => true,
+            'consent_given_at' => now(),
+            'consented_at' => now(),
+            'consent_preferences' => [
+                'cookie_consent_given' => true,
+                'strictly_necessary' => true,
+                'functional' => true,
+                'analytics' => true,
+                'marketing' => true,
+            ],
+        ]);
+    }
 
-     /**
-      * Indicate that consent is expired (older than 1 year).
-      */
+    /**
+     * Indicate that consent is expired (older than 1 year).
+     */
     public function expired(): static
     {
         return $this->state(fn (array $attributes) => [
-             'is_consent_given' => true,
-             'consent_given_at' => now()->subYear(),
-             'consented_at' => now()->subYear(),
-             'consent_preferences' => [
-                 'cookie_consent_given' => true,
-                 'strictly_necessary' => true,
-                 'functional' => false,
-                 'analytics' => false,
-                 'marketing' => false,
-             ],
-         ]);
-     }
+            'is_consent_given' => true,
+            'consent_given_at' => now()->subYear(),
+            'consented_at' => now()->subYear(),
+            'consent_preferences' => [
+                'cookie_consent_given' => true,
+                'strictly_necessary' => true,
+                'functional' => false,
+                'analytics' => false,
+                'marketing' => false,
+            ],
+        ]);
+    }
 
-     /**
-      * Indicate that cookie consent was not given.
-      */
+    /**
+     * Indicate that cookie consent was not given.
+     */
     public function withoutCookieConsent(): static
-     {
+    {
         return $this->state(fn (array $attributes) => [
-             'consent_preferences' => [
-                 'cookie_consent_given' => false,
-                 'strictly_necessary' => true,
-                 'functional' => false,
-                 'analytics' => false,
-                 'marketing' => false,
-             ],
-         ]);
-     }
+            'consent_preferences' => [
+                'cookie_consent_given' => false,
+                'strictly_necessary' => true,
+                'functional' => false,
+                'analytics' => false,
+                'marketing' => false,
+            ],
+        ]);
+    }
 }

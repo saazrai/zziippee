@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminStatsController;
+use App\Http\Controllers\Admin\Catalog\CourseController;
+use App\Http\Controllers\Admin\Catalog\VendorController;
+use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\PBQAdminController;
+use App\Http\Controllers\Admin\ProductTypeController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PBQController;
@@ -156,76 +162,62 @@ Route::prefix('v1')->group(function () {
 
     // Product Types API
     Route::prefix('product-types')->middleware(['auth', 'admin'])->group(function () {
-        Route::get('/', [App\Http\Controllers\Admin\ProductTypeController::class, 'index'])
+        Route::get('/', [ProductTypeController::class, 'index'])
             ->name('api.v1.product-types.index');
-        Route::post('/', [App\Http\Controllers\Admin\ProductTypeController::class, 'store'])
+        Route::post('/', [ProductTypeController::class, 'store'])
             ->name('api.v1.product-types.store');
-        Route::get('/{productType}', [App\Http\Controllers\Admin\ProductTypeController::class, 'show'])
+        Route::get('/{productType}', [ProductTypeController::class, 'show'])
             ->name('api.v1.product-types.show');
-        Route::put('/{productType}', [App\Http\Controllers\Admin\ProductTypeController::class, 'update'])
+        Route::put('/{productType}', [ProductTypeController::class, 'update'])
             ->name('api.v1.product-types.update');
-        Route::delete('/{productType}', [App\Http\Controllers\Admin\ProductTypeController::class, 'destroy'])
+        Route::delete('/{productType}', [ProductTypeController::class, 'destroy'])
             ->name('api.v1.product-types.destroy');
-        Route::post('/{productType}/toggle-status', [App\Http\Controllers\Admin\ProductTypeController::class, 'toggleStatus'])
+        Route::post('/{productType}/toggle-status', [ProductTypeController::class, 'toggleStatus'])
             ->name('api.v1.product-types.toggle-status');
     });
 
     // Enrollments API
     Route::prefix('enrollments')->middleware(['auth'])->group(function () {
-        Route::get('/', [App\Http\Controllers\Admin\EnrollmentController::class, 'index'])
+        Route::get('/', [EnrollmentController::class, 'index'])
             ->name('api.v1.enrollments.index');
-        Route::get('/{enrollment}', [App\Http\Controllers\Admin\EnrollmentController::class, 'show'])
+        Route::get('/{enrollment}', [EnrollmentController::class, 'show'])
             ->name('api.v1.enrollments.show');
-        Route::post('/{enrollment}/update-status', [App\Http\Controllers\Admin\EnrollmentController::class, 'updateStatus'])
+        Route::post('/{enrollment}/update-status', [EnrollmentController::class, 'updateStatus'])
             ->name('api.v1.enrollments.update-status');
-        Route::post('/{enrollment}/revoke', [App\Http\Controllers\Admin\EnrollmentController::class, 'revoke'])
+        Route::post('/{enrollment}/revoke', [EnrollmentController::class, 'revoke'])
             ->name('api.v1.enrollments.revoke');
-        Route::post('/{enrollment}/reactivate', [App\Http\Controllers\Admin\EnrollmentController::class, 'reactivate'])
+        Route::post('/{enrollment}/reactivate', [EnrollmentController::class, 'reactivate'])
             ->name('api.v1.enrollments.reactivate');
-        Route::post('/{enrollment}/expire', [App\Http\Controllers\Admin\EnrollmentController::class, 'expire'])
+        Route::post('/{enrollment}/expire', [EnrollmentController::class, 'expire'])
             ->name('api.v1.enrollments.expire');
     });
 
     // Courses API
     Route::prefix('courses')->middleware(['auth'])->group(function () {
-        Route::get('/', [App\Http\Controllers\Admin\Catalog\CourseController::class, 'index'])
+        Route::get('/', [CourseController::class, 'index'])
             ->name('api.v1.courses.index');
-        Route::get('/{course}', [App\Http\Controllers\Admin\Catalog\CourseController::class, 'show'])
+        Route::get('/{course}', [CourseController::class, 'show'])
             ->name('api.v1.courses.show');
-        Route::post('/{course}/toggle-status', [App\Http\Controllers\Admin\Catalog\CourseController::class, 'toggleStatus'])
+        Route::post('/{course}/toggle-status', [CourseController::class, 'toggleStatus'])
             ->name('api.v1.courses.toggle-status');
     });
 
     // Vendors API
     Route::prefix('vendors')->middleware(['auth', 'admin'])->group(function () {
-        Route::get('/', [App\Http\Controllers\Admin\Catalog\VendorController::class, 'index'])
+        Route::get('/', [VendorController::class, 'index'])
             ->name('api.v1.vendors.index');
-        Route::post('/{vendor}/remove-logo', [App\Http\Controllers\Admin\Catalog\VendorController::class, 'removeLogo'])
+        Route::post('/{vendor}/remove-logo', [VendorController::class, 'removeLogo'])
             ->name('api.v1.vendors.remove-logo');
     });
 
 });
 
-// Backward-compatible, unversioned API aliases used by older frontend bundles.
-Route::prefix('orders')->middleware(['web', 'auth'])->group(function () {
-    Route::get('/', [OrderController::class, 'index']);
-    Route::post('/', [OrderController::class, 'store'])
-        ->middleware('throttle:10,1');
-    Route::post('/enrollments/free/{course}', [OrderController::class, 'enrollFree']);
-    Route::get('/{order}', [OrderController::class, 'show']);
-});
-
-Route::prefix('payments')->middleware(['web', 'auth'])->group(function () {
-    Route::get('/gateways', [OrderController::class, 'getGateways']);
-    Route::post('/verify', [PaymentController::class, 'verify']);
-});
-
 // Backend-only admin routes (not versioned, internal use)
 Route::middleware(['web', 'auth', 'admin'])->prefix('admin')->group(function () {
-    Route::get('/stats', [App\Http\Controllers\Admin\AdminStatsController::class, 'index'])
+    Route::get('/stats', [AdminStatsController::class, 'index'])
         ->name('api.admin.stats');
-    Route::get('/orders/recent', [App\Http\Controllers\Admin\AdminOrderController::class, 'recentOrders'])
+    Route::get('/orders/recent', [AdminOrderController::class, 'recentOrders'])
         ->name('api.admin.orders.recent');
-    Route::get('/api/products', [App\Http\Controllers\Admin\AdminStatsController::class, 'products'])
+    Route::get('/api/products', [AdminStatsController::class, 'products'])
         ->name('api.admin.products');
 });

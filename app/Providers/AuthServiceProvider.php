@@ -2,6 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\Payment;
+use App\Policies\CoursePolicy;
+use App\Policies\EnrollmentPolicy;
+use App\Policies\PaymentPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -13,9 +19,9 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-         \App\Models\Enrollment::class => \App\Policies\EnrollmentPolicy::class,
-         \App\Models\Course::class => \App\Policies\CoursePolicy::class,
-         \App\Models\Payment::class => \App\Policies\PaymentPolicy::class,
+        Enrollment::class => EnrollmentPolicy::class,
+        Course::class => CoursePolicy::class,
+        Payment::class => PaymentPolicy::class,
     ];
 
     /**

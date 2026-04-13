@@ -18,6 +18,9 @@ return new class extends Migration
             $table->decimal('score', 5, 4)->default(0);
             $table->integer('questions_answered')->default(0);
             $table->timestamps();
+
+            $table->index('user_id');
+            $table->index('domain_id');
         });
     }
 

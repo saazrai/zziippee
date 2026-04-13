@@ -110,7 +110,7 @@ class ProductTypeController extends Controller
     public function toggleStatus(ProductType $productType)
     {
         $productType->update([
-            'is_active' => !$productType->is_active,
+            'is_active' => ! $productType->is_active,
         ]);
 
         return redirect()->back()->with('success', 'Product type status updated successfully');

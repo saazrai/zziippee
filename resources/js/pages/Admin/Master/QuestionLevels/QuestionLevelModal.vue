@@ -307,6 +307,6 @@ const submit = async () => {
 
 <style scoped>
 .spinner {
-      @apply w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin;
+      width: 1rem; height: 1rem; border: 2px solid; border-top-color: transparent; border-color: #ffffff; border-radius: 9999px; animation: spin 1s linear infinite;
 }
 </style>

@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unique(['course_id', 'slug']);
             $table->index('course_id');
             $table->index('number', 'domains_number_index');
-			$table->index(['course_id', 'number'], 'domains_course_id_number_index');
+            $table->index(['course_id', 'number'], 'domains_course_id_number_index');
         });
     }
 

@@ -106,90 +106,90 @@ const vCalendarSlots = computed(() => {
 
 <style lang="css">
 .calendar {
-  @apply p-3 text-center;
+  padding: 0.75rem; text-align: center;
 }
 .calendar .vc-pane-layout {
-  @apply grid gap-4 max-sm:!grid-cols-1;
+  display: grid; gap: 1rem; @media (max-width: 640px) { grid-template-columns: 1fr; }
 }
 .calendar .vc-title {
-  @apply text-sm font-medium relative z-20;
+  font-size: 0.875rem; font-weight: 500; position: relative; z-index: 20;
 }
 .vc-popover-content-wrapper .vc-popover-content {
-  @apply mt-3 rounded-md max-w-xs border bg-background;
+  margin-top: 0.75rem; border-radius: 0.375rem; max-width: 20rem; border: 1px solid var(--border); background-color: var(--background);
 }
 .vc-popover-content-wrapper .vc-nav-header {
-  @apply flex justify-between items-center p-2;
+  display: flex; justify-content: space-between; align-items: center; padding: 0.5rem;
 }
 .vc-popover-content-wrapper .vc-nav-items {
-  @apply grid grid-cols-4 gap-2 p-2;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; padding: 0.5rem;
 }
 .vc-popover-content-wrapper .vc-nav-items .vc-nav-item {
-  @apply rounded-md px-2 py-1;
+  border-radius: 0.375rem; padding: 0.25rem 0.5rem;
 }
 .vc-popover-content-wrapper .vc-nav-items .vc-nav-item:hover {
-  @apply text-muted-foreground bg-muted;
+  color: var(--muted-foreground); background-color: var(--muted);
 }
 .vc-popover-content-wrapper .vc-nav-items .vc-nav-item.is-active {
-  @apply bg-primary text-primary-foreground;
+  background-color: var(--primary); color: var(--primary-foreground);
 }
 .calendar .vc-pane-header-wrapper {
-  @apply hidden;
+  display: none;
 }
 .calendar .vc-weeks {
-  @apply mt-4;
+  margin-top: 1rem;
 }
 .calendar .vc-weekdays {
-  @apply justify-items-center;
+  justify-items: center;
 }
 .calendar .vc-weekday {
-  @apply text-muted-foreground rounded-md font-normal text-[0.8rem];
+  color: var(--muted-foreground); border-radius: 0.375rem; font-weight: 400; font-size: 0.8rem;
 }
 .calendar .vc-weeks {
-  @apply w-full space-y-2 flex flex-col [&>_div]:grid [&>_div]:grid-cols-7;
+  width: 100%; display: flex; flex-direction: column; gap: 0.5rem; > div { display: grid; grid-template-columns: repeat(7, 1fr); }
 }
 .calendar .vc-day:has(.vc-highlights) {
-  @apply first:rounded-l-md last:rounded-r-md;
+  border-top-left-radius: 0.375rem; border-bottom-left-radius: 0.375rem; border-top-right-radius: 0.375rem; border-bottom-right-radius: 0.375rem;
 }
 .calendar .vc-day.is-today:not(:has(.vc-day-layer)) .vc-day-content {
-  @apply bg-secondary text-primary rounded-md;
+  background-color: var(--secondary); color: var(--primary); border-radius: 0.375rem;
 }
 .calendar .vc-day:has(.vc-highlight-base-start) {
-  @apply rounded-l-md;
+  border-top-left-radius: 0.375rem; border-bottom-left-radius: 0.375rem;
 }
 .calendar .vc-day:has(.vc-highlight-base-end) {
-  @apply rounded-r-md;
+  border-top-right-radius: 0.375rem; border-bottom-right-radius: 0.375rem;
 }
 .calendar
   .vc-day:has(.vc-highlight-bg-outline):not(:has(.vc-highlight-base-start)):not(
     :has(.vc-highlight-base-end)
   ) {
-  @apply rounded-md;
+  border-radius: 0.375rem;
 }
 .calendar .vc-day-content {
-  @apply text-center text-sm p-0 relative focus-within:relative focus-within:z-20 inline-flex items-center justify-center ring-offset-background hover:transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:bg-accent hover:text-accent-foreground h-9 w-9 font-normal aria-selected:opacity-100 select-none;
+  text-align: center; font-size: 0.875rem; padding: 0; position: relative; &:focus-within { position: relative; z-index: 20; } display: inline-flex; align-items: center; justify-content: center; ring-offset-color: var(--background); &:hover { transition: color, background-color; } &:focus-visible { outline: none; ring-color: var(--ring); ring-width: 2px; ring-offset-width: 2px; } &:hover { background-color: var(--accent); color: var(--accent-foreground); } height: 2.25rem; width: 2.25rem; font-weight: 400; [aria-selected] { opacity: 1; } user-select: none;
 }
 .calendar .vc-day-content:not(.vc-highlight-content-light) {
-  @apply rounded-md;
+  border-radius: 0.375rem;
 }
 .calendar
   .is-not-in-month:not(:has(.vc-highlight-content-solid)):not(
     :has(.vc-highlight-content-light)
   ):not(:has(.vc-highlight-content-outline)),
 .calendar .vc-disabled {
-  @apply text-muted-foreground opacity-50;
+  color: var(--muted-foreground); opacity: 0.5;
 }
 .calendar .vc-highlight-content-solid,
 .calendar .vc-highlight-content-outline {
-  @apply bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground;
+  background-color: var(--primary); color: var(--primary-foreground); &:hover { background-color: var(--primary); color: var(--primary-foreground); } &:focus { background-color: var(--primary); color: var(--primary-foreground); }
 }
 .calendar .vc-highlight-content-light {
-  @apply bg-accent text-accent-foreground;
+  background-color: var(--accent); color: var(--accent-foreground);
 }
 .calendar .vc-pane-container.in-transition {
-  @apply overflow-hidden;
+  overflow: hidden;
 }
 .calendar .vc-pane-container {
-  @apply w-full relative;
+  width: 100%; position: relative;
 }
 :root {
   --vc-slide-translate: 22px;
@@ -286,45 +286,45 @@ const vCalendarSlots = computed(() => {
  * Timepicker styles
  */
 .vc-time-picker {
-  @apply flex flex-col items-center p-2;
+  display: flex; flex-direction: column; align-items: center; padding: 0.5rem;
 }
 .vc-time-picker.vc-invalid {
-  @apply pointer-events-none opacity-50;
+  pointer-events: none; opacity: 0.5;
 }
 .vc-time-picker.vc-attached {
-  @apply border-t border-solid border-secondary mt-2;
+  border-top: 1px solid var(--secondary); margin-top: 0.5rem;
 }
 .vc-time-picker > * + * {
-  @apply mt-1;
+  margin-top: 0.25rem;
 }
 .vc-time-header {
-  @apply flex items-center text-sm font-semibold uppercase mt-1 px-1 leading-6;
+  display: flex; align-items: center; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; margin-top: 0.25rem; padding-left: 0.25rem; padding-right: 0.25rem; line-height: 1.5;
 }
 .vc-time-select-group {
-  @apply inline-flex items-center px-1 rounded-md bg-primary-foreground border border-solid border-secondary;
+  display: inline-flex; align-items: center; padding-left: 0.25rem; padding-right: 0.25rem; border-radius: 0.375rem; background-color: var(--primary-foreground); border: 1px solid var(--secondary);
 }
 .vc-time-select-group .vc-base-icon {
-  @apply mr-1 text-primary stroke-primary;
+  margin-right: 0.25rem; color: var(--primary); stroke: var(--primary);
 }
 .vc-time-select-group select {
-  @apply bg-primary-foreground p-1 appearance-none outline-hidden text-center;
+  background-color: var(--primary-foreground); padding: 0.25rem; appearance: none; outline: none; text-align: center;
 }
 .vc-time-weekday {
-  @apply text-muted-foreground tracking-wide;
+  color: var(--muted-foreground); letter-spacing: 0.025em;
 }
 .vc-time-month {
-  @apply text-primary ml-2;
+  color: var(--primary); margin-left: 0.5rem;
 }
 .vc-time-day {
-  @apply text-primary ml-1;
+  color: var(--primary); margin-left: 0.25rem;
 }
 .vc-time-year {
-  @apply text-muted-foreground ml-2;
+  color: var(--muted-foreground); margin-left: 0.5rem;
 }
 .vc-time-colon {
-  @apply mb-0.5;
+  margin-bottom: 0.125rem;
 }
 .vc-time-decimal {
-  @apply ml-0.5;
+  margin-left: 0.125rem;
 }
 </style>

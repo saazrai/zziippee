@@ -13,6 +13,7 @@ return new class extends Migration
             $table->foreignId('stage_id')->constrained('learning_stages');
 
             $table->primary(['study_note_block_id', 'stage_id']);
+            $table->index('stage_id');
         });
     }
 

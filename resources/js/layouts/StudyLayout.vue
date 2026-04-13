@@ -1004,17 +1004,17 @@ aside::-webkit-scrollbar {
 
 .notes-sidebar::-webkit-scrollbar-track,
 aside::-webkit-scrollbar-track {
-    @apply bg-transparent;
+    background-color: transparent;
 }
 
 .notes-sidebar::-webkit-scrollbar-thumb,
 aside::-webkit-scrollbar-thumb {
-    @apply bg-gray-300 dark:bg-gray-700 rounded-full;
+    background-color: #d1d5db; border-radius: 9999px;
 }
 
 .notes-sidebar::-webkit-scrollbar-thumb:hover,
 aside::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-400 dark:bg-gray-600;
+    background-color: #9ca3af;
 }
 
 /* Study Header */

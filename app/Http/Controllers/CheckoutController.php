@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Enrollment;
 use App\Models\Product;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,12 +39,12 @@ class CheckoutController extends Controller
             : $prices->first();
 
         return Inertia::render('Commerce/Checkout', [
-            'productIds'      => [$product->id],
+            'productIds' => [$product->id],
             'selectedPriceId' => $selectedPrice?->id,
-            'allPrices'       => $prices->values(),
-            'items'           => [[
-                'id'    => $product->id,
-                'name'  => $product->name,
+            'allPrices' => $prices->values(),
+            'items' => [[
+                'id' => $product->id,
+                'name' => $product->name,
                 'image' => null,
             ]],
         ]);

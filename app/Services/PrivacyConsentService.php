@@ -16,7 +16,7 @@ class PrivacyConsentService
             ->latest()
             ->first();
 
-        if (!$latestConsent) {
+        if (! $latestConsent) {
             return [
                 'consent_given' => false,
                 'consent_date' => null,
@@ -72,13 +72,13 @@ class PrivacyConsentService
             ->latest()
             ->first();
 
-        if (!$latestConsent) {
+        if (! $latestConsent) {
             return true;
         }
 
         $preferences = $latestConsent->consent_preferences ?? [];
 
-        if (!($preferences['cookie_consent_given'] ?? false)) {
+        if (! ($preferences['cookie_consent_given'] ?? false)) {
             return true;
         }
 

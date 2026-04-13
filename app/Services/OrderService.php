@@ -17,15 +17,16 @@ class OrderService
     public function __construct(
         protected PaymentGatewayManager $gatewayManager,
         protected EnrollmentService $enrollmentService,
+        protected LoggingService $logging,
     ) {}
 
     /**
-     * Create an order with explicit product_price_id per line.
-     *
-     * @param  array<int, array{product_id: int, product_price_id: int}>  $lineItems
-     *
-     * @throws \InvalidArgumentException
-     */
+      * Create an order with explicit product_price_id per line.
+      *
+      * @param  array<int, array{product_id: int, product_price_id: int}>   $lineItems
+      *
+      * @throws \InvalidArgumentException
+      */
     public function createOrder(
         User $user,
         array $lineItems,
@@ -121,6 +122,13 @@ class OrderService
             $this->enrollmentService->enrollUserFromOrder($order);
         }
 
+        $this->logging->payment('Order created', [
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+            'total' => $total,
+            'gateway' => $selectedGateway,
+        ]);
+
         return $order;
     }
 
@@ -142,6 +150,10 @@ class OrderService
         }
 
         $order->refresh();
+        $this->logging->payment('Payment confirmed', [
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+        ]);
         event(new PaymentConfirmedEvent($order));
     }
 
@@ -176,14 +188,19 @@ class OrderService
             }
         });
 
+        $this->logging->payment('Refund processed', [
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+            'refund_amount' => $amount ?? $payment->amount,
+        ]);
         event(new RefundProcessedEvent($order, $amount));
 
         return $result;
     }
 
     /**
-     * @param  array<int, array{product: Product, price: ProductPrice}>  $lines
-     */
+      * @param  array<int, array{product: Product, price: ProductPrice}>   $lines
+      */
     private function createOrderRecord(
         User $user,
         array $lines,

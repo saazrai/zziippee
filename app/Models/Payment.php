@@ -27,7 +27,7 @@ class Payment extends Model implements Auditable
         'webhook_event_id',
         'webhook_processed_at',
         'response_data',
-      ];
+    ];
 
     protected $casts = [
         'amount' => 'decimal:2',
@@ -35,41 +35,41 @@ class Payment extends Model implements Auditable
         'paid_at' => 'datetime',
         'webhook_processed_at' => 'datetime',
         'response_data' => 'array',
-          'status' => PaymentStatus::class,
-      ];
+        'status' => PaymentStatus::class,
+    ];
 
     protected array $auditExclude = ['response_data'];
 
     public function order()
-      {
+    {
         return $this->belongsTo(Order::class);
-      }
+    }
 
     public function isSuccessful(): bool
-      {
+    {
         return $this->status === 'paid';
-      }
+    }
 
     public function isPending(): bool
-      {
+    {
         return $this->status === 'pending';
-      }
+    }
 
     public function isFailed(): bool
-      {
+    {
         return $this->status === 'failed';
-      }
+    }
 
     public function isRefunded(): bool
-      {
+    {
         return $this->status === 'refunded';
-      }
+    }
 
-     /**
-      * Get the payment status as an enum.
-      */
+    /**
+     * Get the payment status as an enum.
+     */
     public function getStatusEnum(): PaymentStatus
-      {
+    {
         return PaymentStatus::from($this->status);
-      }
+    }
 }

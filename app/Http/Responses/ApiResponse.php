@@ -3,150 +3,150 @@
 namespace App\Http\Responses;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Response as FacadeResponse;
 
 class ApiResponse
 {
-     /**
-       * Success response with data.
-       */
+    /**
+     * Success response with data.
+     */
     public static function success(mixed $data = null, string $message = 'Success', int $statusCode = 200): JsonResponse
-     {
-          return response()->json([
-               'success' => true,
-               'data' => $data,
-               'message' => $message,
-               'timestamp' => now()->toIso8601String(),
-          ], $statusCode);
-     }
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'message' => $message,
+            'timestamp' => now()->toIso8601String(),
+        ], $statusCode);
+    }
 
-     /**
-       * Success response with paginated data.
-       */
+    /**
+     * Success response with paginated data.
+     */
     public static function paginated(mixed $data, string $message = 'Success'): JsonResponse
-     {
-          return response()->json([
-               'success' => true,
-               'data' => $data->items(),
-               'message' => $message,
-               'pagination' => [
-                    'total' => $data->total(),
-                    'count' => $data->count(),
-                    'per_page' => $data->perPage(),
-                    'current_page' => $data->currentPage(),
-                    'total_pages' => $data->lastPage(),
-                    'links' => [
-                         'first' => $data->url(1),
-                         'last' => $data->url($data->lastPage()),
-                         'prev' => $data->previousPageUrl(),
-                         'next' => $data->nextPageUrl(),
-                    ],
-               ],
-               'timestamp' => now()->toIso8601String(),
-          ]);
-     }
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $data->items(),
+            'message' => $message,
+            'pagination' => [
+                'total' => $data->total(),
+                'count' => $data->count(),
+                'per_page' => $data->perPage(),
+                'current_page' => $data->currentPage(),
+                'total_pages' => $data->lastPage(),
+                'links' => [
+                    'first' => $data->url(1),
+                    'last' => $data->url($data->lastPage()),
+                    'prev' => $data->previousPageUrl(),
+                    'next' => $data->nextPageUrl(),
+                ],
+            ],
+            'timestamp' => now()->toIso8601String(),
+        ]);
+    }
 
-     /**
-       * Created response.
-       */
+    /**
+     * Created response.
+     */
     public static function created(mixed $data = null, string $message = 'Resource created'): JsonResponse
-     {
-          return response()->json([
-               'success' => true,
-               'data' => $data,
-               'message' => $message,
-               'timestamp' => now()->toIso8601String(),
-          ], 201);
-     }
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'message' => $message,
+            'timestamp' => now()->toIso8601String(),
+        ], 201);
+    }
 
-     /**
-       * Error response.
-       */
-    public static function error(string $message, array $errors = null, int $statusCode = 400): JsonResponse
-     {
-          return response()->json([
-               'success' => false,
-               'message' => $message,
-               'errors' => $errors,
-               'timestamp' => now()->toIso8601String(),
-          ], $statusCode);
-     }
+    /**
+     * Error response.
+     */
+    public static function error(string $message, ?array $errors = null, int $statusCode = 400): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => $message,
+            'errors' => $errors,
+            'timestamp' => now()->toIso8601String(),
+        ], $statusCode);
+    }
 
-     /**
-       * Unauthorized response.
-       */
+    /**
+     * Unauthorized response.
+     */
     public static function unauthorized(string $message = 'Unauthorized'): JsonResponse
-     {
-          return self::error($message, null, 401);
-     }
+    {
+        return self::error($message, null, 401);
+    }
 
-     /**
-       * Forbidden response.
-       */
+    /**
+     * Forbidden response.
+     */
     public static function forbidden(string $message = 'Forbidden'): JsonResponse
-     {
-          return self::error($message, null, 403);
-     }
+    {
+        return self::error($message, null, 403);
+    }
 
-     /**
-       * Not found response.
-       */
-    public static function notFound(string $resource = 'Resource', string $message = null): JsonResponse
-     {
-          $message = $message ?? "{$resource} not found";
-          return self::error($message, null, 404);
-     }
+    /**
+     * Not found response.
+     */
+    public static function notFound(string $resource = 'Resource', ?string $message = null): JsonResponse
+    {
+        $message = $message ?? "{$resource} not found";
 
-     /**
-       * Validation error response.
-       */
+        return self::error($message, null, 404);
+    }
+
+    /**
+     * Validation error response.
+     */
     public static function validationErrors(array $errors, string $message = 'Validation failed'): JsonResponse
-     {
-          return response()->json([
-               'success' => false,
-               'message' => $message,
-               'errors' => $errors,
-               'timestamp' => now()->toIso8601String(),
-          ], 422);
-     }
+    {
+        return response()->json([
+            'success' => false,
+            'message' => $message,
+            'errors' => $errors,
+            'timestamp' => now()->toIso8601String(),
+        ], 422);
+    }
 
-     /**
-       * Unprocessable entity response.
-       */
+    /**
+     * Unprocessable entity response.
+     */
     public static function unprocessable(string $message = 'Unprocessable entity'): JsonResponse
-     {
-          return self::error($message, null, 422);
-     }
+    {
+        return self::error($message, null, 422);
+    }
 
-     /**
-       * Internal server error response.
-       */
+    /**
+     * Internal server error response.
+     */
     public static function serverError(string $message = 'Internal server error'): JsonResponse
-     {
-          return self::error($message, null, 500);
-     }
+    {
+        return self::error($message, null, 500);
+    }
 
-     /**
-       * Method not allowed response.
-       */
+    /**
+     * Method not allowed response.
+     */
     public static function methodNotAllowed(string $message = 'Method not allowed'): JsonResponse
-     {
-          return self::error($message, null, 405);
-     }
+    {
+        return self::error($message, null, 405);
+    }
 
-     /**
-       * Conflict response.
-       */
+    /**
+     * Conflict response.
+     */
     public static function conflict(string $message): JsonResponse
-     {
-          return self::error($message, null, 409);
-     }
+    {
+        return self::error($message, null, 409);
+    }
 
-     /**
-       * Bad request response.
-       */
+    /**
+     * Bad request response.
+     */
     public static function badRequest(string $message): JsonResponse
-     {
-          return self::error($message, null, 400);
-     }
+    {
+        return self::error($message, null, 400);
+    }
 }

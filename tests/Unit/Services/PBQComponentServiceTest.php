@@ -18,13 +18,12 @@ final class PBQComponentServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new PBQComponentService();
+        $this->service = new PBQComponentService;
     }
 
     public function test_update_component_position(): void
     {
         $pbq = PBQ::create([
-            'pbq_id' => 'pbq_test_001',
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
@@ -39,6 +38,7 @@ final class PBQComponentServiceTest extends TestCase
                     'position' => ['x' => 0, 'y' => 0],
                 ],
             ],
+            'scoring' => [],
             'status' => 'draft',
         ]);
 
@@ -65,7 +65,6 @@ final class PBQComponentServiceTest extends TestCase
     public function test_update_component_position_without_size(): void
     {
         $pbq = PBQ::create([
-            'pbq_id' => 'pbq_test_002',
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
@@ -80,6 +79,7 @@ final class PBQComponentServiceTest extends TestCase
                     'position' => ['x' => 0, 'y' => 0],
                 ],
             ],
+            'scoring' => [],
             'status' => 'draft',
         ]);
 
@@ -101,7 +101,6 @@ final class PBQComponentServiceTest extends TestCase
     public function test_update_component_returns_null_when_component_not_found(): void
     {
         $pbq = PBQ::create([
-            'pbq_id' => 'pbq_test_003',
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
@@ -116,6 +115,7 @@ final class PBQComponentServiceTest extends TestCase
                     'position' => ['x' => 0, 'y' => 0],
                 ],
             ],
+            'scoring' => [],
             'status' => 'draft',
         ]);
 
@@ -135,7 +135,6 @@ final class PBQComponentServiceTest extends TestCase
     public function test_update_component_handles_empty_components_array(): void
     {
         $pbq = PBQ::create([
-            'pbq_id' => 'pbq_test_004',
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
@@ -143,6 +142,7 @@ final class PBQComponentServiceTest extends TestCase
             'options' => [],
             'constraints' => [],
             'components' => [],
+            'scoring' => [],
             'status' => 'draft',
         ]);
 
@@ -158,14 +158,14 @@ final class PBQComponentServiceTest extends TestCase
     public function test_update_component_handles_null_components(): void
     {
         $pbq = PBQ::create([
-            'pbq_id' => 'pbq_test_005',
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
             'background_containers' => ['use_percentage' => true],
             'options' => [],
             'constraints' => [],
-            'components' => null,
+            'components' => [], // Note: components is NOT NULL in DB
+            'scoring' => [],
             'status' => 'draft',
         ]);
 

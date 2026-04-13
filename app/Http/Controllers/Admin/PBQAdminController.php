@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Storage;
 class PBQAdminController extends Controller
 {
     public function __construct(private readonly PBQComponentService $pbqComponentService) {}
+
     /**
      * Display PBQ builder interface.
      *

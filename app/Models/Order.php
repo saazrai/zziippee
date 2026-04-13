@@ -14,11 +14,17 @@ class Order extends Model implements Auditable
     use AuditableTrait, HasFactory, SoftDeletes;
 
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_PROCESSING = 'processing';
+
     public const STATUS_PAID = 'paid';
+
     public const STATUS_FAILED = 'failed';
+
     public const STATUS_PARTIAL_REFUNDED = 'partial_refunded';
+
     public const STATUS_REFUNDED = 'refunded';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
@@ -33,7 +39,7 @@ class Order extends Model implements Auditable
         'status',
         'expires_at',
         'billing_details',
-     ];
+    ];
 
     protected $hidden = ['billing_details'];
 
@@ -44,57 +50,57 @@ class Order extends Model implements Auditable
         'discount_amount' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'expires_at' => 'datetime',
-         'status' => OrderStatus::class,
-     ];
+        'status' => OrderStatus::class,
+    ];
 
     public function user()
-     {
+    {
         return $this->belongsTo(User::class);
-     }
+    }
 
     public function items()
-     {
+    {
         return $this->hasMany(OrderItem::class);
-     }
+    }
 
     public function payment()
-     {
+    {
         return $this->hasOne(Payment::class)->latest();
-     }
+    }
 
     public function enrollments()
-     {
+    {
         return $this->hasMany(Enrollment::class);
-     }
+    }
 
     public function generateOrderNumber(): string
-     {
-         $date = now()->format('Ymd');
-         $random = bin2hex(random_bytes(4)); // 8 hex chars = 4.3B combinations
+    {
+        $date = now()->format('Ymd');
+        $random = bin2hex(random_bytes(4)); // 8 hex chars = 4.3B combinations
 
         return "ORD-{$date}-{$random}";
-     }
+    }
 
     public function isPaid(): bool
-     {
+    {
         return $this->status === self::STATUS_PAID;
-     }
+    }
 
     public function isRefunded(): bool
-     {
+    {
         return $this->status === self::STATUS_REFUNDED;
-     }
+    }
 
     public function isPartiallyRefunded(): bool
-     {
+    {
         return $this->status === self::STATUS_PARTIAL_REFUNDED;
-     }
+    }
 
     /**
-      * Get the order status as an enum.
-      */
+     * Get the order status as an enum.
+     */
     public function getStatusEnum(): OrderStatus
-     {
+    {
         return OrderStatus::from($this->status);
-     }
+    }
 }

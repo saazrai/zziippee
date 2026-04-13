@@ -172,7 +172,7 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
-        $product->load('prices');
+        $product->load('prices', 'productTypes');
 
         return Inertia::render('Admin/Products/Edit', [
             'product' => $product,
@@ -180,6 +180,9 @@ class ProductController extends Controller
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get(['id', 'name', 'code']),
+            'productTypes' => ProductType::where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug']),
         ]);
     }
 
@@ -203,6 +206,8 @@ class ProductController extends Controller
             'prices.*.price' => 'required|numeric|min:0',
             'prices.*.discount_percent' => 'integer|min:0|max:100',
             'prices.*.is_active' => 'boolean',
+            'product_type_ids' => 'nullable|array',
+            'product_type_ids.*' => 'exists:product_types,id',
         ]);
 
         // Validate that no duplicate plans (plan + duration + currency_code) exist
@@ -248,6 +253,9 @@ class ProductController extends Controller
                 ]
             );
         }
+
+         // Sync product types
+         $product->productTypes()->sync($validated["product_type_ids"] ?? []);
 
         return redirect()->route('admin.products.show', $product)
             ->with('success', 'Product updated successfully.');

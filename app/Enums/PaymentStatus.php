@@ -13,8 +13,8 @@ enum PaymentStatus: string
     case PartiallyRefunded = 'partial_refunded';
 
     /**
-      * Get the human-readable label for the status.
-      */
+     * Get the human-readable label for the status.
+     */
     public function label(): string
     {
         return match ($this) {
@@ -28,49 +28,49 @@ enum PaymentStatus: string
         };
     }
 
-     /**
-      * Check if the payment is successful.
-      */
+    /**
+     * Check if the payment is successful.
+     */
     public function isSuccessful(): bool
     {
         return in_array($this, [self::Completed, self::Captured], true);
     }
 
-     /**
-      * Check if the payment is in a pending state.
-      */
+    /**
+     * Check if the payment is in a pending state.
+     */
     public function isPending(): bool
     {
         return $this === self::Pending;
     }
 
-     /**
-      * Check if the payment has failed.
-      */
+    /**
+     * Check if the payment has failed.
+     */
     public function isFailed(): bool
     {
         return $this === self::Failed;
     }
 
-     /**
-      * Check if the payment has been refunded.
-      */
+    /**
+     * Check if the payment has been refunded.
+     */
     public function isRefunded(): bool
     {
         return in_array($this, [self::Refunded, self::PartiallyRefunded], true);
     }
 
-     /**
-      * Get all available statuses.
-      */
+    /**
+     * Get all available statuses.
+     */
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
     }
 
-     /**
-      * Get all statuses as label-value pairs for dropdowns.
-      */
+    /**
+     * Get all statuses as label-value pairs for dropdowns.
+     */
     public static function options(): array
     {
         return array_combine(

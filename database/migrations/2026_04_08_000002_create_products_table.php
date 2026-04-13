@@ -27,7 +27,6 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->index(['course_id', 'is_active']);
-            $table->index('is_active', 'products_is_active_index');
         });
 
         Schema::create('product_prices', function (Blueprint $table) {

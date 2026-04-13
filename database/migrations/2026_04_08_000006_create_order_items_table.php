@@ -22,7 +22,6 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['order_id', 'course_id']);
-            $table->index('course_id', 'order_items_course_id_index');
             $table->index('product_id', 'order_items_product_id_index');
         });
     }

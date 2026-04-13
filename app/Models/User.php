@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\PrivacyConsentService;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -147,7 +148,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
      */
     public function getConsentStatus(): array
     {
-        return app(\App\Services\PrivacyConsentService::class)->getConsentStatus($this);
+        return app(PrivacyConsentService::class)->getConsentStatus($this);
     }
 
     /**
@@ -155,7 +156,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
      */
     public function hasGivenPrivacyConsent(): bool
     {
-        return app(\App\Services\PrivacyConsentService::class)->hasGivenPrivacyConsent($this);
+        return app(PrivacyConsentService::class)->hasGivenPrivacyConsent($this);
     }
 
     /**
@@ -165,6 +166,6 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
      */
     public function needsConsent(): bool
     {
-        return app(\App\Services\PrivacyConsentService::class)->needsConsent($this);
+        return app(PrivacyConsentService::class)->needsConsent($this);
     }
 }

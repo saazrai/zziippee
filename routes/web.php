@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Api\LibraryController;
+use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\BroadcastAuthController;
 use App\Http\Controllers\Catalog\CatalogController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Learn\DomainsController;
 use App\Http\Controllers\Learn\ExamsController;
@@ -15,7 +18,6 @@ use App\Http\Controllers\Learn\StudyNotesController;
 use App\Http\Controllers\Learn\StudyPlanController;
 use App\Http\Controllers\Learn\VideosController;
 use App\Http\Controllers\Legal\PrivacyController;
-use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\AdminAccess;
@@ -72,14 +74,13 @@ Route::get('/catalog', [CatalogController::class, 'index'])
 Route::get('/catalog/{product}', [CatalogController::class, 'show'])
     ->name('catalog.show');
 
-// Storefront aliases (same handlers as catalog; kept for Ziggy, emails, and older links)
-Route::get('/certifications', [ProductController::class, 'index'])
-    ->name('certifications.index');
-Route::get('/certifications/{product}', [ProductController::class, 'show'])
-    ->name('certifications.show');
-
-// AUTHENTICATED — checkout
+// AUTHENTICATED — certifications storefront + checkout + order API
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::get('/certifications', [ProductController::class, 'index'])
+        ->name('certifications.index');
+    Route::get('/certifications/{product}', [ProductController::class, 'show'])
+        ->name('certifications.show');
 
     Route::get('/checkout/{product}', [CheckoutController::class, 'show'])
         ->name('checkout.product');
@@ -90,6 +91,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         return Inertia::render('Commerce/OrderStatus', ['order' => $order]);
     })->name('order.status');
+
+    /*
+    | Same-origin JSON for Inertia (fetch + CSRF). Lives under web middleware so
+    | the session guard matches the rest of the storefront (avoids 401 on /api/*).
+    */
+    Route::prefix('api')->group(function () {
+        Route::get('/orders', [OrderController::class, 'index']);
+        Route::post('/orders', [OrderController::class, 'store'])
+            ->middleware('throttle:10,1');
+        Route::post('/orders/enrollments/free/{course}', [OrderController::class, 'enrollFree']);
+        Route::get('/orders/{order}', [OrderController::class, 'show']);
+        Route::get('/payments/gateways', [OrderController::class, 'getGateways']);
+        Route::post('/payments/verify', [PaymentController::class, 'verify']);
+    });
 });
 
 // Member home (overview). Learn hub (enrolled courses) is /learn only.

@@ -26,6 +26,7 @@ interface Product {
     access_type: string | null
     is_active: boolean
     prices: PriceRow[]
+    product_types: { id: number; name: string }[]
 }
 
 interface Course {
@@ -34,9 +35,13 @@ interface Course {
     code: string
 }
 
-const props = defineProps<{ product: Product; courses: Course[] }>()
+interface ProductType {
+    id: number
+    name: string
+    slug: string
+}
 
-const { isDark } = useTheme()
+const props = defineProps<{ product: Product; courses: Course[]; productTypes: ProductType[] }>()
 
 const form = useForm({
     course_id: props.product.course_id,
@@ -56,8 +61,11 @@ const form = useForm({
         price: String(p.price),
         discount_percent: p.discount_percent,
         is_active: p.is_active,
-    })) as PriceRow[],
+     })) as PriceRow[],
+    product_type_ids: props.product.product_types.map(pt => pt.id),
 })
+
+const { isDark } = useTheme()
 
 const addPrice = () => {
     form.prices.push({ id: null, currency_code: 'USD', plan: 'monthly', duration: 3, price: '', discount_percent: 0, is_active: true })
@@ -80,6 +88,14 @@ const inputClass = (error?: string) => [
 ]
 
 const labelClass = ['block text-sm font-medium mb-1', isDark ? 'text-gray-300' : 'text-gray-700']
+
+const toggleProductType = (productTypeId: number) => {
+    if (form.product_type_ids.includes(productTypeId)) {
+        form.product_type_ids = form.product_type_ids.filter(id => id !== productTypeId)
+    } else {
+        form.product_type_ids.push(productTypeId)
+    }
+}
 </script>
 
 <template>
@@ -174,6 +190,37 @@ const labelClass = ['block text-sm font-medium mb-1', isDark ? 'text-gray-300' :
                         </div>
                     </div>
                 </div>
+
+
+                  <!-- Product Types card -->
+                  <div :class="['rounded-xl p-6 space-y-4', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-sm border border-gray-200']">
+                      <div class="flex items-center justify-between">
+                          <h2 :class="['font-semibold', isDark ? 'text-white' : 'text-gray-900']">Product Types</h2>
+                          <p :class="['text-xs', isDark ? 'text-gray-400' : 'text-gray-500']">Select one or more product types</p>
+                      </div>
+
+                      <div v-if="!productTypes.length" :class="['text-sm text-center py-4', isDark ? 'text-gray-500' : 'text-gray-400']">
+                          No product types available.
+                      </div>
+
+                      <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                          <button
+                              v-for="pt in productTypes"
+                              :key="pt.id"
+                              type="button"
+                              @click="toggleProductType(pt.id)"
+                              :class="[
+                                  'px-4 py-3 rounded-lg border text-left transition-all',
+                                  form.product_type_ids.includes(pt.id)
+                                      ? 'bg-blue-600 border-blue-600 text-white'
+                                      : (isDark ? 'bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50')
+                              ]"
+                          >
+                              <div :class="['font-medium text-sm', form.product_type_ids.includes(pt.id) ? 'text-white' : '']">{{ pt.name }}</div>
+                              <div :class="['text-xs', form.product_type_ids.includes(pt.id) ? 'text-blue-100' : (isDark ? 'text-gray-400' : 'text-gray-500')]">#{{ pt.id }}</div>
+                          </button>
+                      </div>
+                  </div>
 
                 <!-- Pricing card -->
                 <div :class="['rounded-xl p-6 space-y-4', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-sm border border-gray-200']">

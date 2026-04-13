@@ -103,5 +103,4 @@ class AuditController extends Controller
             ],
         ]);
     }
-
 }
