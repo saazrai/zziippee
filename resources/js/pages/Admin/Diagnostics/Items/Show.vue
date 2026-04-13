@@ -390,7 +390,7 @@
 import { ref, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '@/Composables/useTheme';
 import { 
     ArrowLeftIcon,
     ArrowPathIcon,

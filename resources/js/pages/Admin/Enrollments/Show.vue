@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { Button } from '@/components/shadcn/ui/button'
 import { Badge } from '@/components/shadcn/ui/badge'
-import { useTheme } from '@/composables/useTheme'
+import { useTheme } from '@/Composables/useTheme'
 import {
     ChevronLeft,
     User,

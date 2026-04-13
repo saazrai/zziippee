@@ -1081,8 +1081,8 @@ import axios, { isAxiosError } from 'axios';
 import Draggable from 'vuedraggable';
 import PBQComponentBox from './PBQComponentBox.vue';
 import PBQTerminalModal from './PBQTerminalModal.vue';
-import { usePBQSession } from '@/composables/usePBQSession';
-import { usePBQTimer } from '@/composables/usePBQTimer';
+import { usePBQSession } from '@/Composables/usePBQSession';
+import { usePBQTimer } from '@/Composables/usePBQTimer';
 import { validatePbqTextInput, type PbqInputValidationRule } from '@/Utils/pbqInputValidation';
 import type {
   PBQ,

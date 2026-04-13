@@ -295,7 +295,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3'
 import LearnLayout from '@/Layouts/LearnLayout.vue'
-import { useTheme } from '@/composables/useTheme'
+import { useTheme } from '@/Composables/useTheme'
 
 const { isDark } = useTheme()
 const isDarkMode = isDark

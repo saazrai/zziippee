@@ -243,7 +243,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { onMounted } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '@/Composables/useTheme';
 
 defineOptions({
     layout: AppLayout,

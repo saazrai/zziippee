@@ -14,7 +14,7 @@ import {
     Lock,
 } from 'lucide-vue-next'
 import NavigationLoader from '@/components/NavigationLoader.vue'
-import { useTheme } from '@/composables/useTheme'
+import { useTheme } from '@/Composables/useTheme'
 
 // ── Props ────────────────────────────────────────────────────────────────────
 

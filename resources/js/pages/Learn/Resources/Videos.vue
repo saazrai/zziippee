@@ -5,7 +5,7 @@ import LearnLayout from '@/Layouts/LearnLayout.vue';
 import SecondaryButton from '@/components/SecondaryButton.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '@/Composables/useTheme';
 import { PlayIcon, ClockIcon, AcademicCapIcon, FunnelIcon } from '@heroicons/vue/24/outline';
 import { PlayIcon as PlayIconSolid } from '@heroicons/vue/24/solid';
 

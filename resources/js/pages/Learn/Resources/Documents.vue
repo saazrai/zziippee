@@ -5,7 +5,7 @@ import LearnLayout from '@/Layouts/LearnLayout.vue';
 import SecondaryButton from '@/components/SecondaryButton.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '@/Composables/useTheme';
 import { DocumentTextIcon, ArrowDownTrayIcon, StarIcon, FunnelIcon } from '@heroicons/vue/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 

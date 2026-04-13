@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import LearnLayout from '@/Layouts/LearnLayout.vue';
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '@/Composables/useTheme';
 import {
     BookOpenIcon,
     DocumentTextIcon,

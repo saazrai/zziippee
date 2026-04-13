@@ -4,7 +4,7 @@ import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
 import NavigationLoader from '@/components/NavigationLoader.vue';
 import { Button } from '@/components/shadcn/ui/button';
 import { Moon, Sun, ChevronLeft } from 'lucide-vue-next';
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '@/Composables/useTheme';
 
 const { toggleTheme } = useTheme();
 </script>

@@ -5,7 +5,7 @@ import { route } from 'ziggy-js'
 import { Button } from '@/components/shadcn/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/shadcn/ui/avatar'
 import { useSidebarStore } from '@/stores/sidebarStore.js'
-import { useTheme } from '@/composables/useTheme'
+import { useTheme } from '@/Composables/useTheme'
 
 import FlashMessage from '@/components/FlashMessage.vue'
 import {

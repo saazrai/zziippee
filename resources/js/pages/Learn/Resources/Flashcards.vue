@@ -5,7 +5,7 @@ import LearnLayout from '@/Layouts/LearnLayout.vue';
 import SecondaryButton from '@/components/SecondaryButton.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '@/Composables/useTheme';
 import { Square3Stack3DIcon, PlayIcon, AcademicCapIcon, FunnelIcon, ChartBarIcon } from '@heroicons/vue/24/outline';
 
 interface Topic {

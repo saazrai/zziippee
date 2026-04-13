@@ -8,7 +8,7 @@ import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
 import NavigationLoader from '@/components/NavigationLoader.vue';
 import { Button } from '@/components/shadcn/ui/button';
 import { Moon, Sun } from 'lucide-vue-next';
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '@/Composables/useTheme';
 
 const page = usePage();
 const user = page.props.auth?.user as { name?: string; email?: string } | undefined;

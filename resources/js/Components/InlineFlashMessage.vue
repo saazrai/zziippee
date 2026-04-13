@@ -60,7 +60,7 @@
 import { ref, watch, computed, onUnmounted } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import { CheckCircle, Info, XCircle, X, AlertTriangle } from 'lucide-vue-next'
-import { useTheme } from '@/composables/useTheme'
+import { useTheme } from '@/Composables/useTheme'
 
 // Props
 const props = defineProps<{
