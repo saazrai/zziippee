@@ -3,7 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, watchEffect, provide 
 import { Link, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import Dropdown from '@/components/Dropdown.vue'
-import { safeRoute } from '@/utils/route-helper'
+import { safeRoute } from '@/Utils/route-helper'
 import { useTheme } from '@/composables/useTheme'
 import CookieConsentBanner from '@/components/CookieConsentBanner.vue'
 import NavigationLoader from '@/components/NavigationLoader.vue'

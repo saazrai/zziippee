@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import Type1 from '@/Components/QuizTypes/Type1.vue'
-import { showError, showInfo, showSuccess } from '@/utils/dialog-service'
+import { showError, showInfo, showSuccess } from '@/Utils/dialog-service'
 
 const props = defineProps({
     block: {

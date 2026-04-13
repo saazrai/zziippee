@@ -102,7 +102,7 @@
 
 <script lang="ts">
 import draggable from "vuedraggable";
-import { renderMarkdown } from '@/utils/markdown';
+import { renderMarkdown } from '@/Utils/markdown';
 export default {
     props: {
         question: {

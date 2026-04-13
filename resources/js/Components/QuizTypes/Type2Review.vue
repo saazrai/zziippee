@@ -80,7 +80,7 @@
 </template>
 
 <script lang="ts">
-import { renderMarkdown } from '@/utils/markdown';
+import { renderMarkdown } from '@/Utils/markdown';
 
 export default {
     props: {

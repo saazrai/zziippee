@@ -574,7 +574,7 @@
 import { ref, computed, inject, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
-import { showToast } from '@/utils/dialog-service'
+import { showToast } from '@/Utils/dialog-service'
 import StudyLayout from '@/layouts/StudyLayout.vue'
 import StudyNoteGenerator from '@/components/learn/StudyNoteGenerator.vue'
 // import ExamObjectivesBlock from '@/components/learn/ExamObjectivesBlock.vue'

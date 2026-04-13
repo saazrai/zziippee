@@ -435,7 +435,7 @@
 
 <script lang="ts">
 import { shuffle } from "lodash";
-import { renderMarkdown } from '@/utils/markdown';
+import { renderMarkdown } from '@/Utils/markdown';
 
 export default {
     props: {

@@ -1083,7 +1083,7 @@ import PBQComponentBox from './PBQComponentBox.vue';
 import PBQTerminalModal from './PBQTerminalModal.vue';
 import { usePBQSession } from '@/composables/usePBQSession';
 import { usePBQTimer } from '@/composables/usePBQTimer';
-import { validatePbqTextInput, type PbqInputValidationRule } from '@/utils/pbqInputValidation';
+import { validatePbqTextInput, type PbqInputValidationRule } from '@/Utils/pbqInputValidation';
 import type {
   PBQ,
   PBQComponent,
