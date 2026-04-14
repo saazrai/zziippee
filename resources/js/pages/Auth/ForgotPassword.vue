@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import InputError from '@/components/InputError.vue';
-import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/shadcn/ui/button';
-import { Input } from '@/components/shadcn/ui/input';
-import { Label } from '@/components/shadcn/ui/label';
-import AuthLayout from '@/layouts/AuthLayout.vue';
+import InputError from '@/Components/InputError.vue';
+import TextLink from '@/Components/TextLink.vue';
+import { Button } from '@/Components/shadcn/ui/button';
+import { Input } from '@/Components/shadcn/ui/input';
+import { Label } from '@/Components/shadcn/ui/label';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
 import { route } from 'ziggy-js';

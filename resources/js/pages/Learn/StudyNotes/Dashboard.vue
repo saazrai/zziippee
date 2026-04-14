@@ -263,7 +263,7 @@
 <script setup>
 import { ref, computed } from "vue";
 import { Link } from "@inertiajs/vue3";
-import LearnLayout from '@/layouts/LearnLayout.vue';
+import LearnLayout from '@/Layouts/LearnLayout.vue';
 
 const props = defineProps({
     course: Object,

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { ref, computed, onMounted } from 'vue';
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '@/Composables/useTheme';
 import { Monitor, Moon, Sun, Check } from 'lucide-vue-next';
 
-import MainLayout from '@/layouts/MainLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
+import MainLayout from '@/Layouts/MainLayout.vue';
+import SettingsLayout from '@/Layouts/Settings/Layout.vue';
 
 const { uiPreferences, setTheme } = useTheme();
 const isChanging = ref(false);

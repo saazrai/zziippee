@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, Head } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
-import MainLayout from '@/layouts/MainLayout.vue';
+import MainLayout from '@/Layouts/MainLayout.vue';
 import type { Course } from '@/types';
 
 interface ProductPrice {
@@ -147,13 +147,8 @@ defineOptions({ layout: MainLayout });
      <!-- Page header -->
      <div class="mb-6">
          <div class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mb-3">
-             <Link :href="route('certifications.index')" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                Certifications
-             </Link>
-             <span>/</span>
              <span class="text-gray-700 dark:text-gray-200">{{ course.name }}</span>
          </div>
-         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ course.name }}</h1>
          <p v-if="product?.short_description" class="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-2xl">
              {{ product.short_description }}
          </p>

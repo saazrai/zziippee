@@ -365,18 +365,18 @@
  <script setup lang="ts">
  import { ref, computed } from 'vue';
  import { router } from '@inertiajs/vue3';
- import AdminLayout from '@/layouts/AdminLayout.vue';
+ import AdminLayout from '@/Layouts/AdminLayout.vue';
  import { debounce } from 'lodash';
  import { Users } from 'lucide-vue-next';
- import { Input } from '@/components/shadcn/ui/input';
- import { Label } from '@/components/shadcn/ui/label';
+ import { Input } from '@/Components/shadcn/ui/input';
+ import { Label } from '@/Components/shadcn/ui/label';
  import {
    Select,
    SelectContent,
    SelectItem,
    SelectTrigger,
    SelectValue,
- } from '@/components/shadcn/ui/select';
+ } from '@/Components/shadcn/ui/select';
 
  const props = defineProps({
     users: Object,

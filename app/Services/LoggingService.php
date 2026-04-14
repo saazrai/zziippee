@@ -82,10 +82,8 @@ class LoggingService
 	private static function enrichContext(array $context): array
 	{
 		// Add request ID if available
-		if (request()->has('request_id')) {
+		if (request()->filled('request_id')) {
 			$context['request_id'] = request()->input('request_id');
-		} elseif (request()->id()) {
-			$context['request_id'] = request()->id();
 		}
 
 		// Add authenticated user ID if available

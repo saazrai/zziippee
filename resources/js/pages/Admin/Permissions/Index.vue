@@ -250,10 +250,10 @@
   import { ref, computed } from 'vue';
   import { router } from '@inertiajs/vue3';
   import { debounce } from 'lodash';
-  import AdminLayout from '@/layouts/AdminLayout.vue';
+  import AdminLayout from '@/Layouts/AdminLayout.vue';
   import { Shield, Users, Plus, ArrowUpDown } from 'lucide-vue-next';
-  import { Input } from '@/components/shadcn/ui/input';
-  import { Label } from '@/components/shadcn/ui/label';
+  import { Input } from '@/Components/shadcn/ui/input';
+  import { Label } from '@/Components/shadcn/ui/label';
 
   const props = defineProps({
       permissions: Object,

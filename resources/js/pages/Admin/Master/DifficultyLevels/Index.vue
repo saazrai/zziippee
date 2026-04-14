@@ -194,7 +194,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
+import AdminLayout from '@/Layouts/AdminLayout.vue';
 import { 
     Dribbble,
     Plus,
@@ -203,7 +203,7 @@ import {
     Power
 } from 'lucide-vue-next';
 import { debounce } from 'lodash';
-import { Button, Input, Label } from '@/components/ui';
+import { Button, Input, Label } from '@/Components/ui';
 import DifficultyLevelModal from './DifficultyLevelModal.vue';
 
 const props = defineProps({

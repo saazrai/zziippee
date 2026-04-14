@@ -1,21 +1,14 @@
 <template>
-    <div>
-        <Head>
-            <title>Certifications — zziippee</title>
-            <meta
-                name="description"
-                content="Browse certification prep products. Flexible plans and full course access."
-            />
-        </Head>
+    <Head>
+        <title>Certifications — zziippee</title>
+        <meta
+            name="description"
+            content="Browse certification prep products. Flexible plans and full course access."
+        />
+    </Head>
 
-        <!-- Page header -->
-        <div class="mb-6">
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Certifications</h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Choose your certification path. Flexible monthly or lifetime access.
-            </p>
-        </div>
-
+    <MainLayout pageTitle="Certifications">
+        <div>
         <!-- Vendor filter pills -->
         <div v-if="vendors.length" class="flex flex-wrap gap-2 mb-6">
             <button
@@ -189,13 +182,14 @@
                 :preserve-scroll="true"
             />
         </div>
-    </div>
+        </div>
+    </MainLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
-import MainLayout from '@/layouts/MainLayout.vue';
+import MainLayout from '@/Layouts/MainLayout.vue';
 
 interface PriceRow {
     id: number;
@@ -229,8 +223,6 @@ const props = defineProps<{
     };
     vendors: { id: number; name: string; code: string; logo_url?: string | null }[];
 }>();
-
-defineOptions({ layout: MainLayout });
 
 const selectedVendorId = ref<number | null>(null);
 const planOrder: Record<string, number> = { monthly: 0, annual: 1, lifetime: 2 };

@@ -258,7 +258,7 @@
   <script setup lang="ts">
   import { Head, Link, router } from '@inertiajs/vue3';
   import { ref, computed, onMounted } from 'vue';
-  import PBQRenderer from '@/components/PBQ/PBQRenderer.vue';
+  import PBQRenderer from '@/Components/PBQ/PBQRenderer.vue';
   import type { PBQ, PBQDetailedResult, PBQComponentDetail } from '@/types/pbq';
 
   const mode = 'practice' as const;

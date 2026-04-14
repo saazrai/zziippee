@@ -316,7 +316,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { inject } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
+import AppLayout from '@/Layouts/AppLayout.vue';
 
 defineOptions({
     layout: AppLayout,

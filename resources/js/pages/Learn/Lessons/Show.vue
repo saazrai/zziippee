@@ -359,7 +359,7 @@
 import { Link, router } from "@inertiajs/vue3";
 import axios from "axios";
 import { defineProps, computed, ref } from "vue";
-import Layout from "@/layouts/LearnLayout.vue";
+import Layout from "@/Layouts/LearnLayout.vue";
 
 defineOptions({ layout: Layout });
 

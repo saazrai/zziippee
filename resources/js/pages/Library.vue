@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import MainLayout from '@/layouts/MainLayout.vue';
+import MainLayout from '@/Layouts/MainLayout.vue';
 
 interface CourseEnrollment {
     id: number;
@@ -72,11 +72,7 @@ const formatDate = (dateString: string): string => {
 <template>
     <Head title="My Library" />
 
-    <MainLayout>
-            <div class="mb-8">
-                <h1 class="text-3xl font-semibold text-gray-900 dark:text-white">My Library</h1>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Continue your enrolled courses and paths to learn.</p>
-            </div>
+    <MainLayout pageTitle="My Library">
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import MainLayout from '@/layouts/MainLayout.vue'
+import MainLayout from '@/Layouts/MainLayout.vue'
 import { BookOpen, GraduationCap, LayoutList, Settings, Shield } from 'lucide-vue-next'
 
 defineProps<{
@@ -11,14 +11,7 @@ defineProps<{
 <template>
     <Head title="Dashboard" />
 
-    <MainLayout>
-        <div class="mb-10">
-            <h1 class="text-3xl font-semibold text-gray-900 dark:text-white">Dashboard</h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                Your home on zziippee. Open the learn hub to continue courses, or explore certifications.
-            </p>
-        </div>
-
+    <MainLayout pageTitle="Dashboard">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                 <p class="text-sm text-gray-600 dark:text-gray-400">Enrolled courses</p>

@@ -2,13 +2,13 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
-import DeleteUser from '@/components/DeleteUser.vue';
-import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/shadcn/ui/button';
-import { Input } from '@/components/shadcn/ui/input';
-import { Label } from '@/components/shadcn/ui/label';
-import MainLayout from '@/layouts/MainLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
+import DeleteUser from '@/Components/DeleteUser.vue';
+import InputError from '@/Components/InputError.vue';
+import { Button } from '@/Components/shadcn/ui/button';
+import { Input } from '@/Components/shadcn/ui/input';
+import { Label } from '@/Components/shadcn/ui/label';
+import MainLayout from '@/Layouts/MainLayout.vue';
+import SettingsLayout from '@/Layouts/Settings/Layout.vue';
 import { type User } from '@/types';
 
 interface Props {
@@ -38,7 +38,7 @@ const submit = () => {
 </script>
 
 <template>
-    <MainLayout>
+    <MainLayout pageTitle="Account settings">
         <Head title="Profile settings" />
 
         <SettingsLayout>
