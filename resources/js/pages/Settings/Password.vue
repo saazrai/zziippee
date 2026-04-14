@@ -199,7 +199,7 @@ const securityTips = [
                                     
                                     <!-- Strength Bar -->
                                     <div class="mb-3 h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700">
-                                        <div 
+                                        <div
                                             class="h-2 rounded-full transition-all duration-300"
                                             :class="[
                                                 passwordStrength.color === 'red' ? 'bg-red-500' :

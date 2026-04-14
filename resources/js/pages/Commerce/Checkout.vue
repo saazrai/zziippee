@@ -351,7 +351,10 @@ defineOptions({ layout: MainLayout });
                                     <p class="text-xs text-gray-500 dark:text-gray-400">{{ opt.sub }}</p>
                                 </div>
                             </div>
-                            <span class="material-symbols-outlined text-indigo-500 text-xl" :style="gateway === opt.id ? `font-variation-settings:'FILL' 1` : ''">
+                            <span
+                                class="material-symbols-outlined text-indigo-500 text-xl [font-variation-settings:'FILL']"
+                                :class="{ '[font-variation-settings:0]': gateway !== opt.id }"
+                            >
                                 {{ gateway === opt.id ? 'radio_button_checked' : 'radio_button_unchecked' }}
                             </span>
                         </button>
@@ -409,7 +412,7 @@ defineOptions({ layout: MainLayout });
                     <!-- Plan selector -->
                     <div v-if="hasMultiplePlans" class="pt-4 border-t border-gray-100 dark:border-gray-700">
                         <p class="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3">Select plan</p>
-                        <div class="grid gap-1.5" :style="`grid-template-columns: repeat(${allPrices.length}, 1fr)`">
+                        <div class="grid gap-1.5" :class="`grid-cols-${allPrices.length}`">
                             <button
                                 v-for="price in allPrices"
                                 :key="price.id"
@@ -422,13 +425,12 @@ defineOptions({ layout: MainLayout });
                                 ]"
                             >
                                 <span class="font-semibold">{{ planLabel(price.plan) }}</span>
-                                <span class="opacity-60 mt-0.5" style="font-size:10px">
+                                <span class="opacity-60 mt-0.5 text-[10px]">
                                     {{ currencySymbol }}{{ formatMoney(price.final_price) }}{{ planSubLabel(price.plan) }}
                                 </span>
                                 <span
                                     v-if="price.plan === 'annual' && annualSavingsPct"
-                                    class="absolute -top-2 left-1/2 -translate-x-1/2 bg-green-500 text-white font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
-                                    style="font-size:9px"
+                                    class="absolute -top-2 left-1/2 -translate-x-1/2 bg-green-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
                                 >
                                     Save {{ annualSavingsPct }}%
                                 </span>
@@ -480,15 +482,15 @@ defineOptions({ layout: MainLayout });
                     <!-- Trust row -->
                     <div class="flex items-center justify-center gap-5 pt-1">
                         <div class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                            <span class="material-symbols-outlined text-sm text-indigo-500" style="font-variation-settings:'FILL' 1">lock</span>
+                            <span class="material-symbols-outlined text-sm text-indigo-500 [font-variation-settings:'FILL']">lock</span>
                             Secure
                         </div>
                         <div class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                            <span class="material-symbols-outlined text-sm text-indigo-500" style="font-variation-settings:'FILL' 1">verified_user</span>
+                            <span class="material-symbols-outlined text-sm text-indigo-500 [font-variation-settings:'FILL']">verified_user</span>
                             Encrypted
                         </div>
                         <div class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                            <span class="material-symbols-outlined text-sm text-indigo-500" style="font-variation-settings:'FILL' 1">receipt_long</span>
+                            <span class="material-symbols-outlined text-sm text-indigo-500 [font-variation-settings:'FILL']">receipt_long</span>
                             Invoice
                         </div>
                     </div>

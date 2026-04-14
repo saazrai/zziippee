@@ -123,8 +123,7 @@
 
                 <!-- Canvas Container -->
                 <div
-                 class="relative bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden"
-                 style="width: 100%; height: 500px;"
+                    class="relative w-full h-[500px] bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden"
                 >
                   <!-- Background Image -->
                   <img

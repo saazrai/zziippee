@@ -246,7 +246,7 @@ const checkoutUrl = computed(() => {
                         <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2.5">
                             Choose a plan
                         </p>
-                        <div class="grid gap-2" :style="`grid-template-columns: repeat(${prices.length}, 1fr)`">
+                        <div class="grid gap-2" :class="`grid-cols-${prices.length}`">
                             <button
                                 v-for="price in prices"
                                 :key="price.id"
@@ -262,9 +262,10 @@ const checkoutUrl = computed(() => {
                                 <span class="text-[10px] opacity-60 mt-0.5">{{ planSubLabel(price.plan) }}</span>
                                 <span
                                     v-if="price.plan === 'annual' && annualSavingsPct"
-                                    class="absolute -top-2 left-1/2 -translate-x-1/2 bg-green-500 text-white font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
-                                    style="font-size: 9px"
-                                >Save {{ annualSavingsPct }}%</span>
+                                    class="absolute -top-2 left-1/2 -translate-x-1/2 bg-green-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
+                                >
+                                    Save {{ annualSavingsPct }}%
+                                </span>
                             </button>
                         </div>
                     </div>

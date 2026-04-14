@@ -267,7 +267,7 @@ defineOptions({ layout: MainLayout });
 
                      <div class="p-4 space-y-4">
                          <!-- Plan selector -->
-                         <div v-if="hasMultiplePlans" class="grid gap-1.5" :style="`grid-template-columns: repeat(${prices.length}, 1fr)`">
+                         <div v-if="hasMultiplePlans" class="grid gap-1.5" :class="`grid-cols-${prices.length}`">
                              <button
                                 v-for="price in prices"
                                  :key="price.id"
@@ -280,12 +280,11 @@ defineOptions({ layout: MainLayout });
                                  ]"
                              >
                                  <span class="font-semibold">{{ planLabel(price.plan) }}</span>
-                                 <span class="opacity-60 mt-0.5" style="font-size:10px">{{ planSubLabel(price.plan) }}</span>
-                                 <span
+                                 <span class="opacity-60 mt-0.5 text-[10px]">{{ planSubLabel(price.plan) }}</span>
+                                <span
                                     v-if="price.plan === 'annual' && annualSavingsPct"
-                                    class="absolute -top-2 left-1/2 -translate-x-1/2 bg-green-500 text-white font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
-                                    style="font-size:9px"
-                                 >
+                                    class="absolute -top-2 left-1/2 -translate-x-1/2 bg-green-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
+                                >
                                     Save {{ annualSavingsPct }}%
                                  </span>
                              </button>
@@ -314,7 +313,7 @@ defineOptions({ layout: MainLayout });
                              </Link>
                          </div>
                          <div v-else class="flex items-center gap-3 p-3 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
-                             <span class="material-symbols-outlined text-green-500 text-xl" style="font-variation-settings:'FILL' 1">check_circle</span>
+                             <span class="material-symbols-outlined text-green-500 text-xl [font-variation-settings:'FILL']">check_circle</span>
                              <Link
                                  :href="route('my-courses.index')"
                                  class="flex-1"

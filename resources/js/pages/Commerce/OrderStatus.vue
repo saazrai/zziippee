@@ -95,10 +95,7 @@ defineOptions({ layout: MainLayout });
                 'w-16 h-16 rounded-full flex items-center justify-center mb-4',
                 iconWrapperClass
             ]">
-                <span
-                    :class="['material-symbols-outlined text-3xl', iconClass]"
-                    style="font-variation-settings:'FILL' 1"
-                >{{ icon }}</span>
+                <span :class="['material-symbols-outlined text-3xl', iconClass, '[font-variation-settings:\'FILL\']']">{{ icon }}</span>
             </div>
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
                 {{ heading }}
@@ -135,7 +132,7 @@ defineOptions({ layout: MainLayout });
                                             : 'text-gray-600 dark:text-gray-300',
                         ]"
                     >
-                        <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1">{{ icon }}</span>
+                        <span class="material-symbols-outlined text-sm [font-variation-settings:'FILL']">{{ icon }}</span>
                         {{ status.replaceAll('_', ' ') }}
                     </span>
                 </div>

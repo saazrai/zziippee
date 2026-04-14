@@ -131,7 +131,7 @@ onMounted(() => {
                                             <div :class="[
                                                 'h-1.5 rounded-full mb-2 transition-all duration-300',
                                                 theme.preview.accent
-                                            ]" style="width: 40%"></div>
+                                            ]" class="w-40"></div>
                                             
                                             <!-- Content area -->
                                             <div :class="[
@@ -142,12 +142,12 @@ onMounted(() => {
                                                     'h-1 rounded mb-1 transition-all duration-300',
                                                     theme.preview.text,
                                                     'opacity-80'
-                                                ]" style="width: 70%"></div>
+                                                ]" class="w-70"></div>
                                                 <div :class="[
                                                     'h-1 rounded transition-all duration-300',
                                                     theme.preview.textSecondary,
                                                     'opacity-60'
-                                                ]" style="width: 50%"></div>
+                                                ]" class="w-50"></div>
                                             </div>
                                             
                                             <!-- Bottom elements -->

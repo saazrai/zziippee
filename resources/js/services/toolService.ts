@@ -39,13 +39,13 @@ export const verifyBcryptHash = async (password: string, hash: string): Promise<
 };
 
 // AES services
-export const aesEncrypt = async (data: { key: string; plaintext: string }): Promise<AESResult> => {
-    const { data } = await axios.post<AESResult>(route('tools.aes.encrypt'), data);
+export const aesEncrypt = async (payload: { key: string; plaintext: string }): Promise<AESResult> => {
+    const { data } = await axios.post<AESResult>(route('tools.aes.encrypt'), payload);
     return data;
 };
 
-export const aesDecrypt = async (data: { key: string; ciphertext: string }): Promise<AESResult> => {
-    const { data } = await axios.post<AESResult>(route('tools.aes.decrypt'), data);
+export const aesDecrypt = async (payload: { key: string; ciphertext: string }): Promise<AESResult> => {
+    const { data } = await axios.post<AESResult>(route('tools.aes.decrypt'), payload);
     return data;
 };
 
@@ -60,19 +60,19 @@ export const generateRSAKeys = async (): Promise<RSAResult> => {
     return data;
 };
 
-export const rsaEncrypt = async (data: { publicKey: string; plaintext: string }): Promise<RSAResult> => {
-    const { data } = await axios.post<RSAResult>(route('tools.rsa.encrypt'), data);
+export const rsaEncrypt = async (payload: { publicKey: string; plaintext: string }): Promise<RSAResult> => {
+    const { data } = await axios.post<RSAResult>(route('tools.rsa.encrypt'), payload);
     return data;
 };
 
-export const rsaDecrypt = async (data: { privateKey: string; ciphertext: string }): Promise<RSAResult> => {
-    const { data } = await axios.post<RSAResult>(route('tools.rsa.decrypt'), data);
+export const rsaDecrypt = async (payload: { privateKey: string; ciphertext: string }): Promise<RSAResult> => {
+    const { data } = await axios.post<RSAResult>(route('tools.rsa.decrypt'), payload);
     return data;
 };
 
 // Hash services
-export const hashText = async (data: { algorithm: string; text: string }): Promise<HashResult> => {
-    const { data } = await axios.post<HashResult>(route('tools.hash.text'), data);
+export const hashText = async (payload: { algorithm: string; text: string }): Promise<HashResult> => {
+    const { data } = await axios.post<HashResult>(route('tools.hash.text'), payload);
     return data;
 };
 
@@ -86,8 +86,8 @@ export const hashFiles = async (files: File[]): Promise<HashResult[]> => {
     return data;
 };
 
-export const verifyHash = async (data: { algorithm: string; original: string; hashed: string }): Promise<HashResult> => {
-    const { data } = await axios.post<HashResult>(route('tools.hash.verify'), data);
+export const verifyHash = async (payload: { algorithm: string; original: string; hashed: string }): Promise<HashResult> => {
+    const { data } = await axios.post<HashResult>(route('tools.hash.verify'), payload);
     return data;
 };
 
@@ -97,12 +97,12 @@ export const generateDigitalSignatureKeys = async (): Promise<RSAResult> => {
     return data;
 };
 
-export const signMessage = async (data: { privateKey: string; message: string }): Promise<RSAResult> => {
-    const { data } = await axios.post<RSAResult>(route('tools.ds.sign'), data);
+export const signMessage = async (payload: { privateKey: string; message: string }): Promise<RSAResult> => {
+    const { data } = await axios.post<RSAResult>(route('tools.ds.sign'), payload);
     return data;
 };
 
-export const verifySignature = async (data: { publicKey: string; message: string; signature: string }): Promise<RSAResult> => {
-    const { data } = await axios.post<RSAResult>(route('tools.ds.verify'), data);
+export const verifySignature = async (payload: { publicKey: string; message: string; signature: string }): Promise<RSAResult> => {
+    const { data } = await axios.post<RSAResult>(route('tools.ds.verify'), payload);
     return data;
 };

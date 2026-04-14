@@ -1,7 +1,7 @@
 <template>
   <div class="study-flow" :class="deviceClass || 'desktop'">
     <!-- Debug Info -->
-    <div v-if="!studyData" class="debug-info" style="padding: 2rem; text-align: center;">
+    <div v-if="!studyData" class="debug-info p-8 text-center">
       <p>Loading study data...</p>
     </div>
     
@@ -36,7 +36,7 @@
       </button>
 
       <!-- Sidebar Content -->
-      <div class="sidebar-content" style="overflow: hidden;">
+      <div class="sidebar-content overflow-hidden">
         <div class="sidebar-header">
           <h3>All Study Blocks</h3>
           <div class="header-stats" v-if="currentTopic">
@@ -77,7 +77,7 @@
             <div 
               v-for="(block, idx) in allBlocks" 
               :key="`block-${block.id}`"
-              class="block-item-compact"
+              class="block-item-compact cursor-pointer"
               :class="{
                 'is-active': visibleBlocks[activeBlockIndex]?.id === block.id,
                 'is-completed': readBlocks.has(block.id) || (block.type === 'quiz' && completedCheckpoints.has(block.id)),
@@ -90,7 +90,6 @@
                 'is-content': block.type === 'content'
               }"
               @click="shouldShowBlockInAllView(block, idx) ? navigateToAllBlock(idx) : null"
-              :style="{ cursor: shouldShowBlockInAllView(block, idx) ? 'pointer' : 'not-allowed' }"
             >
               <!-- Left: Block Number -->
               <div class="block-left">

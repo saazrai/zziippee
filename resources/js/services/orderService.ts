@@ -44,8 +44,8 @@ export const getOrder = async (orderNumber: string): Promise<Order> => {
     return data.order;
 };
 
-export const createOrder = async (data: { course_id: string; plan: string; payment_method: string }): Promise<Order> => {
-    const { data } = await axios.post<{ order: Order }>(route('api.orders.store'), data);
+export const createOrder = async (payload: { course_id: string; plan: string; payment_method: string }): Promise<Order> => {
+    const { data } = await axios.post<{ order: Order }>(route('api.orders.store'), payload);
     return data.order;
 };
 
@@ -54,7 +54,7 @@ export const getPaymentGateways = async (): Promise<{ gateways: string[] }> => {
     return data;
 };
 
-export const verifyPayment = async (data: { order_id: string; payment_data: Record<string, unknown> }): Promise<{ success: boolean; message: string }> => {
-    const { data } = await axios.post<{ success: boolean; message: string }>(route('api.payment.verify'), data);
+export const verifyPayment = async (payload: { order_id: string; payment_data: Record<string, unknown> }): Promise<{ success: boolean; message: string }> => {
+    const { data } = await axios.post<{ success: boolean; message: string }>(route('api.payment.verify'), payload);
     return data;
 };
