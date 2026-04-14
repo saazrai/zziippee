@@ -26,13 +26,31 @@ export default defineConfig({
         },
     resolve: {
         extensions: ['.vue', '.js', '.ts'],
-        // Git tracks `Components/`; imports use `@/components/`. Case-insensitive macOS
-        // hides the mismatch; Linux (e.g. Laravel Cloud) needs this alias.
+        // Git uses PascalCase dirs; imports use lowercase. macOS FS hides the mismatch;
+        // Linux (Laravel Cloud) needs these aliases (list specifics before `@`).
         alias: [
             {
                 find: '@/components',
                 replacement: fileURLToPath(
                     new URL('./resources/js/Components', import.meta.url),
+                ),
+            },
+            {
+                find: '@/layouts',
+                replacement: fileURLToPath(
+                    new URL('./resources/js/Layouts', import.meta.url),
+                ),
+            },
+            {
+                find: '@/composables',
+                replacement: fileURLToPath(
+                    new URL('./resources/js/Composables', import.meta.url),
+                ),
+            },
+            {
+                find: '@/utils',
+                replacement: fileURLToPath(
+                    new URL('./resources/js/Utils', import.meta.url),
                 ),
             },
             {
