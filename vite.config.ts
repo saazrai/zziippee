@@ -26,10 +26,21 @@ export default defineConfig({
         },
     resolve: {
         extensions: ['.vue', '.js', '.ts'],
-        alias: {
-             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
-           },
-       },
+        // Git tracks `Components/`; imports use `@/components/`. Case-insensitive macOS
+        // hides the mismatch; Linux (e.g. Laravel Cloud) needs this alias.
+        alias: [
+            {
+                find: '@/components',
+                replacement: fileURLToPath(
+                    new URL('./resources/js/Components', import.meta.url),
+                ),
+            },
+            {
+                find: '@',
+                replacement: fileURLToPath(new URL('./resources/js', import.meta.url)),
+            },
+        ],
+    },
     test: {
         environment: 'jsdom',
         globals: true,

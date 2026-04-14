@@ -32,9 +32,10 @@
         "module": "ESNext" /* Specify what module code is generated. */,
         // "rootDir": "./",                                  /* Specify the root folder within your source files. */
       "moduleResolution": "bundler",
-         // "baseUrl": "./",                                   /* Specify the base directory to resolve non-relative module names. */
+         "baseUrl": ".",
          "paths": {
-             /* Specify a set of entries that re-map imports to additional lookup locations. */
+             /* Match Vite: repo dir is Components/; imports use @/components/ */
+             "@/components/*": ["./resources/js/Components/*"],
              "@/*": ["./resources/js/*"]
          },
          // "rootDirs": [],                                   /* Allow multiple folders to be treated as one when resolving modules. */
