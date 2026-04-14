@@ -16,15 +16,16 @@ A CompTIA-style diagram-based assessment engine that allows users to interact wi
 ### Components
 
 ```
-resources/js/components/PBQ/
+resources/js/components/pbq/
 ├── PBQRenderer.vue        # Main engine component
 ├── PBQComponentBox.vue    # Individual component box
-└── PBQ.vue                 # Legacy wrapper (optional)
+└── PBQTerminalModal.vue   # Simulated terminal UI
 ```
 
 ```
-resources/js/pages/PBQ/
-└── Demo.vue                # Demo PBQ page
+resources/js/pages/pbq/
+├── Demo.vue                # Demo PBQ page
+└── Index.vue               # Public PBQ listing (API-driven)
 ```
 
 ```

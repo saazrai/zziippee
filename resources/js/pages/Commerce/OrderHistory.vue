@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { getOrders } from '@/services/orderService';
 
 const orders = ref([]);
 const loading = ref(false);
@@ -12,25 +13,13 @@ const loadOrders = async () => {
     error.value = null;
 
     try {
-        const response = await fetch('/api/v1/orders', {
-            headers: {
-                 'Accept': 'application/json',
-                 'X-Requested-With': 'XMLHttpRequest',
-                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-             }
-         });
-
-        const data = await response.json();
-
-        if (data.orders) {
-            orders.value = data.orders;
-         }
-     } catch (err) {
+        orders.value = await getOrders();
+    } catch (err) {
         error.value = 'Failed to load orders';
         console.error(err);
-     } finally {
+    } finally {
         loading.value = false;
-     }
+    }
 };
 
 const getStatusBadge = (status) => {

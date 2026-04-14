@@ -169,6 +169,34 @@ it('creates exam', function () {
 
 ---
 
+## 🧼 Clean Code (MANDATORY)
+
+- Functions → one responsibility, small (≤15 lines)
+- Names → intention‑revealing (no abbreviations)
+- No duplication (DRY)
+- Prefer self‑documenting code over comments
+- Fail fast → explicit error handling
+- No magic values → use constants
+
+### Example
+```ts
+// ❌ Bad
+function proc(u:any){ if(u.s===1){ send(u) } }
+
+// ✅ Good
+const ACTIVE_STATUS = 1
+
+function sendWelcomeEmail(user: User) {
+  if (!isActive(user)) throw new Error('Inactive user')
+  emailService.sendWelcome(user)
+}
+
+function isActive(user: User) {
+  return user.status === ACTIVE_STATUS
+}
+```
+---
+
 ## ✅ Checklist
 
 - Correct controller type

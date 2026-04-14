@@ -122,7 +122,7 @@ Route::prefix('tools/hash')->group(function () {
 
 // PBQ (Performance-Based Question) demo route
 Route::get('/pbq', function () {
-    return Inertia::render('PBQ/Demo');
+    return Inertia::render('pbq/Demo');
 })->name('pbq.demo');
 
 // PBQ Admin Builder
@@ -198,7 +198,7 @@ Route::get('/about', fn () => Inertia::render('About'))->name('info.about');
 
 // PBQ routes
 Route::prefix('assessments')->name('assessments.')->group(function () {
-    Route::get('/pbqs', fn () => Inertia::render('PBQ/Index'))->name('pbqs.index');
+    Route::get('/pbqs', fn () => Inertia::render('pbq/Index'))->name('pbqs.index');
 });
 
 // Legal pages

@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ref, onMounted } from 'vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import { getAdminStats, getRecentOrders } from '@/services/adminService';
 
 const stats = ref({
     totalCourses: 0,
@@ -15,36 +16,18 @@ const recentOrders = ref([]);
 
 const loadStats = async () => {
     try {
-        const response = await fetch('/admin/stats', {
-            headers: {
-                 'Accept': 'application/json',
-                 'X-Requested-With': 'XMLHttpRequest',
-                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-             }
-          });
-
-        const data = await response.json();
-        stats.value = data;
-      } catch (err) {
+        stats.value = await getAdminStats();
+    } catch (err) {
         console.error('Failed to load stats:', err);
-      }
+    }
 };
 
 const loadRecentOrders = async () => {
     try {
-        const response = await fetch('/admin/orders/recent', {
-            headers: {
-                 'Accept': 'application/json',
-                 'X-Requested-With': 'XMLHttpRequest',
-                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-             }
-         });
-
-        const data = await response.json();
-        recentOrders.value = data.orders || [];
-      } catch (err) {
+        recentOrders.value = await getRecentOrders(10);
+    } catch (err) {
         console.error('Failed to load recent orders:', err);
-      }
+    }
 };
 
 onMounted(() => {
