@@ -23,7 +23,7 @@
 
 <script>
 import Layout from '@/layouts/LearnLayout.vue';
-import FlashCards from './_Show.vue';
+import FlashCards from './Show.vue';
 
 export default {
     components: {
