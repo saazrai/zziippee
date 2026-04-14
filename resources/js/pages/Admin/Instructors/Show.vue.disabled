@@ -126,7 +126,7 @@
 import { router } from '@inertiajs/vue3'
 import { Link } from '@inertiajs/vue3'
 import { ref, onMounted, onUnmounted } from 'vue'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 
 const isDarkMode = ref(false)
 

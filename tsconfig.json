@@ -34,10 +34,6 @@
       "moduleResolution": "bundler",
          "baseUrl": ".",
          "paths": {
-             "@/components/*": ["./resources/js/Components/*"],
-             "@/layouts/*": ["./resources/js/Layouts/*"],
-             "@/composables/*": ["./resources/js/Composables/*"],
-             "@/utils/*": ["./resources/js/Utils/*"],
              "@/*": ["./resources/js/*"]
          },
          // "rootDirs": [],                                   /* Allow multiple folders to be treated as one when resolving modules. */

@@ -291,7 +291,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import { ArrowLeftIcon, CheckIcon } from '@heroicons/vue/24/outline'
 
 const props = defineProps({

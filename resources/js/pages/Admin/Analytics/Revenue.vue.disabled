@@ -74,8 +74,8 @@
 <script setup>
 import { Head } from '@inertiajs/vue3'
 import { ref, onMounted, onUnmounted } from 'vue'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { useTheme } from '@/Composables/useTheme'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useTheme } from '@/composables/useTheme'
 
 const props = defineProps({
     data: Object,

@@ -337,7 +337,7 @@
 <script setup>
 import { ref, computed, reactive, onMounted } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/Layouts/AdminLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 
 const props = defineProps({
     profile: Object,

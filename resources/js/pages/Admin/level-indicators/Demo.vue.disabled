@@ -15,6 +15,6 @@
 </template>
 
 <script setup>
-import AdminLayout from '@/Layouts/AdminLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import ExampleUsage from '@/components/level-indicators/ExampleUsage.vue';
 </script>

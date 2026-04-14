@@ -391,7 +391,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useForm, Link, router } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import { Eye, EyeOff, Plus, X } from 'lucide-vue-next'
 import { marked } from 'marked'
 

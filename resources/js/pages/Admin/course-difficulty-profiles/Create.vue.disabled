@@ -202,7 +202,7 @@
 <script setup>
 import { ref, computed, reactive } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
-import AdminLayout from '@/Layouts/AdminLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 
 const props = defineProps({
     courses: Array,
