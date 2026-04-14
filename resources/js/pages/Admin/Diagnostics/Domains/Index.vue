@@ -621,7 +621,7 @@
 <script setup lang="ts">
 import { ref, computed, inject, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import { 
   Plus, 
   ChevronRight, 
@@ -635,7 +635,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/Components/shadcn/ui/dialog'
+} from '@/components/shadcn/ui/dialog'
 
 const props = defineProps({
   domains: {

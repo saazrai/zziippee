@@ -29,7 +29,7 @@ class DifficultyLevelController extends Controller
             ->orderBy('difficulty_score')
             ->paginate(15);
 
-        return Inertia::render('Admin/Master/DifficultyLevels/Index', [
+        return Inertia::render('admin/master/difficulty-levels/Index', [
             'levels' => $levels,
             'filters' => [
                 'search' => $request->get('search'),
@@ -42,7 +42,7 @@ class DifficultyLevelController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Admin/Master/DifficultyLevels/Create');
+        return Inertia::render('admin/master/difficulty-levels/Create');
     }
 
     /**
@@ -71,7 +71,7 @@ class DifficultyLevelController extends Controller
     {
         $level = $difficultyLevel->loadCount('pbqs');
 
-        return Inertia::render('Admin/Master/DifficultyLevels/Show', [
+        return Inertia::render('admin/master/difficulty-levels/Show', [
             'level' => $level,
         ]);
     }
@@ -81,7 +81,7 @@ class DifficultyLevelController extends Controller
      */
     public function edit(DifficultyLevel $difficultyLevel): Response
     {
-        return Inertia::render('Admin/Master/DifficultyLevels/Edit', [
+        return Inertia::render('admin/master/difficulty-levels/Edit', [
             'level' => $difficultyLevel,
         ]);
     }

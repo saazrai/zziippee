@@ -19,6 +19,11 @@ use App\Http\Controllers\Learn\StudyPlanController;
 use App\Http\Controllers\Learn\VideosController;
 use App\Http\Controllers\Legal\PrivacyController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\Tools\AESController;
+use App\Http\Controllers\Tools\BcryptController;
+use App\Http\Controllers\Tools\DigitalSignatureController;
+use App\Http\Controllers\Tools\HashController;
+use App\Http\Controllers\Tools\RSAController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\AdminAccess;
 use App\Models\Order;
@@ -44,6 +49,76 @@ Route::get('/debug/auth', function () {
         'session_id' => session()->getId(),
     ]);
 })->middleware(['web', 'auth']);
+
+// RSA Encryption/Decryption Tool
+Route::get('/tools/rsa', function () {
+        return Inertia::render('tools/RSA');
+     })->name('tools.rsa.index');
+
+Route::prefix('tools/rsa')->group(function () {
+    Route::post('/generate', [RSAController::class, 'generateKeys'])
+         ->name('tools.rsa.generate');
+    Route::post('/encrypt', [RSAController::class, 'encrypt'])
+         ->name('tools.rsa.encrypt');
+    Route::post('/decrypt', [RSAController::class, 'decrypt'])
+         ->name('tools.rsa.decrypt');
+});
+
+// AES Encryption/Decryption Tool
+Route::get('/tools/aes', function () {
+        return Inertia::render('tools/AES');
+     })->name('tools.aes.index');
+
+Route::prefix('tools/aes')->group(function () {
+    Route::post('/encrypt', [AESController::class, 'encrypt'])
+           ->name('tools.aes.encrypt');
+    Route::post('/decrypt', [AESController::class, 'decrypt'])
+           ->name('tools.aes.decrypt');
+    Route::post('/generate-key', [AESController::class, 'generateKey'])
+           ->name('tools.aes.generate-key');
+});
+
+// BCrypt Hash Generator & Verifier Tool
+Route::get('/tools/bcrypt', function () {
+    return Inertia::render('tools/Bcrypt');
+})->name('tools.bcrypt.index');
+
+Route::prefix('tools/bcrypt')->group(function () {
+    Route::post('/generate', [BcryptController::class, 'generateHash'])
+             ->name('tools.bcrypt.generate');
+    Route::post('/verify', [BcryptController::class, 'verifyHash'])
+             ->name('tools.bcrypt.verify');
+    Route::post('/simulate', [BcryptController::class, 'simulateCost'])
+             ->name('tools.bcrypt.simulate');
+});
+
+// Digital Signature Tool
+Route::get('/tools/digital-signature', function () {
+    return Inertia::render('tools/DigitalSignature');
+})->name('tools.ds.index');
+
+Route::prefix('tools/digital-signature')->group(function () {
+    Route::post('/generate-keys', [DigitalSignatureController::class, 'generateKeys'])
+         ->name('tools.ds.generate-keys');
+    Route::post('/sign', [DigitalSignatureController::class, 'signMessage'])
+         ->name('tools.ds.sign');
+    Route::post('/verify', [DigitalSignatureController::class, 'verifySignature'])
+         ->name('tools.ds.verify');
+});
+
+// Hash Generator Tool (Text + File)
+Route::get('/tools/hash', function () {
+    return Inertia::render('tools/Hash');
+})->name('tools.hash.index');
+
+Route::prefix('tools/hash')->group(function () {
+    Route::post('/text', [HashController::class, 'hashText'])
+             ->name('tools.hash.text');
+    Route::post('/files', [HashController::class, 'hashFiles'])
+             ->name('tools.hash.files');
+    Route::post('/verify', [HashController::class, 'verifyHash'])
+             ->name('tools.hash.verify');
+});
 
 // PBQ (Performance-Based Question) demo route
 Route::get('/pbq', function () {

@@ -79,7 +79,7 @@ class DashboardController extends Controller
                 ];
             });
 
-        return Inertia::render('Admin/Dashboard', [
+        return Inertia::render('admin/dashboard', [
             'stats' => $stats,
             'recentUsers' => $recentUsers,
             'recentEnrollments' => $recentEnrollments,

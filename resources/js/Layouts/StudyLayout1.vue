@@ -13,8 +13,8 @@ import {
     CheckCircle2,
     Lock,
 } from 'lucide-vue-next'
-import NavigationLoader from '@/Components/NavigationLoader.vue'
-import { useTheme } from '@/Composables/useTheme'
+import NavigationLoader from '@/components/NavigationLoader.vue'
+import { useTheme } from '@/composables/useTheme'
 
 // ── Props ────────────────────────────────────────────────────────────────────
 

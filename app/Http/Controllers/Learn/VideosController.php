@@ -16,7 +16,7 @@ class VideosController extends Controller
      */
     public function index(Product $product): Response
     {
-        return Inertia::render('Learn/Videos/Index', [
+        return Inertia::render('learn/Videos/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'component' => null,

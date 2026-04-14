@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import MainLayout from '@/Layouts/MainLayout.vue';
-import SettingsLayout from '@/Layouts/Settings/Layout.vue';
+import InputError from '@/components/InputError.vue';
+import MainLayout from '@/layouts/MainLayout.vue';
+import SettingsLayout from '@/layouts/Settings/Layout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 
-import { Button } from '@/Components/shadcn/ui/button';
-import { Input } from '@/Components/shadcn/ui/input';
-import { Label } from '@/Components/shadcn/ui/label';
-import { Badge } from '@/Components/shadcn/ui/badge';
+import { Button } from '@/components/shadcn/ui/button';
+import { Input } from '@/components/shadcn/ui/input';
+import { Label } from '@/components/shadcn/ui/label';
+import { Badge } from '@/components/shadcn/ui/badge';
 const passwordInput = ref<HTMLInputElement | null>(null);
 const currentPasswordInput = ref<HTMLInputElement | null>(null);
 

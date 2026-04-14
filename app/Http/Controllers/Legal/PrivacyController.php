@@ -24,7 +24,7 @@ class PrivacyController extends Controller
      */
     public function showConsent(Request $request): Response
     {
-        return Inertia::render('Privacy/Consent', [
+        return Inertia::render('privacy/Consent', [
             'policyVersion' => config('privacy.current_version'),
             'contactEmail' => config('mail.from.address'),
         ]);
@@ -71,7 +71,7 @@ class PrivacyController extends Controller
      */
     public function policy(): Response
     {
-        return Inertia::render('Legal/PrivacyPolicy', [
+        return Inertia::render('legal/PrivacyPolicy', [
             'lastUpdated' => '2024-01-01',
             'contactEmail' => config('mail.from.address'),
         ]);
@@ -82,7 +82,7 @@ class PrivacyController extends Controller
      */
     public function terms(): Response
     {
-        return Inertia::render('Legal/TermsOfService', [
+        return Inertia::render('legal/TermsOfService', [
             'lastUpdated' => '2024-01-01',
             'companyName' => config('app.company_name', 'Academy'),
         ]);
@@ -93,7 +93,7 @@ class PrivacyController extends Controller
      */
     public function cookies(): Response
     {
-        return Inertia::render('Legal/CookiePolicy', [
+        return Inertia::render('legal/CookiePolicy', [
             'lastUpdated' => '2024-01-01',
             'cookieTypes' => $this->getCookieTypes(),
         ]);
@@ -104,7 +104,7 @@ class PrivacyController extends Controller
      */
     public function refund(): Response
     {
-        return Inertia::render('Legal/RefundPolicy', [
+        return Inertia::render('legal/RefundPolicy', [
             'lastUpdated' => '2024-01-01',
             'refundPeriod' => 30,
             'contactEmail' => config('mail.support.address'),
@@ -120,7 +120,7 @@ class PrivacyController extends Controller
         $privacySettings = $user->privacySetting;
         $consents = $user->privacyConsents()->latest()->get();
 
-        return Inertia::render('Legal/PrivacySettings', [
+        return Inertia::render('legal/PrivacySettings', [
             'privacySettings' => $privacySettings,
             'consents' => $consents,
             'dataCategories' => $this->getDataCategories(),

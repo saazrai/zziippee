@@ -40,7 +40,7 @@ class DomainsController extends Controller
                 ];
             })->values()->all();
 
-        return Inertia::render('Learn/Domains/Index', [
+        return Inertia::render('learn/Domains/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'domains' => $domains,

@@ -71,7 +71,7 @@ class EnrollmentController extends InertiaController
 			->orderBy('name')
 			->get(['id', 'name', 'code']);
 
-		return $this->inertia('Admin/Enrollments/Index', [
+		return $this->inertia('admin/enrollments/Index', [
 			'enrollments' => $enrollments,
 			'stats' => $stats,
 			'filters' => [
@@ -117,7 +117,7 @@ class EnrollmentController extends InertiaController
 			->limit(20)
 			->get();
 
-		return $this->inertia('Admin/Enrollments/Show', [
+		return $this->inertia('admin/enrollments/Show', [
 			'enrollment' => $enrollment,
 			'history' => $history,
 		]);

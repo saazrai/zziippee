@@ -16,7 +16,7 @@ class StudyPlanController extends Controller
      */
     public function index(Product $product): Response
     {
-        return Inertia::render('Learn/StudyPlan/Dashboard', [
+        return Inertia::render('learn/study-plan/Dashboard', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'studyPlan' => null,

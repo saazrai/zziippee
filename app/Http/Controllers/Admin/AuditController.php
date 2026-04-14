@@ -62,7 +62,7 @@ class AuditController extends Controller
                 ->count(),
         ];
 
-        return Inertia::render('Admin/Audits/Index', [
+        return Inertia::render('admin/audits/Index', [
             'audits' => $audits,
             'stats' => $stats,
             'filters' => $request->only(['search', 'event', 'model', 'date_from', 'date_to']),
@@ -85,7 +85,7 @@ class AuditController extends Controller
     {
         $audit->load('user');
 
-        return Inertia::render('Admin/Audits/Show', [
+        return Inertia::render('admin/audits/Show', [
             'audit' => [
                 'id' => $audit->id,
                 'event' => $audit->event,

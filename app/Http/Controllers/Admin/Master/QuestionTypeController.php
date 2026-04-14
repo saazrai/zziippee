@@ -45,7 +45,7 @@ class QuestionTypeController extends Controller
             ];
         });
 
-        return Inertia::render('Admin/Master/QuestionTypes/Index', [
+        return Inertia::render('admin/master/question-types/Index', [
             'questionTypes' => ['data' => $questionTypes],
             'filters' => $request->only(['search', 'status']),
         ]);
@@ -56,7 +56,7 @@ class QuestionTypeController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Admin/Master/QuestionTypes/Create');
+        return Inertia::render('admin/master/question-types/Create');
     }
 
     /**
@@ -88,7 +88,7 @@ class QuestionTypeController extends Controller
      */
     public function show(QuestionType $questionType)
     {
-        return Inertia::render('Admin/Master/QuestionTypes/Show', [
+        return Inertia::render('admin/master/question-types/Show', [
             'questionType' => $questionType,
         ]);
     }
@@ -98,7 +98,7 @@ class QuestionTypeController extends Controller
      */
     public function edit(QuestionType $questionType)
     {
-        return Inertia::render('Admin/Master/QuestionTypes/Edit', [
+        return Inertia::render('admin/master/question-types/Edit', [
             'questionType' => $questionType,
         ]);
     }

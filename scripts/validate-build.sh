@@ -12,7 +12,7 @@ if npm run build; then
 else
     echo "❌ Build failed - please check for case-sensitive import issues"
     echo "💡 Common issues:"
-    echo "   - @/Components vs @/components"
+    echo "   - @/components vs @/components"
     echo "   - @/Layouts vs @/layouts"
     echo "   - @/Pages vs @/pages"
     exit 1

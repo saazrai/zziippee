@@ -206,8 +206,8 @@
 
 <script>
 import { Head, Link } from '@inertiajs/vue3'
-import LearnLayout from '@/Layouts/LearnLayout.vue'
-import { useTheme } from '@/Composables/useTheme'
+import LearnLayout from '@/layouts/LearnLayout.vue'
+import { useTheme } from '@/composables/useTheme'
 
 export default {
     components: {

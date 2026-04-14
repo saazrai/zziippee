@@ -43,7 +43,7 @@ class CourseController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'code']);
 
-        return Inertia::render('Admin/Catalog/Courses/Index', [
+        return Inertia::render('admin/catalog/courses/Index', [
             'courses' => $courses,
             'vendors' => $vendors,
             'filters' => [
@@ -56,7 +56,7 @@ class CourseController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Admin/Catalog/Courses/Create', [
+        return Inertia::render('admin/catalog/courses/Create', [
             'vendors' => Vendor::query()
                 ->where('is_active', true)
                 ->orderBy('name')
@@ -106,7 +106,7 @@ class CourseController extends Controller
             'domains' => fn ($q) => $q->orderBy('number')->with(['topics' => fn ($t) => $t->orderBy('order')]),
         ]);
 
-        return Inertia::render('Admin/Catalog/Courses/Show', [
+        return Inertia::render('admin/catalog/courses/Show', [
             'course' => $this->transformCourseDetail($course),
         ]);
     }
@@ -115,7 +115,7 @@ class CourseController extends Controller
     {
         $course->load(['vendor:id,name,code', 'courseLevel:id,name,code']);
 
-        return Inertia::render('Admin/Catalog/Courses/Edit', [
+        return Inertia::render('admin/catalog/courses/Edit', [
             'course' => $this->transformCourseRow($course),
             'vendors' => Vendor::query()
                 ->where('is_active', true)

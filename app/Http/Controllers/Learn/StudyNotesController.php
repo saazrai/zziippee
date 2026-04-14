@@ -17,7 +17,7 @@ class StudyNotesController extends Controller
      */
     public function index(Product $product): Response
     {
-        return Inertia::render('Learn/StudyNotes/Index', [
+        return Inertia::render('learn/study-notes/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
         ]);
@@ -71,7 +71,7 @@ class StudyNotesController extends Controller
         $previousNote = $currentTopicIndex > 0 ? $allTopics[$currentTopicIndex - 1] : null;
         $nextNote = $currentTopicIndex < $allTopics->count() - 1 ? $allTopics[$currentTopicIndex + 1] : null;
 
-        return Inertia::render('Learn/StudyNotes/Show', [
+        return Inertia::render('learn/study-notes/Show', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'topic' => (array) $topic,

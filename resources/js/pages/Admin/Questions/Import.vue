@@ -274,9 +274,9 @@
 <script setup>
 import { ref } from 'vue'
 import { router, Link, usePage } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
-import InlineFlashMessage from '@/Components/InlineFlashMessage.vue'
-import { Button } from '@/Components/shadcn/ui/button'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import InlineFlashMessage from '@/components/InlineFlashMessage.vue'
+import { Button } from '@/components/shadcn/ui/button'
 import {
   ChevronLeft,
   Upload,

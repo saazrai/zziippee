@@ -84,7 +84,7 @@ class LibraryController extends Controller
                 ->orderBy('name');
         }]);
 
-        return Inertia::render('Courses/Progress', [
+        return Inertia::render('courses/Progress', [
             'course' => $course->toArray(),
             'enrollment' => [
                 'status' => 'active',
@@ -135,7 +135,7 @@ class LibraryController extends Controller
             ->values()
             ->all();
 
-        return Inertia::render('Learn/ProductHome', [
+        return Inertia::render('learn/ProductHome', [
             'course' => $this->courseOutlineForProduct($product),
             'product' => [
                 'id' => $product->id,
@@ -160,7 +160,7 @@ class LibraryController extends Controller
 
     public function studyNotes(Product $product): Response
     {
-        return Inertia::render('Learn/StudyNotes/Index', [
+        return Inertia::render('learn/study-notes/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'component' => null,
@@ -215,7 +215,7 @@ class LibraryController extends Controller
         $previousNote = $currentTopicIndex > 0 ? $allTopics[$currentTopicIndex - 1] : null;
         $nextNote = $currentTopicIndex < $allTopics->count() - 1 ? $allTopics[$currentTopicIndex + 1] : null;
 
-        return Inertia::render('Learn/StudyNotes/Show', [
+        return Inertia::render('learn/study-notes/Show', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'topic' => (array) $topic,
@@ -229,7 +229,7 @@ class LibraryController extends Controller
 
     public function lessons(Product $product): Response
     {
-        return Inertia::render('Learn/Lessons/Index', [
+        return Inertia::render('learn/Lessons/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'latestAssessments' => [],
@@ -261,7 +261,7 @@ class LibraryController extends Controller
             ->values()
             ->all();
 
-        return Inertia::render('Learn/Domains/Index', [
+        return Inertia::render('learn/Domains/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'domains' => $domains,
@@ -273,7 +273,7 @@ class LibraryController extends Controller
     {
         $course = $product->course()->firstOrFail();
 
-        return Inertia::render('Learn/Exams/Index', [
+        return Inertia::render('learn/Exams/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'examSettings' => ['canTakeExam' => true, 'cooldownEndsAt' => null],
@@ -289,7 +289,7 @@ class LibraryController extends Controller
         $totalVideos = Schema::hasTable('videos') ? DB::table('videos')->where('course_id', $course->id)->count() : 0;
         $totalFlashcards = Schema::hasTable('flashcards') ? DB::table('flashcards')->where('course_id', $course->id)->count() : 0;
 
-        return Inertia::render('Learn/Resources/Index', [
+        return Inertia::render('learn/resources/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'stats' => ['videos' => $totalVideos, 'documents' => 0, 'flashcards' => $totalFlashcards],
@@ -298,7 +298,7 @@ class LibraryController extends Controller
 
     public function flashcards(Product $product): Response
     {
-        return Inertia::render('Learn/FlashCards/Index', [
+        return Inertia::render('learn/flash-cards/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'component' => null,
@@ -307,7 +307,7 @@ class LibraryController extends Controller
 
     public function videos(Product $product): Response
     {
-        return Inertia::render('Learn/Videos/Index', [
+        return Inertia::render('learn/Videos/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'component' => null,
@@ -316,7 +316,7 @@ class LibraryController extends Controller
 
     public function studyPlan(Product $product): Response
     {
-        return Inertia::render('Learn/StudyPlan/Dashboard', [
+        return Inertia::render('learn/study-plan/Dashboard', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'studyPlan' => null,

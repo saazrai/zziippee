@@ -29,7 +29,7 @@ class QuestionLevelController extends Controller
             ->orderBy('level')
             ->paginate(15);
 
-        return Inertia::render('Admin/Master/QuestionLevels/Index', [
+        return Inertia::render('admin/master/question-levels/Index', [
             'levels' => $levels,
             'filters' => [
                 'search' => $request->get('search'),
@@ -42,7 +42,7 @@ class QuestionLevelController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Admin/Master/QuestionLevels/Create');
+        return Inertia::render('admin/master/question-levels/Create');
     }
 
     /**
@@ -72,7 +72,7 @@ class QuestionLevelController extends Controller
     {
         $level = $questionLevel->loadCount('questions');
 
-        return Inertia::render('Admin/Master/QuestionLevels/Show', [
+        return Inertia::render('admin/master/question-levels/Show', [
             'level' => $level,
         ]);
     }
@@ -82,7 +82,7 @@ class QuestionLevelController extends Controller
      */
     public function edit(QuestionLevel $questionLevel): Response
     {
-        return Inertia::render('Admin/Master/QuestionLevels/Edit', [
+        return Inertia::render('admin/master/question-levels/Edit', [
             'level' => $questionLevel,
         ]);
     }

@@ -310,11 +310,11 @@
 
 <script>
 import { Link } from "@inertiajs/vue3";
-import Type1Review from "@/Components/QuizTypes/Type1Review.vue";
-import Type2Review from "@/Components/QuizTypes/Type2Review.vue";
-import Type3Review from "@/Components/QuizTypes/Type3Review.vue";
-import Type4Review from "@/Components/QuizTypes/Type4Review.vue";
-import Type5Review from "@/Components/QuizTypes/Type5Review.vue";
+import Type1Review from "@/components/quiz-types/Type1Review.vue";
+import Type2Review from "@/components/quiz-types/Type2Review.vue";
+import Type3Review from "@/components/quiz-types/Type3Review.vue";
+import Type4Review from "@/components/quiz-types/Type4Review.vue";
+import Type5Review from "@/components/quiz-types/Type5Review.vue";
 import { marked } from "marked";
 
 export default {

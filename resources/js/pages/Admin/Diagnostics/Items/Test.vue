@@ -182,7 +182,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/Layouts/AdminLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { 
     EyeIcon, 
     PencilIcon, 
@@ -192,13 +192,13 @@ import {
 } from '@heroicons/vue/24/outline';
 
 // Import quiz type components
-import Type1 from '@/Components/QuizTypes/Type1.vue';
-import Type2 from '@/Components/QuizTypes/Type2.vue';
-import Type3 from '@/Components/QuizTypes/Type3.vue';
-import Type4 from '@/Components/QuizTypes/Type4.vue';
-import Type5 from '@/Components/QuizTypes/Type5.vue';
-import Type6 from '@/Components/QuizTypes/Type6.vue';
-import Type7 from '@/Components/QuizTypes/Type7.vue';
+import Type1 from '@/components/quiz-types/Type1.vue';
+import Type2 from '@/components/quiz-types/Type2.vue';
+import Type3 from '@/components/quiz-types/Type3.vue';
+import Type4 from '@/components/quiz-types/Type4.vue';
+import Type5 from '@/components/quiz-types/Type5.vue';
+import Type6 from '@/components/quiz-types/Type6.vue';
+import Type7 from '@/components/quiz-types/Type7.vue';
 
 const props = defineProps({
     item: Object,

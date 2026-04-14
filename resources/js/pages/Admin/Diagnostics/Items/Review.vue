@@ -273,7 +273,7 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import AdminLayout from '@/Layouts/AdminLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { 
     EyeIcon, 
     PencilIcon, 
@@ -284,13 +284,13 @@ import {
 } from '@heroicons/vue/24/outline';
 
 // Import review type components
-import Type1Review from '@/Components/QuizTypes/Type1Review.vue';
-import Type2Review from '@/Components/QuizTypes/Type2Review.vue';
-import Type3Review from '@/Components/QuizTypes/Type3Review.vue';
-import Type4Review from '@/Components/QuizTypes/Type4Review.vue';
-import Type5Review from '@/Components/QuizTypes/Type5Review.vue';
-import Type6Review from '@/Components/QuizTypes/Type6Review.vue';
-import Type7Review from '@/Components/QuizTypes/Type7Review.vue';
+import Type1Review from '@/components/quiz-types/Type1Review.vue';
+import Type2Review from '@/components/quiz-types/Type2Review.vue';
+import Type3Review from '@/components/quiz-types/Type3Review.vue';
+import Type4Review from '@/components/quiz-types/Type4Review.vue';
+import Type5Review from '@/components/quiz-types/Type5Review.vue';
+import Type6Review from '@/components/quiz-types/Type6Review.vue';
+import Type7Review from '@/components/quiz-types/Type7Review.vue';
 
 const props = defineProps({
     item: Object,

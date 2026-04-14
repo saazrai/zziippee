@@ -97,7 +97,7 @@
 import { ref, onMounted } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import StatCard from '@/Components/Admin/StatCard.vue'
+import StatCard from '@/components/Admin/StatCard.vue'
 import { useTheme } from '@/Composables/useTheme'
 
 const props = defineProps({

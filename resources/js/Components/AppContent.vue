@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SidebarInset } from '@/Components/shadcn/ui/sidebar';
+import { SidebarInset } from '@/components/shadcn/ui/sidebar';
 import { computed } from 'vue';
 
 interface Props {

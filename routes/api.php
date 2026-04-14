@@ -123,8 +123,8 @@ Route::prefix('v1')->group(function () {
             ->name('api.v1.admin.pbqs.duplicate');
     });
 
-    // User preferences endpoints
-    Route::prefix('profile')->middleware(['auth'])->group(function () {
+    // User preferences (web + auth: session + CSRF for Inertia/axios same-origin; plain api group has no session)
+    Route::prefix('profile')->middleware(['web', 'auth'])->group(function () {
         Route::get('/ui-preferences', [ProfilePreferencesController::class, 'show'])
             ->name('api.v1.profile.ui-preferences.show');
         Route::patch('/ui-preferences', [ProfilePreferencesController::class, 'update'])

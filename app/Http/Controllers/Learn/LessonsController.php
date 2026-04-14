@@ -16,7 +16,7 @@ class LessonsController extends Controller
      */
     public function index(Product $product): Response
     {
-        return Inertia::render('Learn/Lessons/Index', [
+        return Inertia::render('learn/Lessons/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'latestAssessments' => [],

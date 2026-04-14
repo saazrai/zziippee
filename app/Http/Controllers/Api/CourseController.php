@@ -84,7 +84,7 @@ class CourseController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'code', 'logo_url']);
 
-        return Inertia::render('Products/Index', [
+        return Inertia::render('products/Index', [
             'products' => $products,
             'vendors' => $vendors,
         ]);
@@ -106,7 +106,7 @@ class CourseController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'code']);
 
-        return Inertia::render('Courses/Index', [
+        return Inertia::render('courses/Index', [
             'courses' => $courses,
             'vendors' => $vendors,
         ]);
@@ -150,7 +150,7 @@ class CourseController extends Controller
             }
         }
 
-        return Inertia::render('Courses/Show', [
+        return Inertia::render('courses/Show', [
             'course' => $course->toArray(),
             'userEnrollment' => $userEnrollment,
         ]);
@@ -170,7 +170,7 @@ class CourseController extends Controller
             ->unique()
             ->count();
 
-        return Inertia::render('Dashboard/Index', [
+        return Inertia::render('dashboard/Index', [
             'enrolledCoursesCount' => $enrolledCoursesCount,
         ]);
     }
@@ -242,7 +242,7 @@ class CourseController extends Controller
                 ->orderBy('name');
         }]);
 
-        return Inertia::render('Courses/Progress', [
+        return Inertia::render('courses/Progress', [
             'course' => $course->toArray(),
             'enrollment' => [
                 'status' => 'active',
@@ -279,7 +279,7 @@ class CourseController extends Controller
             ? DB::table('flashcards')->where('course_id', $course->id)->count()
             : 0;
 
-        return Inertia::render('Learn/ProductHome', [
+        return Inertia::render('learn/ProductHome', [
             'course' => $this->courseOutlineForProduct($product),
             'product' => [
                 'id' => $product->id,
@@ -314,7 +314,7 @@ class CourseController extends Controller
 
     public function lessonsIndex(Product $product): Response
     {
-        return Inertia::render('Learn/Lessons/Index', [
+        return Inertia::render('learn/Lessons/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'latestAssessments' => [],
@@ -385,7 +385,7 @@ class CourseController extends Controller
             1
         );
 
-        return Inertia::render('Learn/StudyNotes/Dashboard', [
+        return Inertia::render('learn/study-notes/Dashboard', [
             'course' => $coursePayload,
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'stats' => [
@@ -403,7 +403,7 @@ class CourseController extends Controller
 
     public function studyNotesShow(Product $product, string $studyNote): Response
     {
-        return Inertia::render('Learn/StudyNotes/Overview', [
+        return Inertia::render('learn/study-notes/Overview', [
             'course' => $this->courseOutlineForProduct($product),
             'product' => [
                 'id' => $product->id,
@@ -415,7 +415,7 @@ class CourseController extends Controller
 
     public function studyNotesShowByTopic(Product $product, Topic $topic): Response
     {
-        return Inertia::render('Learn/StudyNotes/Overview', [
+        return Inertia::render('learn/study-notes/Overview', [
             'course' => $this->courseOutlineForProduct($product),
             'product' => [
                 'id' => $product->id,
@@ -429,7 +429,7 @@ class CourseController extends Controller
     {
         $courseId = $product->course_id;
 
-        return Inertia::render('Learn/Resources/Index', [
+        return Inertia::render('learn/resources/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'stats' => [
@@ -447,7 +447,7 @@ class CourseController extends Controller
 
         $videos = new LengthAwarePaginator([], 0, 12, 1);
 
-        return Inertia::render('Learn/Resources/Videos', [
+        return Inertia::render('learn/resources/Videos', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'videos' => $videos,
@@ -462,7 +462,7 @@ class CourseController extends Controller
             ->get(['id', 'name']);
         $resources = new LengthAwarePaginator([], 0, 12, 1);
 
-        return Inertia::render('Learn/Resources/Documents', [
+        return Inertia::render('learn/resources/Documents', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'resources' => $resources,
@@ -495,7 +495,7 @@ class CourseController extends Controller
 
         $topics = Topic::whereHas('domain', fn ($q) => $q->where('course_id', $course->id))->get(['id', 'name']);
 
-        return Inertia::render('Learn/Resources/Flashcards', [
+        return Inertia::render('learn/resources/Flashcards', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'flashcardDecks' => $decks,
@@ -537,7 +537,7 @@ class CourseController extends Controller
             'cooldownMinutes' => $exam->cooldown_minutes,
         ] : null;
 
-        return Inertia::render('Learn/Exams/Index', [
+        return Inertia::render('learn/Exams/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'examSettings' => $examSettings,

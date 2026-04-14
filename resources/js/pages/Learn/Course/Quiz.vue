@@ -311,14 +311,14 @@
 </template>
 
 <script>
-import { showError, showSuccess, showConfirm, showLoading } from '@/Utils/dialog-service';
+import { showError, showSuccess, showConfirm, showLoading } from '@/utils/dialogService';
 import { Head, Link } from "@inertiajs/vue3";
-import Timer from "@/Components/QuizTimer.vue";
-import Type1 from "@/Components/QuizTypes/Type1.vue";
-import Type2 from "@/Components/QuizTypes/Type2.vue";
-import Type3 from "@/Components/QuizTypes/Type3.vue";
-import Type4 from "@/Components/QuizTypes/Type4.vue";
-import Type5 from "@/Components/QuizTypes/Type5.vue";
+import Timer from "@/components/QuizTimer.vue";
+import Type1 from "@/components/quiz-types/Type1.vue";
+import Type2 from "@/components/quiz-types/Type2.vue";
+import Type3 from "@/components/quiz-types/Type3.vue";
+import Type4 from "@/components/quiz-types/Type4.vue";
+import Type5 from "@/components/quiz-types/Type5.vue";
 import axios from "axios";
 
 export default {

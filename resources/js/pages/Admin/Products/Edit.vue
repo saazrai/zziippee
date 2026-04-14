@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm, router } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { useTheme } from '@/Composables/useTheme'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useTheme } from '@/composables/useTheme'
 
 interface PriceRow {
     id: number | null

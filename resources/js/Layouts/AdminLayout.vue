@@ -2,12 +2,12 @@
 import { ref, onMounted, onBeforeUnmount, computed, nextTick, watch, provide } from 'vue'
 import { Link, usePage, router } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-import { Button } from '@/Components/shadcn/ui/button'
-import { Avatar, AvatarFallback, AvatarImage } from '@/Components/shadcn/ui/avatar'
+import { Button } from '@/components/shadcn/ui/button'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/shadcn/ui/avatar'
 import { useSidebarStore } from '@/stores/sidebarStore.js'
-import { useTheme } from '@/Composables/useTheme'
+import { useTheme } from '@/composables/useTheme'
 
-import FlashMessage from '@/Components/FlashMessage.vue'
+import FlashMessage from '@/components/FlashMessage.vue'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -15,12 +15,12 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@/Components/shadcn/ui/dropdown-menu'
+} from '@/components/shadcn/ui/dropdown-menu'
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
-} from '@/Components/shadcn/ui/collapsible'
+} from '@/components/shadcn/ui/collapsible'
 import {
     Home,
     Users,

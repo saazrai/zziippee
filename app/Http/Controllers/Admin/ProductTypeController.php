@@ -23,7 +23,7 @@ class ProductTypeController extends Controller
         }
 
         // Return Inertia for web requests
-        return Inertia::render('Admin/ProductTypes', [
+        return Inertia::render('admin/product-types', [
             'productTypes' => $productTypes,
         ]);
     }

@@ -543,10 +543,10 @@
 </template>
 
 <script setup>
-import Layout from "@/Layouts/LearnLayout.vue";
+import Layout from "@/layouts/LearnLayout.vue";
 import { computed, ref } from "vue";
 import { usePage, Link } from "@inertiajs/vue3";
-import { useTheme } from '@/Composables/useTheme'
+import { useTheme } from '@/composables/useTheme'
 
 defineOptions({ layout: Layout });
 

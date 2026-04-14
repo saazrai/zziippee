@@ -61,7 +61,7 @@ class ExamSettingController extends Controller
                 ];
             });
 
-        return inertia('Admin/ExamSettings/Index', [
+        return inertia('admin/exam-settings/Index', [
             'examSettings' => $examSettings,
         ]);
     }
@@ -76,7 +76,7 @@ class ExamSettingController extends Controller
      */
     public function create()
     {
-        return inertia('Admin/ExamSettings/Create', [
+        return inertia('admin/exam-settings/Create', [
             'courses' => Course::where('is_active', true)
                 ->orderBy('name')
                 ->get(['id', 'name', 'code']),
@@ -147,7 +147,7 @@ class ExamSettingController extends Controller
      */
     public function show(ExamSetting $examSetting)
     {
-        return inertia('Admin/ExamSettings/Show', [
+        return inertia('admin/exam-settings/Show', [
             'examSetting' => $examSetting->load(['course', 'examType']),
         ]);
     }
@@ -159,7 +159,7 @@ class ExamSettingController extends Controller
      */
     public function edit(ExamSetting $examSetting)
     {
-        return inertia('Admin/ExamSettings/Edit', [
+        return inertia('admin/exam-settings/Edit', [
             'examSetting' => $examSetting->load(['course', 'examType']),
             'courses' => Course::where('is_active', true)
                 ->orderBy('name')

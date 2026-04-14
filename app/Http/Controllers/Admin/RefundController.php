@@ -43,7 +43,7 @@ class RefundController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return inertia('Admin/Refund/Index', [
+        return inertia('admin/refund/Index', [
             'refunds' => $refunds,
             'filters' => [
                 'gateway' => $gateway,

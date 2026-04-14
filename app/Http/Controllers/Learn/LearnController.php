@@ -56,7 +56,7 @@ class LearnController extends Controller
             ->values()
             ->all();
 
-        return Inertia::render('Learn/ProductHome', [
+        return Inertia::render('learn/ProductHome', [
             'course' => $this->courseOutlineForProduct($product),
             'product' => [
                 'id' => $product->id,

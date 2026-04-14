@@ -45,7 +45,7 @@ class PaymentTransactionController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return inertia('Admin/PaymentTransaction/Index', [
+        return inertia('admin/payment-transaction/Index', [
             'transactions' => $transactions,
             'filters' => [
                 'status' => $status,
@@ -64,7 +64,7 @@ class PaymentTransactionController extends Controller
     {
         $payment->load(['order.user', 'order.items']);
 
-        return inertia('Admin/PaymentTransaction/Show', [
+        return inertia('admin/payment-transaction/Show', [
             'payment' => $payment,
         ]);
     }

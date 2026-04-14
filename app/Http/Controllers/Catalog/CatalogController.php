@@ -29,7 +29,7 @@ class CatalogController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'code', 'logo_url']);
 
-        return Inertia::render('Catalog/Index', [
+        return Inertia::render('catalog/Index', [
             'products' => $products,
             'vendors' => $vendors,
         ]);
@@ -48,7 +48,7 @@ class CatalogController extends Controller
             'activePrices',
         ]);
 
-        return Inertia::render('Catalog/Show', [
+        return Inertia::render('catalog/Show', [
             'product' => $product,
         ]);
     }

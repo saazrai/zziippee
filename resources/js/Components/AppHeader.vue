@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import AppLogo from '@/Components/AppLogo.vue';
-import AppLogoIcon from '@/Components/AppLogoIcon.vue';
-import Breadcrumbs from '@/Components/Breadcrumbs.vue';
-import { Avatar, AvatarFallback, AvatarImage } from '@/Components/shadcn/ui/avatar';
-import { Button } from '@/Components/shadcn/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/Components/shadcn/ui/dropdown-menu';
-import { NavigationMenu, NavigationMenuItem, NavigationMenuList, navigationMenuTriggerStyle } from '@/Components/shadcn/ui/navigation-menu';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/Components/shadcn/ui/sheet';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/shadcn/ui/tooltip';
-import UserMenuContent from '@/Components/UserMenuContent.vue';
+import AppLogo from '@/components/AppLogo.vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/shadcn/ui/avatar';
+import { Button } from '@/components/shadcn/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/shadcn/ui/dropdown-menu';
+import { NavigationMenu, NavigationMenuItem, NavigationMenuList, navigationMenuTriggerStyle } from '@/components/shadcn/ui/navigation-menu';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/shadcn/ui/sheet';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/shadcn/ui/tooltip';
+import UserMenuContent from '@/components/UserMenuContent.vue';
 import { getInitials } from '@/Composables/useInitials';
 import type { BreadcrumbItem, NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';

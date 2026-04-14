@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { ref, computed } from 'vue'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { useTheme } from '@/Composables/useTheme'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useTheme } from '@/composables/useTheme'
 
 interface ProductPrice {
     id: number

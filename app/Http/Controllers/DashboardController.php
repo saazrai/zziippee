@@ -23,7 +23,7 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return inertia('Dashboard/Index', [
+        return inertia('dashboard/Index', [
             'enrolledCoursesCount' => $enrolledCoursesCount,
             'recentEnrollments' => $recentEnrollments,
         ]);

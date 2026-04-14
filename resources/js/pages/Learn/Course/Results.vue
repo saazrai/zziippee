@@ -219,7 +219,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import Layout from '@/Layouts/LearnLayout.vue';
+import Layout from '@/layouts/LearnLayout.vue';
 
 defineOptions({
     layout: Layout

@@ -41,7 +41,7 @@ class TopicController extends Controller
     {
         $topic->load('domain.course');
 
-        return Inertia::render('Admin/Catalog/Courses/EditTopic', [
+        return Inertia::render('admin/catalog/courses/EditTopic', [
             'topic' => $topic,
             'course' => $topic->domain->course,
         ]);

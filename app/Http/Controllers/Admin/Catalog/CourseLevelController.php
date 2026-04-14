@@ -18,14 +18,14 @@ class CourseLevelController extends Controller
             ->orderBy('name')
             ->paginate(20);
 
-        return Inertia::render('Admin/Catalog/CourseLevels/Index', [
+        return Inertia::render('admin/catalog/course-levels/Index', [
             'levels' => $levels,
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('Admin/Catalog/CourseLevels/Create', [
+        return Inertia::render('admin/catalog/course-levels/Create', [
             'level' => null,
         ]);
     }
@@ -61,14 +61,14 @@ class CourseLevelController extends Controller
 
     public function show(CourseLevel $courseLevel): Response
     {
-        return Inertia::render('Admin/Catalog/CourseLevels/Show', [
+        return Inertia::render('admin/catalog/course-levels/Show', [
             'level' => $courseLevel,
         ]);
     }
 
     public function edit(CourseLevel $courseLevel): Response
     {
-        return Inertia::render('Admin/Catalog/CourseLevels/Edit', [
+        return Inertia::render('admin/catalog/course-levels/Edit', [
             'level' => $courseLevel,
         ]);
     }

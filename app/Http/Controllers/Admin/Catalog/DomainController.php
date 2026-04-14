@@ -49,7 +49,7 @@ class DomainController extends Controller
             ->orderBy('code')
             ->get(['id', 'name', 'code']);
 
-        return Inertia::render('Admin/Catalog/Domains/Edit', [
+        return Inertia::render('admin/catalog/domains/Edit', [
             'domain' => $domain,
             'courses' => $courses,
         ]);

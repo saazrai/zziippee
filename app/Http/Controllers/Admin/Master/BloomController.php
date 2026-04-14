@@ -49,7 +49,7 @@ class BloomController extends Controller
             ];
         });
 
-        return Inertia::render('Admin/Master/Blooms/Index', [
+        return Inertia::render('admin/master/blooms/Index', [
             'blooms' => ['data' => $blooms],
             'filters' => $request->only(['search', 'status']),
         ]);

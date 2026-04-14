@@ -1,8 +1,8 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch, provide, nextTick } from 'vue'
 import { Link, usePage, router } from '@inertiajs/vue3'
-import { useTheme } from '@/Composables/useTheme'
-import NavigationLoader from '@/Components/NavigationLoader.vue'
+import { useTheme } from '@/composables/useTheme'
+import NavigationLoader from '@/components/NavigationLoader.vue'
 import {
     ChevronLeft,
     ChevronRight,

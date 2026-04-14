@@ -259,11 +259,11 @@
 <script setup>
 import { computed } from 'vue'
 import { router } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
-import InlineFlashMessage from '@/Components/InlineFlashMessage.vue'
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/shadcn/ui/card'
-import { Button } from '@/Components/shadcn/ui/button'
-import { Badge } from '@/Components/shadcn/ui/badge'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import InlineFlashMessage from '@/components/InlineFlashMessage.vue'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/shadcn/ui/card'
+import { Button } from '@/components/shadcn/ui/button'
+import { Badge } from '@/components/shadcn/ui/badge'
 import { ArrowLeft, Edit, CheckCircle } from 'lucide-vue-next'
 
 const props = defineProps({

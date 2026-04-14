@@ -346,17 +346,17 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
-import AdminLayout from '@/Layouts/AdminLayout.vue'
-import InlineFlashMessage from '@/Components/InlineFlashMessage.vue'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/shadcn/ui/card'
-import { Button } from '@/Components/shadcn/ui/button'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import InlineFlashMessage from '@/components/InlineFlashMessage.vue'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/shadcn/ui/card'
+import { Button } from '@/components/shadcn/ui/button'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/Components/shadcn/ui/select'
+} from '@/components/shadcn/ui/select'
 import { ArrowLeft, Eye, Plus, Trash2, Loader2 } from 'lucide-vue-next'
 
 const props = defineProps({

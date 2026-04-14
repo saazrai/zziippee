@@ -52,7 +52,7 @@ class StudyNoteController extends Controller
         $studyNotes = $query->paginate(20)->withQueryString();
         $courses = Course::orderBy('name')->get(['id', 'name']);
 
-        return Inertia::render('Admin/StudyNotes/Index', [
+        return Inertia::render('admin/study-notes/Index', [
             'studyNotes' => $studyNotes,
             'courses' => $courses,
             'filters' => $request->only(['search', 'course_id', 'is_active']),
@@ -69,7 +69,7 @@ class StudyNoteController extends Controller
             ->orderBy('name')
             ->get();
 
-        return Inertia::render('Admin/StudyNotes/Create', [
+        return Inertia::render('admin/study-notes/Create', [
             'topics' => $topics,
             'levels' => ['beginner', 'intermediate', 'advanced'],
         ]);
@@ -116,7 +116,7 @@ class StudyNoteController extends Controller
     {
         $studyNote->load(['topic.domain.course']);
 
-        return Inertia::render('Admin/StudyNotes/Show', [
+        return Inertia::render('admin/study-notes/Show', [
             'studyNote' => $studyNote,
         ]);
     }
@@ -128,7 +128,7 @@ class StudyNoteController extends Controller
     {
         $studyNote->load('topic.domain.course');
 
-        return Inertia::render('Admin/StudyNotes/Edit', [
+        return Inertia::render('admin/study-notes/Edit', [
             'studyNote' => $studyNote,
             'levels' => ['beginner', 'intermediate', 'advanced'],
         ]);

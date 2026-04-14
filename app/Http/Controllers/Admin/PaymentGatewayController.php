@@ -53,7 +53,7 @@ class PaymentGatewayController extends Controller
             ];
         }
 
-        return Inertia::render('Admin/PaymentGateway/Index', [
+        return Inertia::render('admin/payment-gateway/Index', [
             'gateways' => $gateways,
         ]);
     }

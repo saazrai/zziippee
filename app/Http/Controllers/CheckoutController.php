@@ -38,7 +38,7 @@ class CheckoutController extends Controller
             ? $prices->firstWhere('id', (int) $request->query('price_id'))
             : $prices->first();
 
-        return Inertia::render('Commerce/Checkout', [
+        return Inertia::render('commerce/Checkout', [
             'productIds' => [$product->id],
             'selectedPriceId' => $selectedPrice?->id,
             'allPrices' => $prices->values(),

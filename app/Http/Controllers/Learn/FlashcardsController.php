@@ -16,7 +16,7 @@ class FlashcardsController extends Controller
      */
     public function index(Product $product): Response
     {
-        return Inertia::render('Learn/FlashCards/Index', [
+        return Inertia::render('learn/flash-cards/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'component' => null,

@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Http\Requests\Tools;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class BcryptSimulateRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'password'   => ['required', 'string', 'max:72'],
+            'costs'      => ['required', 'array', 'min:1', 'max:4'],
+            'costs.*'    => ['integer', 'min:4', 'max:15'],
+        ];
+    }
+}

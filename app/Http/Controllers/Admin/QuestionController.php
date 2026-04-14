@@ -82,7 +82,7 @@ class QuestionController extends Controller
         $perPage = $request->get('per_page', 20);
         $questions = $query->paginate($perPage);
 
-        return Inertia::render('Admin/Questions/Index', [
+        return Inertia::render('admin/questions/Index', [
             'questions' => $questions,
             'courses' => Course::orderBy('name')->get(),
             'questionTypes' => QuestionType::orderBy('name')->get(),
@@ -96,7 +96,7 @@ class QuestionController extends Controller
      */
     public function import()
     {
-        return Inertia::render('Admin/Questions/Import');
+        return Inertia::render('admin/questions/Import');
     }
 
     /**

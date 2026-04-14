@@ -26,7 +26,7 @@ class ExamTypeController extends Controller
     {
         $examTypes = ExamType::orderBy('name')->get();
 
-        return inertia('Admin/ExamTypes/Index', [
+        return inertia('admin/exam-types/Index', [
             'examTypes' => $examTypes,
         ]);
     }
@@ -38,7 +38,7 @@ class ExamTypeController extends Controller
      */
     public function create()
     {
-        return inertia('Admin/ExamTypes/Create');
+        return inertia('admin/exam-types/Create');
     }
 
     /**
@@ -77,7 +77,7 @@ class ExamTypeController extends Controller
      */
     public function show(ExamType $examType)
     {
-        return inertia('Admin/ExamTypes/Show', [
+        return inertia('admin/exam-types/Show', [
             'examType' => $examType->load('examSettings'),
         ]);
     }
@@ -89,7 +89,7 @@ class ExamTypeController extends Controller
      */
     public function edit(ExamType $examType)
     {
-        return inertia('Admin/ExamTypes/Edit', [
+        return inertia('admin/exam-types/Edit', [
             'examType' => $examType,
         ]);
     }

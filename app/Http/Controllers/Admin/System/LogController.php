@@ -24,7 +24,7 @@ class LogController extends Controller
         $dateFrom = $request->get('date_from');
         $dateTo = $request->get('date_to');
 
-        return Inertia::render('Admin/System/Logs/Index', [
+        return Inertia::render('admin/system/logs/Index', [
             'logFiles' => $this->logFileManager->getLogFiles($logPath),
             'selectedFile' => $selectedFile,
             'selectedDate' => $selectedDate,

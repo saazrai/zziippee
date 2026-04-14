@@ -59,7 +59,7 @@ class PermissionController extends Controller
             return $permission;
         });
 
-        return Inertia::render('Admin/Permissions/Index', [
+        return Inertia::render('admin/permissions/Index', [
             'permissions' => $permissions,
             'filters' => [
                 'search' => $search,
@@ -82,7 +82,7 @@ class PermissionController extends Controller
     {
         $roles = Role::orderBy('name')->get();
 
-        return Inertia::render('Admin/Permissions/Create', [
+        return Inertia::render('admin/permissions/Create', [
             'roles' => $roles,
         ]);
     }
@@ -132,7 +132,7 @@ class PermissionController extends Controller
     {
         $permission->load(['roles']);
 
-        return Inertia::render('Admin/Permissions/Show', [
+        return Inertia::render('admin/permissions/Show', [
             'permission' => $permission,
             'roles' => $permission->roles,
             'available_roles' => Role::whereNotIn('id', $permission->roles->pluck('id'))->get(),
@@ -149,7 +149,7 @@ class PermissionController extends Controller
         $permission->load(['roles']);
         $allRoles = Role::orderBy('name')->get();
 
-        return Inertia::render('Admin/Permissions/Edit', [
+        return Inertia::render('admin/permissions/Edit', [
             'permission' => $permission,
             'roles' => $allRoles,
             'assigned_roles' => $permission->roles->pluck('id')->toArray(),

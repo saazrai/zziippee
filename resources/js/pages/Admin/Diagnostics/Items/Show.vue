@@ -389,8 +389,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/Layouts/AdminLayout.vue';
-import { useTheme } from '@/Composables/useTheme';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import { useTheme } from '@/composables/useTheme';
 import { 
     ArrowLeftIcon,
     ArrowPathIcon,
@@ -400,22 +400,22 @@ import {
 } from '@heroicons/vue/24/outline';
 
 // Import Quiz Type Components
-import Type1 from '@/Components/QuizTypes/Type1.vue';
-import Type2 from '@/Components/QuizTypes/Type2.vue';
-import Type3 from '@/Components/QuizTypes/Type3.vue';
-import Type4 from '@/Components/QuizTypes/Type4.vue';
-import Type5 from '@/Components/QuizTypes/Type5.vue';
-import Type6 from '@/Components/QuizTypes/Type6.vue';
-import Type7 from '@/Components/QuizTypes/Type7.vue';
+import Type1 from '@/components/quiz-types/Type1.vue';
+import Type2 from '@/components/quiz-types/Type2.vue';
+import Type3 from '@/components/quiz-types/Type3.vue';
+import Type4 from '@/components/quiz-types/Type4.vue';
+import Type5 from '@/components/quiz-types/Type5.vue';
+import Type6 from '@/components/quiz-types/Type6.vue';
+import Type7 from '@/components/quiz-types/Type7.vue';
 
 // Import Review Type Components
-import Type1Review from '@/Components/QuizTypes/Type1Review.vue';
-import Type2Review from '@/Components/QuizTypes/Type2Review.vue';
-import Type3Review from '@/Components/QuizTypes/Type3Review.vue';
-import Type4Review from '@/Components/QuizTypes/Type4Review.vue';
-import Type5Review from '@/Components/QuizTypes/Type5Review.vue';
-import Type6Review from '@/Components/QuizTypes/Type6Review.vue';
-import Type7Review from '@/Components/QuizTypes/Type7Review.vue';
+import Type1Review from '@/components/quiz-types/Type1Review.vue';
+import Type2Review from '@/components/quiz-types/Type2Review.vue';
+import Type3Review from '@/components/quiz-types/Type3Review.vue';
+import Type4Review from '@/components/quiz-types/Type4Review.vue';
+import Type5Review from '@/components/quiz-types/Type5Review.vue';
+import Type6Review from '@/components/quiz-types/Type6Review.vue';
+import Type7Review from '@/components/quiz-types/Type7Review.vue';
 
 const props = defineProps({
     item: Object,

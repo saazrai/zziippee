@@ -23,11 +23,11 @@ createInertiaApp({
     resolve: (name) => {
         // For V1, exclude certain admin pages that aren't ready yet
         const excludedPages = [
-            'Admin/Analytics/Dashboard',
-            'Admin/Telescope',
-            'Admin/Diagnostics/Quality/Index'
+            'admin/Analytics/Dashboard',
+            'admin/Telescope',
+            'admin/Diagnostics/Quality/Index'
         ];
-        
+
         if (excludedPages.includes(name)) {
             console.warn(`Page ${name} is not available in V1`);
             return resolvePageComponent('./pages/Admin/Dashboard.vue', import.meta.glob<DefineComponent>('./pages/**/*.vue'));

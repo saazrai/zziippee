@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import CookieConsentBanner from '@/Components/CookieConsentBanner.vue';
-import NavigationLoader from '@/Components/NavigationLoader.vue';
-import { Button } from '@/Components/shadcn/ui/button';
+import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
+import NavigationLoader from '@/components/NavigationLoader.vue';
+import { Button } from '@/components/shadcn/ui/button';
 import { Moon, Sun, ChevronLeft } from 'lucide-vue-next';
-import { useTheme } from '@/Composables/useTheme';
+import { useTheme } from '@/composables/useTheme';
 
 const { toggleTheme } = useTheme();
 </script>

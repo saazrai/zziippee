@@ -16,7 +16,7 @@ class ExamsController extends Controller
     {
         $course = $product->course()->firstOrFail();
 
-        return Inertia::render('Learn/Exams/Index', [
+        return Inertia::render('learn/Exams/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'examSettings' => ['canTakeExam' => true, 'cooldownEndsAt' => null],

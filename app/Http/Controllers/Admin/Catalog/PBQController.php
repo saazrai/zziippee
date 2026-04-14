@@ -48,7 +48,7 @@ class PBQController extends Controller
 
         $pbqs = $query->paginate(15)->withQueryString();
 
-        return Inertia::render('Admin/PBQ/Index', [
+        return Inertia::render('admin/pbq/Index', [
             'pbqs' => $pbqs,
             'filters' => [
                 'search' => $request->string('search')->toString(),
@@ -61,7 +61,7 @@ class PBQController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Admin/PBQ/Create', [
+        return Inertia::render('admin/pbq/Create', [
             'pbqTypes' => self::PBQ_TYPES,
         ]);
     }
@@ -103,7 +103,7 @@ class PBQController extends Controller
     {
         $pbq->load(['courses:id,name,code']);
 
-        return Inertia::render('Admin/PBQ/Show', [
+        return Inertia::render('admin/pbq/Show', [
             'pbq' => $pbq,
         ]);
     }
@@ -112,7 +112,7 @@ class PBQController extends Controller
     {
         $pbq->load(['courses:id,name,code']);
 
-        return Inertia::render('Admin/PBQ/Edit', [
+        return Inertia::render('admin/pbq/Edit', [
             'pbq' => $pbq,
             'pbqTypes' => self::PBQ_TYPES,
             'courses' => Course::query()->orderBy('name')->get(['id', 'name', 'code']),
@@ -204,7 +204,7 @@ class PBQController extends Controller
 
     public function preview(PBQ $pbq): Response
     {
-        return Inertia::render('Admin/PBQ/Show', [
+        return Inertia::render('admin/pbq/Show', [
             'pbq' => $pbq,
             'preview' => true,
         ]);

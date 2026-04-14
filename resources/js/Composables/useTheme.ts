@@ -86,7 +86,7 @@ export const useTheme = () => {
         
         try {
             isLoading.value = true
-            const response = await axios.get('/api/profile/ui-preferences', {
+            const response = await axios.get('/api/v1/profile/ui-preferences', {
                 withCredentials: true
             })
             if (response.data.success) {
@@ -95,9 +95,12 @@ export const useTheme = () => {
                 applyTheme()
             }
         } catch (error) {
-            // Check if it's an authentication error
-            if (axios.isAxiosError(error) && error.response?.status === 401) {
-                console.warn('User not authenticated, using localStorage for theme preferences')
+            // 401: not logged in for API. 404: wrong route / server mismatch — same fallback, quiet log.
+            if (
+                axios.isAxiosError(error) &&
+                (error.response?.status === 401 || error.response?.status === 404)
+            ) {
+                console.warn('UI preferences API unavailable; using localStorage for theme')
             } else {
                 console.warn('Failed to fetch UI preferences, using localStorage fallback:', error)
             }
@@ -124,7 +127,7 @@ export const useTheme = () => {
         }
         
         try {
-            const response = await axios.patch('/api/profile/ui-preferences', updates, {
+            const response = await axios.patch('/api/v1/profile/ui-preferences', updates, {
                 withCredentials: true
             })
             if (response.data.success) {

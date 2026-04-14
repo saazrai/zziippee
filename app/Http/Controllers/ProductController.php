@@ -15,7 +15,7 @@ class ProductController extends Controller
      */
     public function index(): Response
     {
-        return Inertia::render('Certifications/Index', $this->buildListingPayload());
+        return Inertia::render('certifications/Index', $this->buildListingPayload());
     }
 
     /**
@@ -39,7 +39,7 @@ class ProductController extends Controller
                 ->first(['id', 'status', 'purchased_at']);
         }
 
-        return Inertia::render('Products/Show', [
+        return Inertia::render('products/Show', [
             'product' => $product,
             'userEnrollment' => $enrollment,
         ]);

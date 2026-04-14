@@ -27,7 +27,7 @@ class VendorController extends Controller
             ->orderBy('name')
             ->paginate(15);
 
-        return inertia('Admin/Catalog/Vendors/Index', [
+        return inertia('admin/catalog/vendors/Index', [
             'vendors' => $vendors,
         ]);
     }
@@ -37,7 +37,7 @@ class VendorController extends Controller
      */
     public function create()
     {
-        return inertia('Admin/Catalog/Vendors/Create');
+        return inertia('admin/catalog/vendors/Create');
     }
 
     /**
@@ -71,7 +71,7 @@ class VendorController extends Controller
      */
     public function show(Vendor $vendor)
     {
-        return inertia('Admin/Catalog/Vendors/Show', [
+        return inertia('admin/catalog/vendors/Show', [
             'vendor' => $vendor->load('courses'),
         ]);
     }
@@ -81,7 +81,7 @@ class VendorController extends Controller
      */
     public function edit(Vendor $vendor)
     {
-        return inertia('Admin/Catalog/Vendors/Edit', [
+        return inertia('admin/catalog/vendors/Edit', [
             'vendor' => $vendor,
         ]);
     }

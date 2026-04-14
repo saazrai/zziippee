@@ -61,7 +61,7 @@ class UserController extends Controller
 
         $users = $query->latest('id')->paginate(15);
 
-        return Inertia::render('Admin/Users/Index', [
+        return Inertia::render('admin/users/Index', [
             'users' => $users,
             'filters' => $request->only(['search', 'role', 'status']),
             'roles' => Role::all(['id', 'name']),
@@ -77,7 +77,7 @@ class UserController extends Controller
     {
         $this->authorize('create users');
 
-        return Inertia::render('Admin/Users/Create', [
+        return Inertia::render('admin/users/Create', [
             'roles' => Role::all(['id', 'name']),
         ]);
     }
@@ -131,7 +131,7 @@ class UserController extends Controller
             $query->latest()->take(10);
         }]);
 
-        return Inertia::render('Admin/Users/Show', [
+        return Inertia::render('admin/users/Show', [
             'user' => $user,
             'enrollments' => $user->courseEnrollments()
                 ->with('course.vendor')
@@ -150,7 +150,7 @@ class UserController extends Controller
     {
         $this->authorize('edit users');
 
-        return Inertia::render('Admin/Users/Edit', [
+        return Inertia::render('admin/users/Edit', [
             'user' => $user->load('roles'),
             'roles' => Role::all(['id', 'name']),
             'can' => [

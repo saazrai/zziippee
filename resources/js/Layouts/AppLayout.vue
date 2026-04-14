@@ -2,11 +2,11 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, watchEffect, provide } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
-import Dropdown from '@/Components/Dropdown.vue'
-import { safeRoute } from '@/Utils/route-helper'
-import { useTheme } from '@/Composables/useTheme'
-import CookieConsentBanner from '@/Components/CookieConsentBanner.vue'
-import NavigationLoader from '@/Components/NavigationLoader.vue'
+import Dropdown from '@/components/Dropdown.vue'
+import { safeRoute } from '@/utils/route-helper'
+import { useTheme } from '@/composables/useTheme'
+import CookieConsentBanner from '@/components/CookieConsentBanner.vue'
+import NavigationLoader from '@/components/NavigationLoader.vue'
 
 const page = usePage()
 const user = computed(() => page.props.auth?.user)
@@ -158,6 +158,77 @@ watchEffect(() => {
                             Catalog
                           </Link>
                        </li>
+                         <li class="relative group">
+                             <button
+                                class="transition-colors duration-200 hover:text-indigo-500 flex items-center gap-1"
+                                :class="(route().current('tools.aes*') || route().current('tools.rsa*') || route().current('tools.ds*') || route().current('tools.hash*') || route().current('tools.bcrypt*'))
+                                    ? (isDark ? 'text-indigo-400' : 'text-indigo-600')
+                                    : ''
+                                ">
+                              Tools
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div class="hidden group-focus-within:block group-hover:block absolute top-full left-0 w-56 rounded-lg shadow-xl border z-50 py-1"
+                                 :class="isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'">
+                              <div class="px-4 py-2 border-b text-xs font-semibold uppercase tracking-wider"
+                                   :class="isDark ? 'border-gray-700 text-gray-400' : 'border-gray-100 text-gray-500'">
+                                Security Tools
+                              </div>
+                              <a :href="route('tools.aes.index')"
+                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
+                                 :class="(route().current('tools.aes*'))
+                                     ? (isDark ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-600')
+                                     : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 11-8 0v4h8z" />
+                                </svg>
+                                AES Encryption Tool
+                              </a>
+                              <a :href="route('tools.rsa.index')"
+                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
+                                 :class="(route().current('tools.rsa*'))
+                                     ? (isDark ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-600')
+                                     : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                                </svg>
+                                RSA Encryption Tool
+                              </a>
+                              <a :href="route('tools.ds.index')"
+                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
+                                 :class="(route().current('tools.ds*'))
+                                     ? (isDark ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-600')
+                                     : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                                Digital Signature Tool
+                              </a>
+                              <a :href="route('tools.hash.index')"
+                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
+                                 :class="(route().current('tools.hash*'))
+                                     ? (isDark ? 'bg-green-900/30 text-green-400' : 'bg-green-50 text-green-600')
+                                     : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                                Hash Generator Tool
+                              </a>
+                              <a :href="route('tools.bcrypt.index')"
+                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
+                                 :class="(route().current('tools.bcrypt*'))
+                                     ? (isDark ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-600')
+                                     : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                                </svg>
+                                Bcrypt Tool
+                              </a>
+                            </div>
+                         </li>
+
                       <li v-if="user">
                           <Link
                               :href="route('dashboard')"
@@ -383,14 +454,48 @@ watchEffect(() => {
              </template>
              <template v-else>
                  <Link :href="route('catalog.index')" :class="['block py-2 font-semibold', isDark ? 'text-gray-300' : 'text-gray-700']" @click="showMobileMenu = false">Catalog</Link>
-                 <Link :href="route('login')"
-                     :class="[
-                         'block w-full text-center px-6 py-2 border-2 font-semibold rounded-lg transition focus:outline-none focus:ring-2 focus:ring-offset-2 mb-2',
+                  <Link :href="route('login')"
+                      :class="[
+                          'block w-full text-center px-6 py-2 border-2 font-semibold rounded-lg transition focus:outline-none focus:ring-2 focus:ring-offset-2 mb-2',
                         isDark
-                             ? 'bg-gray-700 border-gray-600 text-gray-100 hover:bg-gray-600 hover:text-white focus:ring-gray-500'
-                             : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-600 hover:text-white focus:ring-gray-400'
-                     ]"
-                     @click="showMobileMenu = false">Sign In</Link>
+                              ? 'bg-gray-700 border-gray-600 text-gray-100 hover:bg-gray-600 hover:text-white focus:ring-gray-500'
+                              : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-600 hover:text-white focus:ring-gray-400'
+                      ]"
+                      @click="showMobileMenu = false">Sign In</Link>
+                    <div class="relative py-2">
+                        <button
+                         class="block w-full text-left py-2 font-semibold text-gray-300 hover:text-gray-200 flex items-center justify-between"
+                             @click="showMobileMenu = false"
+                        >
+                        Tools
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div class="ml-4 mt-1 space-y-1">
+                            <a :href="route('tools.aes.index')"
+                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 11-8 0v4h8z" />
+                                </svg>
+                            AES Encryption Tool
+                            </a>
+                            <a :href="route('tools.rsa.index')"
+                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                                </svg>
+                            RSA Encryption Tool
+                            </a>
+                            <a :href="route('tools.bcrypt.index')"
+                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                                </svg>
+                            Bcrypt Tool
+                            </a>
+                        </div>
+                    </div>
                  <Link :href="route('register')"
                      :class="[
                          'block w-full text-center px-6 py-2 border-2 font-semibold rounded-lg transition focus:outline-none focus:ring-2 focus:ring-offset-2',

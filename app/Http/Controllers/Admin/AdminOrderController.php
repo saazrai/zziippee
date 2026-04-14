@@ -76,7 +76,7 @@ class AdminOrderController extends InertiaController
         // Get recent activity
         $recentActivity = $this->getRecentActivity();
 
-        return $this->inertia('Admin/Orders/Index', [
+        return $this->inertia('admin/orders/Index', [
             'orders' => $orders,
             'stats' => $stats,
             'recentActivity' => $recentActivity,
@@ -108,7 +108,7 @@ class AdminOrderController extends InertiaController
             'payment',
         ]);
 
-        return $this->inertia('Admin/Orders/Show', [
+        return $this->inertia('admin/orders/Show', [
             'order' => $order,
         ]);
     }

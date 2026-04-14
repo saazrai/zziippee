@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Avatar, AvatarFallback, AvatarImage } from '@/Components/shadcn/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/shadcn/ui/avatar';
 import { useInitials } from '@/Composables/useInitials';
 import type { User } from '@/types';
 import { computed } from 'vue';

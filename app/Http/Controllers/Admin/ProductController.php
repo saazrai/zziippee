@@ -63,7 +63,7 @@ class ProductController extends Controller
                 ->sum('order_items.subtotal'), 2),
         ];
 
-        return Inertia::render('Admin/Products/Index', [
+        return Inertia::render('admin/products/Index', [
             'products' => $products,
             'stats' => $stats,
             'filters' => $request->only(['search', 'status']),
@@ -72,7 +72,7 @@ class ProductController extends Controller
 
     public function create()
     {
-        return Inertia::render('Admin/Products/Create', [
+        return Inertia::render('admin/products/Create', [
             'courses' => Course::where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('name')
@@ -160,7 +160,7 @@ class ProductController extends Controller
             ->orderByRaw("DATE_TRUNC('month', orders.created_at) DESC")
             ->get();
 
-        return Inertia::render('Admin/Products/Show', [
+        return Inertia::render('admin/products/Show', [
             'product' => $product,
             'salesData' => [
                 'total_sales' => $salesData ? (int) $salesData->total_sales : 0,
@@ -174,7 +174,7 @@ class ProductController extends Controller
     {
         $product->load('prices', 'productTypes');
 
-        return Inertia::render('Admin/Products/Edit', [
+        return Inertia::render('admin/products/Edit', [
             'product' => $product,
             'courses' => Course::where('is_active', true)
                 ->orderBy('sort_order')
