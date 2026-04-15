@@ -115,7 +115,7 @@
 
 <script>
 import { Link } from "@inertiajs/vue3";
-import { showConfirm } from "@/utils/dialog-service";
+import { showConfirm } from "@/utils/dialogService";
 import Timer from "@/components/QuizTimer.vue";
 import Type1 from "@/components/quiz-types/Type1.vue";
 import Type2 from "@/components/quiz-types/Type2.vue";

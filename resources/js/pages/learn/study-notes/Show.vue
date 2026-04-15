@@ -869,7 +869,7 @@ const visibleBlocks = computed(() => {
     const completedBlockIds = new Set(props.completedBlocks || [])
     
     // Filter blocks based on difficulty level and completion
-    let filteredBlocks = allBlocks.value.filter(block => {
+    const filteredBlocks = allBlocks.value.filter(block => {
         // Must match current difficulty level
         if (!isBlockForUserLevel(block)) return false
         
@@ -2425,7 +2425,7 @@ const blockObserverRef = ref(null)
 const scrollObserverRef = ref(null)
 
 // Auto-advance timer
-let autoAdvanceTimer = null
+const autoAdvanceTimer = null
 
 // Setup auto-advance for content blocks - NO LONGER NEEDED with scroll-based approach
 const setupAutoAdvance = () => {
@@ -2574,7 +2574,7 @@ const checkCurrentVisibleBlock = () => {
     
     let mostVisibleBlock = null
     let maxVisibleArea = 0
-    let debugInfo = []
+    const debugInfo = []
     
     blocks.forEach(block => {
         const rect = block.getBoundingClientRect()

@@ -241,7 +241,6 @@ const clearResults = () => {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <!-- Main Panel -->
             <div class="lg:col-span-8 space-y-6">
-            <div class="lg:col-span-7 space-y-6">
                 <!-- Tab Navigation -->
                 <div class="flex gap-1 border-b border-gray-200 dark:border-gray-700">
                     <button
@@ -287,7 +286,6 @@ const clearResults = () => {
 
                     <!-- Algorithm Grid -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div
                             v-for="algo in ALGORITHMS"
                             :key="algo.key"
@@ -629,7 +627,6 @@ const clearResults = () => {
 
             <!-- Educational Sidebar -->
             <div class="lg:col-span-4 space-y-6">
-            <div class="lg:col-span-5 space-y-6">
                 <!-- Intro Panel -->
                 <div class="bg-[#111] border border-green-900/30 rounded-lg p-6 shadow-lg shadow-black/50">
                     <h2 class="font-mono font-bold text-green-500 mb-4 flex items-center gap-2">

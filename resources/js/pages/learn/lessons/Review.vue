@@ -386,7 +386,7 @@ export default {
             const m = Math.floor((seconds % 3600) / 60);
             const s = Math.floor(seconds % 60);
             
-            let result = [];
+            const result = [];
             
             if (h > 0) {
                 result.push(`${h}h`);

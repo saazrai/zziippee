@@ -366,7 +366,7 @@ const getDomainProgress = (domain) => {
 };
 
 const getLessonProgress = (lesson) => {
-    let totalTopics = lesson.topics?.length || 0;
+    const totalTopics = lesson.topics?.length || 0;
     let completedCount = 0;
     
     lesson.topics?.forEach(topic => {
