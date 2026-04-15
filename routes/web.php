@@ -25,9 +25,8 @@ use App\Http\Controllers\Tools\DigitalSignatureController;
 use App\Http\Controllers\Tools\ECCController;
 use App\Http\Controllers\Tools\HMACController;
 use App\Http\Controllers\Tools\HashController;
-<<use App\Http\Controllers\Tools\JWTController;
+use App\Http\Controllers\Tools\JWTController;
 use App\Http\Controllers\Tools\RainbowTableController;
- 3aa1a51acd9385cfb34fe02ee710579d1b0a24a5
 use App\Http\Controllers\Tools\RSAController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\AdminAccess;
