@@ -4,12 +4,11 @@
     <meta name="description" content="Learn how digital signatures work — sign messages, verify authenticity, and visualize every step." />
   </Head>
 
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-10">
-      <div class="max-w-7xl mx-auto px-4 space-y-8">
+  <div class="space-y-6">
 
         <!-- Header -->
         <div>
-          <h1 class="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">
+          <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
             Digital Signature Lab
           </h1>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -18,7 +17,7 @@
         </div>
 
         <!-- ─── SECTION 1: KEY GENERATION ─────────────────────────── -->
-        <Card>
+        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
           <CardHeader>
             <div class="flex items-center gap-2">
               <Icon name="key" class="w-5 h-5 text-violet-500" />
@@ -29,10 +28,10 @@
           <CardContent class="space-y-4">
             <!-- Key size selector -->
             <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Key Size (bits)</label>
-              <div class="grid grid-cols-3 gap-3 max-w-sm">
+              <label class="text-base font-medium text-gray-700 dark:text-gray-300">Key Size (bits)</label>
+              <div class="grid grid-cols-4 gap-3 max-w-sm">
                 <Button
-                  v-for="size in [1024, 2048, 4096]"
+                  v-for="size in [1024, 2048, 3072, 4096]"
                   :key="size"
                   :variant="keySize === size ? 'default' : 'outline'"
                   :class="keySize === size ? 'bg-violet-600 hover:bg-violet-700 text-white' : ''"
@@ -58,32 +57,32 @@
                 <!-- Public Key -->
                 <div class="space-y-2">
                   <div class="flex items-center justify-between">
-                    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Public Key (X.509 PEM)</label>
+                    <label class="text-base font-medium text-gray-700 dark:text-gray-300">Public Key (X.509 PEM)</label>
                     <div class="flex gap-2">
-                      <Button variant="outline" size="sm" @click="copyText(generatedPublicKey, 'Public key copied!')">
-                        <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                      <Button variant="outline" size="sm" @click="copyText(generatedPublicKey, 'copy-pub-key')" :class="flash['copy-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                        <Icon :name="flash['copy-pub-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-pub-key'] ? 'Copied!' : 'Copy' }}
                       </Button>
-                      <Button variant="outline" size="sm" @click="downloadText(generatedPublicKey, 'public_key.pem')">
-                        <Icon name="download" class="w-3 h-3 mr-1" />Download
+                      <Button variant="outline" size="sm" @click="downloadText(generatedPublicKey, 'public_key.pem', 'dl-pub-key')" :class="flash['dl-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                        <Icon :name="flash['dl-pub-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />{{ flash['dl-pub-key'] ? 'Downloaded!' : 'Download' }}
                       </Button>
                     </div>
                   </div>
                   <Textarea v-model="generatedPublicKey" readonly rows="6" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-                  <Button variant="outline" size="sm" class="w-full text-violet-600 border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/20" @click="prefillPublicKey">
-                    <Icon name="arrow-down" class="w-3 h-3 mr-1" />Use in Receiver Panel
+                  <Button variant="outline" size="sm" class="w-full border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors" :class="flash['use-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-violet-600'" @click="prefillPublicKey">
+                    <Icon :name="flash['use-pub-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />{{ flash['use-pub-key'] ? 'Sent to Receiver!' : 'Use in Receiver Panel' }}
                   </Button>
                 </div>
 
                 <!-- Private Key -->
                 <div class="space-y-2">
                   <div class="flex items-center justify-between">
-                    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Private Key (PKCS8 PEM)</label>
+                    <label class="text-base font-medium text-gray-700 dark:text-gray-300">Private Key (PKCS8 PEM)</label>
                     <div class="flex gap-2">
-                      <Button variant="outline" size="sm" @click="copyText(generatedPrivateKey, 'Private key copied!')">
-                        <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                      <Button variant="outline" size="sm" @click="copyText(generatedPrivateKey, 'copy-priv-key')" :class="flash['copy-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                        <Icon :name="flash['copy-priv-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-priv-key'] ? 'Copied!' : 'Copy' }}
                       </Button>
-                      <Button variant="outline" size="sm" @click="downloadText(generatedPrivateKey, 'private_key.pem')">
-                        <Icon name="download" class="w-3 h-3 mr-1" />Download
+                      <Button variant="outline" size="sm" @click="downloadText(generatedPrivateKey, 'private_key.pem', 'dl-priv-key')" :class="flash['dl-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                        <Icon :name="flash['dl-priv-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />{{ flash['dl-priv-key'] ? 'Downloaded!' : 'Download' }}
                       </Button>
                     </div>
                   </div>
@@ -91,8 +90,8 @@
                     <Icon name="alert-circle" class="w-3 h-3 inline mr-1" /><strong>Never share your private key.</strong>
                   </p>
                   <Textarea v-model="generatedPrivateKey" readonly rows="6" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-                  <Button variant="outline" size="sm" class="w-full text-violet-600 border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/20" @click="prefillPrivateKey">
-                    <Icon name="arrow-down" class="w-3 h-3 mr-1" />Use in Sender Panel
+                  <Button variant="outline" size="sm" class="w-full border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors" :class="flash['use-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-violet-600'" @click="prefillPrivateKey">
+                    <Icon :name="flash['use-priv-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />{{ flash['use-priv-key'] ? 'Sent to Sender!' : 'Use in Sender Panel' }}
                   </Button>
                 </div>
               </div>
@@ -104,7 +103,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
           <!-- SENDER PANEL -->
-          <Card class="border-l-4 border-l-blue-500">
+          <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-blue-500">
             <CardHeader>
               <div class="flex items-center gap-2">
                 <Icon name="send" class="w-5 h-5 text-blue-500" />
@@ -115,7 +114,7 @@
             <CardContent class="space-y-4">
 
               <div class="space-y-2">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Message</label>
+                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Message</label>
                 <Textarea
                   v-model="senderMessage"
                   placeholder="Type the message you want to sign…"
@@ -126,12 +125,12 @@
               </div>
 
               <div class="space-y-2">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Private Key</label>
-                <Textarea v-model="senderPrivateKey" placeholder="Paste PEM private key here…" rows="5" class="font-mono text-xs" />
+                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Private Key</label>
+                <Textarea v-model="senderPrivateKey" placeholder="Paste PEM private key here…" rows="5" class="font-mono text-xs" @input="signError = null" />
               </div>
 
               <div class="space-y-2">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Hash Algorithm</label>
+                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Hash Algorithm</label>
                 <div class="flex gap-2">
                   <Button
                     v-for="alg in ['SHA256', 'SHA384', 'SHA512']"
@@ -152,17 +151,22 @@
                 {{ loadingSign ? 'Signing…' : 'Sign Message' }}
               </Button>
 
+              <div v-if="signError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
+                <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+                <p class="text-sm text-red-700 dark:text-red-400">{{ signError }}</p>
+              </div>
+
               <template v-if="signResult">
                 <Separator />
 
                 <!-- Message Hash output -->
                 <div class="space-y-1">
                   <div class="flex items-center justify-between">
-                    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="text-base font-medium text-gray-700 dark:text-gray-300">
                       <Icon name="hash" class="w-3 h-3 inline mr-1 text-blue-500" />Message Hash ({{ senderAlgorithm }})
                     </label>
-                    <Button variant="outline" size="sm" @click="copyText(signResult.message_hash, 'Hash copied!')">
-                      <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                    <Button variant="outline" size="sm" @click="copyText(signResult.message_hash, 'copy-msg-hash')" :class="flash['copy-msg-hash'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                      <Icon :name="flash['copy-msg-hash'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-msg-hash'] ? 'Copied!' : 'Copy' }}
                     </Button>
                   </div>
                   <Textarea :model-value="signResult.message_hash" readonly rows="2" class="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800" />
@@ -171,27 +175,27 @@
                 <!-- Signature output -->
                 <div class="space-y-1">
                   <div class="flex items-center justify-between">
-                    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="text-base font-medium text-gray-700 dark:text-gray-300">
                       <Icon name="shield-check" class="w-3 h-3 inline mr-1 text-blue-500" />Digital Signature (Base64)
                     </label>
-                    <Button variant="outline" size="sm" @click="copyText(signResult.signature, 'Signature copied!')">
-                      <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                    <Button variant="outline" size="sm" @click="copyText(signResult.signature, 'copy-sig')" :class="flash['copy-sig'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                      <Icon :name="flash['copy-sig'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-sig'] ? 'Copied!' : 'Copy' }}
                     </Button>
                   </div>
                   <Textarea :model-value="signResult.signature" readonly rows="4" class="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800" />
                 </div>
 
                 <!-- Send button -->
-                <Button @click="sendToReceiver" class="w-full bg-green-600 hover:bg-green-700 text-white">
-                  <Icon name="send" class="w-4 h-4 mr-2" />
-                  Send to Receiver
+                <Button @click="sendToReceiver" class="w-full text-white transition-colors" :class="flash['send-to-receiver'] ? 'bg-green-400 hover:bg-green-400' : 'bg-green-600 hover:bg-green-700'">
+                  <Icon :name="flash['send-to-receiver'] ? 'check' : 'send'" class="w-4 h-4 mr-2" />
+                  {{ flash['send-to-receiver'] ? 'Sent to Receiver!' : 'Send to Receiver' }}
                 </Button>
               </template>
             </CardContent>
           </Card>
 
           <!-- RECEIVER PANEL -->
-          <Card class="border-l-4 border-l-emerald-500">
+          <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-emerald-500">
             <CardHeader>
               <div class="flex items-center gap-2">
                 <Icon name="shield-check" class="w-5 h-5 text-emerald-500" />
@@ -203,16 +207,18 @@
 
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Received Message</label>
+                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">Received Message</label>
                   <!-- Tamper button -->
                   <Button
                     variant="outline"
                     size="sm"
-                    class="text-red-600 border-red-300 hover:bg-red-50 dark:hover:bg-red-900/20"
+                    class="border-red-300 transition-colors"
+                    :class="flash['tamper'] ? 'bg-red-500 text-white border-red-500 hover:bg-red-500' : 'text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20'"
                     @click="tamperMessage"
                     :disabled="!receiverMessage"
+                    title="Flips the case of the first letter — a tiny, visible change that produces a completely different hash, causing verification to fail."
                   >
-                    <Icon name="zap" class="w-3 h-3 mr-1" />Tamper Message
+                    <Icon :name="flash['tamper'] ? 'check' : 'zap'" class="w-3 h-3 mr-1" />{{ flash['tamper'] ? 'Tampered!' : 'Tamper Message' }}
                   </Button>
                 </div>
                 <Textarea
@@ -222,22 +228,22 @@
                   :class="isTampered ? 'border-red-400 bg-red-50 dark:bg-red-900/10' : ''"
                 />
                 <p v-if="isTampered" class="text-xs text-red-500 font-medium">
-                  <Icon name="alert-triangle" class="w-3 h-3 inline mr-1" />Message has been tampered — verification should FAIL.
+                  <Icon name="alert-triangle" class="w-3 h-3 inline mr-1" />First letter's case was flipped — a tiny change that produces a completely different hash. Now press Verify to see the failure.
                 </p>
               </div>
 
               <div class="space-y-2">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Signature (Base64)</label>
+                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Signature (Base64)</label>
                 <Textarea v-model="receiverSignature" placeholder="Paste or auto-fill signature…" rows="3" class="font-mono text-xs" />
               </div>
 
               <div class="space-y-2">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Sender's Public Key</label>
-                <Textarea v-model="receiverPublicKey" placeholder="Paste PEM public key here…" rows="5" class="font-mono text-xs" />
+                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Sender's Public Key</label>
+                <Textarea v-model="receiverPublicKey" placeholder="Paste PEM public key here…" rows="5" class="font-mono text-xs" @input="verifyError = null" />
               </div>
 
               <div class="space-y-2">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Hash Algorithm</label>
+                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Hash Algorithm</label>
                 <div class="flex gap-2">
                   <Button
                     v-for="alg in ['SHA256', 'SHA384', 'SHA512']"
@@ -257,6 +263,11 @@
                 <Icon v-else name="search" class="w-4 h-4 mr-2" />
                 {{ loadingVerify ? 'Verifying…' : 'Verify Signature' }}
               </Button>
+
+              <div v-if="verifyError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
+                <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+                <p class="text-sm text-red-700 dark:text-red-400">{{ verifyError }}</p>
+              </div>
 
               <!-- Verification result -->
               <template v-if="verifyResult !== null">
@@ -291,8 +302,8 @@
                         <span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
                         Hash of received message
                       </label>
-                      <Button variant="outline" size="sm" @click="copyText(verifyResult.received_message_hash, 'Hash copied!')">
-                        <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                      <Button variant="outline" size="sm" @click="copyText(verifyResult.received_message_hash, 'copy-recv-hash')" :class="flash['copy-recv-hash'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                        <Icon :name="flash['copy-recv-hash'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-recv-hash'] ? 'Copied!' : 'Copy' }}
                       </Button>
                     </div>
                     <Textarea :model-value="verifyResult.received_message_hash" readonly rows="2" class="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800" />
@@ -305,8 +316,8 @@
                         <span class="inline-block w-2 h-2 rounded-full bg-violet-500"></span>
                         Hash decrypted from signature
                       </label>
-                      <Button variant="outline" size="sm" @click="copyText(verifyResult.decrypted_hash, 'Hash copied!')">
-                        <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                      <Button variant="outline" size="sm" @click="copyText(verifyResult.decrypted_hash, 'copy-dec-hash')" :class="flash['copy-dec-hash'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                        <Icon :name="flash['copy-dec-hash'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-dec-hash'] ? 'Copied!' : 'Copy' }}
                       </Button>
                     </div>
                     <Textarea :model-value="verifyResult.decrypted_hash" readonly rows="2" class="font-mono text-xs bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-800" />
@@ -325,7 +336,7 @@
 
         <!-- ─── SECTION 4: STEP VISUALIZER ──────────────────────── -->
         <template v-if="signResult || verifyResult">
-          <Card>
+          <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
             <CardHeader>
               <div class="flex items-center gap-2">
                 <Icon name="git-branch" class="w-5 h-5 text-purple-500" />
@@ -483,7 +494,6 @@
           </div>
         </Transition>
 
-      </div>
   </div>
 </template>
 
@@ -507,7 +517,7 @@ import Icon from '@/components/Icon.vue';
 // ─── State ───────────────────────────────────────────────────────────────────
 
 // Key generation
-const keySize           = ref<1024 | 2048 | 4096>(2048);
+const keySize           = ref<1024 | 2048 | 3072 | 4096>(2048);
 const loadingKeys       = ref(false);
 const generatedPublicKey  = ref('');
 const generatedPrivateKey = ref('');
@@ -544,6 +554,21 @@ const verifyResult      = ref<null | {
 const error      = ref<string | null>(null);
 const successMsg = ref<string | null>(null);
 
+// Inline panel errors
+const signError   = ref<string | null>(null);
+const verifyError = ref<string | null>(null);
+
+// Per-button flash state (key → true while flashing)
+const flash = ref<Record<string, boolean>>({});
+const flashButton = (key: string, ms = 2000) => {
+  flash.value = { ...flash.value, [key]: true };
+  setTimeout(() => {
+    const next = { ...flash.value };
+    delete next[key];
+    flash.value = next;
+  }, ms);
+};
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const showError = (msg: string) => {
@@ -574,23 +599,23 @@ const post = async (routeName: string, body: Record<string, unknown>) => {
   return response;
 };
 
-const copyText = async (text: string, msg: string) => {
+const copyText = async (text: string, key: string) => {
   try {
     await navigator.clipboard.writeText(text);
-    showSuccess(msg);
+    flashButton(key);
   } catch {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.cssText = 'position:fixed;opacity:0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showSuccess(msg); }
+    try { document.execCommand('copy'); flashButton(key); }
     catch { showError('Clipboard copy failed.'); }
     finally { document.body.removeChild(ta); }
   }
 };
 
-const downloadText = (content: string, filename: string) => {
+const downloadText = (content: string, filename: string, key: string) => {
   const blob = new Blob([content], { type: 'text/plain' });
   const url  = URL.createObjectURL(blob);
   const a    = Object.assign(document.createElement('a'), { href: url, download: filename });
@@ -598,7 +623,7 @@ const downloadText = (content: string, filename: string) => {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showSuccess(`${filename} downloaded.`);
+  flashButton(key);
 };
 
 // ─── Key Generation ───────────────────────────────────────────────────────────
@@ -622,14 +647,27 @@ const generateKeys = async () => {
   }
 };
 
-const prefillPublicKey  = () => { receiverPublicKey.value = generatedPublicKey.value; showSuccess('Public key copied to Receiver panel.'); };
-const prefillPrivateKey = () => { senderPrivateKey.value = generatedPrivateKey.value; showSuccess('Private key copied to Sender panel.'); };
+const prefillPublicKey  = () => { receiverPublicKey.value = generatedPublicKey.value; flashButton('use-pub-key'); };
+const prefillPrivateKey = () => { senderPrivateKey.value = generatedPrivateKey.value; flashButton('use-priv-key'); };
 
 // ─── Signing ─────────────────────────────────────────────────────────────────
 
+const isPem = (key: string) => /^-----BEGIN[\w\s]+----- *\r?\n/.test(key.trim());
+
 const signMessage = async () => {
-  if (!senderMessage.value.trim())    { showError('Please enter a message.'); return; }
-  if (!senderPrivateKey.value.trim()) { showError('Please enter your private key.'); return; }
+  signError.value = null;
+  if (!senderMessage.value.trim()) {
+    signError.value = 'Please enter a message to sign.';
+    return;
+  }
+  if (!senderPrivateKey.value.trim()) {
+    signError.value = 'Please paste your PEM private key.';
+    return;
+  }
+  if (!isPem(senderPrivateKey.value)) {
+    signError.value = 'Invalid private key format. Ensure it is a valid PEM-encoded RSA private key (starts with -----BEGIN ...----- ).';
+    return;
+  }
 
   loadingSign.value = true;
   error.value       = null;
@@ -641,12 +679,15 @@ const signMessage = async () => {
       algorithm:   senderAlgorithm.value,
     });
     const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.message || 'Signing failed.');
+    if (!res.ok || !data.success) {
+      signError.value = data.message || 'Signing failed.';
+      return;
+    }
     signResult.value        = data.data;
     receiverSignature.value = data.data.signature;
     showSuccess('Message signed successfully.');
   } catch (e) {
-    showError(e instanceof Error ? e.message : 'Signing failed.');
+    signError.value = e instanceof Error ? e.message : 'Signing failed.';
   } finally {
     loadingSign.value = false;
   }
@@ -662,8 +703,7 @@ const sendToReceiver = () => {
   receiverAlgorithm.value = senderAlgorithm.value;
   isTampered.value        = false;
   verifyResult.value      = null;
-  showSuccess('Data sent to Receiver panel. Click "Verify Signature".');
-  // Smooth scroll to receiver
+  flashButton('send-to-receiver');
   document.getElementById('receiver-panel')?.scrollIntoView({ behavior: 'smooth' });
 };
 
@@ -671,19 +711,32 @@ const sendToReceiver = () => {
 
 const tamperMessage = () => {
   if (!receiverMessage.value) return;
-  // Append a subtle space to simulate tampering
-  receiverMessage.value += ' ';
-  isTampered.value       = true;
-  verifyResult.value     = null;
-  showError('Message has been tampered! Re-run verification to see the failure.');
+  // Flip the case of the first letter — visibly changes the message and alters the hash
+  const msg = receiverMessage.value;
+  const idx = msg.search(/[a-zA-Z]/);
+  if (idx !== -1) {
+    const ch = msg[idx];
+    const flipped = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
+    receiverMessage.value = msg.slice(0, idx) + flipped + msg.slice(idx + 1);
+  } else {
+    receiverMessage.value = msg + '.';
+  }
+  isTampered.value   = true;
+  verifyResult.value = null;
+  flashButton('tamper');
 };
 
 // ─── Verification ─────────────────────────────────────────────────────────────
 
 const verifySignature = async () => {
-  if (!receiverMessage.value.trim())   { showError('Please enter the received message.'); return; }
-  if (!receiverSignature.value.trim()) { showError('Please enter the signature.'); return; }
-  if (!receiverPublicKey.value.trim()) { showError("Please enter the sender's public key."); return; }
+  verifyError.value = null;
+  if (!receiverMessage.value.trim())   { verifyError.value = 'Please enter the received message.'; return; }
+  if (!receiverSignature.value.trim()) { verifyError.value = 'Please enter the signature.'; return; }
+  if (!receiverPublicKey.value.trim()) { verifyError.value = "Please enter the sender's public key."; return; }
+  if (!isPem(receiverPublicKey.value)) {
+    verifyError.value = 'Invalid public key format. Ensure it is a valid PEM-encoded RSA public key (starts with -----BEGIN ...----- ).';
+    return;
+  }
 
   loadingVerify.value = true;
   error.value         = null;
@@ -696,10 +749,13 @@ const verifySignature = async () => {
       algorithm:  receiverAlgorithm.value,
     });
     const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.message || 'Verification failed.');
+    if (!res.ok || !data.success) {
+      verifyError.value = data.message || 'Verification failed.';
+      return;
+    }
     verifyResult.value = data.data;
   } catch (e) {
-    showError(e instanceof Error ? e.message : 'Verification failed.');
+    verifyError.value = e instanceof Error ? e.message : 'Verification failed.';
   } finally {
     loadingVerify.value = false;
   }

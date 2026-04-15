@@ -4,12 +4,11 @@
     <meta name="description" content="Encrypt and decrypt with AES-CBC, ECB, CTR, and GCM — 128, 192, and 256-bit keys. Follow every cryptographic step." />
   </Head>
 
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-10">
-    <div class="max-w-7xl mx-auto px-4 space-y-8">
+  <div class="space-y-6">
 
       <!-- Header -->
       <div>
-        <h1 class="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
           AES Encryption Lab
         </h1>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -26,116 +25,11 @@
         </div>
       </div>
 
-      <!-- ─── SECTION 1: KEY & IV GENERATION ─────────────────────────── -->
-      <Card>
-        <CardHeader>
-          <div class="flex items-center gap-2">
-            <Icon name="key" class="w-5 h-5 text-orange-500" />
-            <CardTitle>Key & IV Generation</CardTitle>
-          </div>
-          <CardDescription>Generate a random symmetric key and IV. The same key is used for both encryption and decryption — keep it secret.</CardDescription>
-        </CardHeader>
-        <CardContent class="space-y-4">
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <!-- Key size -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Key Size (bits)</label>
-              <div class="flex gap-2">
-                <Button
-                  v-for="size in ([128, 192, 256] as const)"
-                  :key="size"
-                  :variant="sharedKeySize === size ? 'default' : 'outline'"
-                  size="sm"
-                  :class="sharedKeySize === size ? 'bg-orange-600 hover:bg-orange-700 text-white' : ''"
-                  @click="sharedKeySize = size"
-                >
-                  {{ size }}
-                </Button>
-              </div>
-            </div>
-
-            <!-- Mode selector -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Cipher Mode</label>
-              <div class="flex gap-2 flex-wrap">
-                <Button
-                  v-for="m in (['CBC', 'GCM', 'CTR', 'ECB'] as const)"
-                  :key="m"
-                  :variant="sharedMode === m ? 'default' : 'outline'"
-                  size="sm"
-                  :class="sharedMode === m ? 'bg-orange-600 hover:bg-orange-700 text-white' : ''"
-                  @click="setSharedMode(m)"
-                >
-                  {{ m }}
-                </Button>
-              </div>
-            </div>
-
-            <!-- Generate button -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Actions</label>
-              <div class="flex gap-2">
-                <Button @click="generateKeyAndIv" class="bg-orange-600 hover:bg-orange-700 text-white">
-                  <Icon name="zap" class="w-4 h-4 mr-2" />
-                  Generate Key + IV
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <template v-if="generatedKey || generatedIv">
-            <Separator />
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <!-- Key -->
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Secret Key (hex)</label>
-                  <Button variant="outline" size="sm" @click="copyText(generatedKey, 'Key copied!')">
-                    <Icon name="copy" class="w-3 h-3 mr-1" />Copy
-                  </Button>
-                </div>
-                <code class="block text-xs bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded px-3 py-2 font-mono break-all text-orange-800 dark:text-orange-200">{{ generatedKey }}</code>
-                <Button variant="outline" size="sm" class="w-full text-orange-600 border-orange-300 hover:bg-orange-50 dark:hover:bg-orange-900/20" @click="prefillKey">
-                  <Icon name="arrow-down" class="w-3 h-3 mr-1" />Use in Both Panels
-                </Button>
-              </div>
-
-              <!-- IV -->
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    IV (hex)
-                    <span v-if="sharedMode === 'ECB'" class="text-xs text-gray-400 ml-1">(not used in ECB)</span>
-                  </label>
-                  <Button variant="outline" size="sm" @click="copyText(generatedIv, 'IV copied!')" :disabled="sharedMode === 'ECB'">
-                    <Icon name="copy" class="w-3 h-3 mr-1" />Copy
-                  </Button>
-                </div>
-                <code :class="['block text-xs border rounded px-3 py-2 font-mono break-all', sharedMode === 'ECB' ? 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-700 text-gray-400' : 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 text-orange-800 dark:text-orange-200']">
-                  {{ sharedMode === 'ECB' ? 'N/A — ECB mode does not use an IV' : generatedIv }}
-                </code>
-                <Button variant="outline" size="sm" class="w-full text-orange-600 border-orange-300 hover:bg-orange-50 dark:hover:bg-orange-900/20" @click="prefillIv" :disabled="sharedMode === 'ECB'">
-                  <Icon name="arrow-down" class="w-3 h-3 mr-1" />Use in Both Panels
-                </Button>
-              </div>
-            </div>
-
-            <div class="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-4 py-3">
-              <p class="text-xs text-amber-700 dark:text-amber-400">
-                <Icon name="alert-circle" class="w-3 h-3 inline mr-1" />
-                <strong>Key is pre-filled in both panels.</strong> Unlike RSA, AES uses the same key to encrypt and decrypt. Never share your key over an insecure channel.
-              </p>
-            </div>
-          </template>
-        </CardContent>
-      </Card>
-
       <!-- ─── SECTIONS 2 + 3: ENCRYPT / DECRYPT ─────────────────────── -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         <!-- ENCRYPT PANEL -->
-        <Card class="border-l-4 border-l-orange-500">
+        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-orange-500">
           <CardHeader>
             <div class="flex items-center gap-2">
               <Icon name="lock" class="w-5 h-5 text-orange-500" />
@@ -147,7 +41,7 @@
 
             <div class="space-y-2">
               <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Plaintext</label>
-              <Textarea v-model="encryptPlaintext" placeholder="Message to encrypt…" rows="4" class="resize-none" />
+              <Textarea v-model="encryptPlaintext" placeholder="Message to encrypt…" rows="4" class="resize-none" autocomplete="off" />
               <p class="text-xs text-gray-400">{{ encryptPlaintext.length }} characters</p>
             </div>
 
@@ -160,7 +54,7 @@
                   :key="m"
                   :variant="encryptMode === m ? 'default' : 'outline'"
                   size="sm"
-                  :class="encryptMode === m ? 'bg-orange-600 hover:bg-orange-700 text-white' : ''"
+                  :class="encryptMode === m ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
                   @click="setEncryptMode(m)"
                 >
                   {{ m }}
@@ -178,7 +72,7 @@
                   :variant="encryptPadding === p ? 'default' : 'outline'"
                   size="sm"
                   :disabled="encryptMode === 'CTR' || encryptMode === 'GCM'"
-                  :class="encryptPadding === p ? 'bg-orange-600 hover:bg-orange-700 text-white' : ''"
+                  :class="encryptPadding === p ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
                   @click="encryptPadding = p"
                 >
                   {{ p }}
@@ -196,7 +90,7 @@
                   :key="size"
                   :variant="encryptKeySize === size ? 'default' : 'outline'"
                   size="sm"
-                  :class="encryptKeySize === size ? 'bg-orange-600 hover:bg-orange-700 text-white' : ''"
+                  :class="encryptKeySize === size ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
                   @click="encryptKeySize = size"
                 >
                   {{ size }}-bit
@@ -221,11 +115,11 @@
             </div>
 
             <!-- IV -->
-            <div class="space-y-2">
+            <div v-if="encryptMode !== 'ECB'" class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">IV <span class="text-xs text-gray-400">(not used in ECB)</span></label>
+                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">IV</label>
                 <div class="flex gap-1">
-                  <Button variant="ghost" size="sm" class="h-7 text-xs" :disabled="encryptMode === 'ECB'" @click="fillEncryptIv">Generate</Button>
+                  <Button variant="ghost" size="sm" class="h-7 text-xs" @click="fillEncryptIv">Generate</Button>
                   <select v-model="encryptIvFormat" class="text-xs rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1">
                     <option value="hex">hex</option>
                     <option value="base64">base64</option>
@@ -233,7 +127,7 @@
                   </select>
                 </div>
               </div>
-              <input v-model="encryptIv" :disabled="encryptMode === 'ECB'" placeholder="Paste or generate IV…" class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono disabled:opacity-50" />
+              <input v-model="encryptIv" placeholder="Paste or generate IV…" class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono" />
             </div>
 
             <!-- Output format -->
@@ -245,7 +139,7 @@
                   :key="fmt"
                   :variant="encryptOutputFormat === fmt ? 'default' : 'outline'"
                   size="sm"
-                  :class="encryptOutputFormat === fmt ? 'bg-orange-600 hover:bg-orange-700 text-white' : ''"
+                  :class="encryptOutputFormat === fmt ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
                   @click="encryptOutputFormat = fmt"
                 >
                   {{ fmt }}
@@ -253,7 +147,7 @@
               </div>
             </div>
 
-            <Button :disabled="loadingEncrypt" @click="performEncryption" class="w-full bg-orange-600 hover:bg-orange-700 text-white">
+            <Button :disabled="loadingEncrypt" @click="performEncryption" class="w-full bg-blue-600 hover:bg-blue-700 text-white">
               <Icon v-if="loadingEncrypt" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
               <Icon v-else name="lock" class="w-4 h-4 mr-2" />
               {{ loadingEncrypt ? 'Encrypting…' : 'Encrypt' }}
@@ -282,7 +176,7 @@
         </Card>
 
         <!-- DECRYPT PANEL -->
-        <Card class="border-l-4 border-l-amber-500">
+        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-amber-500">
           <CardHeader>
             <div class="flex items-center gap-2">
               <Icon name="unlock" class="w-5 h-5 text-amber-500" />
@@ -300,6 +194,7 @@
                   size="sm"
                   class="text-red-600 border-red-300 hover:bg-red-50 dark:hover:bg-red-900/20"
                   :disabled="!decryptCiphertext"
+                  title="Flip one byte in the ciphertext to simulate a tampering attack. GCM will reject it outright; CBC will produce garbled output in the corrupted block."
                   @click="tamperCiphertext"
                 >
                   <Icon name="zap" class="w-3 h-3 mr-1" />Tamper
@@ -309,12 +204,16 @@
                 v-model="decryptCiphertext"
                 placeholder="Ciphertext auto-fills after Send, or paste manually…"
                 rows="4"
-                class="font-mono text-xs"
-                :class="isTampered ? 'border-red-400 bg-red-50 dark:bg-red-900/10' : ''"
+                class="font-mono text-xs transition-colors"
+                :class="isTampered ? 'border-2 border-red-500 bg-red-50 dark:bg-red-900/10 ring-1 ring-red-400' : ''"
               />
-              <p v-if="isTampered" class="text-xs text-red-500 font-medium">
-                <Icon name="alert-triangle" class="w-3 h-3 inline mr-1" />Ciphertext tampered — decryption should fail.
-              </p>
+              <div v-if="isTampered" class="rounded-lg border border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-800 px-3 py-2 flex items-start gap-2">
+                <Icon name="alert-triangle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+                <div>
+                  <p class="text-xs font-semibold text-red-700 dark:text-red-400">Ciphertext tampered</p>
+                  <p class="text-xs text-red-600 dark:text-red-500 mt-0.5">One byte was flipped mid-ciphertext. GCM will fail authentication; CBC will decrypt with garbled bytes in that block. Now press Decrypt.</p>
+                </div>
+              </div>
             </div>
 
             <!-- Ciphertext format -->
@@ -326,7 +225,7 @@
                   :key="fmt"
                   :variant="decryptCiphertextFormat === fmt ? 'default' : 'outline'"
                   size="sm"
-                  :class="decryptCiphertextFormat === fmt ? 'bg-amber-600 hover:bg-amber-700 text-white' : ''"
+                  :class="decryptCiphertextFormat === fmt ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
                   @click="decryptCiphertextFormat = fmt"
                 >
                   {{ fmt }}
@@ -343,7 +242,7 @@
                   :key="m"
                   :variant="decryptMode === m ? 'default' : 'outline'"
                   size="sm"
-                  :class="decryptMode === m ? 'bg-amber-600 hover:bg-amber-700 text-white' : ''"
+                  :class="decryptMode === m ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
                   @click="setDecryptMode(m)"
                 >
                   {{ m }}
@@ -361,7 +260,7 @@
                   :variant="decryptPadding === p ? 'default' : 'outline'"
                   size="sm"
                   :disabled="decryptMode === 'CTR' || decryptMode === 'GCM'"
-                  :class="decryptPadding === p ? 'bg-amber-600 hover:bg-amber-700 text-white' : ''"
+                  :class="decryptPadding === p ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
                   @click="decryptPadding = p"
                 >
                   {{ p }}
@@ -378,7 +277,7 @@
                   :key="size"
                   :variant="decryptKeySize === size ? 'default' : 'outline'"
                   size="sm"
-                  :class="decryptKeySize === size ? 'bg-amber-600 hover:bg-amber-700 text-white' : ''"
+                  :class="decryptKeySize === size ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
                   @click="decryptKeySize = size"
                 >
                   {{ size }}-bit
@@ -400,16 +299,16 @@
             </div>
 
             <!-- IV -->
-            <div class="space-y-2">
+            <div v-if="decryptMode !== 'ECB'" class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">IV <span class="text-xs text-gray-400">(not used in ECB)</span></label>
+                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">IV</label>
                 <select v-model="decryptIvFormat" class="text-xs rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1">
                   <option value="hex">hex</option>
                   <option value="base64">base64</option>
                   <option value="plaintext">text</option>
                 </select>
               </div>
-              <input v-model="decryptIv" :disabled="decryptMode === 'ECB'" placeholder="Same IV as encryption…" class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono disabled:opacity-50" />
+              <input v-model="decryptIv" placeholder="Same IV as encryption…" class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono" />
             </div>
 
             <!-- Output format -->
@@ -421,7 +320,7 @@
                   :key="fmt"
                   :variant="decryptOutputFormat === fmt ? 'default' : 'outline'"
                   size="sm"
-                  :class="decryptOutputFormat === fmt ? 'bg-amber-600 hover:bg-amber-700 text-white' : ''"
+                  :class="decryptOutputFormat === fmt ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
                   @click="decryptOutputFormat = fmt"
                 >
                   {{ fmt }}
@@ -429,7 +328,7 @@
               </div>
             </div>
 
-            <Button :disabled="loadingDecrypt" @click="performDecryption" class="w-full bg-amber-600 hover:bg-amber-700 text-white">
+            <Button :disabled="loadingDecrypt" @click="performDecryption" class="w-full bg-blue-600 hover:bg-blue-700 text-white">
               <Icon v-if="loadingDecrypt" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
               <Icon v-else name="unlock" class="w-4 h-4 mr-2" />
               {{ loadingDecrypt ? 'Decrypting…' : 'Decrypt' }}
@@ -476,7 +375,7 @@
 
       <!-- ─── SECTION 4: STEP VISUALIZER ─────────────────────────────── -->
       <template v-if="encryptResult || (decryptResult && decryptResult.success)">
-        <Card>
+        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
           <CardHeader>
             <div class="flex items-center gap-2">
               <Icon name="git-branch" class="w-5 h-5 text-orange-500" />
@@ -617,12 +516,11 @@
         </div>
       </Transition>
 
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -647,16 +545,9 @@ type OutFmt     = 'base64' | 'hex';
 type DecOutFmt  = 'plaintext' | 'base64';
 type Step       = { number: number; title: string; description: string; input?: string; output: string };
 
-// ─── Shared Key Generator state ───────────────────────────────────────────────
-
-const sharedKeySize = ref<128 | 192 | 256>(128);
-const sharedMode    = ref<AesMode>('CBC');
-const generatedKey  = ref('');
-const generatedIv   = ref('');
-
 // ─── Encrypt state ────────────────────────────────────────────────────────────
 
-const encryptPlaintext    = ref('Hello Saaz Academy');
+const encryptPlaintext    = ref('');
 const encryptKey          = ref('');
 const encryptIv           = ref('');
 const encryptKeySize      = ref<128 | 192 | 256>(128);
@@ -731,10 +622,6 @@ const setDecryptMode = (m: AesMode) => {
   decryptMode.value = m;
   if (m === 'CTR' || m === 'GCM') decryptPadding.value = 'NONE';
 };
-const setSharedMode = (m: AesMode) => {
-  sharedMode.value = m;
-};
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const bytesToHex = (arr: Uint8Array): string =>
@@ -782,45 +669,6 @@ const fillEncryptKey = () => {
 const fillEncryptIv = () => {
   const raw = randomBytes(16);
   encryptIv.value = encryptIvFormat.value === 'hex' ? bytesToHex(raw) : btoa(String.fromCharCode(...raw));
-};
-
-const generateKeyAndIv = () => {
-  const keyRaw = randomBytes(sharedKeySize.value / 8);
-  const ivRaw  = randomBytes(16);
-  generatedKey.value = bytesToHex(keyRaw);
-  generatedIv.value  = bytesToHex(ivRaw);
-  // Auto-prefill both panels
-  encryptKeySize.value = sharedKeySize.value;
-  decryptKeySize.value = sharedKeySize.value;
-  setEncryptMode(sharedMode.value);
-  setDecryptMode(sharedMode.value);
-  encryptKey.value        = generatedKey.value;
-  encryptKeyFormat.value  = 'hex';
-  decryptKey.value        = generatedKey.value;
-  decryptKeyFormat.value  = 'hex';
-  if (sharedMode.value !== 'ECB') {
-    encryptIv.value       = generatedIv.value;
-    encryptIvFormat.value = 'hex';
-    decryptIv.value       = generatedIv.value;
-    decryptIvFormat.value = 'hex';
-  }
-  showSuccess(`AES-${sharedKeySize.value} key and IV generated and pre-filled in both panels.`);
-};
-
-const prefillKey = () => {
-  encryptKey.value       = generatedKey.value;
-  encryptKeyFormat.value = 'hex';
-  decryptKey.value       = generatedKey.value;
-  decryptKeyFormat.value = 'hex';
-  showSuccess('Key pre-filled in both panels.');
-};
-
-const prefillIv = () => {
-  encryptIv.value       = generatedIv.value;
-  encryptIvFormat.value = 'hex';
-  decryptIv.value       = generatedIv.value;
-  decryptIvFormat.value = 'hex';
-  showSuccess('IV pre-filled in both panels.');
 };
 
 // ─── Encryption ───────────────────────────────────────────────────────────────

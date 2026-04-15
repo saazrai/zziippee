@@ -4,12 +4,11 @@
     <meta name="description" content="Generate RSA key pairs, encrypt messages with the public key, decrypt with the private key, and visualize every cryptographic step." />
   </Head>
 
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-10">
-    <div class="max-w-7xl mx-auto px-4 space-y-8">
+  <div class="space-y-6">
 
       <!-- Header -->
       <div>
-        <h1 class="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
           RSA Encryption Lab
         </h1>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -18,7 +17,7 @@
       </div>
 
       <!-- ─── SECTION 1: KEY GENERATION ─────────────────────────── -->
-      <Card>
+      <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
         <CardHeader>
           <div class="flex items-center gap-2">
             <Icon name="key" class="w-5 h-5 text-blue-500" />
@@ -28,14 +27,14 @@
         </CardHeader>
         <CardContent class="space-y-4">
           <div class="space-y-2">
-            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Key Size (bits)</label>
-            <div class="grid grid-cols-3 gap-3 max-w-sm">
+            <label class="text-base font-medium text-gray-700 dark:text-gray-300">Key Size (bits)</label>
+            <div class="grid grid-cols-4 gap-3 max-w-sm">
               <Button
-                v-for="size in [1024, 2048, 4096]"
+                v-for="size in [1024, 2048, 3072, 4096]"
                 :key="size"
                 :variant="keySize === size ? 'default' : 'outline'"
                 :class="keySize === size ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                @click="keySize = size as 1024 | 2048 | 4096"
+                @click="keySize = size as 1024 | 2048 | 3072 | 4096"
               >
                 {{ size }}
               </Button>
@@ -57,32 +56,32 @@
               <!-- Public Key -->
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Public Key (X.509 PEM)</label>
+                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">Public Key (X.509 PEM)</label>
                   <div class="flex gap-2">
-                    <Button variant="outline" size="sm" @click="copyText(generatedPublicKey, 'Public key copied!')">
-                      <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                    <Button variant="outline" size="sm" @click="copyText(generatedPublicKey, 'copy-pub-key')" :class="flash['copy-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                      <Icon :name="flash['copy-pub-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-pub-key'] ? 'Copied!' : 'Copy' }}
                     </Button>
-                    <Button variant="outline" size="sm" @click="downloadText(generatedPublicKey, 'public_key.pem')">
-                      <Icon name="download" class="w-3 h-3 mr-1" />Download
+                    <Button variant="outline" size="sm" @click="downloadText(generatedPublicKey, 'public_key.pem', 'dl-pub-key')" :class="flash['dl-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                      <Icon :name="flash['dl-pub-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />{{ flash['dl-pub-key'] ? 'Downloaded!' : 'Download' }}
                     </Button>
                   </div>
                 </div>
                 <Textarea v-model="generatedPublicKey" readonly rows="6" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-                <Button variant="outline" size="sm" class="w-full text-blue-600 border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20" @click="prefillSenderPublicKey">
-                  <Icon name="arrow-down" class="w-3 h-3 mr-1" />Use in Sender Panel
+                <Button variant="outline" size="sm" class="w-full border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors" :class="flash['use-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-blue-600'" @click="prefillSenderPublicKey">
+                  <Icon :name="flash['use-pub-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />{{ flash['use-pub-key'] ? 'Sent to Sender!' : 'Use in Sender Panel' }}
                 </Button>
               </div>
 
               <!-- Private Key -->
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Private Key (PKCS8 PEM)</label>
+                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">Private Key (PKCS8 PEM)</label>
                   <div class="flex gap-2">
-                    <Button variant="outline" size="sm" @click="copyText(generatedPrivateKey, 'Private key copied!')">
-                      <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                    <Button variant="outline" size="sm" @click="copyText(generatedPrivateKey, 'copy-priv-key')" :class="flash['copy-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                      <Icon :name="flash['copy-priv-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-priv-key'] ? 'Copied!' : 'Copy' }}
                     </Button>
-                    <Button variant="outline" size="sm" @click="downloadText(generatedPrivateKey, 'private_key.pem')">
-                      <Icon name="download" class="w-3 h-3 mr-1" />Download
+                    <Button variant="outline" size="sm" @click="downloadText(generatedPrivateKey, 'private_key.pem', 'dl-priv-key')" :class="flash['dl-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                      <Icon :name="flash['dl-priv-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />{{ flash['dl-priv-key'] ? 'Downloaded!' : 'Download' }}
                     </Button>
                   </div>
                 </div>
@@ -90,8 +89,8 @@
                   <Icon name="alert-circle" class="w-3 h-3 inline mr-1" /><strong>Never share your private key.</strong>
                 </p>
                 <Textarea v-model="generatedPrivateKey" readonly rows="6" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-                <Button variant="outline" size="sm" class="w-full text-blue-600 border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20" @click="prefillReceiverPrivateKey">
-                  <Icon name="arrow-down" class="w-3 h-3 mr-1" />Use in Receiver Panel
+                <Button variant="outline" size="sm" class="w-full border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors" :class="flash['use-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-blue-600'" @click="prefillReceiverPrivateKey">
+                  <Icon :name="flash['use-priv-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />{{ flash['use-priv-key'] ? 'Sent to Receiver!' : 'Use in Receiver Panel' }}
                 </Button>
               </div>
             </div>
@@ -103,7 +102,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         <!-- SENDER PANEL (Encrypt) -->
-        <Card class="border-l-4 border-l-blue-500">
+        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-blue-500">
           <CardHeader>
             <div class="flex items-center gap-2">
               <Icon name="lock" class="w-5 h-5 text-blue-500" />
@@ -114,12 +113,12 @@
           <CardContent class="space-y-4">
 
             <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Recipient's Public Key</label>
-              <Textarea v-model="senderPublicKey" placeholder="Paste PEM public key here…" rows="5" class="font-mono text-xs" />
+              <label class="text-base font-medium text-gray-700 dark:text-gray-300">Recipient's Public Key</label>
+              <Textarea v-model="senderPublicKey" placeholder="Paste PEM public key here…" rows="5" class="font-mono text-xs" @input="encryptError = null" />
             </div>
 
             <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Padding Mode</label>
+              <label class="text-base font-medium text-gray-700 dark:text-gray-300">Padding Mode</label>
               <div class="flex gap-2">
                 <Button
                   v-for="mode in (['OAEP', 'PKCS1'] as const)"
@@ -138,7 +137,7 @@
             </div>
 
             <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Plaintext</label>
+              <label class="text-base font-medium text-gray-700 dark:text-gray-300">Plaintext</label>
               <Textarea v-model="senderPlaintext" placeholder="Type the message to encrypt…" rows="4" class="resize-none" />
               <p class="text-xs text-gray-400">{{ senderPlaintext.length }} characters</p>
             </div>
@@ -149,30 +148,35 @@
               {{ loadingEncrypt ? 'Encrypting…' : 'Encrypt Message' }}
             </Button>
 
+            <div v-if="encryptError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
+              <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+              <p class="text-sm text-red-700 dark:text-red-400">{{ encryptError }}</p>
+            </div>
+
             <template v-if="encryptResult">
               <Separator />
               <div class="space-y-1">
                 <div class="flex items-center justify-between">
-                  <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">
                     <Icon name="lock" class="w-3 h-3 inline mr-1 text-blue-500" />Ciphertext (Base64)
                   </label>
-                  <Button variant="outline" size="sm" @click="copyText(encryptResult.ciphertext, 'Ciphertext copied!')">
-                    <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                  <Button variant="outline" size="sm" @click="copyText(encryptResult.ciphertext, 'copy-ciphertext')" :class="flash['copy-ciphertext'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                    <Icon :name="flash['copy-ciphertext'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-ciphertext'] ? 'Copied!' : 'Copy' }}
                   </Button>
                 </div>
                 <Textarea :model-value="encryptResult.ciphertext" readonly rows="4" class="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800" />
               </div>
 
-              <Button @click="sendToReceiver" class="w-full bg-green-600 hover:bg-green-700 text-white">
-                <Icon name="send" class="w-4 h-4 mr-2" />
-                Send to Receiver
+              <Button @click="sendToReceiver" class="w-full text-white transition-colors" :class="flash['send-to-receiver'] ? 'bg-green-400 hover:bg-green-400' : 'bg-green-600 hover:bg-green-700'">
+                <Icon :name="flash['send-to-receiver'] ? 'check' : 'send'" class="w-4 h-4 mr-2" />
+                {{ flash['send-to-receiver'] ? 'Sent to Receiver!' : 'Send to Receiver' }}
               </Button>
             </template>
           </CardContent>
         </Card>
 
         <!-- RECEIVER PANEL (Decrypt) -->
-        <Card class="border-l-4 border-l-cyan-500">
+        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-cyan-500">
           <CardHeader>
             <div class="flex items-center gap-2">
               <Icon name="unlock" class="w-5 h-5 text-cyan-500" />
@@ -184,15 +188,17 @@
 
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Ciphertext (Base64)</label>
+                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Ciphertext (Base64)</label>
                 <Button
                   variant="outline"
                   size="sm"
-                  class="text-red-600 border-red-300 hover:bg-red-50 dark:hover:bg-red-900/20"
+                  class="border-red-300 transition-colors"
+                  :class="flash['tamper'] ? 'bg-red-500 text-white border-red-500 hover:bg-red-500' : 'text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20'"
                   @click="tamperCiphertext"
                   :disabled="!receiverCiphertext"
+                  title="Flips one base64 character at the midpoint of the ciphertext — RSA padding verification will reject the corrupted block."
                 >
-                  <Icon name="zap" class="w-3 h-3 mr-1" />Tamper Ciphertext
+                  <Icon :name="flash['tamper'] ? 'check' : 'zap'" class="w-3 h-3 mr-1" />{{ flash['tamper'] ? 'Tampered!' : 'Tamper Ciphertext' }}
                 </Button>
               </div>
               <Textarea
@@ -203,17 +209,17 @@
                 :class="isTampered ? 'border-red-400 bg-red-50 dark:bg-red-900/10' : ''"
               />
               <p v-if="isTampered" class="text-xs text-red-500 font-medium">
-                <Icon name="alert-triangle" class="w-3 h-3 inline mr-1" />Ciphertext has been tampered — decryption should FAIL.
+                <Icon name="alert-triangle" class="w-3 h-3 inline mr-1" />One base64 character was flipped — RSA padding verification will reject it. Now press Decrypt to see the failure.
               </p>
             </div>
 
             <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Private Key</label>
-              <Textarea v-model="receiverPrivateKey" placeholder="Paste PEM private key here…" rows="5" class="font-mono text-xs" />
+              <label class="text-base font-medium text-gray-700 dark:text-gray-300">Private Key</label>
+              <Textarea v-model="receiverPrivateKey" placeholder="Paste PEM private key here…" rows="5" class="font-mono text-xs" @input="decryptError = null" />
             </div>
 
             <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Padding Mode</label>
+              <label class="text-base font-medium text-gray-700 dark:text-gray-300">Padding Mode</label>
               <div class="flex gap-2">
                 <Button
                   v-for="mode in (['OAEP', 'PKCS1'] as const)"
@@ -233,6 +239,11 @@
               <Icon v-else name="unlock" class="w-4 h-4 mr-2" />
               {{ loadingDecrypt ? 'Decrypting…' : 'Decrypt Message' }}
             </Button>
+
+            <div v-if="decryptError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
+              <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+              <p class="text-sm text-red-700 dark:text-red-400">{{ decryptError }}</p>
+            </div>
 
             <template v-if="decryptResult !== null">
               <Separator />
@@ -258,11 +269,11 @@
               <template v-if="decryptResult.success">
                 <div class="space-y-1">
                   <div class="flex items-center justify-between">
-                    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label class="text-base font-medium text-gray-700 dark:text-gray-300">
                       <Icon name="unlock" class="w-3 h-3 inline mr-1 text-cyan-500" />Decrypted Plaintext
                     </label>
-                    <Button variant="outline" size="sm" @click="copyText(decryptResult.plaintext, 'Plaintext copied!')">
-                      <Icon name="copy" class="w-3 h-3 mr-1" />Copy
+                    <Button variant="outline" size="sm" @click="copyText(decryptResult.plaintext, 'copy-plaintext')" :class="flash['copy-plaintext'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
+                      <Icon :name="flash['copy-plaintext'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-plaintext'] ? 'Copied!' : 'Copy' }}
                     </Button>
                   </div>
                   <Textarea :model-value="decryptResult.plaintext" readonly rows="4" class="font-mono text-sm bg-cyan-50 dark:bg-cyan-900/20 border-cyan-200 dark:border-cyan-800" />
@@ -275,7 +286,7 @@
 
       <!-- ─── SECTION 4: STEP VISUALIZER ──────────────────────── -->
       <template v-if="encryptResult || (decryptResult && decryptResult.success)">
-        <Card>
+        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
           <CardHeader>
             <div class="flex items-center gap-2">
               <Icon name="git-branch" class="w-5 h-5 text-blue-500" />
@@ -416,7 +427,6 @@
         </div>
       </Transition>
 
-    </div>
   </div>
 </template>
 
@@ -443,7 +453,7 @@ import Icon from '@/components/Icon.vue';
 type Step = { number: number; title: string; description: string; input?: string; output: string };
 
 // Key generation
-const keySize             = ref<1024 | 2048 | 4096>(2048);
+const keySize             = ref<1024 | 2048 | 3072 | 4096>(2048);
 const loadingKeys         = ref(false);
 const generatedPublicKey  = ref('');
 const generatedPrivateKey = ref('');
@@ -479,6 +489,21 @@ const decryptResult       = ref<null | {
 const error      = ref<string | null>(null);
 const successMsg = ref<string | null>(null);
 
+// Inline panel errors
+const encryptError = ref<string | null>(null);
+const decryptError = ref<string | null>(null);
+
+// Per-button flash state (key → true while flashing)
+const flash = ref<Record<string, boolean>>({});
+const flashButton = (key: string, ms = 2000) => {
+  flash.value = { ...flash.value, [key]: true };
+  setTimeout(() => {
+    const next = { ...flash.value };
+    delete next[key];
+    flash.value = next;
+  }, ms);
+};
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const showError = (msg: string) => {
@@ -491,6 +516,8 @@ const showSuccess = (msg: string) => {
   setTimeout(() => { successMsg.value = null; }, 5000);
 };
 
+const isPem = (key: string) => /^-----BEGIN[\w\s]+----- *\r?\n/.test(key.trim());
+
 const csrfToken = () =>
   (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content ?? '';
 
@@ -501,23 +528,23 @@ const post = (routeName: string, body: Record<string, unknown>) =>
     body:    JSON.stringify(body),
   });
 
-const copyText = async (text: string, msg: string) => {
+const copyText = async (text: string, key: string) => {
   try {
     await navigator.clipboard.writeText(text);
-    showSuccess(msg);
+    flashButton(key);
   } catch {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.cssText = 'position:fixed;opacity:0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showSuccess(msg); }
+    try { document.execCommand('copy'); flashButton(key); }
     catch { showError('Clipboard copy failed.'); }
     finally { document.body.removeChild(ta); }
   }
 };
 
-const downloadText = (content: string, filename: string) => {
+const downloadText = (content: string, filename: string, key: string) => {
   const blob = new Blob([content], { type: 'text/plain' });
   const url  = URL.createObjectURL(blob);
   const a    = Object.assign(document.createElement('a'), { href: url, download: filename });
@@ -525,7 +552,7 @@ const downloadText = (content: string, filename: string) => {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showSuccess(`${filename} downloaded.`);
+  flashButton(key);
 };
 
 // ─── Key Generation ───────────────────────────────────────────────────────────
@@ -549,14 +576,16 @@ const generateKeys = async () => {
   }
 };
 
-const prefillSenderPublicKey    = () => { senderPublicKey.value = generatedPublicKey.value; showSuccess('Public key copied to Sender panel.'); };
-const prefillReceiverPrivateKey = () => { receiverPrivateKey.value = generatedPrivateKey.value; showSuccess('Private key copied to Receiver panel.'); };
+const prefillSenderPublicKey    = () => { senderPublicKey.value = generatedPublicKey.value; flashButton('use-pub-key'); };
+const prefillReceiverPrivateKey = () => { receiverPrivateKey.value = generatedPrivateKey.value; flashButton('use-priv-key'); };
 
 // ─── Encryption ───────────────────────────────────────────────────────────────
 
 const encryptMessage = async () => {
-  if (!senderPlaintext.value.trim())  { showError('Please enter a message.'); return; }
-  if (!senderPublicKey.value.trim())  { showError("Please enter the recipient's public key."); return; }
+  encryptError.value = null;
+  if (!senderPlaintext.value.trim()) { encryptError.value = 'Please enter a message to encrypt.'; return; }
+  if (!senderPublicKey.value.trim()) { encryptError.value = "Please paste the recipient's public key."; return; }
+  if (!isPem(senderPublicKey.value)) { encryptError.value = 'Invalid public key format. Ensure it is a valid PEM-encoded RSA public key (starts with -----BEGIN ...----- ).'; return; }
 
   loadingEncrypt.value = true;
   error.value          = null;
@@ -568,11 +597,10 @@ const encryptMessage = async () => {
       padding_mode: senderPaddingMode.value,
     });
     const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.message || 'Encryption failed.');
+    if (!res.ok || !data.success) { encryptError.value = data.message || 'Encryption failed.'; return; }
     encryptResult.value = data.data;
-    showSuccess('Message encrypted successfully.');
   } catch (e) {
-    showError(e instanceof Error ? e.message : 'Encryption failed.');
+    encryptError.value = e instanceof Error ? e.message : 'Encryption failed.';
   } finally {
     loadingEncrypt.value = false;
   }
@@ -586,7 +614,7 @@ const sendToReceiver = () => {
   receiverPaddingMode.value = encryptResult.value.padding_mode as 'OAEP' | 'PKCS1';
   isTampered.value          = false;
   decryptResult.value       = null;
-  showSuccess('Ciphertext sent to Receiver panel. Click "Decrypt Message".');
+  flashButton('send-to-receiver');
 };
 
 // ─── Tamper ───────────────────────────────────────────────────────────────────
@@ -599,14 +627,16 @@ const tamperCiphertext = () => {
   receiverCiphertext.value = chars.join('');
   isTampered.value         = true;
   decryptResult.value      = null;
-  showError('Ciphertext has been tampered! Decryption will now fail.');
+  flashButton('tamper');
 };
 
 // ─── Decryption ───────────────────────────────────────────────────────────────
 
 const decryptMessage = async () => {
-  if (!receiverCiphertext.value.trim()) { showError('Please enter ciphertext.'); return; }
-  if (!receiverPrivateKey.value.trim()) { showError('Please enter your private key.'); return; }
+  decryptError.value = null;
+  if (!receiverCiphertext.value.trim()) { decryptError.value = 'Please paste the ciphertext to decrypt.'; return; }
+  if (!receiverPrivateKey.value.trim()) { decryptError.value = 'Please paste your PEM private key.'; return; }
+  if (!isPem(receiverPrivateKey.value)) { decryptError.value = 'Invalid private key format. Ensure it is a valid PEM-encoded RSA private key (starts with -----BEGIN ...----- ).'; return; }
 
   loadingDecrypt.value = true;
   error.value          = null;
@@ -620,14 +650,13 @@ const decryptMessage = async () => {
     const data = await res.json();
     if (!res.ok || !data.success) {
       decryptResult.value = { success: false, plaintext: '', padding_mode: receiverPaddingMode.value, key_bits: 0, steps: [] };
-      showError(data.message || 'Decryption failed.');
+      decryptError.value  = data.message || 'Decryption failed.';
       return;
     }
     decryptResult.value = { success: true, ...data.data };
-    showSuccess('Message decrypted successfully.');
   } catch (e) {
     decryptResult.value = { success: false, plaintext: '', padding_mode: receiverPaddingMode.value, key_bits: 0, steps: [] };
-    showError(e instanceof Error ? e.message : 'Decryption failed.');
+    decryptError.value  = e instanceof Error ? e.message : 'Decryption failed.';
   } finally {
     loadingDecrypt.value = false;
   }

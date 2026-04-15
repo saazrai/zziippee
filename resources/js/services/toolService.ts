@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { route } from 'ziggy-js';
 
 export interface BcryptResult {
     hash: string;
@@ -6,7 +7,9 @@ export interface BcryptResult {
 }
 
 export interface BcryptVerification {
-    valid: boolean;
+    match: boolean;
+    hash?: string;
+    hash_masked?: string;
 }
 
 export interface AESResult {
@@ -22,20 +25,41 @@ export interface RSAResult {
     decrypted: string;
 }
 
-export interface HashResult {
-    algorithm: string;
+export interface HashEntry {
     hash: string;
+    algorithm_name: string;
+    bit_length: number;
+    hex_length: number;
+}
+
+export interface HashTextResponse {
+    success: boolean;
+    results: Record<string, HashEntry>;
+    processing_time_ms: number;
+}
+
+export interface HashFileResult {
+    filename: string;
+    size: string;
+    extension: string;
+    hashes: Record<string, HashEntry>;
+}
+
+export interface HashFilesResponse {
+    success: boolean;
+    results: HashFileResult[];
+    processing_time_ms: number;
 }
 
 // BCrypt services
 export const generateBcryptHash = async (password: string, cost: number): Promise<BcryptResult> => {
-    const { data } = await axios.post<BcryptResult>(route('tools.bcrypt.generate'), { password, cost });
-    return data;
+    const { data } = await axios.post<{ data: BcryptResult }>(route('tools.bcrypt.generate'), { password, cost });
+    return data.data;
 };
 
 export const verifyBcryptHash = async (password: string, hash: string): Promise<BcryptVerification> => {
-    const { data } = await axios.post<BcryptVerification>(route('tools.bcrypt.verify'), { password, hash });
-    return data;
+    const { data } = await axios.post<{ data: BcryptVerification }>(route('tools.bcrypt.verify'), { password, hash });
+    return data.data;
 };
 
 // AES services
@@ -71,23 +95,19 @@ export const rsaDecrypt = async (payload: { privateKey: string; ciphertext: stri
 };
 
 // Hash services
-export const hashText = async (payload: { algorithm: string; text: string }): Promise<HashResult> => {
-    const { data } = await axios.post<HashResult>(route('tools.hash.text'), payload);
+export const hashText = async (payload: { text: string; algorithms: string[] }): Promise<HashTextResponse> => {
+    const { data } = await axios.post<HashTextResponse>(route('tools.hash.text'), payload);
     return data;
 };
 
-export const hashFiles = async (files: File[]): Promise<HashResult[]> => {
+export const hashFiles = async (files: File[], algorithms: string[]): Promise<HashFilesResponse> => {
     const formData = new FormData();
     files.forEach((file) => formData.append('files[]', file));
+    algorithms.forEach((algo) => formData.append('algorithms[]', algo));
 
-    const { data } = await axios.post<HashResult[]>(route('tools.hash.files'), formData, {
+    const { data } = await axios.post<HashFilesResponse>(route('tools.hash.files'), formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
     });
-    return data;
-};
-
-export const verifyHash = async (payload: { algorithm: string; original: string; hashed: string }): Promise<HashResult> => {
-    const { data } = await axios.post<HashResult>(route('tools.hash.verify'), payload);
     return data;
 };
 

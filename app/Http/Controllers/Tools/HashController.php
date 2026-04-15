@@ -77,7 +77,10 @@ class HashController extends Controller
             'algorithms.*' => 'in:' . implode(',', array_keys($this->supportedAlgorithms)),
         ]);
 
-        $text = $request->input('text');
+        // Read from raw JSON to preserve leading/trailing whitespace —
+        // TrimStrings middleware strips it from $request->input().
+        $raw = json_decode($request->getContent(), true);
+        $text = $raw['text'] ?? $request->input('text');
         $selectedAlgorithms = $request->input('algorithms');
         $startTime = microtime(true);
 

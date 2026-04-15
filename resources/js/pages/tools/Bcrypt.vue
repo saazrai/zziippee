@@ -50,6 +50,20 @@ const sliderPercent = computed(() =>
 const decreaseCost = () => { if (generateCost.value > COST_MIN) generateCost.value--; };
 const increaseCost = () => { if (generateCost.value < COST_MAX) generateCost.value++; };
 
+// ── Copy button state ───────────────────────────────────────────────
+const copied = ref(false);
+
+const copyToClipboard = async (text: string) => {
+    try {
+        await navigator.clipboard.writeText(text);
+        copied.value = true;
+        success('Copied to clipboard!');
+        setTimeout(() => { copied.value = false; }, 2000);
+    } catch {
+        error('Failed to copy');
+    }
+};
+
 // ── Generate hash ───────────────────────────────────────────────────
 const performGenerate = async () => {
     generateError.value = '';
@@ -60,8 +74,16 @@ const performGenerate = async () => {
         const data = await generateBcryptHash(generateText.value, generateCost.value);
         generatedHash.value = data.hash;
         success('Hash generated!');
-    } catch {
-        generateError.value = 'Network error — please try again.';
+    } catch (err: unknown) {
+        const axiosErr = err as { response?: { status: number; data?: { message?: string } } };
+        if (axiosErr?.response) {
+            const status = axiosErr.response.status;
+            const msg = axiosErr.response.data?.message;
+            generateError.value = msg ? `Error ${status}: ${msg}` : `Server error (${status}) — please try again.`;
+        } else {
+            generateError.value = 'Network error — please try again.';
+        }
+        console.error('[bcrypt:generate]', err);
     } finally {
         generateLoading.value = false;
     }
@@ -77,26 +99,25 @@ const performVerify = async () => {
         const data = await verifyBcryptHash(verifyText.value, verifyHash.value);
         verifyResult.value = data;
         data.match ? success('Password matches the hash!') : error('Password does not match.');
-    } catch {
-        verifyError.value = 'Network error — please try again.';
+    } catch (err: unknown) {
+        const axiosErr = err as { response?: { status: number; data?: { message?: string } } };
+        if (axiosErr?.response) {
+            const status = axiosErr.response.status;
+            const msg = axiosErr.response.data?.message;
+            verifyError.value = msg ? `Error ${status}: ${msg}` : `Server error (${status}) — please try again.`;
+        } else {
+            verifyError.value = 'Network error — please try again.';
+        }
+        console.error('[bcrypt:verify]', err);
     } finally {
         verifyLoading.value = false;
-    }
-};
-
-const copyToClipboard = async (text: string) => {
-    try {
-        await navigator.clipboard.writeText(text);
-        success('Copied to clipboard!');
-    } catch {
-        error('Failed to copy');
     }
 };
 
 // ── Hash anatomy parser ─────────────────────────────────────────────
 // Bcrypt format: $2y$12$<22-char salt><31-char hash>
 const parsedHash = computed(() => {
-    const hash = verifyHash.value;
+    const hash = generatedHash.value;
     if (!hash || !hash.startsWith('$2')) return null;
 
     const parts = hash.split('$');
@@ -121,16 +142,18 @@ const maskedHash = computed(() => {
 </script>
 
 <template>
-    <AppLayout>
-        <div class="space-y-6">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">BCrypt Tools</h1>
-                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                    Generate and verify BCrypt password hashes
-                </p>
-            </div>
+    <div class="space-y-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">BCrypt Tools</h1>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                Generate and verify BCrypt password hashes
+            </p>
+        </div>
 
-            <!-- Generate Hash Section -->
+        <!-- Row 1: 2-column panels -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+            <!-- Generate Hash -->
             <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Generate Hash</h2>
 
@@ -139,7 +162,8 @@ const maskedHash = computed(() => {
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password</label>
                         <input
                             v-model="generateText"
-                            type="password"
+                            type="text"
+                            autocomplete="off"
                             class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             placeholder="Enter password to hash"
                         />
@@ -154,21 +178,14 @@ const maskedHash = computed(() => {
                             <button
                                 @click="decreaseCost"
                                 class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition"
-                            >
-                                -
-                            </button>
+                            >-</button>
                             <div class="flex-1 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                                <div
-                                    class="h-full bg-green-500 transition-all"
-                                    :style="{ width: `${sliderPercent}%` }"
-                                ></div>
+                                <div class="h-full bg-green-500 transition-all" :style="{ width: `${sliderPercent}%` }"></div>
                             </div>
                             <button
                                 @click="increaseCost"
                                 class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition"
-                            >
-                                +
-                            </button>
+                            >+</button>
                         </div>
                     </div>
 
@@ -190,9 +207,14 @@ const maskedHash = computed(() => {
                             />
                             <button
                                 @click="copyToClipboard(generatedHash)"
-                                class="px-4 py-2 bg-gray-100 dark:bg-gray-700 dark:text-white rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition"
+                                :class="[
+                                    'px-4 py-2 rounded-xl font-semibold text-sm transition-all duration-200',
+                                    copied
+                                        ? 'bg-green-500 text-white'
+                                        : 'bg-gray-100 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600'
+                                ]"
                             >
-                                Copy
+                                {{ copied ? '✓ Copied' : 'Copy' }}
                             </button>
                         </div>
                     </div>
@@ -203,7 +225,7 @@ const maskedHash = computed(() => {
                 </div>
             </div>
 
-            <!-- Verify Hash Section -->
+            <!-- Verify Hash -->
             <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Verify Hash</h2>
 
@@ -213,6 +235,7 @@ const maskedHash = computed(() => {
                         <input
                             v-model="verifyHash"
                             type="text"
+                            autocomplete="off"
                             class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
                             placeholder="$2y$12$..."
                         />
@@ -222,7 +245,8 @@ const maskedHash = computed(() => {
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password to Verify</label>
                         <input
                             v-model="verifyText"
-                            type="password"
+                            type="text"
+                            autocomplete="off"
                             class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             placeholder="Enter password to verify"
                         />
@@ -236,36 +260,51 @@ const maskedHash = computed(() => {
                         {{ verifyLoading ? 'Verifying...' : 'Verify Hash' }}
                     </button>
 
-                    <div v-if="verifyResult" class="mt-4 rounded-xl border p-4">
-                        <div class="flex items-center gap-3">
-                            <span
-                                :class="verifyResult.match
-                                    ? 'text-green-600 dark:text-green-400 font-semibold'
-                                    : 'text-red-600 dark:text-red-400 font-semibold'"
-                            >
-                                {{ verifyResult.match ? '✓ Match' : '✗ No Match' }}
-                            </span>
-                            <span class="text-sm text-gray-500 dark:text-gray-400">
-                                Hash: {{ maskedHash }}
-                            </span>
-                        </div>
+                    <div v-if="verifyResult" class="mt-4 rounded-xl border p-4"
+                         :class="verifyResult.match
+                             ? 'border-green-300 bg-green-50 dark:border-green-700 dark:bg-green-950/30'
+                             : 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950/30'">
+                        <span :class="verifyResult.match
+                            ? 'text-green-700 dark:text-green-400 font-semibold'
+                            : 'text-red-700 dark:text-red-400 font-semibold'">
+                            {{ verifyResult.match ? '✓ Match' : '✗ No Match' }}
+                        </span>
+                        <span class="ml-3 text-sm text-gray-500 dark:text-gray-400">{{ maskedHash }}</span>
                     </div>
 
                     <div v-if="verifyError" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200">
                         {{ verifyError }}
                     </div>
+                </div>
+            </div>
 
-                    <div v-if="parsedHash" class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                        <h3 class="font-medium text-gray-900 dark:text-white mb-2">Hash Anatomy:</h3>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>Version: <span class="font-mono">{{ parsedHash.version }}</span></div>
-                            <div>Cost: <span class="font-mono">{{ parsedHash.cost }}</span></div>
-                            <div>Salt: <span class="font-mono">{{ parsedHash.salt }}</span></div>
-                            <div>Hash: <span class="font-mono">{{ parsedHash.hashPart }}</span></div>
-                        </div>
-                    </div>
+        </div><!-- end 2-col grid -->
+
+        <!-- Row 2: Hash Anatomy (full width) -->
+        <div v-if="parsedHash" class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-4">Hash Anatomy</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div class="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-1">
+                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Version identifier</div>
+                    <div class="font-mono text-gray-900 dark:text-white">${{ parsedHash.version }}$</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">$2y$ means the bcrypt algorithm with UTF-8 support (handles all 256 bytes).</div>
+                </div>
+                <div class="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-1">
+                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Cost factor</div>
+                    <div class="font-mono text-gray-900 dark:text-white">{{ parsedHash.cost }}</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">The number of iterations: 2<sup>{{ parsedHash.cost }}</sup> = {{ (2 ** parsedHash.cost).toLocaleString() }} rounds. Higher = more secure but slower.</div>
+                </div>
+                <div class="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-1">
+                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Salt <span class="normal-case font-normal">(22 chars)</span></div>
+                    <div class="font-mono text-gray-900 dark:text-white break-all">{{ parsedHash.salt }}</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">Base64-encoded random salt. Ensures same passwords produce different hashes.</div>
+                </div>
+                <div class="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-1">
+                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Hash <span class="normal-case font-normal">(31 chars)</span></div>
+                    <div class="font-mono text-gray-900 dark:text-white break-all">{{ parsedHash.hashPart }}</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">The actual password hash (24 bytes as 31 base64 characters).</div>
                 </div>
             </div>
         </div>
-    </AppLayout>
+    </div>
 </template>
