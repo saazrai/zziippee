@@ -23,6 +23,7 @@ use App\Http\Controllers\Tools\AESController;
 use App\Http\Controllers\Tools\BcryptController;
 use App\Http\Controllers\Tools\DigitalSignatureController;
 use App\Http\Controllers\Tools\HashController;
+use App\Http\Controllers\Tools\RainbowTableController;
 use App\Http\Controllers\Tools\RSAController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\AdminAccess;
@@ -119,6 +120,19 @@ Route::prefix('tools/hash')->group(function () {
     Route::post('/verify', [HashController::class, 'verifyHash'])
              ->name('tools.hash.verify');
 });
+
+// Rainbow Table Simulation Tool
+Route::get('/tools/rainbow', function () {
+    return Inertia::render('tools/RainbowTable');
+})->name('tools.rainbow.index');
+
+Route::prefix('tools/rainbow')->group(function () {
+    Route::post('/lookup', [RainbowTableController::class, 'lookupHash'])
+            ->name('tools.rainbow.lookup');
+    Route::get('/dataset', [RainbowTableController::class, 'getDataset'])
+            ->name('tools.rainbow.dataset');
+});
+
 
 // PBQ (Performance-Based Question) demo route
 Route::get('/pbq', function () {

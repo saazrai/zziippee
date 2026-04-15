@@ -32,7 +32,7 @@ class CourseController extends Controller
 
         // Apply filters using FilterBuilderService
         $query = $this->filterBuilder->applySearch($query, $request->string('search')->trim()->toString(), ['name', 'code'], ['enrollments.user' => ['name']]);
-        $query = $this->filterBuilder->applyFilter($query, $request->string('vendor_id'), 'vendor_id');
+        $query = $this->filterBuilder->applyFilter($query, $request->input('vendor_id') ?: null, 'vendor_id');
         $query = $this->filterBuilder->applyStatusFilter($query, $request->string('status'), 'is_active');
 
         $courses = $query->paginate(15)->through(fn (Course $course) => $this->transformCourseRow($course));

@@ -9,24 +9,33 @@ export interface AdminStats {
     recentOrders: Order[];
 }
 
+export interface OrderItem {
+    id: string;
+    product_id: string;
+    quantity: number;
+    subtotal: number;
+}
+
 export interface Order {
     id: string;
     order_number: string;
     user_name: string;
     total: number;
+    total_amount: number;
     status: string;
     created_at: string;
+    items: OrderItem[];
 }
 
 // Admin dashboard stats
 export const getAdminStats = async (): Promise<AdminStats> => {
-    const { data } = await axios.get<{ stats: AdminStats }>(route('admin.stats'));
+    const { data } = await axios.get<{ stats: AdminStats }>(route('api.admin.stats'));
     return data.stats;
 };
 
 // Recent orders
 export const getRecentOrders = async (limit: number = 10): Promise<Order[]> => {
-    const { data } = await axios.get<{ orders: Order[] }>(route('admin.orders.recent', { limit }));
+    const { data } = await axios.get<{ orders: Order[] }>(route('api.admin.orders.recent', { limit }));
     return data.orders;
 };
 
