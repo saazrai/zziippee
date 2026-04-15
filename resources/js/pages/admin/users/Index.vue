@@ -492,19 +492,19 @@
 
  const createUser = () => {
     const form = useForm({
-        name: createForm.name,
-        email: createForm.email,
-        password: createForm.password,
-        role: createForm.role,
+        name: createForm.value.name,
+        email: createForm.value.email,
+        password: createForm.value.password,
+        role: createForm.value.role,
     });
 
     form.post(route('admin.users.store'), {
         onSuccess: () => {
             showCreateModal.value = false;
-            createForm.name = '';
-            createForm.email = '';
-            createForm.password = '';
-            createForm.role = '';
+            createForm.value.name = '';
+            createForm.value.email = '';
+            createForm.value.password = '';
+            createForm.value.role = '';
         },
     });
  };

@@ -154,8 +154,8 @@
                      height: `${component.size.height}%`,
                    }"
                    @click.stop="selectComponent(component.id)"
-                   @mousedown.start="startDrag($event, component)"
-                   @touchstart.start="startDrag($event, component)"
+                   @mousedown.prevent="startDrag($event, component)"
+                   @touchstart.prevent="startDrag($event, component)"
                   >
                     <div
                      class="bg-white dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 rounded-lg p-3 h-full"

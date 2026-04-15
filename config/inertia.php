@@ -16,8 +16,10 @@ return [
     */
 
     'ssr' => [
-        'enabled' => true,
-        'url' => 'http://127.0.0.1:13714',
+        // When true, the Inertia SSR server must be running (e.g. `php artisan inertia:start-ssr`)
+        // or every initial page load blocks in Guzzle until PHP max_execution_time.
+        'enabled' => (bool) env('INERTIA_SSR_ENABLED', false),
+        'url' => env('INERTIA_SSR_URL', 'http://127.0.0.1:13714'),
         // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
     ],
 

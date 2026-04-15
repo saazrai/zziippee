@@ -213,11 +213,4 @@ Route::prefix('v1')->group(function () {
 });
 
 // Backend-only admin routes (not versioned, internal use)
-Route::middleware(['web', 'auth', 'admin'])->prefix('admin')->group(function () {
-    Route::get('/stats', [AdminStatsController::class, 'index'])
-        ->name('api.admin.stats');
-    Route::get('/orders/recent', [AdminOrderController::class, 'recentOrders'])
-        ->name('api.admin.orders.recent');
-    Route::get('/api/products', [AdminStatsController::class, 'products'])
-        ->name('api.admin.products');
-});
+// Note: These routes are duplicated in routes/admin.php - keep only in one place

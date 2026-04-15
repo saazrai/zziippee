@@ -70,11 +70,31 @@ class Question extends BaseModel implements Auditable
         return $query->where('status', 'published');
     }
 
+    public function scopeFree($query)
+    {
+        return $query->whereHas('usages', fn ($q) => $q->where('name', 'free'));
+    }
+
+    public function scopeExam($query)
+    {
+        return $query->whereHas('usages', fn ($q) => $q->where('name', 'exam'));
+    }
+
+    public function scopeKnowledge($query)
+    {
+        return $query->whereHas('usages', fn ($q) => $q->where('name', 'knowledge'));
+    }
+
     public function topics()
     {
         return $this->belongsToMany(Topic::class, 'question_topic')
             ->withPivot('sort_order', 'is_core')
             ->withTimestamps();
+    }
+
+    public function usages()
+    {
+        return $this->belongsToMany(QuestionUsage::class, 'question_usage_question', 'question_id', 'usage_id');
     }
 
     public function difficulty()

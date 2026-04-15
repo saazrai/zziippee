@@ -232,9 +232,9 @@ const goToPage = (page: number) => {
                                 :class="isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : ''"
                             >
                                 <option value="">Any Duration</option>
-                                <option value="short">Short (< 10 min)</option>
+                                <option value="short">Short (&lt; 10 min)</option>
                                 <option value="medium">Medium (10-30 min)</option>
-                                <option value="long">Long (> 30 min)</option>
+                                <option value="long">Long (&gt; 30 min)</option>
                             </select>
                         </div>
                     </div>

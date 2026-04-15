@@ -1387,7 +1387,7 @@ const renderMarkdown = (markdown) => {
   if (!markdown) return ''
   
   // Pre-process markdown to ensure proper line breaks and lists
-  let processedMarkdown = markdown
+  const processedMarkdown = markdown
     // Convert bullet points that use • to proper markdown lists
     .replace(/^• /gm, '- ')
     // Ensure proper spacing after headers

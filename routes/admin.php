@@ -69,8 +69,8 @@ Route::prefix('master')->name('master.')->group(function () {
     Route::post('blooms/{id}/toggle-status', [BloomController::class, 'toggleStatus'])->name('blooms.toggle-status');
 });
 
-// Certification Catalog
-Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->group(function () {
+// Certification Catalog (Products)
+Route::prefix('catalog')->name('catalog.')->middleware('can:manage products')->group(function () {
     Route::resource('vendors', VendorController::class);
     Route::post('vendors/{vendor}/remove-logo', [VendorController::class, 'removeLogo'])->name('vendors.remove-logo');
     Route::resource('courses', CourseController::class);
@@ -138,9 +138,11 @@ Route::prefix('enrollments')->name('enrollments.')->group(function () {
 });
 
 // Admin Stats API
-Route::get('/stats', [AdminStatsController::class, 'index'])->name('api.admin.stats');
-Route::get('/orders/recent', [AdminStatsController::class, 'recentOrders'])->name('api.admin.orders.recent');
-Route::get('/api/products', [AdminStatsController::class, 'products'])->name('api.admin.products');
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/stats', [AdminStatsController::class, 'index'])->name('api.admin.stats');
+    Route::get('/orders/recent', [AdminStatsController::class, 'recentOrders'])->name('api.admin.orders.recent');
+    Route::get('/api/products', [AdminStatsController::class, 'products'])->name('api.admin.products');
+});
 
 // Admin Orders
 Route::prefix('orders')->name('orders.')->group(function () {
