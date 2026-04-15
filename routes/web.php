@@ -22,7 +22,10 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\Tools\AESController;
 use App\Http\Controllers\Tools\BcryptController;
 use App\Http\Controllers\Tools\DigitalSignatureController;
+use App\Http\Controllers\Tools\ECCController;
+use App\Http\Controllers\Tools\HMACController;
 use App\Http\Controllers\Tools\HashController;
+use App\Http\Controllers\Tools\JWTController;
 use App\Http\Controllers\Tools\RSAController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\AdminAccess;
@@ -104,6 +107,20 @@ Route::prefix('tools/digital-signature')->group(function () {
          ->name('tools.ds.sign');
     Route::post('/verify', [DigitalSignatureController::class, 'verifySignature'])
          ->name('tools.ds.verify');
+});
+
+// HMAC Generator & Verifier Tool
+Route::get('/tools/hmac', function () {
+    return Inertia::render('tools/HMAC');
+})->name('tools.hmac.index');
+
+Route::prefix('tools/hmac')->group(function () {
+    Route::post('/key', [HMACController::class, 'generateKey'])
+            ->name('tools.hmac.key');
+    Route::post('/generate', [HMACController::class, 'generateHmac'])
+            ->name('tools.hmac.generate');
+    Route::post('/verify', [HMACController::class, 'verifyHmac'])
+            ->name('tools.hmac.verify');
 });
 
 // Hash Generator Tool (Text + File)
@@ -251,5 +268,39 @@ Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->
 Route::post('/webhooks/razorpay', [WebhookController::class, 'razorpay'])->name('webhooks.razorpay');
 Route::post('/webhooks/stripe', [WebhookController::class, 'stripe'])->name('webhooks.stripe');
 
+// JWT Generator, Decoder & Verifier Tool
+Route::get('/tools/jwt', function () {
+    return Inertia::render('tools/JWT');
+})->name('tools.jwt.index');
+
+Route::prefix('tools/jwt')->group(function () {
+    Route::post('/generate', [JWTController::class, 'generateToken'])
+        ->name('tools.jwt.generate');
+    Route::post('/decode', [JWTController::class, 'decodeToken'])
+        ->name('tools.jwt.decode');
+    Route::post('/verify', [JWTController::class, 'verifyToken'])
+        ->name('tools.jwt.verify');
+    Route::post('/generate-keys', [JWTController::class, 'generateRS256Keys'])
+        ->name('tools.jwt.generate-keys');
+    Route::post('/tamper', [JWTController::class, 'tamperToken'])
+        ->name('tools.jwt.tamper');
+});
+
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
+
+// ECC (Elliptic Curve Cryptography) Tool
+Route::get('/tools/ecc', function () {
+    return Inertia::render('tools/ECC');
+})->name('tools.ecc.index');
+
+Route::prefix('tools/ecc')->group(function () {
+    Route::post('/generate-keys', [ECCController::class, 'generateKeys'])
+                 ->name('tools.ecc.generate-keys');
+    Route::post('/sign', [ECCController::class, 'sign'])
+                 ->name('tools.ecc.sign');
+    Route::post('/verify', [ECCController::class, 'verify'])
+                 ->name('tools.ecc.verify');
+    Route::post('/shared-secret', [ECCController::class, 'generateSharedSecret'])
+                 ->name('tools.ecc.shared-secret');
+});
