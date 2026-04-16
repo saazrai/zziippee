@@ -267,6 +267,23 @@ watchEffect(() => {
                                     </svg>
                                 ECC Learning Tool
                                 </a>
+                             <a :href="route('tools.pgp.index')"
+                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
+                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                 </svg>
+                             PGP File Encryption Tool
+                             </a>
+                                <a :href="route('tools.pgp.index')"
+                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
+                                     :class="(route().current('tools.pgp*'))
+                                          ? (isDark ? 'bg-purple-900/30 text-purple-400' : 'bg-purple-50 text-purple-600')
+                                          : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
+                                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                      </svg>
+                                PGP File Encryption Tool
+                                	</a>
                             </div>
                          </li>
 
@@ -553,7 +570,7 @@ watchEffect(() => {
                                 </svg>
                             Bcrypt Tool
                             </a>
-<<                             <a :href="route('tools.ecc.index')"
+<a :href="route('tools.ecc.index')"
                            class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -567,7 +584,6 @@ watchEffect(() => {
                                    </svg>
                             Rainbow Table Sim
                                </a>
- 3aa1a51acd9385cfb34fe02ee710579d1b0a24a5
                         </div>
                     </div>
                  <Link :href="route('register')"
