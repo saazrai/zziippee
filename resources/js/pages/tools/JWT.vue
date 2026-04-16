@@ -1,538 +1,645 @@
 <template>
    <Head>
-      <title>JWT Generator, Decoder & Verifier | Saaz Academy</title>
-      <meta name="description" content="Generate JWT tokens, decode them to see header and payload, verify signatures, and learn how JWT works with HS256 and RS256 algorithms." />
+      <title>JWT Decoder & Encoder | Saaz Academy</title>
+      <meta name="description" content="Decode, validate, and verify JSON Web Tokens. Encode and sign JWTs with HS256, RS256, and other algorithms." />
    </Head>
 
-   <div class="space-y-6">
+   <div>
 
-      <!-- Header -->
-      <div>
-         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-            JWT Generator, Decoder & Verifier
-         </h1>
-         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Learn how JSON Web Tokens work: generate tokens, decode them to see their structure, verify signatures, and understand what happens when tokens are tampered.
-         </p>
+      <!-- ── Pill Tabs ─────────────────────────────────────────── -->
+      <div class="flex justify-center mb-8">
+         <div class="inline-flex rounded-full bg-gray-100 dark:bg-gray-800 p-1 gap-1">
+            <button
+               @click="activeTab = 'encode'"
+               :class="[
+                  'px-6 py-2 rounded-full text-sm font-semibold transition-all duration-150',
+                  activeTab === 'encode'
+                     ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+               ]"
+            >JWT Encoder</button>
+            <button
+               @click="activeTab = 'decode'"
+               :class="[
+                  'px-6 py-2 rounded-full text-sm font-semibold transition-all duration-150',
+                  activeTab === 'decode'
+                     ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+               ]"
+            >JWT Decoder</button>
+         </div>
       </div>
 
-      <!-- Educational Info Banner -->
-      <Card class="rounded-2xl bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-         <CardContent class="p-4">
-            <div class="flex items-start gap-3">
-               <Icon name="info" class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
-               <div class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                  <p><strong>What is JWT?</strong> A JSON Web Token is a compact, URL-safe way to transmit claims (data) between parties. It consists of three parts: <code class="bg-white dark:bg-gray-800 px-1 py-0.5 rounded border">header.payload.signature</code>.</p>
-                  <p><strong>Why verification matters:</strong> Decoding a token only reveals its contents—it does NOT verify that the token is authentic. Always verify the signature before trusting any data in a JWT!</p>
-                  <p><strong>HS256 vs RS256:</strong> HS256 uses a shared secret (symmetric), while RS256 uses a public/private key pair (asymmetric). RS256 is better for distributed systems.</p>
-               </div>
-            </div>
-         </CardContent>
-      </Card>
+      <!-- ══════════════════════════════════════════════════════════
+           DECODER TAB
+      ══════════════════════════════════════════════════════════ -->
+      <div v-if="activeTab === 'decode'">
 
-      <!-- ─── SECTION 1: GENERATOR ─────────────────────────── -->
-      <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-blue-500">
-         <CardHeader>
-            <div class="flex items-center gap-2">
-               <Icon name="key" class="w-5 h-5 text-blue-500" />
-               <CardTitle>JWT Generator</CardTitle>
-            </div>
-            <CardDescription>Create JWT tokens with HS256 (shared secret) or RS256 (RSA key pair).</CardDescription>
-         </CardHeader>
-         <CardContent class="space-y-4">
+         <!-- Controls bar -->
+         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+               Paste a JWT below that you'd like to decode, validate, and verify.
+            </p>
+            <button
+               @click="loadExampleDecoder"
+               class="text-sm font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap shrink-0"
+            >Example</button>
+         </div>
 
-            <!-- Algorithm Selection -->
-            <div class="space-y-2">
-               <label class="text-base font-medium text-gray-700 dark:text-gray-300">Algorithm</label>
-               <div class="flex gap-2">
-                  <Button
-                     v-for="alg in ['HS256', 'RS256']"
-                     :key="alg"
-                     :variant="headerAlg === alg ? 'default' : 'outline'"
-                     :class="headerAlg === alg ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                     @click="headerAlg = alg"
-                  >
-                     {{ alg === 'HS256' ? 'HS256 (Shared Secret)' : 'RS256 (RSA Public/Private)' }}
-                  </Button>
-               </div>
-            </div>
+         <!-- Two-column split -->
+         <div class="grid grid-cols-1 lg:grid-cols-[45fr_55fr] gap-6 items-start">
 
-            <!-- Payload Editor -->
-            <div class="space-y-2">
-               <div class="flex items-center justify-between">
-                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">Payload (Claims)</label>
-                  <Button variant="ghost" size="sm" @click="loadExamplePayload">
-                     <Icon name="refresh-cw" class="w-3 h-3 mr-1" />Load Example
-                  </Button>
-               </div>
-               <Textarea
-                  v-model="payloadJson"
-                  placeholder='{"sub": "123456", "name": "Saaz User", "role": "student", "iat": 1234567890}'
-                  rows="8"
-                  class="font-mono text-xs resize-y"
-               />
-               <p class="text-xs text-gray-500 dark:text-gray-400">
-                  Common claims: <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">sub</code> (subject), <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">name</code>, <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">iat</code> (issued at), <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">exp</code> (expiration)
-               </p>
-            </div>
-
-            <!-- Secret / Key Input -->
-            <template v-if="headerAlg === 'HS256'">
-               <div class="space-y-2">
-                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">Shared Secret</label>
-                  <div class="flex gap-2">
-                     <input
-                        type="password"
-                        v-model="secret"
-                        placeholder="Enter a secret key (min 8 characters)"
-                        class="flex-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                     />
-                     <Button variant="outline" size="sm" @click="generateRandomSecret">
-                        <Icon name="refresh-cw" class="w-3 h-3" /> Random
-                     </Button>
+            <!-- ── LEFT: Algorithm + Encoded Token ───────────────── -->
+            <div>
+               <!-- Algorithm -->
+               <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm mb-4">
+                  <div class="px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                     <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Algorithm</span>
                   </div>
-                  <p class="text-xs text-amber-600 dark:text-amber-400">
-                     <Icon name="alert-circle" class="w-3 h-3 inline mr-1" /> Keep your secret secure! Never share it in production.
-                  </p>
-               </div>
-            </template>
-
-            <template v-else>
-               <div class="space-y-2">
-                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">RSA Private Key (PKCS8 PEM)</label>
-                  <Textarea
-                     v-model="privateKey"
-                     placeholder="Paste your RSA private key here..."
-                     rows="6"
-                     class="font-mono text-xs"
-                  />
-                  <div class="flex gap-2">
-                     <Button variant="outline" size="sm" @click="generateRS256Keys">
-                        <Icon name="key" class="w-3 h-3 mr-1" /> Generate RSA Key Pair
-                     </Button>
-                     <Button
-                        v-if="generatedPublicKey"
-                        variant="outline"
-                        size="sm"
-                        @click="loadGeneratedPublicKey"
-                     >
-                        <Icon name="check" class="w-3 h-3 mr-1" /> Use Generated Key
-                     </Button>
+                  <div class="bg-white dark:bg-gray-900 p-4 space-y-3">
+                     <div class="flex flex-wrap gap-1.5">
+                        <button
+                           v-for="alg in algorithmOptions"
+                           :key="alg.value"
+                           @click="verifyAlg = alg.value"
+                           :class="[
+                              'px-3 py-1 rounded-full text-xs font-medium border transition-colors',
+                              verifyAlg === alg.value
+                                 ? 'bg-blue-600 border-blue-600 text-white'
+                                 : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-900',
+                           ]"
+                        >{{ alg.label }}</button>
+                     </div>
+                     <p class="text-xs text-gray-400 dark:text-gray-500">{{ algorithmDescriptions[verifyAlg] }}</p>
                   </div>
-                  <p class="text-xs text-amber-600 dark:text-amber-400">
-                     <Icon name="alert-triangle" class="w-3 h-3 inline mr-1" /> Keep your private key secure. You'll need the matching public key for verification.
-                  </p>
                </div>
-            </template>
 
-            <Button
-               :disabled="generatingToken"
-               @click="generateToken"
-               class="w-full bg-blue-600 hover:bg-blue-700 text-white"
-            >
-               <Icon v-if="generatingToken" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-               <Icon v-else name="hash" class="w-4 h-4 mr-2" />
-               {{ generatingToken ? 'Generating…' : 'Generate JWT Token' }}
-            </Button>
+               <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Encoded Token</h2>
 
-            <!-- Token Output -->
-            <template v-if="generatedToken">
-               <Separator />
-               <div class="space-y-2">
-                  <div class="flex items-center justify-between">
-                     <label class="text-base font-medium text-gray-700 dark:text-gray-300">Generated JWT Token</label>
-                     <div class="flex gap-2">
-                        <Button variant="outline" size="sm" @click="copyToken('generated')">
-                           <Icon :name="flash['copy-generated'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                           {{ flash['copy-generated'] ? 'Copied!' : 'Copy' }}
-                        </Button>
-                        <Button
-                           variant="outline"
-                           size="sm"
-                           @click="tamperToken"
-                           class="border-red-300 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+               <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                  <!-- Panel header -->
+                  <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                     <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">›_ JSON Web Token (JWT)</span>
+                     <div class="flex items-center gap-0.5">
+                        <button
+                           @click="copyText(decodeTokenInput, 'copy-decode-input')"
+                           :class="['p-1.5 rounded-md transition-colors', flash['copy-decode-input'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
+                           title="Copy token"
                         >
-                           <Icon name="zap" class="w-3 h-3 mr-1" /> Tamper Token
-                        </Button>
+                           <Icon :name="flash['copy-decode-input'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                           @click="clearDecoder"
+                           class="p-1.5 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                           title="Clear"
+                        >
+                           <Icon name="delete" class="w-3.5 h-3.5" />
+                        </button>
                      </div>
                   </div>
-                  <Textarea
-                     :model-value="generatedToken"
-                     readonly
-                     rows="3"
-                     class="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
-                  />
-                  <p class="text-xs text-green-600 dark:text-green-400">
-                     <Icon name="check-circle" class="w-3 h-3 inline mr-1" /> Token generated successfully!
-                  </p>
-               </div>
-            </template>
 
-            <!-- Token Generation Steps -->
-            <template v-if="tokenSteps.length > 0">
-               <Separator />
-               <div class="space-y-2">
-                  <h3 class="text-sm font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
-                     Generation Steps
-                  </h3>
-                  <div v-for="step in tokenSteps" :key="step.number" class="relative pl-8">
-                     <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center border border-blue-300 dark:border-blue-700">
-                        {{ step.number }}
-                     </div>
-                     <div v-if="step.number < tokenSteps.length" class="absolute left-[11px] top-7 w-px h-6 bg-blue-200 dark:bg-blue-800"></div>
-                     <div class="rounded-lg border border-blue-100 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-900/10 p-3 space-y-2">
-                        <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ step.description }}</p>
-                        <div class="space-y-1">
-                           <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Input:</span>
-                           <code class="block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 font-mono break-all">{{ step.input }}</code>
-                        </div>
-                        <div class="space-y-1">
-                           <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Output:</span>
-                           <code class="block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 font-mono text-blue-700 dark:text-blue-300 break-all">{{ step.output }}</code>
-                        </div>
+                  <!-- Colored token overlay input -->
+                  <div class="relative" :style="{ backgroundColor: encoderTextareaBg }">
+                     <!-- Actual textarea (behind, transparent text so color layer shows through) -->
+                     <textarea
+                        ref="decodeTextareaEl"
+                        v-model="decodeTokenInput"
+                        @input="handleDecodeInput"
+                        placeholder="Paste a JWT token here..."
+                        class="decode-overlay-textarea relative w-full resize-none font-mono text-sm leading-relaxed break-all p-4 focus:outline-none placeholder:text-gray-300 dark:placeholder:text-gray-600"
+                        :style="{ WebkitTextFillColor: decodeTokenInput.trim() ? 'transparent' : 'inherit', caretColor: '#6b7280', minHeight: '220px', background: 'transparent' }"
+                        rows="8"
+                     />
+                     <!-- Colored display layer on top (pointer-events-none so textarea captures clicks) -->
+                     <div
+                        aria-hidden="true"
+                        class="absolute inset-0 p-4 font-mono text-sm leading-relaxed break-all whitespace-pre-wrap pointer-events-none select-none"
+                     >
+                        <template v-if="decodeTokenInput.trim()">
+                           <span class="text-rose-500 dark:text-rose-400">{{ decodeJwtParts[0] }}</span><span
+                              v-if="decodeJwtParts[1] !== undefined"
+                              class="text-gray-300 dark:text-gray-600"
+                           >.</span><span class="text-violet-500 dark:text-violet-400">{{ decodeJwtParts[1] }}</span><span
+                              v-if="decodeJwtParts[2] !== undefined"
+                              class="text-gray-300 dark:text-gray-600"
+                           >.</span><span class="text-sky-400 dark:text-sky-300">{{ decodeJwtParts[2] }}</span>
+                        </template>
                      </div>
                   </div>
                </div>
-            </template>
-         </CardContent>
-      </Card>
 
-      <!-- ─── SECTION 2 + 3: DECODER + VERIFIER ────────────────── -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-         <!-- DECODER PANEL -->
-         <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-cyan-500">
-            <CardHeader>
-               <div class="flex items-center gap-2">
-                  <Icon name="decode-2" class="w-5 h-5 text-cyan-500" />
-                  <CardTitle>JWT Decoder</CardTitle>
-               </div>
-               <CardDescription>Decode a JWT to see its header and payload (no signature verification).</CardDescription>
-            </CardHeader>
-            <CardContent class="space-y-4">
-
-               <div class="space-y-2">
-                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">JWT Token</label>
-                  <Textarea
-                     v-model="decodeTokenInput"
-                     placeholder="Paste a JWT token here..."
-                     rows="3"
-                     class="font-mono text-xs"
-                  />
-                  <Button
-                     :disabled="decodingToken"
-                     @click="decodeToken"
-                     class="w-full bg-cyan-600 hover:bg-cyan-700 text-white"
-                  >
-                     <Icon v-if="decodingToken" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-                     <Icon v-else name="decode-2" class="w-4 h-4 mr-2" />
-                     {{ decodingToken ? 'Decoding…' : 'Decode Token' }}
-                  </Button>
+               <!-- Color legend -->
+               <div class="flex items-center gap-4 mt-2 px-1">
+                  <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                     <span class="w-2 h-2 rounded-full bg-rose-500"></span>Header
+                  </span>
+                  <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                     <span class="w-2 h-2 rounded-full bg-violet-500"></span>Payload
+                  </span>
+                  <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                     <span class="w-2 h-2 rounded-full bg-sky-400"></span>Signature
+                  </span>
                </div>
 
-               <!-- Warning -->
-               <div v-if="decodedData" class="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-3 py-2">
-                  <p class="text-xs text-amber-700 dark:text-amber-400 flex items-start gap-2">
-                     <Icon name="alert-circle" class="w-4 h-4 mt-0.5 shrink-0" />
-                     <span>{{ decodedData.warning || '⚠️ This does NOT verify signature. The token may be tampered!' }}</span>
-                  </p>
+               <!-- Verification status badge -->
+               <div v-if="verificationResult" class="mt-3">
+                  <div :class="['flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium', verificationResult.valid ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800']">
+                     <Icon :name="verificationResult.valid ? 'shield-check' : 'shield-x'" class="w-4 h-4 shrink-0" />
+                     {{ verificationResult.valid ? 'Signature verified — token is authentic.' : 'Invalid signature — token may be tampered.' }}
+                  </div>
                </div>
+            </div>
+
+            <!-- ── RIGHT: Decoded Sections ─────────────────────── -->
+            <div class="space-y-4">
 
                <!-- Decoded Header -->
-               <template v-if="decodedData?.header">
-                  <Separator />
-                  <div class="space-y-1">
-                     <div class="flex items-center justify-between">
-                        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Decoded Header</label>
-                        <Button variant="outline" size="sm" @click="copyText(JSON.stringify(decodedData.header, null, 2), 'copy-header')">
-                           <Icon :name="flash['copy-header'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                           {{ flash['copy-header'] ? 'Copied!' : 'Copy' }}
-                        </Button>
+               <div>
+                  <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Decoded Header</h2>
+                  <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                     <div class="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex gap-1">
+                           <button
+                              @click="headerView = 'json'"
+                              :class="['px-3 py-1 text-xs font-medium rounded-md transition-colors', headerView === 'json' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200']"
+                           >JSON</button>
+                           <button
+                              @click="headerView = 'claims'"
+                              :class="['px-3 py-1 text-xs font-medium rounded-md transition-colors', headerView === 'claims' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200']"
+                           >Claims Breakdown</button>
+                        </div>
+                        <button
+                           @click="copyText(JSON.stringify(decodedData?.header ?? {}, null, 2), 'copy-dec-header')"
+                           :class="['p-1.5 rounded-md transition-colors', flash['copy-dec-header'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
+                           title="Copy"
+                        >
+                           <Icon :name="flash['copy-dec-header'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                        </button>
                      </div>
-                     <pre class="text-xs bg-gray-50 dark:bg-gray-900 rounded px-3 py-2 border border-gray-200 dark:border-gray-700 overflow-auto max-h-32 font-mono text-gray-700 dark:text-gray-300">{{ JSON.stringify(decodedData.header, null, 2) }}</pre>
+                     <div class="bg-white dark:bg-gray-900 min-h-[80px]">
+                        <template v-if="decodedData?.header">
+                           <pre
+                              v-if="headerView === 'json'"
+                              class="text-sm font-mono leading-relaxed p-4"
+                              v-html="highlightJson(decodedData.header)"
+                           />
+                           <table v-else class="w-full text-sm border-collapse">
+                              <tbody>
+                                 <tr
+                                    v-for="(value, key) in decodedData.header"
+                                    :key="String(key)"
+                                    class="border-b border-gray-100 dark:border-gray-800 last:border-0"
+                                 >
+                                    <td class="py-3 px-4 font-mono text-gray-700 dark:text-gray-300 align-top w-24">{{ key }}</td>
+                                    <td class="py-3 px-3 text-gray-900 dark:text-gray-100 align-top w-32">
+                                       {{ typeof value === 'object' ? JSON.stringify(value) : String(value) }}
+                                    </td>
+                                    <td class="py-3 px-3 text-gray-500 dark:text-gray-400 align-top text-xs leading-relaxed" v-if="claimsMeta[String(key)]">
+                                       {{ claimsMeta[String(key)].description }}
+                                       <a
+                                          :href="claimsMeta[String(key)].rfcUrl"
+                                          target="_blank"
+                                          rel="noopener"
+                                          class="underline text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
+                                       >Learn more</a>
+                                    </td>
+                                    <td v-else class="py-3 px-3 align-top" />
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </template>
+                        <p v-else class="text-sm text-gray-300 dark:text-gray-600 italic p-4">Awaiting token…</p>
+                     </div>
                   </div>
-               </template>
+               </div>
 
                <!-- Decoded Payload -->
-               <template v-if="decodedData?.payload">
-                  <Separator />
-                  <div class="space-y-1">
-                     <div class="flex items-center justify-between">
-                        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Decoded Payload</label>
-                        <Button variant="outline" size="sm" @click="copyText(JSON.stringify(decodedData.payload, null, 2), 'copy-payload')">
-                           <Icon :name="flash['copy-payload'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                           {{ flash['copy-payload'] ? 'Copied!' : 'Copy' }}
-                        </Button>
-                     </div>
-                     <pre class="text-xs bg-gray-50 dark:bg-gray-900 rounded px-3 py-2 border border-gray-200 dark:border-gray-700 overflow-auto max-h-48 font-mono text-gray-700 dark:text-gray-300">{{ JSON.stringify(decodedData.payload, null, 2) }}</pre>
-                  </div>
-               </template>
-
-               <!-- Signature Preview -->
-               <template v-if="decodedData?.signature">
-                  <Separator />
-                  <div class="space-y-1">
-                     <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Signature (Raw)</label>
-                     <code class="block text-xs bg-gray-50 dark:bg-gray-900 rounded px-3 py-2 border border-gray-200 dark:border-gray-700 font-mono truncate">{{ decodedData.signature }}</code>
-                  </div>
-               </template>
-            </CardContent>
-         </Card>
-
-         <!-- VERIFIER PANEL -->
-         <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-green-500">
-            <CardHeader>
-               <div class="flex items-center gap-2">
-                  <Icon name="shield-check" class="w-5 h-5 text-green-500" />
-                  <CardTitle>JWT Verifier</CardTitle>
-               </div>
-               <CardDescription>Verify the signature of a JWT token to ensure it hasn't been tampered with.</CardDescription>
-            </CardHeader>
-            <CardContent class="space-y-4">
-
-               <div class="space-y-2">
-                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">JWT Token</label>
-                  <Textarea
-                     v-model="verifyTokenInput"
-                     placeholder="Paste a JWT token to verify..."
-                     rows="3"
-                     class="font-mono text-xs"
-                  />
-                  <Button
-                     variant="ghost"
-                     size="sm"
-                     class="p-0 h-auto text-cyan-600 hover:text-cyan-700 hover:underline"
-                     @click="verifyTokenInput = generatedToken || ''"
-                  >
-                     Use Generated Token
-                  </Button>
-               </div>
-
-               <div class="space-y-2">
-                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">Algorithm</label>
-                  <div class="flex gap-2">
-                     <Button
-                        v-for="alg in ['HS256', 'RS256']"
-                        :key="alg"
-                        :variant="verifyAlg === alg ? 'default' : 'outline'"
-                        size="sm"
-                        :class="verifyAlg === alg ? 'bg-green-600 hover:bg-green-700 text-white' : ''"
-                        @click="verifyAlg = alg"
-                     >
-                        {{ alg }}
-                     </Button>
-                  </div>
-               </div>
-
-               <!-- Secret / Public Key Input -->
-               <template v-if="verifyAlg === 'HS256'">
-                  <div class="space-y-2">
-                     <label class="text-base font-medium text-gray-700 dark:text-gray-300">Shared Secret</label>
-                     <input
-                        type="password"
-                        v-model="verifySecret"
-                        placeholder="Enter the shared secret used to sign the token"
-                        class="flex-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                     />
-                  </div>
-               </template>
-
-               <template v-else>
-                  <div class="space-y-2">
-                     <label class="text-base font-medium text-gray-700 dark:text-gray-300">RSA Public Key (X.509 PEM)</label>
-                     <Textarea
-                        v-model="verifyPublicKey"
-                        placeholder="Paste the public key that matches the private key used to sign..."
-                        rows="5"
-                        class="font-mono text-xs"
-                     />
-                     <Button
-                        v-if="generatedPublicKey"
-                        variant="outline"
-                        size="sm"
-                        @click="verifyPublicKey = generatedPublicKey"
-                     >
-                        <Icon name="key" class="w-3 h-3 mr-1" /> Use Generated Public Key
-                     </Button>
-                  </div>
-               </template>
-
-               <Button
-                  :disabled="verifyingToken"
-                  @click="verifyToken"
-                  class="w-full bg-green-600 hover:bg-green-700 text-white"
-               >
-                  <Icon v-if="verifyingToken" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-                  <Icon v-else name="shield-check" class="w-4 h-4 mr-2" />
-                  {{ verifyingToken ? 'Verifying…' : 'Verify Signature' }}
-               </Button>
-
-               <!-- Verification Result -->
-               <template v-if="verificationResult">
-                  <Separator />
-                  <div
-                     :class="[
-                        'rounded-lg border-2 p-4 text-center',
-                        verificationResult.valid
-                           ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
-                           : 'border-red-400 bg-red-50 dark:bg-red-900/20',
-                     ]"
-                  >
-                     <div :class="['text-xl font-bold', verificationResult.valid ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400']">
-                        {{ verificationResult.valid ? '✅ VALID TOKEN' : '❌ INVALID TOKEN' }}
-                     </div>
-                     <p :class="['text-sm mt-2', verificationResult.valid ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400']">
-                        {{ verificationResult.valid
-                           ? 'Signature verified successfully. Token is authentic and untampered.'
-                           : 'Signature verification failed. The token may have been tampered or the key is incorrect.' }}
-                     </p>
-                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                        Verified at: {{ verificationResult.verified_at }}
-                     </p>
-                  </div>
-
-                  <!-- Verification Steps -->
-                  <div class="space-y-2 mt-4">
-                     <h3 class="text-sm font-semibold text-green-600 dark:text-green-400 uppercase tracking-wider">
-                        Verification Steps
-                     </h3>
-                     <div v-for="step in verificationSteps" :key="step.number" class="relative pl-8">
-                        <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 text-xs font-bold flex items-center justify-center border border-green-300 dark:border-green-700">
-                           {{ step.number }}
+               <div>
+                  <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Decoded Payload</h2>
+                  <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                     <div class="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex gap-1">
+                           <button
+                              @click="payloadView = 'json'"
+                              :class="['px-3 py-1 text-xs font-medium rounded-md transition-colors', payloadView === 'json' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200']"
+                           >JSON</button>
+                           <button
+                              @click="payloadView = 'claims'"
+                              :class="['px-3 py-1 text-xs font-medium rounded-md transition-colors', payloadView === 'claims' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200']"
+                           >Claims Breakdown</button>
                         </div>
-                        <div v-if="step.number < verificationSteps.length" class="absolute left-[11px] top-7 w-px h-6 bg-green-200 dark:bg-green-800"></div>
-                        <div class="rounded-lg border border-green-100 dark:border-green-900/50 bg-green-50/50 dark:bg-green-900/10 p-3 space-y-2">
-                           <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
-                           <p class="text-xs text-gray-500 dark:text-gray-400">{{ step.description }}</p>
-                           <div class="space-y-1">
-                              <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Input:</span>
-                              <code class="block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 font-mono break-all">{{ step.input }}</code>
+                        <button
+                           @click="copyText(JSON.stringify(decodedData?.payload ?? {}, null, 2), 'copy-dec-payload')"
+                           :class="['p-1.5 rounded-md transition-colors', flash['copy-dec-payload'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
+                           title="Copy"
+                        >
+                           <Icon :name="flash['copy-dec-payload'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                        </button>
+                     </div>
+                     <div class="bg-white dark:bg-gray-900 min-h-[80px]">
+                        <template v-if="decodedData?.payload">
+                           <pre
+                              v-if="payloadView === 'json'"
+                              class="text-sm font-mono leading-relaxed p-4"
+                              v-html="highlightJson(decodedData.payload)"
+                           />
+                           <div v-else>
+                              <table class="w-full text-sm border-collapse">
+                                 <tbody>
+                                    <tr
+                                       v-for="(value, key) in decodedData.payload"
+                                       :key="String(key)"
+                                       class="border-b border-gray-100 dark:border-gray-800 last:border-0"
+                                    >
+                                       <td class="py-3 px-4 font-mono text-gray-700 dark:text-gray-300 align-top w-20">{{ key }}</td>
+                                       <td class="py-3 px-3 text-gray-900 dark:text-gray-100 align-top w-52">
+                                          <!-- Date claims: show raw + human-readable -->
+                                          <template v-if="claimsMeta[String(key)]?.isDate">
+                                             <span class="text-xs text-gray-500 dark:text-gray-400">{{ Number(value) }}</span>
+                                             <span class="block text-xs mt-0.5">({{ new Date(Number(value) * 1000).toString() }})</span>
+                                             <template v-if="String(key) === 'exp'">
+                                                <span v-if="Number(value) < Date.now() / 1000" class="inline-block mt-1 text-xs font-medium text-red-500 bg-red-50 dark:bg-red-900/20 px-1.5 py-0.5 rounded">Expired</span>
+                                                <span v-else class="inline-block mt-1 text-xs font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-1.5 py-0.5 rounded">Valid</span>
+                                             </template>
+                                          </template>
+                                          <template v-else>
+                                             {{ typeof value === 'object' ? JSON.stringify(value) : String(value) }}
+                                          </template>
+                                       </td>
+                                       <td class="py-3 px-3 text-gray-500 dark:text-gray-400 align-top text-xs leading-relaxed" v-if="claimsMeta[String(key)]">
+                                          {{ claimsMeta[String(key)].description }}
+                                          <a
+                                             :href="claimsMeta[String(key)].rfcUrl"
+                                             target="_blank"
+                                             rel="noopener"
+                                             class="underline text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap"
+                                          >Learn more</a>
+                                       </td>
+                                       <td v-else class="py-3 px-3 align-top" />
+                                    </tr>
+                                 </tbody>
+                              </table>
+                              <!-- NumericDate footer note -->
+                              <div
+                                 v-if="hasDateClaims(decodedData.payload)"
+                                 class="px-4 py-2.5 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400"
+                              >
+                                 This value must be a <a href="https://datatracker.ietf.org/doc/html/rfc7519#section-2" target="_blank" rel="noopener" class="font-mono bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded text-[11px] underline text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">NumericDate</a> type, representing seconds.
+                              </div>
                            </div>
-                           <div class="space-y-1">
-                              <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Output:</span>
-                              <code :class="['block text-xs rounded px-2 py-1 border font-mono', step.output.includes('valid') || step.output.includes('match') ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300' : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-red-700 dark:text-red-300']">{{ step.output }}</code>
-                           </div>
+                        </template>
+                        <p v-else class="text-sm text-gray-300 dark:text-gray-600 italic p-4">Awaiting token…</p>
+                     </div>
+                  </div>
+               </div>
+
+               <!-- JWT Signature Verification -->
+               <div>
+                  <div class="flex items-start justify-between mb-2">
+                     <div>
+                        <h2 class="text-sm font-semibold text-gray-900 dark:text-white">
+                           JWT Signature Verification
+                           <span class="text-gray-400 dark:text-gray-500 font-normal">(Optional)</span>
+                        </h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                           Enter the secret or public key used to sign the JWT:
+                        </p>
+                     </div>
+                  </div>
+
+                  <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                     <!-- Panel header -->
+                     <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                        <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">
+                           {{ !verifyAlg.startsWith('HS') ? '›_ Public Key (X.509 PEM)' : '›_ Secret' }}
+                        </span>
+                        <div class="flex items-center gap-2">
+                           <button
+                              @click="copyText(verifyAlg === 'RS256' ? verifyPublicKey : verifySecret, 'copy-verify-secret')"
+                              :class="['p-1.5 rounded-md transition-colors', flash['copy-verify-secret'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
+                              title="Copy"
+                           >
+                              <Icon :name="flash['copy-verify-secret'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                           </button>
+                           <button
+                              :disabled="verifyingToken"
+                              @click="runVerify"
+                              class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors disabled:opacity-40"
+                           >
+                              {{ verifyingToken ? 'Verifying…' : 'Verify' }}
+                           </button>
+                        </div>
+                     </div>
+                     <!-- Secret / Public Key input -->
+                     <div class="p-4 bg-white dark:bg-gray-900">
+                        <input
+                           v-if="verifyAlg.startsWith('HS')"
+                           type="text"
+                           v-model="verifySecret"
+                           placeholder="zziippee-super-secret-jwt-key-32"
+                           class="w-full font-mono text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-300 dark:placeholder:text-gray-600 focus:outline-none"
+                           style="background: transparent !important;"
+                        />
+                        <textarea
+                           v-else-if="!verifyAlg.startsWith('HS')"
+                           v-model="verifyPublicKey"
+                           placeholder="-----BEGIN PUBLIC KEY-----&#10;..."
+                           rows="5"
+                           class="w-full font-mono text-xs text-gray-900 dark:text-gray-100 placeholder:text-gray-300 dark:placeholder:text-gray-600 focus:outline-none resize-none"
+                           style="background: transparent !important;"
+                        />
+                        <div v-if="generatedPublicKey && verifyAlg === 'RS256'" class="mt-2">
+                           <button
+                              @click="verifyPublicKey = generatedPublicKey; flashButton('used-gen-pubkey')"
+                              :class="['text-xs font-medium transition-colors', flash['used-gen-pubkey'] ? 'text-green-500' : 'text-blue-600 dark:text-blue-400 hover:underline']"
+                           >
+                              {{ flash['used-gen-pubkey'] ? '✓ Applied generated public key' : '↓ Use generated public key' }}
+                           </button>
                         </div>
                      </div>
                   </div>
-               </template>
-            </CardContent>
-         </Card>
+
+                  <!-- Verification steps (collapsible) -->
+                  <template v-if="verificationResult && verificationSteps.length > 0">
+                     <div class="mt-3">
+                        <button
+                           @click="showVerifySteps = !showVerifySteps"
+                           class="text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 flex items-center gap-1 transition-colors"
+                        >
+                           <Icon :name="showVerifySteps ? 'chevron-up' : 'chevron-right'" class="w-3.5 h-3.5" />
+                           {{ showVerifySteps ? 'Hide' : 'Show' }} verification steps
+                        </button>
+                        <Transition name="slide-down">
+                           <div v-if="showVerifySteps" class="mt-2 space-y-2">
+                              <div v-for="step in verificationSteps" :key="step.number" class="relative pl-7">
+                                 <div class="absolute left-0 top-0.5 w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 text-[10px] font-bold flex items-center justify-center border border-green-300 dark:border-green-700">
+                                    {{ step.number }}
+                                 </div>
+                                 <div class="rounded-lg border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50 p-2.5 space-y-1.5">
+                                    <p class="text-xs font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
+                                    <code :class="['block text-xs rounded px-2 py-1 border font-mono break-all', step.output.includes('valid') || step.output.includes('match') ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300' : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-red-700 dark:text-red-300']">{{ step.output }}</code>
+                                 </div>
+                              </div>
+                           </div>
+                        </Transition>
+                     </div>
+                  </template>
+               </div>
+
+            </div>
+         </div>
       </div>
 
-      <!-- ─── SECTION 4: TAMPER SIMULATION ──────────────────────── -->
-      <Card v-if="generatedToken || decodeTokenInput" class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-red-500">
-         <CardHeader>
-            <div class="flex items-center gap-2">
-               <Icon name="zap" class="w-5 h-5 text-red-500" />
-               <CardTitle>Tamper Simulation</CardTitle>
-            </div>
-            <CardDescription>See what happens when a JWT token is tampered with—signature verification will fail!</CardDescription>
-         </CardHeader>
-         <CardContent class="space-y-4">
-            <div class="space-y-2">
-               <label class="text-base font-medium text-gray-700 dark:text-gray-300">Token to Tamper</label>
-               <select
-                  v-model="tamperSource"
-                  class="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm"
-               >
-                  <option value="generated">Generated Token</option>
-                  <option value="decoded">Decoded Token</option>
-               </select>
-               <Textarea
-                  :model-value="tamperSource === 'generated' ? generatedToken : decodeTokenInput"
-                  readonly
-                  rows="2"
-                  class="font-mono text-xs bg-gray-50 dark:bg-gray-900"
-               />
-            </div>
+      <!-- ══════════════════════════════════════════════════════════
+           ENCODER TAB
+      ══════════════════════════════════════════════════════════ -->
+      <div v-if="activeTab === 'encode'">
 
-            <div class="space-y-2">
-               <label class="text-base font-medium text-gray-700 dark:text-gray-300">Tamper Field</label>
-               <div class="flex gap-2">
-                  <input
-                     type="text"
-                     v-model="tamperField"
-                     placeholder="Field name (e.g., role)"
-                     class="flex-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm"
-                  />
-                  <input
-                     type="text"
-                     v-model="tamperValue"
-                     placeholder="New value (e.g., admin)"
-                     class="flex-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm"
-                  />
-                  <Button
-                     :disabled="tamperingToken"
-                     @click="tamperToken"
-                     class="bg-red-600 hover:bg-red-700 text-white"
-                  >
-                     <Icon v-if="tamperingToken" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-                     <Icon v-else name="zap" class="w-4 h-4 mr-2" />
-                     {{ tamperingToken ? 'Tampering…' : 'Tamper!' }}
-                  </Button>
+         <!-- Controls bar -->
+         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+               Build and sign a JWT token with a header, payload, and secret key.
+            </p>
+            <button
+               @click="loadExamplePayload(); loadExampleHeader()"
+               class="text-sm font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap shrink-0"
+            >Load example</button>
+         </div>
+
+         <!-- Two-column split -->
+         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+            <!-- ── LEFT: Token Builder ─────────────────────────── -->
+            <div class="space-y-4">
+
+               <!-- Algorithm -->
+               <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                  <div class="px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                     <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Algorithm</span>
+                  </div>
+                  <div class="bg-white dark:bg-gray-900 p-4 space-y-3">
+                     <div class="flex flex-wrap gap-1.5">
+                        <button
+                           v-for="alg in algorithmOptions"
+                           :key="alg.value"
+                           @click="headerAlg = alg.value"
+                           :class="[
+                              'px-3 py-1 rounded-full text-xs font-medium border transition-colors',
+                              headerAlg === alg.value
+                                 ? 'bg-blue-600 border-blue-600 text-white'
+                                 : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-900',
+                           ]"
+                        >{{ alg.label }}</button>
+                     </div>
+                     <p class="text-xs text-gray-400 dark:text-gray-500">{{ algorithmDescriptions[headerAlg] }}</p>
+                  </div>
                </div>
+
+               <!-- Header -->
+               <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                  <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                     <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">›_ Header</span>
+                     <button @click="loadExampleHeader" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">Reset</button>
+                  </div>
+                  <div class="relative overflow-hidden" :style="{ backgroundColor: encoderTextareaBg }">
+                     <textarea
+                        ref="headerTextareaEl"
+                        v-model="headerJson"
+                        placeholder='{"alg": "HS256", "typ": "JWT"}'
+                        rows="4"
+                        class="encoder-textarea relative w-full font-mono text-sm placeholder:text-gray-300 dark:placeholder:text-gray-600 focus:outline-none resize-none p-4 leading-relaxed"
+                        :style="{ WebkitTextFillColor: headerJson.trim() ? 'transparent' : 'inherit', caretColor: '#6b7280', minHeight: '120px', background: 'transparent' }"
+                     />
+                     <pre
+                        aria-hidden="true"
+                        class="absolute inset-0 m-0 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap overflow-hidden pointer-events-none select-none"
+                        v-html="highlightJsonString(headerJson)"
+                     />
+                  </div>
+               </div>
+
+               <!-- Payload -->
+               <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                  <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                     <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">›_ Payload</span>
+                     <button @click="loadExamplePayload" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">Reset</button>
+                  </div>
+                  <div class="relative overflow-hidden" :style="{ backgroundColor: encoderTextareaBg }">
+                     <textarea
+                        ref="payloadTextareaEl"
+                        v-model="payloadJson"
+                        placeholder='{"sub": "123456", "name": "John Doe", "iat": 1516239022}'
+                        rows="8"
+                        class="encoder-textarea relative w-full font-mono text-sm placeholder:text-gray-300 dark:placeholder:text-gray-600 focus:outline-none resize-none p-4 leading-relaxed"
+                        :style="{ WebkitTextFillColor: payloadJson.trim() ? 'transparent' : 'inherit', caretColor: '#6b7280', minHeight: '210px', background: 'transparent' }"
+                     />
+                     <pre
+                        aria-hidden="true"
+                        class="absolute inset-0 m-0 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap overflow-hidden pointer-events-none select-none"
+                        v-html="highlightJsonString(payloadJson)"
+                     />
+                  </div>
+               </div>
+
+               <!-- Secret / Key -->
+               <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                  <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                     <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">
+                        {{ headerAlg.startsWith('HS') ? '›_ Secret' : '›_ Private Key (PKCS8 PEM)' }}
+                     </span>
+                     <button v-if="headerAlg.startsWith('HS')" @click="generateRandomSecret" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">Random</button>
+                     <button v-else @click="generateRS256Keys" :disabled="generatingToken" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-40">Generate Key Pair</button>
+                  </div>
+                  <div class="p-4 bg-white dark:bg-gray-900">
+                     <input
+                        v-if="headerAlg.startsWith('HS')"
+                        type="text"
+                        v-model="secret"
+                        placeholder="zziippee-super-secret-jwt-key-32"
+                        class="w-full font-mono text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-300 dark:placeholder:text-gray-600 focus:outline-none"
+                        style="background: transparent !important;"
+                     />
+                     <textarea
+                        v-else
+                        v-model="privateKey"
+                        placeholder="-----BEGIN PRIVATE KEY-----&#10;..."
+                        rows="6"
+                        class="encoder-textarea w-full font-mono text-xs text-gray-900 dark:text-gray-100 placeholder:text-gray-300 dark:placeholder:text-gray-600 focus:outline-none resize-none"
+                        style="background: transparent !important;"
+                     />
+                  </div>
+               </div>
+               <p class="text-xs text-amber-600 dark:text-amber-400 px-1">
+                  <Icon name="alert-circle" class="w-3 h-3 inline mr-1" />
+                  {{ headerAlg.startsWith('HS') ? 'Keep your secret secure — never expose it in client-side code.' : 'Keep your private key secure. Share only the public key for verification.' }}
+               </p>
+
+               <!-- Sign Button -->
+               <button
+                  :disabled="generatingToken"
+                  @click="generateToken"
+                  class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+               >
+                  <Icon v-if="generatingToken" name="loader-2" class="w-4 h-4 animate-spin" />
+                  <Icon v-else name="hash" class="w-4 h-4" />
+                  {{ generatingToken ? 'Signing…' : 'Sign & Encode JWT' }}
+               </button>
             </div>
 
-            <!-- Tampered Result -->
-            <template v-if="tamperedResult">
-               <Separator />
-               <div class="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4">
-                  <div class="flex items-start gap-3">
-                     <Icon name="alert-triangle" class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
-                     <div class="flex-1 space-y-2">
-                        <p class="text-sm font-semibold text-red-700 dark:text-red-400">
-                           ⚠️ Tampered Token Created
-                        </p>
-                        <p class="text-xs text-red-600 dark:text-red-400">
-                           Original <code class="bg-red-100 dark:bg-red-800 px-1 rounded">{{ tamperedResult.original_value }}</code> → Tampered to <code class="bg-red-100 dark:bg-red-800 px-1 rounded">{{ tamperedResult.new_value }}</code>
-                        </p>
-                        <div class="space-y-1">
-                           <label class="text-xs font-medium text-red-500 dark:text-red-400">Tampered Token:</label>
-                           <Textarea
-                              :model-value="tamperedResult.tampered_token"
-                              readonly
-                              rows="2"
-                              class="font-mono text-xs bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800"
-                           />
+            <!-- ── RIGHT: Generated Token ──────────────────────── -->
+            <div class="space-y-4">
+
+               <!-- Encoded token output -->
+               <div>
+                  <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Encoded Token</h2>
+                  <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                     <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
+                        <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">›_ JSON Web Token (JWT)</span>
+                        <div class="flex items-center gap-0.5">
+                           <button
+                              @click="copyToken('generated')"
+                              :class="['p-1.5 rounded-md transition-colors', flash['copy-generated'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
+                              title="Copy token"
+                           >
+                              <Icon :name="flash['copy-generated'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                           </button>
+                           <button
+                              v-if="generatedToken"
+                              @click="sendGeneratedToDecoder"
+                              :class="['p-1.5 rounded-md transition-colors', flash['send-to-dec'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
+                              title="Send to decoder"
+                           >
+                              <Icon :name="flash['send-to-dec'] ? 'check' : 'arrow-left'" class="w-3.5 h-3.5" />
+                           </button>
                         </div>
-                        <p class="text-xs text-red-600 dark:text-red-400">
-                           <strong>Try verifying this token!</strong> The signature will be invalid because the payload was changed after signing.
-                        </p>
+                     </div>
+                     <div class="relative bg-white dark:bg-gray-900" style="min-height: 140px;">
+                        <!-- Colored display -->
+                        <div
+                           v-if="generatedToken"
+                           class="p-4 font-mono text-sm leading-relaxed break-all whitespace-pre-wrap"
+                        >
+                           <span class="text-rose-500 dark:text-rose-400">{{ encodeJwtParts[0] }}</span><span class="text-gray-300 dark:text-gray-600">.</span><span class="text-violet-500 dark:text-violet-400">{{ encodeJwtParts[1] }}</span><span class="text-gray-300 dark:text-gray-600">.</span><span class="text-sky-400 dark:text-sky-300">{{ encodeJwtParts[2] }}</span>
+                        </div>
+                        <div v-else class="p-4 text-sm text-gray-300 dark:text-gray-600 italic font-mono">
+                           Token will appear here after signing…
+                        </div>
+                     </div>
+                  </div>
+
+                  <!-- Color legend -->
+                  <div v-if="generatedToken" class="flex items-center gap-4 mt-2 px-1">
+                     <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>Header
+                     </span>
+                     <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                        <span class="w-2 h-2 rounded-full bg-violet-500"></span>Payload
+                     </span>
+                     <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>Signature
+                     </span>
+                  </div>
+               </div>
+
+               <!-- Decoded Payload (live preview) -->
+               <div v-if="generatedToken">
+                  <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Decoded Payload</h2>
+                  <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                     <div class="bg-white dark:bg-gray-900 p-4">
+                        <pre class="text-sm font-mono leading-relaxed" v-html="highlightJson(safeParsePayload)"></pre>
                      </div>
                   </div>
                </div>
-            </template>
-         </CardContent>
-      </Card>
 
-      <!-- Global error / success toasts -->
-      <Transition name="slide-down">
-         <div v-if="error" class="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 p-4">
-            <div class="flex items-start gap-3">
-               <Icon name="alert-circle" class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
-               <div class="flex-1">
-                  <p class="text-sm text-red-700 dark:text-red-400">{{ error }}</p>
-               </div>
-               <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-red-600" @click="error = null">
-                  <Icon name="x" class="w-4 h-4" />
-               </Button>
+               <!-- Generation Steps -->
+               <template v-if="tokenSteps.length > 0">
+                  <div>
+                     <button
+                        @click="showEncodeSteps = !showEncodeSteps"
+                        class="text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 flex items-center gap-1 transition-colors mb-2"
+                     >
+                        <Icon :name="showEncodeSteps ? 'chevron-up' : 'chevron-right'" class="w-3.5 h-3.5" />
+                        {{ showEncodeSteps ? 'Hide' : 'Show' }} generation steps
+                     </button>
+                     <Transition name="slide-down">
+                        <div v-if="showEncodeSteps" class="space-y-2">
+                           <div v-for="step in tokenSteps" :key="step.number" class="relative pl-7">
+                              <div class="absolute left-0 top-0.5 w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-[10px] font-bold flex items-center justify-center border border-blue-300 dark:border-blue-700">
+                                 {{ step.number }}
+                              </div>
+                              <div class="rounded-lg border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50 p-2.5 space-y-1.5">
+                                 <p class="text-xs font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
+                                 <p class="text-xs text-gray-500 dark:text-gray-400">{{ step.description }}</p>
+                                 <code class="block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 font-mono text-blue-700 dark:text-blue-300 break-all">{{ step.output }}</code>
+                              </div>
+                           </div>
+                        </div>
+                     </Transition>
+                  </div>
+               </template>
+
             </div>
+         </div>
+      </div>
+
+      <!-- ── Toast Notifications ────────────────────────────────── -->
+      <Transition name="slide-down">
+         <div v-if="error" class="mt-6 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 flex items-start gap-3">
+            <Icon name="alert-circle" class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+            <p class="text-sm text-red-700 dark:text-red-400 flex-1">{{ error }}</p>
+            <button class="text-red-400 hover:text-red-600 dark:hover:text-red-300" @click="error = null">
+               <Icon name="x" class="w-4 h-4" />
+            </button>
          </div>
       </Transition>
 
       <Transition name="slide-down">
-         <div v-if="successMsg" class="rounded-lg border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 p-4">
-            <div class="flex items-start gap-3">
-               <Icon name="check-circle" class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
-               <div class="flex-1">
-                  <p class="text-sm text-green-700 dark:text-green-400">{{ successMsg }}</p>
-               </div>
-               <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-green-600" @click="successMsg = null">
-                  <Icon name="x" class="w-4 h-4" />
-               </Button>
-            </div>
+         <div v-if="successMsg" class="mt-6 rounded-xl border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 p-4 flex items-start gap-3">
+            <Icon name="check-circle" class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 shrink-0" />
+            <p class="text-sm text-green-700 dark:text-green-400 flex-1">{{ successMsg }}</p>
+            <button class="text-green-400 hover:text-green-600 dark:hover:text-green-300" @click="successMsg = null">
+               <Icon name="x" class="w-4 h-4" />
+            </button>
          </div>
       </Transition>
 
@@ -540,30 +647,39 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
 
 defineOptions({ layout: AppLayout });
 
-import Card from '@/components/shadcn/ui/card/Card.vue';
-import CardHeader from '@/components/shadcn/ui/card/CardHeader.vue';
-import CardContent from '@/components/shadcn/ui/card/CardContent.vue';
-import CardTitle from '@/components/shadcn/ui/card/CardTitle.vue';
-import CardDescription from '@/components/shadcn/ui/card/CardDescription.vue';
-import Button from '@/components/shadcn/ui/button/Button.vue';
-import Textarea from '@/components/shadcn/ui/textarea/Textarea.vue';
-import Separator from '@/components/shadcn/ui/separator/Separator.vue';
 import Icon from '@/components/Icon.vue';
 
-// ─── State ───────────────────────────────────────────────────────────────────
+// ─── Tab state ───────────────────────────────────────────────────────────────
+const activeTab = ref<'decode' | 'encode'>('encode');
 
+// ─── Overlay textarea refs (used to read computed bg for container matching) ──
+const headerTextareaEl  = ref<HTMLTextAreaElement>();
+const payloadTextareaEl = ref<HTMLTextAreaElement>();
+const decodeTextareaEl  = ref<HTMLTextAreaElement>();
+const encoderTextareaBg = ref('transparent');
+
+// ─── Sub-view state ──────────────────────────────────────────────────────────
+const headerView  = ref<'json' | 'claims'>('json');
+const payloadView = ref<'json' | 'claims'>('json');
+const showVerifySteps = ref(false);
+const showEncodeSteps = ref(false);
+
+// ─── Types ───────────────────────────────────────────────────────────────────
 type Step = { number: number; title: string; description: string; input: string; output: string };
 type DecodedData = {
    header: Record<string, unknown>;
    payload: Record<string, unknown>;
    signature?: string;
+   headerBase64?: string;
+   payloadBase64?: string;
+   headerDecoded?: string;
    warning?: string;
 };
 type VerificationResult = {
@@ -574,50 +690,118 @@ type VerificationResult = {
    verified_at: string;
 };
 
-// Generator state
-const headerAlg = ref<'HS256' | 'RS256'>('HS256');
-const payloadJson = ref('');
-const secret = ref('');
-const privateKey = ref('');
+// ─── Claims metadata (RFC links + descriptions) ──────────────────────────────
+interface ClaimMeta {
+   description: string;
+   rfcUrl: string;
+   isDate?: boolean;
+}
+
+const claimsMeta: Record<string, ClaimMeta> = {
+   // JOSE header claims (RFC 7515)
+   alg: { description: 'The algorithm used to sign the JWT.', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7515#section-4.1.1' },
+   typ: { description: 'The media type of this complete JWT.', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7519#section-5.1' },
+   cty: { description: 'The content type of the JWT payload.', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7515#section-4.1.10' },
+   kid: { description: 'A hint indicating which key was used to sign the JWT.', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7515#section-4.1.4' },
+   x5t: { description: 'X.509 certificate thumbprint (SHA-1).', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7515#section-4.1.7' },
+   // Registered payload claims (RFC 7519 §4.1)
+   iss: { description: 'The issuer of the JWT.', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.1' },
+   sub: { description: 'The subject of the JWT (the user).', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.2' },
+   aud: { description: 'The audience(s) the JWT is intended for.', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3' },
+   exp: { description: 'The expiration time after which the JWT must not be accepted.', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.4', isDate: true },
+   nbf: { description: 'The time before which the JWT must not be accepted.', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.5', isDate: true },
+   iat: { description: 'The time at which the JWT was issued.', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.6', isDate: true },
+   jti: { description: 'A unique identifier for the JWT (prevents replay attacks).', rfcUrl: 'https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.7' },
+};
+
+const hasDateClaims = (payload: Record<string, unknown>): boolean =>
+   Object.keys(payload).some(k => claimsMeta[k]?.isDate);
+
+// ─── Algorithm options ───────────────────────────────────────────────────────
+
+// Decoder dropdown (full list including disabled future ones)
+const decoderAlgorithmOptions: { value: string; label: string; disabled?: boolean }[] = [
+   { value: 'HS256', label: 'HS256' },
+   { value: 'HS384', label: 'HS384' },
+   { value: 'HS512', label: 'HS512' },
+   { value: 'RS256', label: 'RS256' },
+   { value: 'RS384', label: 'RS384' },
+   { value: 'RS512', label: 'RS512' },
+   { value: 'ES256', label: 'ES256' },
+   { value: 'ES384', label: 'ES384' },
+   { value: 'ES512', label: 'ES512' },
+   { value: 'PS256', label: 'PS256' },
+   { value: 'PS384', label: 'PS384' },
+   { value: 'PS512', label: 'PS512' },
+   { value: 'EdDSA-Ed25519', label: 'EdDSA (Ed25519)' },
+   { value: 'EdDSA-Ed448', label: 'EdDSA (Ed448)', disabled: true },
+];
+
+// Encoder pill buttons (supported signing algorithms)
+const algorithmOptions = [
+   { value: 'HS256', label: 'HS256' },
+   { value: 'HS384', label: 'HS384' },
+   { value: 'HS512', label: 'HS512' },
+   { value: 'RS256', label: 'RS256' },
+   { value: 'RS384', label: 'RS384' },
+   { value: 'RS512', label: 'RS512' },
+   { value: 'ES256', label: 'ES256' },
+   { value: 'ES384', label: 'ES384' },
+   { value: 'ES512', label: 'ES512' },
+   { value: 'PS256', label: 'PS256' },
+   { value: 'PS384', label: 'PS384' },
+   { value: 'PS512', label: 'PS512' },
+   { value: 'EdDSA-Ed25519', label: 'EdDSA (Ed25519)' },
+];
+
+const algorithmDescriptions: Record<string, string> = {
+   HS256: 'HMAC SHA-256 — symmetric shared secret',
+   HS384: 'HMAC SHA-384 — symmetric shared secret',
+   HS512: 'HMAC SHA-512 — symmetric shared secret',
+   RS256: 'RSASSA-PKCS1-v1_5 SHA-256 — RSA key pair',
+   RS384: 'RSASSA-PKCS1-v1_5 SHA-384 — RSA key pair',
+   RS512: 'RSASSA-PKCS1-v1_5 SHA-512 — RSA key pair',
+   ES256: 'ECDSA P-256 SHA-256 — elliptic curve key pair',
+   ES384: 'ECDSA P-384 SHA-384 — elliptic curve key pair',
+   ES512: 'ECDSA P-521 SHA-512 — elliptic curve key pair',
+   PS256: 'RSASSA-PSS SHA-256 — RSA-PSS key pair',
+   PS384: 'RSASSA-PSS SHA-384 — RSA-PSS key pair',
+   PS512: 'RSASSA-PSS SHA-512 — RSA-PSS key pair',
+   'EdDSA-Ed25519': 'EdDSA Ed25519 — high-performance elliptic curve',
+};
+
+// ─── Encoder state ───────────────────────────────────────────────────────────
+const headerAlg = ref<'HS256' | 'HS384' | 'HS512' | 'RS256' | 'RS384' | 'RS512' | 'ES256' | 'ES384' | 'ES512' | 'PS256' | 'PS384' | 'PS512' | 'EdDSA-Ed25519'>('HS256');
+const payloadJson      = ref('');
+const headerJson       = ref('');
+const secret           = ref('');
+const privateKey       = ref('');
 const generatedPublicKey = ref('');
-const generatingToken = ref(false);
-const generatedToken = ref('');
-const tokenSteps = ref<Step[]>([]);
+const generatingToken  = ref(false);
+const generatedToken   = ref('');
+const tokenSteps       = ref<Step[]>([]);
 
-// Decoder state
+// ─── Decoder state ───────────────────────────────────────────────────────────
 const decodeTokenInput = ref('');
-const decodingToken = ref(false);
-const decodedData = ref<DecodedData | null>(null);
+const decodingToken    = ref(false);
+const decodedData      = ref<DecodedData | null>(null);
 
-// Verifier state
-const verifyTokenInput = ref('');
-const verifyAlg = ref<'HS256' | 'RS256'>('HS256');
-const verifySecret = ref('');
-const verifyPublicKey = ref('');
-const verifyingToken = ref(false);
-const verificationResult = ref<VerificationResult | null>(null);
-const verificationSteps = ref<Step[]>([]);
+// ─── Verifier state ──────────────────────────────────────────────────────────
+const verifyTokenInput  = ref('');
+const verifyAlg         = ref<string>('HS256');
+const verifySecret      = ref('');
+const verifyPublicKey   = ref('');
+const verifyingToken    = ref(false);
+const verificationResult  = ref<VerificationResult | null>(null);
+const verificationSteps   = ref<Step[]>([]);
 
-// Tamper state
-const tamperSource = ref<'generated' | 'decoded'>('generated');
-const tamperField = ref('role');
-const tamperValue = ref('admin');
-const tamperingToken = ref(false);
-const tamperedResult = ref<null | {
-   tampered_token: string;
-   original_payload: Record<string, unknown>;
-   tampered_payload: Record<string, unknown>;
-   tampered_field: string;
-   original_value: unknown;
-   new_value: string;
-}>(null);
+// Keep verifyTokenInput in sync with decodeTokenInput
+watch(decodeTokenInput, (val) => { verifyTokenInput.value = val; });
 
-// Notifications
-const error = ref<string | null>(null);
+// ─── Notifications ───────────────────────────────────────────────────────────
+const error      = ref<string | null>(null);
 const successMsg = ref<string | null>(null);
-
-// Per-button flash state
-const flash = ref<Record<string, boolean>>({});
+const flash      = ref<Record<string, boolean>>({});
 
 const flashButton = (key: string, ms = 2000) => {
    flash.value = { ...flash.value, [key]: true };
@@ -627,8 +811,6 @@ const flashButton = (key: string, ms = 2000) => {
       flash.value = next;
    }, ms);
 };
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const showError = (msg: string) => {
    error.value = msg;
@@ -640,12 +822,92 @@ const showSuccess = (msg: string) => {
    setTimeout(() => { successMsg.value = null; }, 5000);
 };
 
+// ─── Computed: JWT color parts ───────────────────────────────────────────────
+const decodeJwtParts = computed(() => {
+   const raw = decodeTokenInput.value.trim();
+   const dots = raw.split('.');
+   return [dots[0] ?? '', dots[1] ?? '', dots[2] ?? ''];
+});
+
+const safeParsePayload = computed(() => {
+   try { return JSON.parse(payloadJson.value || '{}'); } catch { return null; }
+});
+
+const safeParseHeader = computed(() => {
+   try { return JSON.parse(headerJson.value || '{}'); } catch { return null; }
+});
+
+const encodeJwtParts = computed(() => {
+   const raw = generatedToken.value.trim();
+   const dots = raw.split('.');
+   return [dots[0] ?? '', dots[1] ?? '', dots[2] ?? ''];
+});
+
+// ─── JSON syntax highlighter (raw string — works on partial/invalid JSON) ────
+const highlightJsonString = (str: string): string => {
+   if (!str) return '';
+   const escaped = str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+   return escaped.replace(
+      /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      (match) => {
+         if (/^"/.test(match)) {
+            if (/:\s*$/.test(match)) return `<span class="text-gray-600 dark:text-gray-300">${match}</span>`;
+            return `<span class="text-teal-600 dark:text-teal-400">${match}</span>`;
+         }
+         if (match === 'true' || match === 'false') return `<span class="text-orange-500 dark:text-orange-400">${match}</span>`;
+         if (match === 'null') return `<span class="text-gray-400">${match}</span>`;
+         return `<span class="text-rose-500 dark:text-rose-400">${match}</span>`;
+      }
+   );
+};
+
+// ─── JSON syntax highlighter (parsed object) ─────────────────────────────────
+const highlightJson = (obj: unknown): string => {
+   if (!obj) return '';
+   let json: string;
+   try {
+      json = JSON.stringify(obj, null, 2);
+   } catch {
+      return String(obj);
+   }
+   const escaped = json
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+   return escaped.replace(
+      /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      (match) => {
+         if (/^"/.test(match)) {
+            if (/:\s*$/.test(match)) {
+               // JSON key
+               return `<span class="text-gray-600 dark:text-gray-300">${match}</span>`;
+            }
+            // String value
+            return `<span class="text-teal-600 dark:text-teal-400">${match}</span>`;
+         }
+         if (match === 'true' || match === 'false') {
+            return `<span class="text-orange-500 dark:text-orange-400">${match}</span>`;
+         }
+         if (match === 'null') {
+            return `<span class="text-gray-400">${match}</span>`;
+         }
+         // Number
+         return `<span class="text-rose-500 dark:text-rose-400">${match}</span>`;
+      }
+   );
+};
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 const csrfToken = () =>
    (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content ?? '';
 
 const post = (routeName: string, body: Record<string, unknown>) =>
    fetch(route(routeName), {
-      method:   'POST',
+      method:  'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
       body:    JSON.stringify(body),
    });
@@ -667,56 +929,87 @@ const copyText = async (text: string, key: string) => {
 };
 
 const copyToken = (type: 'generated') => {
-   const token = type === 'generated' ? generatedToken.value : '';
-   copyText(token, `copy-${type}`);
+   copyText(generatedToken.value, `copy-${type}`);
 };
 
-// ─── Payload Helpers ─────────────────────────────────────────────────────────
-
+// ─── Payload / Header examples ───────────────────────────────────────────────
 const loadExamplePayload = () => {
    const now = Math.floor(Date.now() / 1000);
    payloadJson.value = JSON.stringify({
       sub: '1234567890',
-      name: 'Saaz User',
-      role: 'student',
+      name: 'John Doe',
+      admin: true,
       iat: now,
-      exp: now + 3600, // 1 hour
-   }, 2);
+      exp: now + 3600,
+   }, null, 2);
+};
+
+const loadExampleHeader = () => {
+   headerJson.value = JSON.stringify({ alg: 'HS256', typ: 'JWT' }, null, 2);
+};
+
+const loadExampleDecoder = () => {
+   // Example token signed with the same 32-char (256-bit) key used by the encoder
+   const exampleToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.AUs48Qb7-aP6TDAD_e4FPa9cmVCgJFSCZ5bBUsYT038';
+   decodeTokenInput.value = exampleToken;
+   verifySecret.value = 'zziippee-super-secret-jwt-key-32';
+   verifyAlg.value = 'HS256';
+   decodeToken();
 };
 
 const generateRandomSecret = () => {
    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
-   let secret = '';
+   let generated = '';
    for (let i = 0; i < 32; i++) {
-      secret += chars.charAt(Math.floor(Math.random() * chars.length));
+      generated += chars.charAt(Math.floor(Math.random() * chars.length));
    }
-   secret.value = secret;
+   secret.value = generated;
+};
+
+// ─── Auto-decode on input ────────────────────────────────────────────────────
+let decodeDebounce: ReturnType<typeof setTimeout> | null = null;
+
+const handleDecodeInput = () => {
+   if (decodeDebounce) clearTimeout(decodeDebounce);
+   verificationResult.value = null;
+   decodedData.value = null;
+   const val = decodeTokenInput.value.trim();
+   if (val.split('.').length === 3) {
+      decodeDebounce = setTimeout(() => { decodeToken(); }, 400);
+   }
+};
+
+const clearDecoder = () => {
+   decodeTokenInput.value = '';
+   decodedData.value = null;
+   verificationResult.value = null;
+   verificationSteps.value = [];
+};
+
+// ─── Cross-tab helpers ───────────────────────────────────────────────────────
+const sendGeneratedToDecoder = () => {
+   decodeTokenInput.value = generatedToken.value;
+   verifySecret.value = secret.value;
+   flashButton('send-to-dec');
+   setTimeout(() => { activeTab.value = 'decode'; decodeToken(); }, 500);
 };
 
 // ─── Token Generation ─────────────────────────────────────────────────────────
-
 const generateToken = async () => {
-   if (!payloadJson.value.trim()) {
-      showError('Please enter a payload (JSON).');
-      return;
+   if (!payloadJson.value.trim()) { showError('Please enter a payload (JSON).'); return; }
+   try { JSON.parse(payloadJson.value); } catch { showError('Invalid JSON payload.'); return; }
+
+   let headerPayload = {};
+   if (headerJson.value.trim()) {
+      try { headerPayload = JSON.parse(headerJson.value); }
+      catch { showError('Invalid JSON header.'); return; }
    }
 
-   // Validate JSON
-   try {
-      JSON.parse(payloadJson.value);
-   } catch {
-      showError('Invalid JSON payload. Please check your syntax.');
-      return;
+   if (headerAlg.value.startsWith('HS') && !secret.value.trim()) {
+      showError('Please enter a shared secret.'); return;
    }
-
-   if (headerAlg.value === 'HS256' && !secret.value.trim()) {
-      showError('Please enter a shared secret for HS256.');
-      return;
-   }
-
-   if (headerAlg.value === 'RS256' && !privateKey.value.trim()) {
-      showError('Please enter a private key for RS256.');
-      return;
+   if (!headerAlg.value.startsWith('HS') && !privateKey.value.trim()) {
+      showError('Please enter a private key.'); return;
    }
 
    generatingToken.value = true;
@@ -726,18 +1019,14 @@ const generateToken = async () => {
 
    try {
       const res = await post('tools.jwt.generate', {
-         header_alg: headerAlg.value,
-         payload: payloadJson.value,
-         secret: headerAlg.value === 'HS256' ? secret.value : undefined,
-         private_key: headerAlg.value === 'RS256' ? privateKey.value : undefined,
+         header_alg:  headerAlg.value,
+         header:      headerPayload,
+         payload:     payloadJson.value,
+         secret:      headerAlg.value.startsWith('HS') ? secret.value : undefined,
+         private_key: !headerAlg.value.startsWith('HS') ? privateKey.value : undefined,
       });
       const data = await res.json();
-
-      if (!res.ok || !data.success) {
-         showError(data.message || 'Token generation failed.');
-         return;
-      }
-
+      if (!res.ok || !data.success) { showError(data.message || 'Token generation failed.'); return; }
       generatedToken.value = data.data.token;
       tokenSteps.value = data.data.steps;
       showSuccess('JWT token generated successfully!');
@@ -748,24 +1037,17 @@ const generateToken = async () => {
    }
 };
 
-// ─── RSA Key Generation ─────────────────────────────────────────────────────
-
+// ─── RSA Key Generation ──────────────────────────────────────────────────────
 const generateRS256Keys = async () => {
    generatingToken.value = true;
    error.value = null;
-
    try {
       const res = await post('tools.jwt.generate-keys', { key_size: 2048 });
       const data = await res.json();
-
-      if (!res.ok || !data.success) {
-         showError(data.message || 'Key generation failed.');
-         return;
-      }
-
+      if (!res.ok || !data.success) { showError(data.message || 'Key generation failed.'); return; }
       generatedPublicKey.value = data.data.public_key;
       privateKey.value = data.data.private_key;
-      showSuccess('RSA key pair generated successfully!');
+      showSuccess('RSA key pair generated!');
    } catch (e) {
       showError(e instanceof Error ? e.message : 'Key generation failed.');
    } finally {
@@ -773,34 +1055,16 @@ const generateRS256Keys = async () => {
    }
 };
 
-const loadGeneratedPublicKey = () => {
-   verifyPublicKey.value = generatedPublicKey.value;
-   flashButton('use-pub-key');
-};
-
-// ─── Token Decoding ─────────────────────────────────────────────────────────
-
+// ─── Token Decoding ──────────────────────────────────────────────────────────
 const decodeToken = async () => {
-   if (!decodeTokenInput.value.trim()) {
-      showError('Please enter a JWT token to decode.');
-      return;
-   }
-
+   if (!decodeTokenInput.value.trim()) { showError('Please enter a JWT token to decode.'); return; }
    decodingToken.value = true;
    error.value = null;
    decodedData.value = null;
-
    try {
-      const res = await post('tools.jwt.decode', {
-         token: decodeTokenInput.value,
-      });
+      const res = await post('tools.jwt.decode', { token: decodeTokenInput.value });
       const data = await res.json();
-
-      if (!res.ok || !data.success) {
-         showError(data.message || 'Token decoding failed.');
-         return;
-      }
-
+      if (!res.ok || !data.success) { showError(data.message || 'Token decoding failed.'); return; }
       decodedData.value = data.data;
    } catch (e) {
       showError(e instanceof Error ? e.message : 'Token decoding failed.');
@@ -809,23 +1073,14 @@ const decodeToken = async () => {
    }
 };
 
-// ─── Token Verification ─────────────────────────────────────────────────────
+// ─── Token Verification ──────────────────────────────────────────────────────
+const runVerify = async () => {
+   const token = verifyTokenInput.value || decodeTokenInput.value;
+   if (!token.trim()) { showError('Please paste a JWT token first.'); return; }
 
-const verifyToken = async () => {
-   if (!verifyTokenInput.value.trim()) {
-      showError('Please enter a JWT token to verify.');
-      return;
-   }
-
-   if (verifyAlg.value === 'HS256' && !verifySecret.value.trim()) {
-      showError('Please enter the shared secret for verification.');
-      return;
-   }
-
-   if (verifyAlg.value === 'RS256' && !verifyPublicKey.value.trim()) {
-      showError('Please enter the public key for verification.');
-      return;
-   }
+   const alg = verifyAlg.value || 'HS256';
+   if (alg.startsWith('HS') && !verifySecret.value.trim()) { showError('Please enter the shared secret.'); return; }
+   if (!alg.startsWith('HS') && !verifyPublicKey.value.trim()) { showError('Please enter the public key.'); return; }
 
    verifyingToken.value = true;
    error.value = null;
@@ -834,93 +1089,77 @@ const verifyToken = async () => {
 
    try {
       const res = await post('tools.jwt.verify', {
-         token: verifyTokenInput.value,
-         algorithm: verifyAlg.value,
-         secret: verifyAlg.value === 'HS256' ? verifySecret.value : undefined,
-         public_key: verifyAlg.value === 'RS256' ? verifyPublicKey.value : undefined,
+         token,
+         algorithm:  alg,
+         secret:     alg.startsWith('HS') ? verifySecret.value : undefined,
+         public_key: !alg.startsWith('HS') ? verifyPublicKey.value : undefined,
       });
       const data = await res.json();
-
-      if (!res.ok || !data.success) {
-         showError(data.message || 'Token verification failed.');
-         return;
-      }
-
+      if (!res.ok || !data.success) { showError(data.message || 'Verification failed.'); return; }
       verificationResult.value = data.data;
-      verificationSteps.value = data.data.steps;
+      verificationSteps.value = data.data.steps ?? [];
    } catch (e) {
-      showError(e instanceof Error ? e.message : 'Token verification failed.');
+      showError(e instanceof Error ? e.message : 'Verification failed.');
    } finally {
       verifyingToken.value = false;
    }
 };
 
-// ─── Tamper Simulation ──────────────────────────────────────────────────────
-
-const tamperToken = async () => {
-   if (!tamperSource.value) {
-      showError('No token to tamper with.');
-      return;
-   }
-
-   const tokenToTamper = tamperSource.value === 'generated' ? generatedToken.value : decodeTokenInput.value;
-   if (!tokenToTamper) {
-      showError('No token to tamper with.');
-      return;
-   }
-
-   if (!tamperField.value || !tamperValue.value) {
-      showError('Please enter both a field name and new value.');
-      return;
-   }
-
-   tamperingToken.value = true;
-   tamperedResult.value = null;
-
-   try {
-      const res = await post('tools.jwt.tamper', {
-         token: tokenToTamper,
-         tamper_field: tamperField.value,
-         tamper_value: tamperValue.value,
-      });
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-         showError(data.message || 'Tampering failed.');
-         return;
+// ─── Initialize ──────────────────────────────────────────────────────────────
+loadExamplePayload();
+loadExampleHeader();
+secret.value = 'zziippee-super-secret-jwt-key-32';
+loadExampleDecoder();
+const updateTextareaBg = (delay = 0) => {
+   const run = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      if (!isDark) { encoderTextareaBg.value = 'transparent'; return; }
+      const el = headerTextareaEl.value ?? payloadTextareaEl.value ?? decodeTextareaEl.value;
+      if (el) {
+         const bg = window.getComputedStyle(el).backgroundColor;
+         if (bg && bg !== 'rgba(0, 0, 0, 0)') encoderTextareaBg.value = bg;
       }
-
-      tamperedResult.value = data.data;
-      showSuccess('Token tampered! Try verifying it to see the signature fail.');
-   } catch (e) {
-      showError(e instanceof Error ? e.message : 'Tampering failed.');
-   } finally {
-      tamperingToken.value = false;
-   }
+   };
+   delay ? setTimeout(run, delay) : run();
 };
 
-// ─── Initialize ─────────────────────────────────────────────────────────────
-
-// Load example payload on mount
-loadExamplePayload();
+let themeObserver: MutationObserver | null = null;
+onMounted(() => {
+   generateToken();
+   updateTextareaBg();
+   // Wait for browser to repaint with new theme styles before reading computed bg
+   themeObserver = new MutationObserver(() => updateTextareaBg(50));
+   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+});
+onUnmounted(() => { themeObserver?.disconnect(); });
 </script>
 
 <style scoped>
+/* Overlay textareas: hide text (so the colored pre/div on top is visible)
+   while keeping the caret. WebkitTextFillColor is used instead of color
+   because WebKit ignores color:transparent for caret rendering. */
+.decode-overlay-textarea,
+.encoder-textarea {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+
 .slide-down-enter-active,
 .slide-down-leave-active {
-   transition: all 0.25s ease;
+   transition: all 0.2s ease;
    overflow: hidden;
 }
 .slide-down-enter-from,
 .slide-down-leave-to {
    opacity: 0;
-   transform: translateY(-8px);
+   transform: translateY(-6px);
    max-height: 0;
 }
 .slide-down-enter-to,
 .slide-down-leave-from {
    opacity: 1;
    transform: translateY(0);
-   max-height: 500px;
+   max-height: 1200px;
 }
 </style>

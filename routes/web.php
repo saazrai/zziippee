@@ -299,8 +299,9 @@ Route::prefix('tools/jwt')->group(function () {
         ->name('tools.jwt.generate-keys');
     Route::post('/tamper', [JWTController::class, 'tamperToken'])
         ->name('tools.jwt.tamper');
+    Route::post('/algorithm-confusion', [JWTController::class, 'algorithmConfusionAttack'])
+          ->name('tools.jwt.algorithm-confusion');
 });
-
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
 

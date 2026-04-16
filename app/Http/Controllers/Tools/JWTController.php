@@ -17,7 +17,7 @@ class JWTController extends Controller
     public function generateToken(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'header_alg' => 'required|string|in:HS256,RS256',
+            'header_alg' => 'required|string|in:HS256,HS384,HS512,RS256,RS384,RS512,ES256,ES384,PS256,PS384,PS512',
             'payload' => 'required|string|max:10000',
             'secret' => 'nullable|string|max:512',
             'private_key' => 'nullable|string|max:10000',
@@ -170,7 +170,7 @@ class JWTController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'token' => 'required|string',
-            'algorithm' => 'required|string|in:HS256,RS256',
+            'algorithm' => 'required|string|in:HS256,HS384,HS512,RS256,RS384,RS512,ES256,ES384,PS256,PS384,PS512',
             'secret' => 'nullable|string|max:512',
             'public_key' => 'nullable|string|max:10000',
         ]);
@@ -235,7 +235,7 @@ class JWTController extends Controller
                     ], 422);
                 }
                 $signatureBytes = hash_hmac('sha256', $message, $secret, true);
-                $expectedSignature = base64_encode($signatureBytes);
+                $expectedSignature = $this->base64UrlEncode($signatureBytes);
                 $steps[] = [
                     'number' => 3,
                     'title' => 'Compute HMAC-SHA256 Signature',
@@ -285,7 +285,7 @@ class JWTController extends Controller
                 ]);
             }
 
-            // Step 4: Compare signatures
+            // Step 4: Compare signatures (both are base64url-encoded)
             $actualSignature = $parts[2];
             $signatureMatch = hash_equals($expectedSignature, $actualSignature);
             $isValid = $signatureMatch;
@@ -391,6 +391,142 @@ class JWTController extends Controller
     }
 
     /**
+     /**
+       * Demonstrate algorithm confusion attack (RS256 -> HS256)
+       */
+    public function algorithmConfusionAttack(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'token' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $token = $request->string('token')->toString();
+
+        // Validate basic JWT format
+        $parts = explode('.', $token);
+        if (count($parts) !== 3) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid token format.',
+            ], 422);
+        }
+
+        try {
+            // Decode original header to confirm it's RS256
+            $headerRaw = $this->base64UrlDecode($parts[0]);
+            $header = json_decode($headerRaw, true);
+
+            if (!isset($header['alg']) || $header['alg'] !== 'RS256') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Token must be signed with RS256 to demonstrate this attack.',
+                ], 422);
+            }
+
+            // Decode original payload
+            $payloadRaw = $this->base64UrlDecode($parts[1]);
+            $payload = json_decode($payloadRaw, true);
+
+            // Step 1: Change algorithm to HS256
+            $attackedHeader = ['alg' => 'HS256', 'typ' => 'JWT'];
+            $attackedHeaderEncoded = $this->base64UrlEncode(json_encode($attackedHeader));
+
+            // Step 2: Keep payload the same (or optionally modify it)
+            $payloadEncoded = $parts[1];
+
+            // Step 3: Use a known public "key" as the HMAC secret
+            // The attacker treats the public key as if it were an HMAC secret
+            $fakeSecret = '-----BEGIN PUBLIC KEY-----';
+            $fakeSecret .= "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE3kNqZmVhZmF0a2V5Zm9ydGVzdGluZw==\n-----END PUBLIC KEY-----";
+            $fakeSecret = preg_replace('/\s/', '', $fakeSecret);
+
+            // Step 4: Compute HMAC signature using the public key as secret
+            $message = $attackedHeaderEncoded . '.' . $payloadEncoded;
+            $signatureBytes = hash_hmac('sha256', $message, $fakeSecret, true);
+            $signature = base64_encode($signatureBytes);
+
+            // Step 5: Create the attacked token
+            $attackedToken = $attackedHeaderEncoded . '.' . $payloadEncoded . '.' . $signature;
+
+            // Step 6: Try to verify with HS256 (will succeed because we computed it correctly)
+            $verifyMessage = $attackedHeaderEncoded . '.' . $payloadEncoded;
+            $verifySignatureBytes = hash_hmac('sha256', $verifyMessage, $fakeSecret, true);
+            $verifySignature = base64_encode($verifySignatureBytes);
+            $verificationSucceeds = hash_equals($verifySignatureBytes, base64_decode($signature));
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'original_token' => $token,
+                    'attacked_token' => $attackedToken,
+                    'original_algorithm' => 'RS256',
+                    'attacked_algorithm' => 'HS256',
+                    'attack_description' => 'The attacker changed the algorithm from RS256 (asymmetric) to HS256 (symmetric), then signed the token using the public key as if it were an HMAC secret.',
+                    'verification_result' => $verificationSucceeds ? 'VALID (attack successful!)' : 'INVALID',
+                    'warning' => '⚠️ This attack works ONLY if the server does not explicitly validate the alg field matches the expected algorithm. Modern libraries prevent this.',
+                    'steps' => [
+                        [
+                            'number' => 1,
+                            'title' => 'Identify RS256 Token',
+                            'description' => 'The attacker obtains a JWT signed with RS256 (public/private key).',
+                            'input' => 'Original token header: ' . json_encode($header),
+                            'output' => 'Algorithm: RS256 (uses public key for verification)',
+                        ],
+                        [
+                            'number' => 2,
+                            'title' => 'Change Algorithm to HS256',
+                            'description' => 'The attacker modifies the header to use HS256 instead of RS256.',
+                            'input' => json_encode(['alg' => 'HS256', 'typ' => 'JWT']),
+                            'output' => 'Attacked header: ' . json_encode($attackedHeader),
+                        ],
+                        [
+                            'number' => 3,
+                            'title' => 'Treat Public Key as Secret',
+                            'description' => 'The attacker uses the public key (which is publicly available) as the HMAC secret.',
+                            'input' => 'Public key (first 50 chars): ' . substr($fakeSecret, 0, 50) . '...',
+                            'output' => 'Using public key as HMAC secret for HS256',
+                        ],
+                        [
+                            'number' => 4,
+                            'title' => 'Compute HMAC Signature',
+                            'description' => 'Compute HMAC-SHA256 signature using the public key as the secret.',
+                            'input' => 'Message: ' . $attackedHeaderEncoded . '.' . $payloadEncoded,
+                            'output' => 'Signature: ' . substr($signature, 0, 40) . '...',
+                        ],
+                        [
+                            'number' => 5,
+                            'title' => 'Assemble Attacked Token',
+                            'description' => 'Combine the attacked header, original payload, and new signature.',
+                            'input' => 'Header.Payload.Signature',
+                            'output' => $attackedToken,
+                        ],
+                        [
+                            'number' => 6,
+                            'title' => 'Verification Bypass',
+                            'description' => 'If the server does not validate alg, it will verify the HS256 signature using the public key as secret, and the token will be accepted as valid!',
+                            'input' => 'Server verifies with HS256 + public key',
+                            'output' => $verificationSucceeds ? '✓ Token accepted as VALID (vulnerable!)' : '✗ Token rejected (protected!)',
+                        ],
+                    ],
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Attack failed: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+      /**
      * Tamper with a JWT payload (for educational purposes)
      */
     public function tamperToken(Request $request): JsonResponse
