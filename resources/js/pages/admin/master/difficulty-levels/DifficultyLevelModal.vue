@@ -59,8 +59,7 @@
                                                      min="1"
                                                      max="5"
                                                      required
-                                                      :disabled="isEditing"
-                                                 />
+                                                  />
                                                  <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                                                      Numeric score (1-5), with 1 being very easy and 5 being very hard
                                                  </p>

@@ -4,7 +4,7 @@
   "title": "CYSA+ — Network Hardening Discovery",
   "description": "Use the console to discover hosts and services. For each device on the diagram, complete three fields: Role, IP address, and Non-Compliant Service (the protocol to disable per hardening guidelines).",
   "instructions": "<strong>SIMULATION</strong> —<br><br>You are a penetration tester who is reviewing the system hardening guidelines for a company's distribution center. The company's hardening guidelines indicate the following:<br>• There must be one primary server or service per device.<br>• Only default ports should be used.<br>• Non-secure protocols should be disabled.<br>• The corporate Internet presence should be placed in a protected subnet.<br><br><strong>INSTRUCTIONS</strong> —<br><br>Using the tools available, discover devices on the corporate network and the services that are running on these devices.<br><br>For <strong>each device</strong>, you must fill in <strong>three</strong> items (labels on the diagram):<br>• <strong>Role</strong> — primary server or service for that host.<br>• <strong>IP address</strong> — address of that host.<br>• <strong>Non-Compliant Service</strong> — the service/protocol that should be disabled based on the hardening guidelines.<br><br>If at any time you would like to bring back the initial state of the simulation, please click the <strong>Reset All</strong> button.",
-  "background_image": "/images/pbq/CYSA1.png",
+  "background_image": "/images/pbq/cysa1.png",
   "background_containers": {
     "use_percentage": false,
     "width": 0,

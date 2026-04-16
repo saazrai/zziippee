@@ -1,5 +1,6 @@
 <script setup>
 import { DialogRoot, DialogPortal, DialogOverlay } from 'reka-ui';
+import { computed } from 'vue';
 
 const props = defineProps({
   modelValue: Boolean,
@@ -13,8 +14,12 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'update:open', 'close']);
 
-const internalOpen = defineModel('open', {
-  default: false
+const internalOpen = computed({
+  get: () => props.open ?? props.modelValue ?? false,
+  set: (value) => {
+    emit('update:open', value);
+    emit('update:modelValue', value);
+  }
 });
 </script>
 
@@ -25,8 +30,10 @@ const internalOpen = defineModel('open', {
     :modal="modal"
   >
     <DialogPortal>
-      <DialogOverlay class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-      <slot />
+      <template v-if="internalOpen">
+        <DialogOverlay class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <slot />
+      </template>
     </DialogPortal>
   </DialogRoot>
 </template>

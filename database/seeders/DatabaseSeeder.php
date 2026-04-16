@@ -46,7 +46,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             VendorSeeder::class,         // Creates cybersecurity certification vendors
             QuestionTypesSeeder::class,      // Creates question types
-            QuestionUsageSeeder::class,      // Creates question usage tags
+            UsageSeeder::class,      // Creates question usage tags
             CourseSeeder::class,         // Creates courses (depends on vendors)
             ProductSeeder::class,        // Creates products with pricing (depends on courses)
             ProductTypeSeeder::class,    // Creates product types

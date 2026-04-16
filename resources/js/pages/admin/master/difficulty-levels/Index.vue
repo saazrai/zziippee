@@ -40,14 +40,6 @@
                 </div>
             </div>
 
-            <div class="mt-6 sm:flex sm:items-center sm:justify-between">
-                <div class="sm:mt-0">
-                    <Button @click="showCreateModal = true" class="inline-flex items-center gap-2">
-                        <Plus class="h-4 w-4" />
-                        Create Difficulty Level
-                    </Button>
-                </div>
-            </div>
 
             <!-- Difficulty Levels Table -->
             <div class="mt-8 bg-white dark:bg-gray-800 shadow-sm rounded-lg overflow-hidden">
@@ -180,11 +172,11 @@
             </div>
         </div>
 
-        <!-- Create/Edit Modal -->
+        <!-- Edit Modal -->
         <DifficultyLevelModal
             :show="showModal"
             :level="selectedLevel"
-            :is-editing="!!selectedLevel"
+            :is-editing="true"
             @close="showModal = false"
             @saved="handleLevelSaved"
         />
@@ -195,9 +187,8 @@
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import { 
+import {
     Dribbble,
-    Plus,
     SettingsIcon,
     TrashIcon,
     Power
@@ -242,7 +233,6 @@ const applyFilters = () => {
 const handleLevelSaved = () => {
     showModal.value = false;
     selectedLevel.value = null;
-    router.reload();
 };
 
 const debouncedSearch = debounce(applyFilters, 300);

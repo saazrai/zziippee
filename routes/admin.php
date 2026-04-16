@@ -57,7 +57,7 @@ Route::post('permissions/{permission}/revoke-role', [PermissionController::class
 
 // Master Data Management
 Route::prefix('master')->name('master.')->group(function () {
-    Route::resource('difficulty-levels', DifficultyLevelController::class);
+    Route::resource('difficulty-levels', DifficultyLevelController::class)->except(['create', 'store']);
     Route::post('difficulty-levels/{difficultyLevel}/toggle-status', [DifficultyLevelController::class, 'toggleStatus'])->name('difficulty-levels.toggle-status');
     Route::post('difficulty-levels/update-order', [DifficultyLevelController::class, 'updateSortOrder'])->name('difficulty-levels.update-order');
     Route::resource('question-levels', QuestionLevelController::class);

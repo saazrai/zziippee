@@ -70,19 +70,36 @@ class Question extends BaseModel implements Auditable
         return $query->where('status', 'published');
     }
 
+    /**
+     * Scope a query to filter by usage type.
+     */
+    public function scopeUsage($query, $usage)
+    {
+        return $query->whereHas('usages', fn ($q) => $q->where('name', $usage));
+    }
+
+    /**
+     * Scope a query to only include free questions.
+     */
     public function scopeFree($query)
     {
-        return $query->whereHas('usages', fn ($q) => $q->where('name', 'free'));
+        return $query->usage('free');
     }
 
+    /**
+     * Scope a query to only include exam questions.
+     */
     public function scopeExam($query)
     {
-        return $query->whereHas('usages', fn ($q) => $q->where('name', 'exam'));
+        return $query->usage('exam');
     }
 
+    /**
+     * Scope a query to only include knowledge questions.
+     */
     public function scopeKnowledge($query)
     {
-        return $query->whereHas('usages', fn ($q) => $q->where('name', 'knowledge'));
+        return $query->usage('knowledge');
     }
 
     public function topics()
@@ -94,7 +111,7 @@ class Question extends BaseModel implements Auditable
 
     public function usages()
     {
-        return $this->belongsToMany(QuestionUsage::class, 'question_usage_question', 'question_id', 'usage_id');
+        return $this->morphToMany(Usage::class, 'usageable');
     }
 
     public function difficulty()
