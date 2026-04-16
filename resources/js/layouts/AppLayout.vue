@@ -170,7 +170,7 @@ watchEffect(() => {
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </button>
-                            <div class="hidden group-focus-within:block group-hover:block absolute top-full left-0 w-56 rounded-lg shadow-xl border z-50 py-1"
+                            <div class="hidden group-focus-within:block group-hover:block absolute top-full left-0 w-64 rounded-lg shadow-xl border z-50 py-1"
                                  :class="isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'">
                               <div class="px-4 py-2 border-b text-xs font-semibold uppercase tracking-wider"
                                    :class="isDark ? 'border-gray-700 text-gray-400' : 'border-gray-100 text-gray-500'">
