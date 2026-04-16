@@ -579,8 +579,7 @@ watchEffect(() => {
                      <!-- Company Info -->
                      <div class="col-span-1 lg:col-span-1">
                          <div class="flex items-center mb-4">
-                             <img src="/images/logo.png" alt="zziippee" :class="['h-8 mr-2 transition-all duration-300', isDark ? 'brightness-0 invert' : '']">
-                             <span :class="['text-xl font-bold', isDark ? 'text-white' : 'text-gray-900']">zziippee</span>
+                             <img src="/images/logo.png" alt="Learning" :class="['h-8 transition-all duration-300', isDark ? 'brightness-0 invert' : '']">
                          </div>
                          <p :class="['text-sm mb-4', isDark ? 'text-gray-400' : 'text-gray-600']">
                             Empowering Security Professionals
