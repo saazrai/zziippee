@@ -24,7 +24,7 @@ export function isValidIpv6(s: string): boolean {
   }
   if (!inner.includes(':') || inner.split('::').length > 2) return false;
   try {
-     
+    // eslint-disable-next-line no-new -- URL throws on invalid host
     new URL(`http://[${inner}]/`);
     return true;
   } catch {

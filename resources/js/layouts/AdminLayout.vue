@@ -779,6 +779,7 @@ onBeforeUnmount(() => {
                 </div>
                 <div>
                     <h2 :class="['text-lg font-semibold', isDark ? 'text-white' : 'text-gray-900']">Admin Panel</h2>
+                    <p :class="['text-xs', isDark ? 'text-gray-400' : 'text-gray-600']">zziippee</p>
                 </div>
             </div>
 

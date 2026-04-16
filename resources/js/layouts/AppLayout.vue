@@ -161,7 +161,7 @@ watchEffect(() => {
                          <li class="relative group">
                              <button
                                 class="transition-colors duration-200 hover:text-indigo-500 flex items-center gap-1"
-                                :class="(route().current('tools.aes*') || route().current('tools.rsa*') || route().current('tools.ds*') || route().current('tools.hash*') || route().current('tools.bcrypt*') || route().current('tools.ecc*') || route().current('tools.jwt*'))
+                                :class="(route().current('tools.aes*') || route().current('tools.rsa*') || route().current('tools.ds*') || route().current('tools.hash*') || route().current('tools.bcrypt*'))
                                     ? (isDark ? 'text-indigo-400' : 'text-indigo-600')
                                     : ''
                                 ">
@@ -206,27 +206,6 @@ watchEffect(() => {
                                 </svg>
                                 Digital Signature Tool
                               </a>
-                                 <a :href="route('tools.hmac.index')"
-                                  class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
-                                    :class="(route().current('tools.hmac*'))
-                                        ? (isDark ? 'bg-purple-900/30 text-purple-400' : 'bg-purple-50 text-purple-600')
-                                        : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
-                                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 11-8 0v4h8z" />
-                                   </svg>
-                                HMAC Generator Tool
-                                 </a>
-					<a :href="route('tools.jwt.index')"
-					class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
-						:class="(route().current('tools.jwt*'))
-							? (isDark ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-600')
-							: (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-						</svg>
-						JWT Generator & Verifier
-					</a>
                               <a :href="route('tools.hash.index')"
                                  class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
                                  :class="(route().current('tools.hash*'))
@@ -246,27 +225,7 @@ watchEffect(() => {
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                                 </svg>
                                 Bcrypt Tool
-                                </a>
-                                <a :href="route('tools.rainbow.index')"
-                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
-                                    :class="(route().current('tools.rainbow*'))
-                                        ? (isDark ? 'bg-purple-900/30 text-purple-400' : 'bg-purple-50 text-purple-600')
-                                        : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
-                                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                  </svg>
-                                 Rainbow Table Sim
                               </a>
-                                <a :href="route('tools.ecc.index')"
-                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
-                                    :class="(route().current('tools.ecc*'))
-                                        ? (isDark ? 'bg-purple-900/30 text-purple-400' : 'bg-purple-50 text-purple-600')
-                                        : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                    </svg>
-                                ECC Learning Tool
-                                </a>
                             </div>
                          </li>
 
@@ -528,24 +487,6 @@ watchEffect(() => {
                                 </svg>
                             RSA Encryption Tool
                             </a>
-                             <a :href="route('tools.hmac.index')"
-                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
-                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 11-8 0v4h8z" />
-                                 </svg>
-                            HMAC Generator Tool
-                             </a>
-					<a :href="route('tools.jwt.index')"
-					class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
-						:class="(route().current('tools.jwt*'))
-							? (isDark ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-600')
-							: (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-						</svg>
-						JWT Generator & Verifier
-					</a>
                             <a :href="route('tools.bcrypt.index')"
                            class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -553,21 +494,6 @@ watchEffect(() => {
                                 </svg>
                             Bcrypt Tool
                             </a>
-<<                             <a :href="route('tools.ecc.index')"
-                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                            ECC Learning Tool
-                             </a>
-                               <a :href="route('tools.rainbow.index')"
-                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
-                                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                   </svg>
-                            Rainbow Table Sim
-                               </a>
- 3aa1a51acd9385cfb34fe02ee710579d1b0a24a5
                         </div>
                     </div>
                  <Link :href="route('register')"
@@ -583,7 +509,7 @@ watchEffect(() => {
 
          <!-- Main Content -->
          <div class="pt-24 min-h-[calc(100vh-6rem)]">
-             <div class="flex mx-auto px-2 sm:px-8 w-full max-w-[1672px]">
+             <div class="flex mx-auto px-2 sm:px-8">
                  <!-- Main Content (no sidebar in V1 Enhanced) -->
                  <div class="flex-1 overflow-y-auto">
                      <main class="py-4 pb-24">
@@ -601,7 +527,8 @@ watchEffect(() => {
                      <div class="col-span-1 lg:col-span-1">
                          <div class="flex items-center mb-4">
                              <img src="/images/logo.png" alt="zziippee" :class="['h-8 mr-2 transition-all duration-300', isDark ? 'brightness-0 invert' : '']">
-                                     </div>
+                             <span :class="['text-xl font-bold', isDark ? 'text-white' : 'text-gray-900']">zziippee</span>
+                         </div>
                          <p :class="['text-sm mb-4', isDark ? 'text-gray-400' : 'text-gray-600']">
                             Empowering Security Professionals
                          </p>
