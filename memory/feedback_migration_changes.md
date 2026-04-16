@@ -1,11 +1,11 @@
 ---
-name: migration-dev-changes
-description: Always modify original migration files in development rather than creating new migrations
+name: Migration Dev Changes
+description: Always modify original migration files in development
 type: feedback
 ---
 
-**Rule:** Never create new migrations in development. Always modify the original migration file.
+Always modify original migration files in development.
 
-**Why:** Creating new migrations in development creates unnecessary migration files that should have been part of the original migration. This keeps the migration history clean and avoids having to run unnecessary migrations in production.
+**Why:** This ensures migrations match the actual database state and prevents drift between dev and production.
 
-**How to apply:** When adding a column or change to a table that already has a migration file, edit that original migration file instead of running `php artisan make:migration` to create a new one.
+**How to apply:** When working on migrations, edit the original migration files directly rather than creating new ones for dev-only changes.

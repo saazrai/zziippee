@@ -27,6 +27,7 @@ use App\Http\Controllers\Tools\HMACController;
 use App\Http\Controllers\Tools\HashController;
 use App\Http\Controllers\Tools\JWTController;
 use App\Http\Controllers\Tools\RainbowTableController;
+use App\Http\Controllers\Tools\PGPController;
 use App\Http\Controllers\Tools\RSAController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\AdminAccess;
@@ -317,4 +318,18 @@ Route::prefix('tools/ecc')->group(function () {
                  ->name('tools.ecc.verify');
     Route::post('/shared-secret', [ECCController::class, 'generateSharedSecret'])
                  ->name('tools.ecc.shared-secret');
+});
+
+// PGP File Encryption/Decryption Tool
+Route::get('/tools/pgp', function () {
+    return Inertia::render('tools/PGP');
+})->name('tools.pgp.index');
+
+Route::prefix('tools/pgp')->group(function () {
+    Route::post('/generate-key', [PGPController::class, 'generateKey'])
+                    ->name('tools.pgp.generate-key');
+    Route::post('/encrypt', [PGPController::class, 'encrypt'])
+                    ->name('tools.pgp.encrypt');
+    Route::post('/decrypt', [PGPController::class, 'decrypt'])
+                    ->name('tools.pgp.decrypt');
 });

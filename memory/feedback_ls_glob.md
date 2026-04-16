@@ -1,18 +1,11 @@
 ---
-name: Prefer dedicated tools over Bash for file operations
-description: Default to Read/Glob/Grep for file ops, only use Bash when no dedicated tool exists
+name: ls vs Glob for directory listings
+description: Use Glob tool instead of Bash(ls:*) due to space characters in project path
 type: feedback
 ---
 
-**Rule:** Default to Read/Glob/Grep for all file operations. Only reach for Bash when there's genuinely no dedicated tool available.
+Use Glob tool instead of Bash commands for file discovery, and quote paths properly in Bash commands.
 
-**Why:** 
-- Dedicated tools (Read, Glob, Grep) are safer, more reliable, and provide better user experience
-- Bash commands with file paths containing spaces trigger security heuristics (backslash-escaped whitespace)
-- Dedicated tools are purpose-built and don't have these path-escaping issues
+**Why:** The project path contains space characters (Library/Mobile Documents/...), which can cause Bash commands to fail or produce incorrect results if not quoted.
 
-**How to apply:** 
-- File reading → Use `Read`
-- File searching by pattern → Use `Glob`
-- Content searching → Use `Grep`
-- Only use `Bash` for system commands, terminal operations, or when no dedicated tool exists
+**How to apply:** 1) Prefer Glob tool for file discovery/pattern matching. 2) When using Bash commands, always quote paths containing spaces (e.g., `ls "/path/with spaces"`).
