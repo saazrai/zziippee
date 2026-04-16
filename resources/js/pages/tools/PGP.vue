@@ -188,7 +188,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <Checkbox v-model="encryptWithSignature" id="encrypt-sign" />
+            <Checkbox v-model="encryptWithSignature" :checked="encryptWithSignature" id="encrypt-sign" />
             <label for="encrypt-sign" class="text-sm font-medium text-gray-700 dark:text-gray-300">
               Also sign the file (digital signature)
             </label>
@@ -281,7 +281,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <Checkbox v-model="verifySignature" id="verify-sign" />
+            <Checkbox v-model="verifySignature" :checked="verifySignature" id="verify-sign" />
             <label for="verify-sign" class="text-sm font-medium text-gray-700 dark:text-gray-300">
               Verify digital signature (if file was signed)
             </label>
