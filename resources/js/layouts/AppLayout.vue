@@ -129,7 +129,7 @@ watchEffect(() => {
 </script>
 
 <template>
-     <div :class="['min-h-screen transition-colors duration-300', isDark ? 'bg-gray-900' : 'bg-white']">
+     <div :class="['min-h-screen transition-colors duration-300', isDark ? 'bg-gray-900' : 'bg-gray-200']">
          <!-- Navbar -->
          <nav class="fixed top-4 z-navbar w-full lg:top-6 z-9999">
              <div class="container box-border max-w-[1672px]! px-6! md:px-9!">
@@ -236,13 +236,6 @@ watchEffect(() => {
                                     </svg>
                                 ECC Learning Tool
                                 </a>
-                             <a :href="route('tools.pgp.index')"
-                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
-                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                 </svg>
-                             PGP File Encryption Tool
-                             </a>
                                 <a :href="route('tools.pgp.index')"
                                  class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
                                      :class="(route().current('tools.pgp*'))
@@ -253,6 +246,17 @@ watchEffect(() => {
                                       </svg>
                                 PGP File Encryption Tool
                                 	</a>
+                                <a :href="route('tools.jwt.index')"
+                                  class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
+                                    :class="(route().current('tools.jwt*'))
+                                        ? (isDark ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-600')
+                                        : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 12a2 2 0 100-4 2 2 0 000 4zM12 14a2 2 0 100-4 2 2 0 000 4z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 10.5L15.5 8.5M10.5 13.5L8.5 15.5" />
+                                    </svg>
+                                JWT Tool
+                                </a>
                             </div>
                          </li>
 
@@ -500,6 +504,14 @@ watchEffect(() => {
                             </svg>
                         </button>
                         <div class="ml-4 mt-1 space-y-1">
+                             <a :href="route('tools.jwt.index')"
+                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
+                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 12a2 2 0 100-4 2 2 0 000 4zM12 14a2 2 0 100-4 2 2 0 000 4z" />
+                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 10.5L15.5 8.5M10.5 13.5L8.5 15.5" />
+                                 </svg>
+                             JWT Tool
+                             </a>
                             <a :href="route('tools.aes.index')"
                            class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -550,7 +562,7 @@ watchEffect(() => {
 
          <!-- Main Content -->
          <div class="pt-24 min-h-[calc(100vh-6rem)]">
-             <div class="flex mx-auto px-2 sm:px-8">
+             <div class="flex mx-auto w-full max-w-[1672px] px-6 md:px-9">
                  <!-- Main Content (no sidebar in V1 Enhanced) -->
                  <div class="flex-1 overflow-y-auto">
                      <main class="py-4 pb-24">
