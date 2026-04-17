@@ -27,15 +27,25 @@ export interface Order {
     items: OrderItem[];
 }
 
+const getRouteOrFallback = (routeName: string, fallbackUrl: string, params: Record<string, unknown> = {}) => {
+    try {
+        return route(routeName, params);
+    } catch {
+        return fallbackUrl;
+    }
+};
+
 // Admin dashboard stats
 export const getAdminStats = async (): Promise<AdminStats> => {
-    const { data } = await axios.get<{ stats: AdminStats }>(route('api.admin.stats'));
+    const endpoint = getRouteOrFallback('admin.api.admin.stats', '/admin/stats');
+    const { data } = await axios.get<{ stats: AdminStats }>(endpoint);
     return data.stats;
 };
 
 // Recent orders
 export const getRecentOrders = async (limit: number = 10): Promise<Order[]> => {
-    const { data } = await axios.get<{ orders: Order[] }>(route('api.admin.orders.recent', { limit }));
+    const endpoint = getRouteOrFallback('admin.api.admin.orders.recent', '/admin/orders/recent', { limit });
+    const { data } = await axios.get<{ orders: Order[] }>(endpoint);
     return data.orders;
 };
 

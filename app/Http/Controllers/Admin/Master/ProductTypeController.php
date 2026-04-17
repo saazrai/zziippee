@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\Admin\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProductType;
@@ -12,7 +12,7 @@ class ProductTypeController extends Controller
     public function index(Request $request)
     {
         $productTypes = ProductType::withCount('products')
-            ->orderBy('name')
+            ->orderBy('id')
             ->get();
 
         // Return JSON for API requests
@@ -23,7 +23,7 @@ class ProductTypeController extends Controller
         }
 
         // Return Inertia for web requests
-        return Inertia::render('admin/product-types', [
+        return Inertia::render('admin/master/product-types/Index', [
             'productTypes' => $productTypes,
         ]);
     }

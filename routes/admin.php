@@ -20,7 +20,7 @@ use App\Http\Controllers\Admin\PaymentGatewayController;
 use App\Http\Controllers\Admin\PaymentTransactionController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ProductController;
-use App\Http\Controllers\Admin\ProductTypeController;
+use App\Http\Controllers\Admin\Master\ProductTypeController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\System\LogController;
@@ -119,7 +119,7 @@ Route::prefix('products')->name('products.')->group(function () {
 });
 
 // Product Types Management
-Route::prefix('product-types')->name('product-types.')->middleware('admin')->group(function () {
+Route::prefix('master/product-types')->name('master.product-types.')->group(function () {
     Route::get('/', [ProductTypeController::class, 'index'])->name('index');
     Route::get('/create', [ProductTypeController::class, 'create'])->name('create');
     Route::post('/', [ProductTypeController::class, 'store'])->name('store');

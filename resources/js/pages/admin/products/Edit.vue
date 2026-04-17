@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm, router } from '@inertiajs/vue3'
-import { route } from '@/ziggy'
+import { route } from 'ziggy-js'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useTheme } from '@/composables/useTheme'
 

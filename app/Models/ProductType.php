@@ -8,6 +8,14 @@ class ProductType extends BaseModel
 {
     use HasFactory;
 
+    /**
+     * Product types are managed via numeric IDs in admin routes.
+     */
+    public function getRouteKeyName()
+    {
+        return 'id';
+    }
+
     protected $fillable = [
         'name',
         'slug',

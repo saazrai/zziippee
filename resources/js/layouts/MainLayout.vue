@@ -166,28 +166,28 @@ watchEffect(() => {
                             </template>
                             <template #content>
                                 <!-- Admin Access (only show for admin/super-admin/moderator users) -->
-                                <div
+                                <Link
                                     v-if="$page.props.auth.roles && ($page.props.auth.roles.includes('admin') || $page.props.auth.roles.includes('super-admin') || $page.props.auth.roles.includes('moderator'))"
                                     :href="route('admin.dashboard')"
                                     class="block w-full px-4 py-2 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 font-medium"
                                 >
                                     Admin Panel
-                                </div>
-                                <div
+                                </Link>
+                                <Link
                                     :href="route('settings.profile')"
                                     preserve-scroll
                                     class="block w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
                                 >
                                     Account settings
-                                </div>
-                                <div
+                                </Link>
+                                <Link
                                     :href="route('logout')"
                                     method="post"
                                     as="button"
                                     class="block w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
                                 >
                                     Log out
-                                </div>
+                                </Link>
                             </template>
                         </Dropdown>
                         </div>

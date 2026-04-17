@@ -181,6 +181,7 @@ const menuItems = computed(() => [
              { title: 'Question Levels', href: safeRoute('admin.master.question-levels.index'), icon: Brain },
              { title: 'Bloom Levels', href: safeRoute('admin.master.blooms.index'), icon: Brain },
              { title: 'Difficulty Levels', href: safeRoute('admin.master.difficulty-levels.index'), icon: Brain },
+              { title: 'Product Types', href: safeRoute('admin.master.product-types.index'), icon: Building2 },
          ]
      },
       {
@@ -843,8 +844,11 @@ onBeforeUnmount(() => {
                                 <span class="text-xs text-muted-foreground ml-4">{{ notification.time }}</span>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator v-if="notifications.length > 0" />
-                            <DropdownMenuItem class="justify-center">
-                                <Link :href="route('admin.monitoring.live')" class="text-sm">
+                            <DropdownMenuItem
+                                v-if="safeRoute('admin.monitoring.live') !== '#'"
+                                class="justify-center"
+                            >
+                                <Link :href="safeRoute('admin.monitoring.live')" class="text-sm">
                                     View Live Monitor
                                 </Link>
                             </DropdownMenuItem>

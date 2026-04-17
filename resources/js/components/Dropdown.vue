@@ -96,6 +96,7 @@ watch(open, (isOpen) => {
                 <div
                     class="rounded-md ring-1 ring-black ring-opacity-5"
                     :class="contentClasses"
+                     @click.stop
                 >
                     <slot name="content" />
                 </div>
