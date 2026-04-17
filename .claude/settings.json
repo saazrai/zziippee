@@ -8,5 +8,42 @@
 	"statusLine": {
 		"type": "command",
 		"command": "~/.claude/statusline-command.sh"
+	},
+	"hooks": {
+		"PreToolUse": [
+			{
+				"matcher": "Bash",
+				"hooks": [
+					{
+						"type": "command",
+						"if": "Bash(git commit*)",
+						"command": "out=$(npx eslint . 2>&1 && ./vendor/bin/pint --test 2>&1); code=$?; echo \"$out\" >&2; [ $code -eq 0 ] || printf '{\"continue\":false,\"stopReason\":\"Pre-commit checks failed. Fix with: npm run lint && ./vendor/bin/pint\"}'",
+						"timeout": 90,
+						"statusMessage": "Pre-commit: running ESLint + Pint..."
+					},
+					{
+						"type": "command",
+						"if": "Bash(git push*)",
+						"command": "out=$(./vendor/bin/pest --colors=always 2>&1 && npm run test 2>&1); code=$?; echo \"$out\" >&2; [ $code -eq 0 ] || printf '{\"continue\":false,\"stopReason\":\"Tests failed. Fix before pushing. Run: ./vendor/bin/pest && npm run test\"}'",
+						"timeout": 300,
+						"statusMessage": "Pre-push: running Pest + Vitest (may take a minute)..."
+					}
+				]
+			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "Bash",
+				"hooks": [
+					{
+						"type": "command",
+						"if": "Bash(git push*)",
+						"command": "printf '{\"systemMessage\":\"Push complete. Before opening a PR, run /security to check for auth and injection vulnerabilities.\"}'",
+						"timeout": 5,
+						"statusMessage": "Post-push reminder"
+					}
+				]
+			}
+		]
 	}
 }

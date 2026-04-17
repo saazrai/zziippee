@@ -161,7 +161,7 @@ watchEffect(() => {
                          <li class="relative group">
                              <button
                                 class="transition-colors duration-200 hover:text-indigo-500 flex items-center gap-1"
-                                :class="(route().current('tools.aes*') || route().current('tools.rsa*') || route().current('tools.ds*') || route().current('tools.hash*') || route().current('tools.bcrypt*'))
+                               :class="(route().current('tools.aes*') || route().current('tools.rsa*') || route().current('tools.ds*') || route().current('tools.hash*') || route().current('tools.bcrypt*') || route().current('tools.ecc*') || route().current('tools.pgp*') || route().current('tools.jwt*') || route().current('tools.rainbow*') || route().current('tools.hmac*'))
                                     ? (isDark ? 'text-indigo-400' : 'text-indigo-600')
                                     : ''
                                 ">
@@ -246,7 +246,7 @@ watchEffect(() => {
                                       </svg>
                                 PGP File Encryption Tool
                                 	</a>
-                                <a :href="route('tools.jwt.index')"
+                               <a :href="route('tools.jwt.index')"
                                   class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
                                     :class="(route().current('tools.jwt*'))
                                         ? (isDark ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-600')
@@ -256,6 +256,16 @@ watchEffect(() => {
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 10.5L15.5 8.5M10.5 13.5L8.5 15.5" />
                                     </svg>
                                 JWT Tool
+                                </a>
+                                <a :href="route('tools.rainbow.index')"
+                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
+                                     :class="(route().current('tools.rainbow*'))
+                                          ? (isDark ? 'bg-orange-900/30 text-orange-400' : 'bg-orange-50 text-orange-600')
+                                          : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
+                                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v3m6.364 1.636l-2.121 2.121M21 12h-3m-1.636 6.364l-2.121-2.121M12 21v-3m-6.364-1.636l2.121-2.121M3 12h3m1.636-6.364l2.121 2.121" />
+                                      </svg>
+                                Rainbow Tool
                                 </a>
                             </div>
                          </li>
@@ -540,6 +550,13 @@ watchEffect(() => {
                                 </svg>
                             ECC Learning Tool
                              </a>
+                               <a :href="route('tools.pgp.index')"
+                          class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
+                                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                  </svg>
+                           PGP File Encryption Tool
+                               </a>
                                <a :href="route('tools.rainbow.index')"
                            class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
