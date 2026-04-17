@@ -5,19 +5,20 @@ namespace App\Providers;
 use App\Events\EnrollmentCreatedEvent;
 use App\Events\PaymentConfirmedEvent;
 use App\Events\RefundProcessedEvent;
+use App\Http\Services\PaymentGatewayManager;
 use App\Listeners\CreateEnrollmentsOnPayment;
 use App\Listeners\RevokeEnrollmentsOnRefund;
 use App\Listeners\SendEnrollmentConfirmationEmail;
 use App\Listeners\SendRefundNotificationEmail;
 use App\Listeners\TrackPaymentAnalytics;
 use App\Listeners\UpdateLastLoginAt;
+use App\Services\EnrollmentService as EnrollmentServiceAlias;
 use App\Services\FileUploadService;
 use App\Services\FilterBuilderService;
-use App\Services\LoggingService;
 use App\Services\LogFileManagerService;
+use App\Services\LoggingService;
 use App\Services\OrderService;
 use App\Services\PBQComponentService;
-use App\Services\EnrollmentService as EnrollmentServiceAlias;
 use App\Services\PrivacyConsentService;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
@@ -25,64 +26,64 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-	/**
-	   * Register any application services.
-	   */
-	public function register(): void
-	{
-		// Bind services
-		$this->app->singleton(FilterBuilderService::class, function ($app) {
-			return new FilterBuilderService;
-		});
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        // Bind services
+        $this->app->singleton(FilterBuilderService::class, function ($app) {
+            return new FilterBuilderService;
+        });
 
-		$this->app->singleton(FileUploadService::class, function ($app) {
-			return new FileUploadService;
-		});
+        $this->app->singleton(FileUploadService::class, function ($app) {
+            return new FileUploadService;
+        });
 
-		$this->app->singleton(PBQComponentService::class, function ($app) {
-			return new PBQComponentService;
-		});
+        $this->app->singleton(PBQComponentService::class, function ($app) {
+            return new PBQComponentService;
+        });
 
-		$this->app->singleton(PrivacyConsentService::class, function ($app) {
-			return new PrivacyConsentService;
-		});
+        $this->app->singleton(PrivacyConsentService::class, function ($app) {
+            return new PrivacyConsentService;
+        });
 
-		$this->app->singleton(LogFileManagerService::class, function ($app) {
-			return new LogFileManagerService;
-		});
+        $this->app->singleton(LogFileManagerService::class, function ($app) {
+            return new LogFileManagerService;
+        });
 
-		// Logging service is available globally via app(LoggingService::class)
-		// or through the LoggingService facade-like static methods
-		$this->app->singleton(LoggingService::class, function ($app) {
-			return new LoggingService;
-		});
+        // Logging service is available globally via app(LoggingService::class)
+        // or through the LoggingService facade-like static methods
+        $this->app->singleton(LoggingService::class, function ($app) {
+            return new LoggingService;
+        });
 
-		// Bind services that depend on LoggingService
-		$this->app->bind(OrderService::class, function ($app) {
-			return new OrderService(
-				$app->make(\App\Http\Services\PaymentGatewayManager::class),
-				$app->make(EnrollmentServiceAlias::class),
-				$app->make(LoggingService::class)
-			);
-		});
+        // Bind services that depend on LoggingService
+        $this->app->bind(OrderService::class, function ($app) {
+            return new OrderService(
+                $app->make(PaymentGatewayManager::class),
+                $app->make(EnrollmentServiceAlias::class),
+                $app->make(LoggingService::class)
+            );
+        });
 
-		$this->app->bind(EnrollmentServiceAlias::class, function ($app) {
-			return new EnrollmentServiceAlias(
-				$app->make(LoggingService::class)
-			);
-		});
-	}
+        $this->app->bind(EnrollmentServiceAlias::class, function ($app) {
+            return new EnrollmentServiceAlias(
+                $app->make(LoggingService::class)
+            );
+        });
+    }
 
-	/**
-	   * Bootstrap any application services.
-	   */
-	public function boot(): void
-	{
-		Event::listen(Login::class, UpdateLastLoginAt::class);
-		Event::listen(PaymentConfirmedEvent::class, CreateEnrollmentsOnPayment::class);
-		Event::listen(PaymentConfirmedEvent::class, TrackPaymentAnalytics::class);
-		Event::listen(EnrollmentCreatedEvent::class, SendEnrollmentConfirmationEmail::class);
-		Event::listen(RefundProcessedEvent::class, SendRefundNotificationEmail::class);
-		Event::listen(RefundProcessedEvent::class, RevokeEnrollmentsOnRefund::class);
-	}
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        Event::listen(Login::class, UpdateLastLoginAt::class);
+        Event::listen(PaymentConfirmedEvent::class, CreateEnrollmentsOnPayment::class);
+        Event::listen(PaymentConfirmedEvent::class, TrackPaymentAnalytics::class);
+        Event::listen(EnrollmentCreatedEvent::class, SendEnrollmentConfirmationEmail::class);
+        Event::listen(RefundProcessedEvent::class, SendRefundNotificationEmail::class);
+        Event::listen(RefundProcessedEvent::class, RevokeEnrollmentsOnRefund::class);
+    }
 }

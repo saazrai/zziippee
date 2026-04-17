@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Usage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -93,7 +94,7 @@ class QuestionUsageController extends Controller
     public function update(Request $request, Usage $questionUsage): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('usages', 'name')->ignore($questionUsage->id)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('usages', 'name')->ignore($questionUsage->id)],
             'description' => ['nullable', 'string'],
         ]);
 

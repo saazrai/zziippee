@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Tools;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 class RainbowTableController extends Controller
 {
@@ -196,7 +195,7 @@ class RainbowTableController extends Controller
         $salted = $request->boolean('salted', false);
 
         // Validate hash format
-        if (!$this->isValidHash($hash, $algorithm)) {
+        if (! $this->isValidHash($hash, $algorithm)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid hash format. MD5 must be 32 hex chars, SHA-1 must be 40 hex chars.',
@@ -225,7 +224,7 @@ class RainbowTableController extends Controller
                         'title' => 'Salt Applied (Simulation)',
                         'description' => 'Salt is added to passwords before hashing, making precomputed tables useless.',
                         'input' => 'Original hash',
-                        'output' => "Salted hash: " . $this->simulateSalt($hash),
+                        'output' => 'Salted hash: '.$this->simulateSalt($hash),
                     ],
                     [
                         'number' => 3,
@@ -282,19 +281,19 @@ class RainbowTableController extends Controller
                         'title' => 'Lookup in Rainbow Table',
                         'description' => "The system searches through the precomputed {$algorithm} hash table for a matching entry.",
                         'input' => $hash,
-                        'output' => "Searching " . count(self::RAINBOW_TABLE) . " entries...",
+                        'output' => 'Searching '.count(self::RAINBOW_TABLE).' entries...',
                     ],
                     [
                         'number' => 3,
                         'title' => 'Hash Match Found',
-                        'description' => "A matching hash was found in the precomputed table, revealing the original plaintext password.",
+                        'description' => 'A matching hash was found in the precomputed table, revealing the original plaintext password.',
                         'input' => $hash,
-                        'output' => "Match: {$result['plain']} => " . ($algorithm === 'md5' ? $result['md5'] : $result['sha1']),
+                        'output' => "Match: {$result['plain']} => ".($algorithm === 'md5' ? $result['md5'] : $result['sha1']),
                     ],
                     [
                         'number' => 4,
                         'title' => 'Password Recovered',
-                        'description' => "The rainbow table attack succeeded because the password was in the precomputed dataset.",
+                        'description' => 'The rainbow table attack succeeded because the password was in the precomputed dataset.',
                         'input' => 'Lookup complete',
                         'output' => "Plaintext: {$result['plain']}",
                     ],
@@ -322,7 +321,7 @@ class RainbowTableController extends Controller
                     'title' => 'Lookup in Rainbow Table',
                     'description' => "The system searches through the precomputed {$algorithm} hash table for a matching entry.",
                     'input' => $hash,
-                    'output' => "Searching " . count(self::RAINBOW_TABLE) . " entries...",
+                    'output' => 'Searching '.count(self::RAINBOW_TABLE).' entries...',
                 ],
                 [
                     'number' => 3,
@@ -369,6 +368,7 @@ class RainbowTableController extends Controller
         } elseif ($algorithm === 'sha1') {
             return strlen($hash) === 40 && ctype_xdigit($hash);
         }
+
         return false;
     }
 
@@ -378,8 +378,9 @@ class RainbowTableController extends Controller
     private function simulateSalt(string $hash): string
     {
         // Simple salt simulation - prepend salt and rehash
-        $salt = 'edu_salt_' . rand(1000, 9999);
-        $salted = $salt . $hash;
+        $salt = 'edu_salt_'.rand(1000, 9999);
+        $salted = $salt.$hash;
+
         return hash('sha256', $salted);
     }
 }

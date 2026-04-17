@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Tools;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tools\BcryptGenerateRequest;
-use App\Http\Requests\Tools\BcryptVerifyRequest;
 use App\Http\Requests\Tools\BcryptSimulateRequest;
+use App\Http\Requests\Tools\BcryptVerifyRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 
@@ -13,9 +13,6 @@ class BcryptController extends Controller
 {
     /**
      * Generate a BCrypt hash from plaintext password
-     *
-     * @param BcryptGenerateRequest $request
-     * @return JsonResponse
      */
     public function generateHash(BcryptGenerateRequest $request): JsonResponse
     {
@@ -41,9 +38,6 @@ class BcryptController extends Controller
 
     /**
      * Verify a password against a BCrypt hash
-     *
-     * @param BcryptVerifyRequest $request
-     * @return JsonResponse
      */
     public function verifyHash(BcryptVerifyRequest $request): JsonResponse
     {
@@ -66,9 +60,6 @@ class BcryptController extends Controller
 
     /**
      * Simulate hashing with different cost factors to demonstrate performance impact
-     *
-     * @param BcryptSimulateRequest $request
-     * @return JsonResponse
      */
     public function simulateCost(BcryptSimulateRequest $request): JsonResponse
     {
@@ -104,9 +95,6 @@ class BcryptController extends Controller
 
     /**
      * Parse BCrypt hash into its component parts
-     *
-     * @param string $hash
-     * @return array
      */
     private function parseHashStructure(string $hash): array
     {
@@ -125,15 +113,15 @@ class BcryptController extends Controller
         }
 
         return [
-            'algorithm' => '$' . $parts[1] . '$',
+            'algorithm' => '$'.$parts[1].'$',
             'algorithm_name' => $parts[1] === '2y' ? 'BCrypt' : $parts[1],
             'cost' => $parts[2],
             'salt' => $parts[3],
             'full_hash' => $hash,
             'explanation' => [
                 'algorithm' => 'The $2y$ prefix identifies this as a BCrypt hash',
-                'cost' => 'The ' . $parts[2] . ' indicates 2^' . $parts[2] . ' = ' . pow(2, $parts[2]) . ' hashing iterations',
-                'salt' => 'The ' . strlen($parts[3]) . '-character salt ensures unique hashes even for identical passwords',
+                'cost' => 'The '.$parts[2].' indicates 2^'.$parts[2].' = '.pow(2, $parts[2]).' hashing iterations',
+                'salt' => 'The '.strlen($parts[3]).'-character salt ensures unique hashes even for identical passwords',
                 'hash' => 'The remaining portion is the actual password hash combined with the salt',
             ],
         ];
@@ -141,9 +129,6 @@ class BcryptController extends Controller
 
     /**
      * Mask hash for display (show first/last few chars only)
-     *
-     * @param string $hash
-     * @return string
      */
     private function maskHash(string $hash): string
     {
@@ -151,14 +136,11 @@ class BcryptController extends Controller
             return str_repeat('*', strlen($hash));
         }
 
-        return substr($hash, 0, 10) . '...' . substr($hash, -7);
+        return substr($hash, 0, 10).'...'.substr($hash, -7);
     }
 
     /**
      * Get strength label for cost factor
-     *
-     * @param int $cost
-     * @return string
      */
     private function getStrengthLabel(int $cost): string
     {

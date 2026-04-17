@@ -11,9 +11,6 @@ class HMACController extends Controller
 {
     /**
      * Generate a random secret key for HMAC operations.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function generateKey(Request $request): JsonResponse
     {
@@ -46,9 +43,6 @@ class HMACController extends Controller
 
     /**
      * Generate HMAC for a message using a secret key.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function generateHmac(Request $request): JsonResponse
     {
@@ -92,8 +86,8 @@ class HMACController extends Controller
                         'number' => 1,
                         'title' => 'Prepare Message and Secret Key',
                         'description' => 'The original message is combined with the shared secret key. The secret must be kept confidential and be the same on both sender and receiver sides.',
-                        'input' => "Message: \"{$messagePreview}\"\nSecret Key: " . $this->maskKey($secretKey),
-                        'output' => "Combined for HMAC computation",
+                        'input' => "Message: \"{$messagePreview}\"\nSecret Key: ".$this->maskKey($secretKey),
+                        'output' => 'Combined for HMAC computation',
                     ],
                     [
                         'number' => 2,
@@ -116,9 +110,6 @@ class HMACController extends Controller
 
     /**
      * Verify an HMAC against a message and secret key.
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function verifyHmac(Request $request): JsonResponse
     {
@@ -164,7 +155,7 @@ class HMACController extends Controller
                         'number' => 1,
                         'title' => 'Recalculate HMAC',
                         'description' => 'Using the received message and the shared secret key, recalculate the HMAC using the same algorithm.',
-                        'input' => "Message: \"{$messagePreview}\"\nSecret Key: " . $this->maskKey($secretKey),
+                        'input' => "Message: \"{$messagePreview}\"\nSecret Key: ".$this->maskKey($secretKey),
                         'output' => "Computed HMAC: {$computedHmac}",
                     ],
                     [
@@ -194,15 +185,13 @@ class HMACController extends Controller
 
     /**
      * Helper method to mask a secret key for display.
-     *
-     * @param string $key
-     * @return string
      */
     private function maskKey(string $key): string
     {
         if (strlen($key) <= 16) {
             return str_repeat('*', strlen($key));
         }
-        return substr($key, 0, 6) . str_repeat('*', strlen($key) - 12) . substr($key, -6);
+
+        return substr($key, 0, 6).str_repeat('*', strlen($key) - 12).substr($key, -6);
     }
 }

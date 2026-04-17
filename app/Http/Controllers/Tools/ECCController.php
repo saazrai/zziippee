@@ -23,7 +23,7 @@ class ECCController extends Controller
     public function generateKeys(Request $request): JsonResponse
     {
         $request->validate([
-            'curve' => 'nullable|string|in:' . implode(',', self::VALID_CURVES),
+            'curve' => 'nullable|string|in:'.implode(',', self::VALID_CURVES),
         ]);
 
         $curve = $request->input('curve', 'prime256v1');
@@ -65,7 +65,7 @@ class ECCController extends Controller
         $request->validate([
             'message' => 'required|string|max:10000',
             'private_key' => 'required|string',
-            'curve' => 'nullable|string|in:' . implode(',', self::VALID_CURVES),
+            'curve' => 'nullable|string|in:'.implode(',', self::VALID_CURVES),
         ]);
 
         $message = $request->input('message');
@@ -84,7 +84,7 @@ class ECCController extends Controller
         $hashAlgorithm = 'sha256';
         $result = openssl_sign($message, $signature, $privateKey, OPENSSL_ALGO_SHA256);
 
-        if (!$result) {
+        if (! $result) {
             return response()->json([
                 'success' => false,
                 'message' => 'Signing failed. Ensure your private key is valid.',
@@ -106,20 +106,20 @@ class ECCController extends Controller
                         'number' => 1,
                         'title' => 'Message Ready',
                         'description' => 'The original message is prepared for signing.',
-                        'input' => mb_substr($message, 0, 80) . (mb_strlen($message) > 80 ? '...' : ''),
-                        'output' => strlen($message) . ' bytes of message',
+                        'input' => mb_substr($message, 0, 80).(mb_strlen($message) > 80 ? '...' : ''),
+                        'output' => strlen($message).' bytes of message',
                     ],
                     [
                         'number' => 2,
                         'title' => 'Compute Message Hash',
-                        'description' => 'The message is hashed using ' . strtoupper($hashAlgorithm) . ' to create a fixed-size digest.',
-                        'input' => strlen($message) . ' bytes message',
+                        'description' => 'The message is hashed using '.strtoupper($hashAlgorithm).' to create a fixed-size digest.',
+                        'input' => strlen($message).' bytes message',
                         'output' => hash($hashAlgorithm, $message),
                     ],
                     [
                         'number' => 3,
                         'title' => 'Sign Hash with Private Key (ECDSA)',
-                        'description' => 'The hash is signed using ECDSA with the specified curve (' . $curve . ').',
+                        'description' => 'The hash is signed using ECDSA with the specified curve ('.$curve.').',
                         'input' => '64-bit hash (SHA-256)',
                         'output' => $signatureBase64,
                     ],
@@ -134,7 +134,7 @@ class ECCController extends Controller
             'message' => 'required|string|max:10000',
             'signature' => 'required|string',
             'public_key' => 'required|string',
-            'curve' => 'nullable|string|in:' . implode(',', self::VALID_CURVES),
+            'curve' => 'nullable|string|in:'.implode(',', self::VALID_CURVES),
         ]);
 
         $message = $request->input('message');
@@ -180,8 +180,8 @@ class ECCController extends Controller
                     [
                         'number' => 2,
                         'title' => 'Compute Message Hash',
-                        'description' => 'The received message is hashed using ' . strtoupper($hashAlgorithm) . ' to create the digest for comparison.',
-                        'input' => strlen($message) . ' bytes message',
+                        'description' => 'The received message is hashed using '.strtoupper($hashAlgorithm).' to create the digest for comparison.',
+                        'input' => strlen($message).' bytes message',
                         'output' => hash($hashAlgorithm, $message),
                     ],
                     [
@@ -201,7 +201,7 @@ class ECCController extends Controller
         $request->validate([
             'private_key' => 'required|string',
             'other_public_key' => 'required|string',
-            'curve' => 'nullable|string|in:' . implode(',', self::VALID_CURVES),
+            'curve' => 'nullable|string|in:'.implode(',', self::VALID_CURVES),
         ]);
 
         $privateKeyPem = $request->input('private_key');

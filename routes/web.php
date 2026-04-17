@@ -23,11 +23,11 @@ use App\Http\Controllers\Tools\AESController;
 use App\Http\Controllers\Tools\BcryptController;
 use App\Http\Controllers\Tools\DigitalSignatureController;
 use App\Http\Controllers\Tools\ECCController;
-use App\Http\Controllers\Tools\HMACController;
 use App\Http\Controllers\Tools\HashController;
+use App\Http\Controllers\Tools\HMACController;
 use App\Http\Controllers\Tools\JWTController;
-use App\Http\Controllers\Tools\RainbowTableController;
 use App\Http\Controllers\Tools\PGPController;
+use App\Http\Controllers\Tools\RainbowTableController;
 use App\Http\Controllers\Tools\RSAController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Middleware\AdminAccess;
@@ -57,30 +57,30 @@ Route::get('/debug/auth', function () {
 
 // RSA Encryption/Decryption Tool
 Route::get('/tools/rsa', function () {
-        return Inertia::render('tools/RSA');
-     })->name('tools.rsa.index');
+    return Inertia::render('tools/RSA');
+})->name('tools.rsa.index');
 
 Route::prefix('tools/rsa')->group(function () {
     Route::post('/generate', [RSAController::class, 'generateKeys'])
-         ->name('tools.rsa.generate');
+        ->name('tools.rsa.generate');
     Route::post('/encrypt', [RSAController::class, 'encrypt'])
-         ->name('tools.rsa.encrypt');
+        ->name('tools.rsa.encrypt');
     Route::post('/decrypt', [RSAController::class, 'decrypt'])
-         ->name('tools.rsa.decrypt');
+        ->name('tools.rsa.decrypt');
 });
 
 // AES Encryption/Decryption Tool
 Route::get('/tools/aes', function () {
-        return Inertia::render('tools/AES');
-     })->name('tools.aes.index');
+    return Inertia::render('tools/AES');
+})->name('tools.aes.index');
 
 Route::prefix('tools/aes')->group(function () {
     Route::post('/encrypt', [AESController::class, 'encrypt'])
-           ->name('tools.aes.encrypt');
+        ->name('tools.aes.encrypt');
     Route::post('/decrypt', [AESController::class, 'decrypt'])
-           ->name('tools.aes.decrypt');
+        ->name('tools.aes.decrypt');
     Route::post('/generate-key', [AESController::class, 'generateKey'])
-           ->name('tools.aes.generate-key');
+        ->name('tools.aes.generate-key');
 });
 
 // BCrypt Hash Generator & Verifier Tool
@@ -90,11 +90,11 @@ Route::get('/tools/bcrypt', function () {
 
 Route::prefix('tools/bcrypt')->group(function () {
     Route::post('/generate', [BcryptController::class, 'generateHash'])
-             ->name('tools.bcrypt.generate');
+        ->name('tools.bcrypt.generate');
     Route::post('/verify', [BcryptController::class, 'verifyHash'])
-             ->name('tools.bcrypt.verify');
+        ->name('tools.bcrypt.verify');
     Route::post('/simulate', [BcryptController::class, 'simulateCost'])
-             ->name('tools.bcrypt.simulate');
+        ->name('tools.bcrypt.simulate');
 });
 
 // Digital Signature Tool
@@ -104,11 +104,11 @@ Route::get('/tools/digital-signature', function () {
 
 Route::prefix('tools/digital-signature')->group(function () {
     Route::post('/generate-keys', [DigitalSignatureController::class, 'generateKeys'])
-         ->name('tools.ds.generate-keys');
+        ->name('tools.ds.generate-keys');
     Route::post('/sign', [DigitalSignatureController::class, 'signMessage'])
-         ->name('tools.ds.sign');
+        ->name('tools.ds.sign');
     Route::post('/verify', [DigitalSignatureController::class, 'verifySignature'])
-         ->name('tools.ds.verify');
+        ->name('tools.ds.verify');
 });
 
 // HMAC Generator & Verifier Tool
@@ -118,11 +118,11 @@ Route::get('/tools/hmac', function () {
 
 Route::prefix('tools/hmac')->group(function () {
     Route::post('/key', [HMACController::class, 'generateKey'])
-            ->name('tools.hmac.key');
+        ->name('tools.hmac.key');
     Route::post('/generate', [HMACController::class, 'generateHmac'])
-            ->name('tools.hmac.generate');
+        ->name('tools.hmac.generate');
     Route::post('/verify', [HMACController::class, 'verifyHmac'])
-            ->name('tools.hmac.verify');
+        ->name('tools.hmac.verify');
 });
 
 // Hash Generator Tool (Text + File)
@@ -132,11 +132,11 @@ Route::get('/tools/hash', function () {
 
 Route::prefix('tools/hash')->group(function () {
     Route::post('/text', [HashController::class, 'hashText'])
-             ->name('tools.hash.text');
+        ->name('tools.hash.text');
     Route::post('/files', [HashController::class, 'hashFiles'])
-             ->name('tools.hash.files');
+        ->name('tools.hash.files');
     Route::post('/verify', [HashController::class, 'verifyHash'])
-             ->name('tools.hash.verify');
+        ->name('tools.hash.verify');
 });
 
 // Rainbow Table Simulation Tool
@@ -146,11 +146,10 @@ Route::get('/tools/rainbow', function () {
 
 Route::prefix('tools/rainbow')->group(function () {
     Route::post('/lookup', [RainbowTableController::class, 'lookupHash'])
-            ->name('tools.rainbow.lookup');
+        ->name('tools.rainbow.lookup');
     Route::get('/dataset', [RainbowTableController::class, 'getDataset'])
-            ->name('tools.rainbow.dataset');
+        ->name('tools.rainbow.dataset');
 });
-
 
 // PBQ (Performance-Based Question) demo route
 Route::get('/pbq', function () {
@@ -300,7 +299,7 @@ Route::prefix('tools/jwt')->group(function () {
     Route::post('/tamper', [JWTController::class, 'tamperToken'])
         ->name('tools.jwt.tamper');
     Route::post('/algorithm-confusion', [JWTController::class, 'algorithmConfusionAttack'])
-          ->name('tools.jwt.algorithm-confusion');
+        ->name('tools.jwt.algorithm-confusion');
 });
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
@@ -312,13 +311,13 @@ Route::get('/tools/ecc', function () {
 
 Route::prefix('tools/ecc')->group(function () {
     Route::post('/generate-keys', [ECCController::class, 'generateKeys'])
-                 ->name('tools.ecc.generate-keys');
+        ->name('tools.ecc.generate-keys');
     Route::post('/sign', [ECCController::class, 'sign'])
-                 ->name('tools.ecc.sign');
+        ->name('tools.ecc.sign');
     Route::post('/verify', [ECCController::class, 'verify'])
-                 ->name('tools.ecc.verify');
+        ->name('tools.ecc.verify');
     Route::post('/shared-secret', [ECCController::class, 'generateSharedSecret'])
-                 ->name('tools.ecc.shared-secret');
+        ->name('tools.ecc.shared-secret');
 });
 
 // PGP File Encryption/Decryption Tool
@@ -328,9 +327,9 @@ Route::get('/tools/pgp', function () {
 
 Route::prefix('tools/pgp')->group(function () {
     Route::post('/generate-key', [PGPController::class, 'generateKey'])
-                    ->name('tools.pgp.generate-key');
+        ->name('tools.pgp.generate-key');
     Route::post('/encrypt', [PGPController::class, 'encrypt'])
-                    ->name('tools.pgp.encrypt');
+        ->name('tools.pgp.encrypt');
     Route::post('/decrypt', [PGPController::class, 'decrypt'])
-                    ->name('tools.pgp.decrypt');
+        ->name('tools.pgp.decrypt');
 });

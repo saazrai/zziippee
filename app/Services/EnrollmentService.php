@@ -17,9 +17,9 @@ class EnrollmentService
     ) {}
 
     /**
-       * Enroll user from order items.
-       * Uses product_price_id for access control.
-       */
+     * Enroll user from order items.
+     * Uses product_price_id for access control.
+     */
     public function enrollUserFromOrder(Order $order): void
     {
         $order->loadMissing('items');
@@ -45,8 +45,8 @@ class EnrollmentService
     }
 
     /**
-       * Enroll user in free course.
-       */
+     * Enroll user in free course.
+     */
     public function enrollUserInFreeCourse(User $user, Course $course): Enrollment
     {
         if ($course->products()->whereHas('activePrices')->exists()) {
@@ -57,9 +57,9 @@ class EnrollmentService
     }
 
     /**
-       * Revoke enrollments for order.
-       * Revokes by product_id + product_price_id pair for correct access control.
-       */
+     * Revoke enrollments for order.
+     * Revokes by product_id + product_price_id pair for correct access control.
+     */
     public function revokeEnrollmentsForOrder(Order $order): void
     {
         $order->loadMissing('items');
@@ -95,17 +95,17 @@ class EnrollmentService
     }
 
     /**
-       * Enroll user in course with product and price plan tracking.
-       *
-       * @param  int|null   $productPriceId   - Critical for access control
-       */
+     * Enroll user in course with product and price plan tracking.
+     *
+     * @param  int|null  $productPriceId  - Critical for access control
+     */
     private function enrollUserInCourse(
         int $userId,
         int $courseId,
-         ?int $orderId,
-         ?int $productId,
-         ?int $productPriceId,
-         ?Order $order = null
+        ?int $orderId,
+        ?int $productId,
+        ?int $productPriceId,
+        ?Order $order = null
     ): Enrollment {
         // Load order if not provided
         if (! $order && $orderId) {

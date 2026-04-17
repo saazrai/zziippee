@@ -14,9 +14,9 @@ class BcryptSimulateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password'   => ['required', 'string', 'max:72'],
-            'costs'      => ['required', 'array', 'min:1', 'max:4'],
-            'costs.*'    => ['integer', 'min:4', 'max:15'],
+            'password' => ['required', 'string', 'max:72'],
+            'costs' => ['required', 'array', 'min:1', 'max:4'],
+            'costs.*' => ['integer', 'min:4', 'max:15'],
         ];
     }
 }

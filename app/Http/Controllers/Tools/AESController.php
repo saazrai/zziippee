@@ -198,35 +198,35 @@ class AESController extends Controller
         $out = $validated['output_format'] === 'hex' ? $hex : $b64;
 
         $plaintextPreview = mb_substr($validated['plaintext'], 0, 80).(mb_strlen($validated['plaintext']) > 80 ? '…' : '');
-        $ivDisplay        = $mode === 'ECB' ? 'N/A (ECB mode uses no IV)' : '16-byte IV ready';
+        $ivDisplay = $mode === 'ECB' ? 'N/A (ECB mode uses no IV)' : '16-byte IV ready';
 
         return response()->json([
             'success' => true,
-            'data'    => [
-                'ciphertext'        => $out,
+            'data' => [
+                'ciphertext' => $out,
                 'ciphertext_base64' => $b64,
-                'ciphertext_hex'    => $hex,
-                'steps'             => [
+                'ciphertext_hex' => $hex,
+                'steps' => [
                     [
-                        'number'      => 1,
-                        'title'       => 'Key Ready',
+                        'number' => 1,
+                        'title' => 'Key Ready',
                         'description' => "A {$bits}-bit AES key ({$keyLen} bytes) is loaded and validated for AES-{$bits}-{$mode}.",
-                        'output'      => "{$keyLen} bytes ({$bits}-bit) key prepared",
+                        'output' => "{$keyLen} bytes ({$bits}-bit) key prepared",
                     ],
                     [
-                        'number'      => 2,
-                        'title'       => 'IV + Mode: '.$mode,
+                        'number' => 2,
+                        'title' => 'IV + Mode: '.$mode,
                         'description' => $mode === 'ECB'
                             ? 'ECB (Electronic Codebook) mode encrypts each 16-byte block independently. No IV required, but identical blocks produce identical ciphertext — avoid in production.'
                             : "Mode: {$mode}. A 16-byte IV is used to randomise the first block, ensuring different ciphertexts even for the same plaintext.",
-                        'output'      => $ivDisplay,
+                        'output' => $ivDisplay,
                     ],
                     [
-                        'number'      => 3,
-                        'title'       => 'AES Encrypt → '.$validated['output_format'],
+                        'number' => 3,
+                        'title' => 'AES Encrypt → '.$validated['output_format'],
                         'description' => "Plaintext is encrypted with AES-{$bits}-{$mode}".($padding === 'PKCS7' ? ', PKCS7 padding applied.' : ', no padding (plaintext is a multiple of 16 bytes).'),
-                        'input'       => $plaintextPreview,
-                        'output'      => mb_substr($out, 0, 64).(strlen($out) > 64 ? '…' : ''),
+                        'input' => $plaintextPreview,
+                        'output' => mb_substr($out, 0, 64).(strlen($out) > 64 ? '…' : ''),
                     ],
                 ],
             ],
@@ -337,32 +337,32 @@ class AESController extends Controller
             return response()->json(['success' => false, 'message' => 'Decryption failed.'], 500);
         }
 
-        $plainB64     = base64_encode($plain);
+        $plainB64 = base64_encode($plain);
         $plainPreview = mb_substr($plain, 0, 80).(mb_strlen($plain) > 80 ? '…' : '');
 
         return response()->json([
             'success' => true,
-            'data'    => [
-                'plaintext'        => $plain,
+            'data' => [
+                'plaintext' => $plain,
                 'plaintext_base64' => $plainB64,
-                'steps'            => [
+                'steps' => [
                     [
-                        'number'      => 1,
-                        'title'       => 'Decode Ciphertext',
+                        'number' => 1,
+                        'title' => 'Decode Ciphertext',
                         'description' => "Ciphertext decoded from {$validated['ciphertext_format']} back to raw bytes.",
-                        'output'      => strlen($raw).' bytes raw ciphertext',
+                        'output' => strlen($raw).' bytes raw ciphertext',
                     ],
                     [
-                        'number'      => 2,
-                        'title'       => 'AES-'.$bits.'-'.$mode.' Decrypt',
+                        'number' => 2,
+                        'title' => 'AES-'.$bits.'-'.$mode.' Decrypt',
                         'description' => "Raw bytes decrypted with AES-{$bits}-{$mode} using the matching key and IV via modular inverse cipher rounds.",
-                        'output'      => strlen($plain).' bytes padded block recovered',
+                        'output' => strlen($plain).' bytes padded block recovered',
                     ],
                     [
-                        'number'      => 3,
-                        'title'       => 'Strip Padding → Plaintext',
+                        'number' => 3,
+                        'title' => 'Strip Padding → Plaintext',
                         'description' => ($padding === 'PKCS7' ? 'PKCS7 padding is verified and stripped, recovering the original plaintext.' : 'No padding to strip — plaintext recovered directly.'),
-                        'output'      => $plainPreview,
+                        'output' => $plainPreview,
                     ],
                 ],
             ],

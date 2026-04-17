@@ -322,9 +322,9 @@ const sortedTasks = computed(() => {
 })
 const filteredTasks = computed(() => {
   return sortedTasks.value.filter(task => {
-    let missed = task.status !== 'completed' && task.scheduled_date < todayStr
-    let status = missed ? 'missed' : task.status
-    let statusMatch = statusFilter.value.length === 0 || statusFilter.value.includes(status)
+    const missed = task.status !== 'completed' && task.scheduled_date < todayStr
+    const status = missed ? 'missed' : task.status
+    const statusMatch = statusFilter.value.length === 0 || statusFilter.value.includes(status)
     return statusMatch
   })
 })

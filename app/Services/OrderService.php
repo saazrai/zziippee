@@ -21,12 +21,12 @@ class OrderService
     ) {}
 
     /**
-      * Create an order with explicit product_price_id per line.
-      *
-      * @param  array<int, array{product_id: int, product_price_id: int}>   $lineItems
-      *
-      * @throws \InvalidArgumentException
-      */
+     * Create an order with explicit product_price_id per line.
+     *
+     * @param  array<int, array{product_id: int, product_price_id: int}>  $lineItems
+     *
+     * @throws \InvalidArgumentException
+     */
     public function createOrder(
         User $user,
         array $lineItems,
@@ -199,8 +199,8 @@ class OrderService
     }
 
     /**
-      * @param  array<int, array{product: Product, price: ProductPrice}>   $lines
-      */
+     * @param  array<int, array{product: Product, price: ProductPrice}>  $lines
+     */
     private function createOrderRecord(
         User $user,
         array $lines,

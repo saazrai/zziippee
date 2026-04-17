@@ -625,9 +625,9 @@ export default {
             }
         },
         autoPauseDueToInactivity() {
-            let secondsLeft = 5;
+            const secondsLeft = 5;
             let paused = false;
-            let countdownInterval = null;
+            const countdownInterval = null;
 
             // Pause timer immediately
             this.$refs.timer.pause();
@@ -664,8 +664,8 @@ export default {
             }
         },
         showAutoPauseWarning() {
-            let secondsLeft = 5;
-            let countdownInterval = null;
+            const secondsLeft = 5;
+            const countdownInterval = null;
             
             // Pause timer immediately
             if (this.$refs.timer?.pause) {

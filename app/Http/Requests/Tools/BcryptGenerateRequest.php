@@ -15,7 +15,7 @@ class BcryptGenerateRequest extends FormRequest
     {
         return [
             'password' => ['required', 'string', 'max:72'],
-            'cost'     => ['required', 'integer', 'min:4', 'max:15'],
+            'cost' => ['required', 'integer', 'min:4', 'max:15'],
         ];
     }
 }

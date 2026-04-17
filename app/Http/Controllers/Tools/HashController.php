@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Tools;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Redis;
 
 class HashController extends Controller
 {
@@ -67,14 +66,14 @@ class HashController extends Controller
      * Text Hashing Endpoint
      * Hashes text input using selected algorithms
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function hashText(Request $request)
     {
         $request->validate([
             'text' => 'required|string|max:1048576', // 1MB max text
             'algorithms' => 'required|array|min:1',
-            'algorithms.*' => 'in:' . implode(',', array_keys($this->supportedAlgorithms)),
+            'algorithms.*' => 'in:'.implode(',', array_keys($this->supportedAlgorithms)),
         ]);
 
         // Read from raw JSON to preserve leading/trailing whitespace —
@@ -101,7 +100,7 @@ class HashController extends Controller
         return response()->json([
             'success' => true,
             'input_type' => 'text',
-            'input_preview' => strlen($text) > 50 ? substr($text, 0, 50) . '...' : $text,
+            'input_preview' => strlen($text) > 50 ? substr($text, 0, 50).'...' : $text,
             'input_length' => strlen($text),
             'algorithms' => $selectedAlgorithms,
             'results' => $results,
@@ -114,15 +113,15 @@ class HashController extends Controller
      * File Hashing Endpoint
      * Hashes uploaded files using selected algorithms
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function hashFiles(Request $request)
     {
         $request->validate([
-            'files' => 'required|array|min:1|max:' . self::MAX_FILES,
-            'files.*' => 'required|file|mimes:' . implode(',', self::ALLOWED_EXTENSIONS) . '|max:' . self::MAX_FILE_SIZE,
+            'files' => 'required|array|min:1|max:'.self::MAX_FILES,
+            'files.*' => 'required|file|mimes:'.implode(',', self::ALLOWED_EXTENSIONS).'|max:'.self::MAX_FILE_SIZE,
             'algorithms' => 'required|array|min:1',
-            'algorithms.*' => 'in:' . implode(',', array_keys($this->supportedAlgorithms)),
+            'algorithms.*' => 'in:'.implode(',', array_keys($this->supportedAlgorithms)),
         ]);
 
         $selectedAlgorithms = $request->input('algorithms');
@@ -206,8 +205,8 @@ class HashController extends Controller
     public function verifyHash(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:' . implode(',', self::ALLOWED_EXTENSIONS) . '|max:' . self::MAX_FILE_SIZE,
-            'algorithm' => 'required|in:' . implode(',', array_keys($this->supportedAlgorithms)),
+            'file' => 'required|file|mimes:'.implode(',', self::ALLOWED_EXTENSIONS).'|max:'.self::MAX_FILE_SIZE,
+            'algorithm' => 'required|in:'.implode(',', array_keys($this->supportedAlgorithms)),
             'expected_hash' => 'required|string',
         ]);
 

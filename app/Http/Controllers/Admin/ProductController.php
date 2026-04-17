@@ -255,8 +255,8 @@ class ProductController extends Controller
             );
         }
 
-         // Sync product types
-         $product->productTypes()->sync($validated["product_type_ids"] ?? []);
+        // Sync product types
+        $product->productTypes()->sync($validated['product_type_ids'] ?? []);
 
         return redirect()->route('admin.products.show', $product)
             ->with('success', 'Product updated successfully.');

@@ -1,12 +1,10 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminOrderController;
-use App\Http\Controllers\Admin\AdminStatsController;
 use App\Http\Controllers\Admin\Catalog\CourseController;
 use App\Http\Controllers\Admin\Catalog\VendorController;
 use App\Http\Controllers\Admin\EnrollmentController;
-use App\Http\Controllers\Admin\PBQAdminController;
 use App\Http\Controllers\Admin\Master\ProductTypeController;
+use App\Http\Controllers\Admin\PBQAdminController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PBQController;

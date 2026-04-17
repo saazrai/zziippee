@@ -1,15 +1,15 @@
 <?php
 
 /**
-    * Sentry Configuration (Preparation for Installation)
-    *
-    * To install Sentry:
-    * 1. Run: composer require sentry/sentry-laravel
-    * 2. Run: php artisan vendor:publish --provider="Sentry\Laravel\ServiceProvider"
-    * 3. Configure DSN in .env: SENTRY_LARAVEL_DSN=https://your-dsn@sentry.io/your-project-id
-    *
-    * This file is a template for when Sentry is installed.
-    */
+ * Sentry Configuration (Preparation for Installation)
+ *
+ * To install Sentry:
+ * 1. Run: composer require sentry/sentry-laravel
+ * 2. Run: php artisan vendor:publish --provider="Sentry\Laravel\ServiceProvider"
+ * 3. Configure DSN in .env: SENTRY_LARAVEL_DSN=https://your-dsn@sentry.io/your-project-id
+ *
+ * This file is a template for when Sentry is installed.
+ */
 
 return [
 

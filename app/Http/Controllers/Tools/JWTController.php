@@ -39,7 +39,7 @@ class JWTController extends Controller
         if (json_last_error() !== JSON_ERROR_NONE) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invalid JSON payload: ' . json_last_error_msg(),
+                'message' => 'Invalid JSON payload: '.json_last_error_msg(),
             ], 422);
         }
 
@@ -63,7 +63,7 @@ class JWTController extends Controller
                         'message' => 'Secret key is required for HS256 algorithm.',
                     ], 422);
                 }
-                $keyUsed = '••••••••' . substr($secret, -4);
+                $keyUsed = '••••••••'.substr($secret, -4);
                 $token = JWT::encode($payload, $secret, 'HS256');
             } else { // RS256
                 $privateKey = $request->string('private_key')->toString();
@@ -75,7 +75,7 @@ class JWTController extends Controller
                 }
                 // Clean the key
                 $privateKeyPem = $this->cleanPrivateKey($privateKey);
-                $keyUsed = 'RSA Private Key (' . strlen($privateKeyPem) . ' bytes)';
+                $keyUsed = 'RSA Private Key ('.strlen($privateKeyPem).' bytes)';
                 $keyResource = openssl_pkey_get_private($privateKeyPem);
                 if ($keyResource === false) {
                     return response()->json([
@@ -99,7 +99,7 @@ class JWTController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token generation failed: ' . $e->getMessage(),
+                'message' => 'Token generation failed: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -142,7 +142,7 @@ class JWTController extends Controller
             if (json_last_error() !== JSON_ERROR_NONE) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Invalid JSON in token: ' . json_last_error_msg(),
+                    'message' => 'Invalid JSON in token: '.json_last_error_msg(),
                 ], 422);
             }
 
@@ -158,7 +158,7 @@ class JWTController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token decoding failed: ' . $e->getMessage(),
+                'message' => 'Token decoding failed: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -207,7 +207,7 @@ class JWTController extends Controller
                 'number' => 1,
                 'title' => 'Decode Header',
                 'description' => 'Base64URL decode the header to reveal the algorithm and token type.',
-                'input' => substr($parts[0], 0, 50) . (strlen($parts[0]) > 50 ? '…' : ''),
+                'input' => substr($parts[0], 0, 50).(strlen($parts[0]) > 50 ? '…' : ''),
                 'output' => json_encode($header, JSON_PRETTY_PRINT),
             ];
 
@@ -218,13 +218,13 @@ class JWTController extends Controller
                 'number' => 2,
                 'title' => 'Decode Payload',
                 'description' => 'Base64URL decode the payload to view the claims (still unverified).',
-                'input' => substr($parts[1], 0, 50) . (strlen($parts[1]) > 50 ? '…' : ''),
+                'input' => substr($parts[1], 0, 50).(strlen($parts[1]) > 50 ? '…' : ''),
                 'output' => json_encode($payload, JSON_PRETTY_PRINT),
             ];
 
             // Step 3: Compute expected signature
             $expectedSignature = '';
-            $message = $parts[0] . '.' . $parts[1];
+            $message = $parts[0].'.'.$parts[1];
 
             if ($algorithm === 'HS256') {
                 $secret = $request->string('secret')->toString();
@@ -240,7 +240,7 @@ class JWTController extends Controller
                     'number' => 3,
                     'title' => 'Compute HMAC-SHA256 Signature',
                     'description' => 'Using the shared secret, compute HMAC-SHA256 of the header.payload string.',
-                    'input' => 'Message: ' . substr($message, 0, 50) . '… | Secret: ••••••••',
+                    'input' => 'Message: '.substr($message, 0, 50).'… | Secret: ••••••••',
                     'output' => $expectedSignature,
                 ];
             } else { // RS256
@@ -266,12 +266,13 @@ class JWTController extends Controller
                     'number' => 3,
                     'title' => 'Verify RSA Signature',
                     'description' => 'Using the public key, verify that the signature matches the header.payload using RSA-SHA256.',
-                    'input' => 'Message: ' . substr($message, 0, 50) . '… | Public Key: RSA (' . strlen($publicKeyPem) . ' bytes)',
+                    'input' => 'Message: '.substr($message, 0, 50).'… | Public Key: RSA ('.strlen($publicKeyPem).' bytes)',
                     'output' => $isValid ? '✓ Signature valid' : '✗ Signature invalid',
                 ];
 
                 // If RSA, return early with result
                 $verifiedAt = date('Y-m-d H:i:s');
+
                 return response()->json([
                     'success' => true,
                     'data' => [
@@ -294,7 +295,7 @@ class JWTController extends Controller
                 'number' => 4,
                 'title' => 'Compare Signatures',
                 'description' => 'Compare the computed signature with the token\'s signature. If they match exactly, the token is valid.',
-                'input' => 'Expected: ' . substr($expectedSignature, 0, 40) . '… | Actual: ' . substr($actualSignature, 0, 40) . '…',
+                'input' => 'Expected: '.substr($expectedSignature, 0, 40).'… | Actual: '.substr($actualSignature, 0, 40).'…',
                 'output' => $signatureMatch ? '✓ Signatures match' : '✗ Signatures do NOT match',
             ];
 
@@ -314,7 +315,7 @@ class JWTController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Verification failed: ' . $e->getMessage(),
+                'message' => 'Verification failed: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -368,8 +369,8 @@ class JWTController extends Controller
                         'number' => 1,
                         'title' => 'Generate RSA Key Pair',
                         'description' => 'Generate a 2048-bit RSA key pair using OpenSSL. The private key is kept secret, while the public key can be shared.',
-                        'input' => 'Key size: ' . $keySize . ' bits',
-                        'output' => 'RSA ' . $keySize . '-bit key pair generated',
+                        'input' => 'Key size: '.$keySize.' bits',
+                        'output' => 'RSA '.$keySize.'-bit key pair generated',
                     ],
                     [
                         'number' => 2,
@@ -392,8 +393,8 @@ class JWTController extends Controller
 
     /**
      /**
-       * Demonstrate algorithm confusion attack (RS256 -> HS256)
-       */
+     * Demonstrate algorithm confusion attack (RS256 -> HS256)
+     */
     public function algorithmConfusionAttack(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -424,7 +425,7 @@ class JWTController extends Controller
             $headerRaw = $this->base64UrlDecode($parts[0]);
             $header = json_decode($headerRaw, true);
 
-            if (!isset($header['alg']) || $header['alg'] !== 'RS256') {
+            if (! isset($header['alg']) || $header['alg'] !== 'RS256') {
                 return response()->json([
                     'success' => false,
                     'message' => 'Token must be signed with RS256 to demonstrate this attack.',
@@ -449,15 +450,15 @@ class JWTController extends Controller
             $fakeSecret = preg_replace('/\s/', '', $fakeSecret);
 
             // Step 4: Compute HMAC signature using the public key as secret
-            $message = $attackedHeaderEncoded . '.' . $payloadEncoded;
+            $message = $attackedHeaderEncoded.'.'.$payloadEncoded;
             $signatureBytes = hash_hmac('sha256', $message, $fakeSecret, true);
             $signature = base64_encode($signatureBytes);
 
             // Step 5: Create the attacked token
-            $attackedToken = $attackedHeaderEncoded . '.' . $payloadEncoded . '.' . $signature;
+            $attackedToken = $attackedHeaderEncoded.'.'.$payloadEncoded.'.'.$signature;
 
             // Step 6: Try to verify with HS256 (will succeed because we computed it correctly)
-            $verifyMessage = $attackedHeaderEncoded . '.' . $payloadEncoded;
+            $verifyMessage = $attackedHeaderEncoded.'.'.$payloadEncoded;
             $verifySignatureBytes = hash_hmac('sha256', $verifyMessage, $fakeSecret, true);
             $verifySignature = base64_encode($verifySignatureBytes);
             $verificationSucceeds = hash_equals($verifySignatureBytes, base64_decode($signature));
@@ -477,7 +478,7 @@ class JWTController extends Controller
                             'number' => 1,
                             'title' => 'Identify RS256 Token',
                             'description' => 'The attacker obtains a JWT signed with RS256 (public/private key).',
-                            'input' => 'Original token header: ' . json_encode($header),
+                            'input' => 'Original token header: '.json_encode($header),
                             'output' => 'Algorithm: RS256 (uses public key for verification)',
                         ],
                         [
@@ -485,21 +486,21 @@ class JWTController extends Controller
                             'title' => 'Change Algorithm to HS256',
                             'description' => 'The attacker modifies the header to use HS256 instead of RS256.',
                             'input' => json_encode(['alg' => 'HS256', 'typ' => 'JWT']),
-                            'output' => 'Attacked header: ' . json_encode($attackedHeader),
+                            'output' => 'Attacked header: '.json_encode($attackedHeader),
                         ],
                         [
                             'number' => 3,
                             'title' => 'Treat Public Key as Secret',
                             'description' => 'The attacker uses the public key (which is publicly available) as the HMAC secret.',
-                            'input' => 'Public key (first 50 chars): ' . substr($fakeSecret, 0, 50) . '...',
+                            'input' => 'Public key (first 50 chars): '.substr($fakeSecret, 0, 50).'...',
                             'output' => 'Using public key as HMAC secret for HS256',
                         ],
                         [
                             'number' => 4,
                             'title' => 'Compute HMAC Signature',
                             'description' => 'Compute HMAC-SHA256 signature using the public key as the secret.',
-                            'input' => 'Message: ' . $attackedHeaderEncoded . '.' . $payloadEncoded,
-                            'output' => 'Signature: ' . substr($signature, 0, 40) . '...',
+                            'input' => 'Message: '.$attackedHeaderEncoded.'.'.$payloadEncoded,
+                            'output' => 'Signature: '.substr($signature, 0, 40).'...',
                         ],
                         [
                             'number' => 5,
@@ -521,12 +522,12 @@ class JWTController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Attack failed: ' . $e->getMessage(),
+                'message' => 'Attack failed: '.$e->getMessage(),
             ], 500);
         }
     }
 
-      /**
+    /**
      * Tamper with a JWT payload (for educational purposes)
      */
     public function tamperToken(Request $request): JsonResponse
@@ -571,7 +572,7 @@ class JWTController extends Controller
             $newPayloadEncoded = $this->base64UrlEncode($newPayloadRaw);
 
             // Create tampered token (signature will be invalid)
-            $tamperedToken = $parts[0] . '.' . $newPayloadEncoded . '.' . $parts[2];
+            $tamperedToken = $parts[0].'.'.$newPayloadEncoded.'.'.$parts[2];
 
             return response()->json([
                 'success' => true,
@@ -588,7 +589,7 @@ class JWTController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tampering failed: ' . $e->getMessage(),
+                'message' => 'Tampering failed: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -606,7 +607,8 @@ class JWTController extends Controller
         $key = preg_replace('/\r/', "\n", $key);
         $key = preg_replace('/\s/', '', $key);
         $key = chunk_split($key, 64, "\n");
-        return "-----BEGIN RSA PRIVATE KEY-----\n" . trim($key) . "\n-----END RSA PRIVATE KEY-----";
+
+        return "-----BEGIN RSA PRIVATE KEY-----\n".trim($key)."\n-----END RSA PRIVATE KEY-----";
     }
 
     /**
@@ -620,7 +622,8 @@ class JWTController extends Controller
         $key = preg_replace('/\r/', "\n", $key);
         $key = preg_replace('/\s/', '', $key);
         $key = chunk_split($key, 64, "\n");
-        return "-----BEGIN PUBLIC KEY-----\n" . trim($key) . "\n-----END PUBLIC KEY-----";
+
+        return "-----BEGIN PUBLIC KEY-----\n".trim($key)."\n-----END PUBLIC KEY-----";
     }
 
     /**
@@ -632,6 +635,7 @@ class JWTController extends Controller
         if ($remainder) {
             $input .= str_repeat('=', 4 - $remainder);
         }
+
         return base64_decode(strtr($input, '-_', '+/'));
     }
 
@@ -671,7 +675,7 @@ class JWTController extends Controller
                 'description' => $alg === 'HS256'
                     ? 'Using HMAC-SHA256 with the shared secret, compute the signature of header.payload.'
                     : 'Using RSA-SHA256 with the private key, sign the header.payload string.',
-                'input' => 'Message: ' . $this->base64UrlEncode(json_encode($header)) . '.' . $this->base64UrlEncode(json_encode($payload)) . ' | Key: ' . $keyUsed,
+                'input' => 'Message: '.$this->base64UrlEncode(json_encode($header)).'.'.$this->base64UrlEncode(json_encode($payload)).' | Key: '.$keyUsed,
                 'output' => explode('.', $token)[2],
             ],
             [

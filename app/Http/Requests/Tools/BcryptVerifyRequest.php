@@ -15,7 +15,7 @@ class BcryptVerifyRequest extends FormRequest
     {
         return [
             'password' => ['required', 'string', 'max:72'],
-            'hash'     => ['required', 'string', 'regex:/^\$2[ayb]\$\d{2}\$.{53}$/'],
+            'hash' => ['required', 'string', 'regex:/^\$2[ayb]\$\d{2}\$.{53}$/'],
         ];
     }
 
