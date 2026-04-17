@@ -6,6 +6,12 @@ import { createSSRApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from 'ziggy-js';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const pages = import.meta.glob<DefineComponent>([
+    './pages/**/*.vue',
+    '!./pages/**/* 2.vue',
+    '!./pages/**/* 2/**/*.vue',
+    '!./pages/**/*.disabled',
+]);
 
 createServer((page) =>
     createInertiaApp({
@@ -25,7 +31,5 @@ createServer((page) =>
 );
 
 function resolvePage(name: string) {
-    const pages = import.meta.glob<DefineComponent>('./pages/**/*.vue');
-
     return resolvePageComponent<DefineComponent>(`./pages/${name}.vue`, pages);
 }

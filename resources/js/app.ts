@@ -11,6 +11,12 @@ import { createPinia } from 'pinia';
 import { initializeTheme } from './config/theme';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const pages = import.meta.glob<DefineComponent>([
+    './pages/**/*.vue',
+    '!./pages/**/* 2.vue',
+    '!./pages/**/* 2/**/*.vue',
+    '!./pages/**/*.disabled',
+]);
 
 function syncZiggyFromPage(ziggy: unknown): void {
     if (ziggy && typeof ziggy === 'object') {
@@ -30,10 +36,10 @@ createInertiaApp({
 
         if (excludedPages.includes(name)) {
             console.warn(`Page ${name} is not available in V1`);
-            return resolvePageComponent('./pages/Admin/Dashboard.vue', import.meta.glob<DefineComponent>('./pages/**/*.vue'));
+            return resolvePageComponent('./pages/Admin/Dashboard.vue', pages);
         }
         
-        return resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue'));
+        return resolvePageComponent(`./pages/${name}.vue`, pages);
     },
     setup({ el, App, props, plugin }) {
         syncZiggyFromPage(props.initialPage.props.ziggy);
