@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Events\EnrollmentCreatedEvent;
+use App\Mail\EnrollmentConfirmation;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Mail;
 
@@ -28,11 +29,6 @@ class SendEnrollmentConfirmationEmail implements ShouldQueue
         $course = $enrollment->course;
 
         // Send enrollment confirmation email
-        Mail::raw("Hello {$user->name},\n\nYou have been successfully enrolled in {$course->name}.\n\nYour enrollment ID: {$enrollment->id}\nEnrolled at: {$enrollment->purchased_at}\n".
-            ($enrollment->expires_at ? "Expires at: {$enrollment->expires_at}" : 'Access is permanent.').
-            "\n\nThank you for your enrollment!",
-            $user->email,
-            'Enrollment Confirmation - '.config('app.name')
-        );
+        Mail::to($user->email)->send(new EnrollmentConfirmation($enrollment, $course, $user));
     }
 }
