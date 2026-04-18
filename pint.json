@@ -1,0 +1,7 @@
+{
+    "preset": "laravel",
+    "exclude": [
+        "database/seeders/StudyNotes",
+        "database/seeders/Questions"
+    ]
+}
