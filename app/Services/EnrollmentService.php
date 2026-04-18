@@ -22,13 +22,13 @@ class EnrollmentService
      */
     public function enrollUserFromOrder(Order $order): void
     {
-        $order->loadMissing('items');
+        $order->loadMissing('items.product');
 
         DB::transaction(function () use ($order) {
             foreach ($order->items as $item) {
                 $this->enrollUserInCourse(
                     $order->user_id,
-                    $item->course_id,
+                    $item->product->course_id,
                     $order->id,
                     $item->product_id,
                     $item->product_price_id,
@@ -62,14 +62,14 @@ class EnrollmentService
      */
     public function revokeEnrollmentsForOrder(Order $order): void
     {
-        $order->loadMissing('items');
+        $order->loadMissing('items.product');
 
         DB::transaction(function () use ($order) {
             // Revoke by product_id + product_price_id pair
             // This prevents revoking all products for a course when only one is refunded
             $courseProductPairs = $order->items->map(function ($item) {
                 return [
-                    'course_id' => $item->course_id,
+                    'course_id' => $item->product->course_id,
                     'product_id' => $item->product_id,
                     'product_price_id' => $item->product_price_id,
                 ];

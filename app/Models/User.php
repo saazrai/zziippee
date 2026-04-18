@@ -135,7 +135,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     public function hasAccessToCourse(Course $course): bool
     {
         return OrderItem::query()
-            ->where('course_id', $course->id)
+            ->whereHas('product', fn ($q) => $q->where('course_id', $course->id))
             ->whereHas('order', function ($query) {
                 $query->where('user_id', $this->id)
                     ->where('status', Order::STATUS_PAID);

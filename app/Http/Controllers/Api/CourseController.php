@@ -183,8 +183,8 @@ class CourseController extends Controller
         $orderItems = OrderItem::query()
             ->with([
                 'product:id,name,slug,course_id',
-                'course.vendor',
-                'course.domains' => function ($q) {
+                'product.course.vendor',
+                'product.course.domains' => function ($q) {
                     $q->with('topics')->orderBy('number')->orderBy('name');
                 },
                 'order:id,user_id,status,created_at',
@@ -195,19 +195,19 @@ class CourseController extends Controller
             })
             ->orderByDesc('created_at')
             ->get()
-            ->unique('course_id')
+            ->unique(fn ($item) => $item->product?->course_id)
             ->values();
 
         return Inertia::render('Library', [
             'enrollments' => $orderItems->map(function ($item) {
                 return [
-                    'id' => $item->course_id,
-                    'course' => $item->course,
-                    'product' => $item->product ? [
+                    'id' => $item->product->course_id,
+                    'course' => $item->product->course,
+                    'product' => [
                         'id' => $item->product->id,
                         'name' => $item->product->name,
                         'slug' => $item->product->slug,
-                    ] : null,
+                    ],
                     'enrolled_at' => optional($item->order?->created_at)->toIso8601String(),
                     'status' => 'active',
                 ];

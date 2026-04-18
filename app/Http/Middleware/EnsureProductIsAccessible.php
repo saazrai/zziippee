@@ -26,7 +26,7 @@ class EnsureProductIsAccessible
 
         // Find paid order item for this user + course
         $accessQuery = OrderItem::query()
-            ->where('course_id', $courseId)
+            ->whereHas('product', fn ($q) => $q->where('course_id', $courseId))
             ->whereHas('order', function ($query) use ($user) {
                 $query->where('user_id', $user->id)
                     ->where('status', Order::STATUS_PAID);

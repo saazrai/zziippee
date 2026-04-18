@@ -55,14 +55,6 @@ class Course extends BaseModel
     }
 
     /**
-     * Get the orders for the course.
-     */
-    public function orders(): HasMany
-    {
-        return $this->hasMany(OrderItem::class);
-    }
-
-    /**
      * Get the products for the course.
      */
     public function products(): HasMany

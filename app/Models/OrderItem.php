@@ -2,16 +2,18 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class OrderItem extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'order_id',
         'product_id',
-        'course_id',
+        'product_price_id',
         'product_name',
-        'course_name',
         'unit_price',
         'quantity',
         'subtotal',
@@ -27,11 +29,6 @@ class OrderItem extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
-    }
-
-    public function course()
-    {
-        return $this->belongsTo(Course::class);
     }
 
     public function productPrice()
