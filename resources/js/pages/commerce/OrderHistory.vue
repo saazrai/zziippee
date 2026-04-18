@@ -118,7 +118,7 @@ onMounted(() => {
                               <p class="text-sm font-medium text-gray-700 mb-2">Courses:</p>
                               <ul class="space-y-2">
                                   <li v-for="item in order.items" :key="item.id" class="flex justify-between items-center">
-                                      <span class="text-gray-900">{{ item.course_name }}</span>
+                                      <span class="text-gray-900">{{ item.product_name }}</span>
                                       <span class="text-sm text-gray-600">₹{{ (item.unit_price * 83).toFixed(2) }}</span>
                                   </li>
                               </ul>

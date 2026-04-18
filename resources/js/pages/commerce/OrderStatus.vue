@@ -12,7 +12,6 @@ interface Props {
         currency_code: string;
         items: {
             product_name: string;
-            course_name: string;
             product?: { slug: string } | null;
         }[];
     };
@@ -22,7 +21,7 @@ const props = defineProps<Props>();
 
 const item = computed(() => props.order.items[0] ?? null);
 const productSlug = computed(() => item.value?.product?.slug ?? null);
-const productName = computed(() => item.value?.product_name ?? item.value?.course_name ?? 'your course');
+const productName = computed(() => item.value?.product_name ?? 'your course');
 const currencySymbol = computed(() => props.order.currency_code === 'INR' ? '₹' : '$');
 const status = computed(() => props.order.status);
 
