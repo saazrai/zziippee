@@ -30,7 +30,7 @@ class PaymentFactory extends Factory
             'amount' => fake()->randomFloat(2, 10, 1000),
             'refunded_amount' => 0,
             'currency_code' => 'USD',
-            'status' => fake()->randomElement(['pending', 'paid', 'failed', 'refunded', 'partial_refunded']),
+            'status' => fake()->randomElement(['pending', 'completed', 'failed', 'refunded', 'partial_refunded']),
             'paid_at' => null,
             'webhook_event_id' => null,
             'webhook_processed_at' => null,
@@ -41,7 +41,7 @@ class PaymentFactory extends Factory
     public function paid(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'paid',
+            'status' => 'completed',
             'paid_at' => now(),
         ]);
     }
