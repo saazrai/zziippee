@@ -195,7 +195,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         abort_if($order->user_id !== auth()->id(), 403);
         $order->load(['items.product', 'payment']);
 
-        return Inertia::render('Commerce/OrderStatus', ['order' => $order]);
+        return Inertia::render('commerce/OrderStatus', ['order' => $order]);
     })->name('order.status');
 
     /*

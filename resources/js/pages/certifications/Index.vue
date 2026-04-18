@@ -127,9 +127,11 @@
                         :href="route('certifications.show', product.slug)"
                         class="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl font-semibold text-sm transition-all duration-200"
                         :class="
-                            product.status === 'available'
-                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm active:scale-[0.98]'
-                                : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-default pointer-events-none'
+                            product.status !== 'available'
+                                ? 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-default pointer-events-none'
+                                : product.user_enrollment
+                                    ? 'bg-green-600 hover:bg-green-700 text-white shadow-sm active:scale-[0.98]'
+                                    : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm active:scale-[0.98]'
                         "
                     >
                         <template v-if="product.status === 'available'">
