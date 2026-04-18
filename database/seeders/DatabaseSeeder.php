@@ -68,33 +68,29 @@ class DatabaseSeeder extends Seeder
             CISSPSeeder::class,
         ]);
 
-        // Seed CISSP study notes content (requires CISSPSeeder + LearningStagesSeeder)
-        // Domain 1 — all verified working
-        $this->call([
-            StudyNotes\D1L1T1Seeder::class,   // Professional Ethics
-            StudyNotes\D1L1T2Seeder::class,   // Organizational Code of Ethics
-            StudyNotes\D1L2T1Seeder::class,   // Security Concepts
-            StudyNotes\D1L3T1Seeder::class,   // Business Alignment
-            StudyNotes\D1L3T2Seeder::class,   // Organizational Processes
-            StudyNotes\D1L3T3Seeder::class,   // Policy Development
-            StudyNotes\D1L3T4Seeder::class,
-            StudyNotes\D1L3T5Seeder::class,
-            StudyNotes\D1L4T1Seeder::class,   // Privacy & Data Protection
-            StudyNotes\D1L4T2Seeder::class,   // IP & Trade Controls
-            StudyNotes\D1L4T3Seeder::class,   // Import/Export Controls
-            StudyNotes\D1L4T4Seeder::class,
-            StudyNotes\D1L5T1Seeder::class,   // Risk Foundations
-            StudyNotes\D1L6T1Seeder::class,   // Security Policy Development
-            StudyNotes\D1L7T1Seeder::class,   // Business Impact Analysis
-            StudyNotes\D1L8T1Seeder::class,   // Supply Chain Risk Management
-            StudyNotes\D1L11T1Seeder::class,  // Security Awareness
-            StudyNotes\D1L11T2Seeder::class,
-        ]);
-        // Domain 3 — verified working
-        $this->call([
-            StudyNotes\D3L2T1Seeder::class,   // Gov/Military Models
-            StudyNotes\D3L5T2Seeder::class,
-            StudyNotes\D3L5T3Seeder::class,
-        ]);
+        // TODO: StudyNotes seeders disabled — re-enable once study_notes schema is finalised
+        // $this->call([
+        //     StudyNotes\D1L1T1Seeder::class,   // Professional Ethics
+        //     StudyNotes\D1L1T2Seeder::class,   // Organizational Code of Ethics
+        //     StudyNotes\D1L2T1Seeder::class,   // Security Concepts
+        //     StudyNotes\D1L3T1Seeder::class,   // Business Alignment
+        //     StudyNotes\D1L3T2Seeder::class,   // Organizational Processes
+        //     StudyNotes\D1L3T3Seeder::class,   // Policy Development
+        //     StudyNotes\D1L3T4Seeder::class,
+        //     StudyNotes\D1L3T5Seeder::class,
+        //     StudyNotes\D1L4T1Seeder::class,   // Privacy & Data Protection
+        //     StudyNotes\D1L4T2Seeder::class,   // IP & Trade Controls
+        //     StudyNotes\D1L4T3Seeder::class,   // Import/Export Controls
+        //     StudyNotes\D1L4T4Seeder::class,
+        //     StudyNotes\D1L5T1Seeder::class,   // Risk Foundations
+        //     StudyNotes\D1L6T1Seeder::class,   // Security Policy Development
+        //     StudyNotes\D1L7T1Seeder::class,   // Business Impact Analysis
+        //     StudyNotes\D1L8T1Seeder::class,   // Supply Chain Risk Management
+        //     StudyNotes\D1L11T1Seeder::class,  // Security Awareness
+        //     StudyNotes\D1L11T2Seeder::class,
+        //     StudyNotes\D3L2T1Seeder::class,   // Gov/Military Models
+        //     StudyNotes\D3L5T2Seeder::class,
+        //     StudyNotes\D3L5T3Seeder::class,
+        // ]);
     }
 }
