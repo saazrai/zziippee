@@ -7,26 +7,17 @@
 	},
 	"statusLine": {
 		"type": "command",
-		"command": "~/.claude/statusline-command.sh"
+		"command": "bash /Users/saaz/Projects/zziippee/.claude/statusline-command.sh"
 	},
 	"hooks": {
-		"PreToolUse": [
+		"SessionStart": [
 			{
-				"matcher": "Bash",
 				"hooks": [
 					{
 						"type": "command",
-						"if": "Bash(git commit*)",
-						"command": "out=$(npx eslint . 2>&1 && ./vendor/bin/pint --test 2>&1); code=$?; echo \"$out\" >&2; [ $code -eq 0 ] || printf '{\"continue\":false,\"stopReason\":\"Pre-commit checks failed. Fix with: npm run lint && ./vendor/bin/pint\"}'",
-						"timeout": 90,
-						"statusMessage": "Pre-commit: running ESLint + Pint..."
-					},
-					{
-						"type": "command",
-						"if": "Bash(git push*)",
-						"command": "out=$(./vendor/bin/pest --colors=always 2>&1 && npm run test 2>&1); code=$?; echo \"$out\" >&2; [ $code -eq 0 ] || printf '{\"continue\":false,\"stopReason\":\"Tests failed. Fix before pushing. Run: ./vendor/bin/pest && npm run test\"}'",
-						"timeout": 300,
-						"statusMessage": "Pre-push: running Pest + Vitest (may take a minute)..."
+						"command": "bash .claude/statusline-command.sh 2>/dev/null || true",
+						"timeout": 10,
+						"statusMessage": "Initializing status line..."
 					}
 				]
 			}

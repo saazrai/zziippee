@@ -67,6 +67,10 @@ Route::prefix('tools/rsa')->group(function () {
         ->name('tools.rsa.encrypt');
     Route::post('/decrypt', [RSAController::class, 'decrypt'])
         ->name('tools.rsa.decrypt');
+    Route::post('/sign', [RSAController::class, 'sign'])
+         ->name('tools.rsa.sign');
+    Route::post('/verify', [RSAController::class, 'verify'])
+         ->name('tools.rsa.verify');
 });
 
 // AES Encryption/Decryption Tool
