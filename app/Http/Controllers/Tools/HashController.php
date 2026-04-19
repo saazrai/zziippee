@@ -71,7 +71,7 @@ class HashController extends Controller
     public function hashText(Request $request)
     {
         $request->validate([
-            'text' => 'required|string|max:1048576', // 1MB max text
+            'text' => 'nullable|string|max:1048576', // 1MB max text
             'algorithms' => 'required|array|min:1',
             'algorithms.*' => 'in:'.implode(',', array_keys($this->supportedAlgorithms)),
         ]);
@@ -79,7 +79,7 @@ class HashController extends Controller
         // Read from raw JSON to preserve leading/trailing whitespace —
         // TrimStrings middleware strips it from $request->input().
         $raw = json_decode($request->getContent(), true);
-        $text = $raw['text'] ?? $request->input('text');
+        $text = $raw['text'] ?? $request->input('text') ?? '';
         $selectedAlgorithms = $request->input('algorithms');
         $startTime = microtime(true);
 

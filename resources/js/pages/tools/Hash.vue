@@ -430,7 +430,7 @@ const clearResults = () => {
                         </div>
                         <PrimaryButton
                             @click="hashText"
-                            :disabled="isProcessing || !inputText.trim() || selectedAlgorithms.length === 0"
+                             :disabled="isProcessing || selectedAlgorithms.length === 0"
                             class="px-8 py-4 bg-green-600 hover:bg-green-500 text-black font-mono font-bold text-lg tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             [ CALCULATE HASH ]
