@@ -58,6 +58,27 @@ const ALGORITHMS: Algorithm[] = [
         hexLength: 128,
         description: '512-bit hash. Part of SHA-2 family. Maximum security for file integrity.',
     },
+    {
+        key: 'sha224',
+        name: 'SHA224',
+        length: 224,
+        hexLength: 56,
+        description: '224-bit hash. Truncated SHA-512. No known collisions.',
+    },
+    {
+        key: 'sha3-256',
+        name: 'SHA3-256',
+        length: 256,
+        hexLength: 64,
+        description: '256-bit hash. Keccak-based SHA-3. Resistant to length extension attacks.',
+    },
+    {
+        key: 'sha3-512',
+        name: 'SHA3-512',
+        length: 512,
+        hexLength: 128,
+        description: '512-bit hash. Keccak-based SHA-3. Maximum security with next-gen design.',
+    },
 ]
 
 // Tab & input state
@@ -697,9 +718,29 @@ const clearResults = () => {
                             </div>
                             <p class="text-xs text-gray-500 leading-relaxed">Maximum security. Best for high-value file integrity verification.</p>
                         </div>
-                    </div>
-                </div>
+                        <div class="p-3 bg-[#0a0a0a] rounded border border-green-900/20">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-mono text-xs text-green-600">SHA224</span>
+                                <span class="text-[10px] text-gray-500">224-bit</span>
+                            </div>
+                            <p class="text-xs text-gray-500 leading-relaxed">Truncated SHA-512. Shorter digest with same security margin as SHA-256.</p>
+                        </div>
+                        <div class="p-3 bg-[#0a0a0a] rounded border border-green-900/20">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-mono text-xs text-green-600">SHA3-256</span>
+                                <span class="text-[10px] text-gray-500">256-bit</span>
+                            </div>
+                            <p class="text-xs text-gray-500 leading-relaxed">Keccak-based SHA-3. Resistant to length extension attacks SHA-2 is vulnerable to.</p>
+                        </div>
+                        <div class="p-3 bg-[#0a0a0a] rounded border border-green-900/20">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-mono text-xs text-green-600">SHA3-512</span>
+                                <span class="text-[10px] text-gray-500">512-bit</span>
+                            </div>
+                            <p class="text-xs text-gray-500 leading-relaxed">Next-gen SHA-3 with maximum security. Different design from SHA-2 provides algorithm diversity.</p>
+                        </div>
 
+                    </div>
                 <!-- Consistency Guarantee -->
                 <div class="bg-[#111] border border-green-900/30 rounded-lg p-6 shadow-lg shadow-black/50">
                     <h2 class="font-mono font-bold text-green-500 mb-4 flex items-center gap-2">
@@ -783,6 +824,7 @@ const clearResults = () => {
             </div>
         </div>
     </div>
+     </div>
 </template>
 
 <style scoped>

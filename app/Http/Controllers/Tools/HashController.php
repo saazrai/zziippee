@@ -52,6 +52,21 @@ class HashController extends Controller
             'length' => 512, // bits
             'hex_length' => 128,
         ],
+        'sha224' => [
+            'name' => 'SHA224',
+            'length' => 224, // bits
+            'hex_length' => 56,
+        ],
+        'sha3-256' => [
+            'name' => 'SHA3-256',
+            'length' => 256, // bits
+            'hex_length' => 64,
+        ],
+        'sha3-512' => [
+            'name' => 'SHA3-512',
+            'length' => 512, // bits
+            'hex_length' => 128,
+        ],
     ];
 
     /**
