@@ -142,7 +142,7 @@ defineOptions({ layout: MainLayout });
         <div class="space-y-2">
             <Link
                 v-if="isPaid && productSlug"
-                :href="route('certifications.show', productSlug)"
+                :href="route('learn.product', productSlug)"
                 class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors"
             >
                 <span class="material-symbols-outlined text-base">play_circle</span>

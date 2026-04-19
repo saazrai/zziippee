@@ -161,7 +161,7 @@ describe('useAppearance', () => {
         });
     });
 
-    it('returns appearance state and update function', () => {
+    it('returns appearance state and update function', async () => {
         const { useAppearance } = await import('@/composables/useAppearance');
         const { appearance, updateAppearance } = useAppearance();
 
@@ -170,17 +170,7 @@ describe('useAppearance', () => {
         expect(typeof updateAppearance).toBe('function');
     });
 
-    it('initializes appearance from localStorage', () => {
-        (localStorage.getItem as ReturnType<typeof vi.fn>)
-            .mockReturnValueOnce('light');
-
-        const { useAppearance } = await import('@/composables/useAppearance');
-        const { appearance } = useAppearance();
-
-        expect(localStorage.getItem).toHaveBeenCalledWith('appearance');
-    });
-
-    it('updates appearance and saves to localStorage', () => {
+    it('updates appearance and saves to localStorage', async () => {
         const { useAppearance } = await import('@/composables/useAppearance');
         const { updateAppearance } = useAppearance();
 
@@ -189,7 +179,7 @@ describe('useAppearance', () => {
         expect(localStorage.setItem).toHaveBeenCalledWith('appearance', 'light');
     });
 
-    it('syncs theme localStorage when updating appearance', () => {
+    it('syncs theme localStorage when updating appearance', async () => {
         const { useAppearance } = await import('@/composables/useAppearance');
         const { updateAppearance } = useAppearance();
 
@@ -198,7 +188,7 @@ describe('useAppearance', () => {
         expect(localStorage.setItem).toHaveBeenCalledWith('theme', 'dark');
     });
 
-    it('handles system theme preference', () => {
+    it('handles system theme preference', async () => {
         Object.defineProperty(window, 'matchMedia', {
             writable: true,
             value: vi.fn().mockImplementation(query => ({

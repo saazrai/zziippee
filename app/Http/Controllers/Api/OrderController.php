@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Course;
 use App\Models\Order;
 use App\Models\PaymentGatewaySetting;
 use App\Models\ProductPrice;
-use App\Services\EnrollmentService;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
 
@@ -15,7 +13,6 @@ class OrderController extends Controller
 {
     public function __construct(
         protected OrderService $orderService,
-        protected EnrollmentService $enrollmentService,
     ) {}
 
     /**
@@ -153,18 +150,6 @@ class OrderController extends Controller
         ]);
     }
 
-    /**
-     * Enroll user in free course.
-     */
-    public function enrollFree(Request $request, Course $course)
-    {
-        $enrollment = $this->enrollmentService->enrollUserInFreeCourse($request->user(), $course);
-
-        return response()->json([
-            'success' => true,
-            'enrollment' => $enrollment,
-        ]);
-    }
 
     /**
      * List user's orders.

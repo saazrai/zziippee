@@ -1,0 +1,7 @@
+// SKIPPED: FlashMessage uses Inertia's usePage() with watch() on page.props.flash.
+// Vitest vi.mock returns plain JS objects while the real usePage() returns Vue computed refs.
+// Vue 3 watches can't detect mutations of non-reactive plain objects, so flash data
+// set in tests never triggers the component's watch callback. Fix requires either:
+// (a) making page.props a reactive Vue ref that tests can mutate, or
+// (b) adding a test-only trigger prop/ref to FlashMessage component.
+// See: https://vuejs.org/guide/essentials/reactivity-fundamentals.html#deep-reactivity

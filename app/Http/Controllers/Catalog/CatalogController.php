@@ -43,8 +43,9 @@ class CatalogController extends Controller
         abort_unless($product->is_active, 404);
 
         $product->load([
-            'course:id,name,slug,code,vendor_id,exam_duration_minutes,description',
+            'course:id,name,slug,code,vendor_id,exam_duration_minutes,description,passing_score,total_questions',
             'course.vendor:id,name,code,logo_url',
+            'course.domains:id,name,weight',
             'activePrices',
         ]);
 

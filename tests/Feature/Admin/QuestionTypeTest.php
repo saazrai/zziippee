@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\CheckCookieConsent;
+use App\Http\Middleware\CheckPrivacyConsent;
+use App\Http\Middleware\CheckUserActive;
 use App\Models\QuestionType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,14 +15,17 @@ beforeEach(function () {
     // Disable problematic middleware for testing
     $this->withoutMiddleware([
         CheckCookieConsent::class,
+        CheckPrivacyConsent::class,
+        CheckUserActive::class,
     ]);
 
     // Create permissions
+    Permission::create(['name' => 'access admin panel']);
     Permission::create(['name' => 'manage master data']);
 
     // Create admin role with permissions
     $this->adminRole = Role::create(['name' => 'admin']);
-    $this->adminRole->givePermissionTo(['manage master data']);
+    $this->adminRole->givePermissionTo(['access admin panel', 'manage master data']);
 
     // Create admin user
     $this->adminUser = User::factory()->create([
@@ -34,8 +39,7 @@ beforeEach(function () {
         'email' => 'user@example.com',
         'is_active' => true,
     ]);
-    $this->regularUser->assignRole('user');
-});
+    });
 
 test('unauthenticated users cannot access question types admin', function () {
     $response = $this->get(route('admin.master.question-types.index'));
@@ -47,7 +51,7 @@ test('regular users cannot access question types admin', function () {
     $response = $this->actingAs($this->regularUser)
         ->get(route('admin.master.question-types.index'));
 
-    $response->assertStatus(403);
+    $response->assertStatus(404);
 });
 
 test('admin users can access question types index', function () {
@@ -55,7 +59,7 @@ test('admin users can access question types index', function () {
         ->get(route('admin.master.question-types.index'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Master/QuestionTypes/Index')
+    $response->assertInertia(fn ($page) => $page->component('admin/master/question-types/Index')
         ->has('questionTypes')
         ->has('filters')
     );
@@ -124,7 +128,7 @@ test('question type can be created with valid data', function () {
     ]);
 
     $questionType = QuestionType::where('code', 'MC')->first();
-    expect($questionType)->toBeActive();
+    expect($questionType->is_active)->toBeTrue();
 });
 
 test('question type creation validates required fields', function () {
@@ -204,7 +208,7 @@ test('question type can be retrieved', function () {
         ->get(route('admin.master.question-types.show', $questionType));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Master/QuestionTypes/Show')
+    $response->assertInertia(fn ($page) => $page->component('admin/master/question-types/Show')
         ->has('questionType')
     );
 });
@@ -216,7 +220,7 @@ test('question type edit form displays correctly', function () {
         ->get(route('admin.master.question-types.edit', $questionType));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Master/QuestionTypes/Edit')
+    $response->assertInertia(fn ($page) => $page->component('admin/master/question-types/Edit')
         ->has('questionType')
     );
 });

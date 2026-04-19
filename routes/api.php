@@ -143,8 +143,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/', [OrderController::class, 'store'])
             ->middleware('throttle:10,1')
             ->name('api.v1.orders.store');
-        Route::post('/enrollments/free/{course}', [OrderController::class, 'enrollFree'])
-            ->name('api.v1.orders.enroll-free');
 
         // Get single order
         Route::get('/{order}', [OrderController::class, 'show'])

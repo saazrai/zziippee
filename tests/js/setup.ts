@@ -1,45 +1,52 @@
 import { config } from '@vue/test-utils';
-import { createInertiaApp } from 'vue-test-utils';
-import { defineComponent } from 'vue';
+import { defineComponent, h } from 'vue';
 
-// Mock Ziggy for testing
-global.route = (name: string, params?: object): string => {
-    return `/route/${name}`;
+// Global mock for usePage accessible in all tests — exported so files can mutate state
+export const mockInertiaPage = {
+    props: { flash: null, errors: {} },
+    url: '/test',
 };
 
-// Mock Inertia
+// Mock window.Echo for WebSocket tests
+Object.defineProperty(global.window, 'Echo', {
+    value: {
+        join: () => ({
+            here: () => {},
+            joining: () => {},
+            leaving: () => {},
+            error: () => {},
+            }),
+        private: () => ({
+            listen: () => {},
+            stopListening: () => {},
+            }),
+        connector: {
+            pusher: {
+                connection: {
+                    state: 'disconnected',
+                    bind: () => {},
+                    connect: () => {},
+                    },
+                },
+            },
+        },
+    writable: true,
+});
+
 config.global.stubs = {
     Transition: defineComponent({
         props: ['name'],
         template: '<transition-wrapper>',
-    }),
+        }),
     'inertia-link': defineComponent({
         props: ['href'],
         template: '<a :href="href"></a>',
-    }),
+        }),
 };
 
-// Mock window.Echo for WebSocket tests
-global.window.Echo = {
-    join: () => ({
-        here: () => {},
-        joining: () => {},
-        leaving: () => {},
-        error: () => {},
-    }),
-    private: () => ({
-        listen: () => {},
-        stopListening: () => {},
-    }),
-    connector: {
-        pusher: {
-            connection: {
-                state: 'disconnected',
-                bind: () => {},
-                connect: () => {},
-            },
-        },
-    },
-};
+// Mock Inertia usePage globally — all tests get the same mutable reference
+vi.mock('@inertiajs/vue3', () => ({
+    usePage: vi.fn(() => mockInertiaPage),
+}));
 
 export default defineComponent({});
