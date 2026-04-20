@@ -141,7 +141,7 @@ context: {
     "user_id": 456,
     "user_email": "user@example.com",
     "ip_address": "192.168.1.1",
-    "route": "api.v1.orders.store",
+    "route": "api.orders.store",
     "method": "POST"
 }
 ```
