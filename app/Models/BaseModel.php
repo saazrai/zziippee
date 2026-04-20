@@ -9,7 +9,6 @@ use Database\Factories\DifficultyLevelFactory;
 use Database\Factories\DomainFactory;
 use Database\Factories\EnrollmentFactory;
 use Database\Factories\PBQFactory;
-use Database\Factories\QuestionLevelFactory;
 use Database\Factories\QuestionTypeFactory;
 use Database\Factories\TopicFactory;
 use Database\Factories\UserFactory;
@@ -79,7 +78,6 @@ class BaseModel extends Model
         return match (static::class) {
             User::class => new UserFactory,
             QuestionType::class => new QuestionTypeFactory,
-            QuestionLevel::class => new QuestionLevelFactory,
             DifficultyLevel::class => new DifficultyLevelFactory,
             Bloom::class => new BloomFactory,
             Course::class => new CourseFactory,

@@ -19,11 +19,12 @@ return new class extends Migration
             $table->jsonb('options');
             $table->jsonb('correct_options');
             $table->jsonb('justifications')->nullable();
-            $table->jsonb('settings')->nullable();        // Store dynamic type-specific config
+            $table->jsonb('settings')->nullable();         // Store dynamic type-specific config
 
-            // Simplified V1 Enhanced structure - no external dependencies
-            $table->integer('difficulty_level')->default(3); // 1-6 for Bloom's taxonomy levels
-            $table->integer('bloom_level')->default(3); // 1-6 for Bloom's taxonomy levels
+            // Normalized: FK columns, not flat integers
+            $table->foreignId('difficulty_id')->nullable()->constrained('difficulty_levels')
+                ->nullOnDelete();
+            $table->foreignId('bloom_id')->nullable()->constrained('blooms')->onDelete('set null');
             $table->float('irt_difficulty_b')->nullable(); // IRT: difficulty
             $table->float('irt_discrimination_a')->nullable(); // IRT: discrimination
             $table->float('irt_guessing_c')->nullable(); // IRT: guessing (for 3PL, optional)
@@ -34,11 +35,11 @@ return new class extends Migration
 
             // Performance indexes
             $table->index('type_id'); // Foreign key index
-            $table->index('bloom_level'); // Bloom level index
-            $table->index('difficulty_level'); // Difficulty level index
+            $table->index('bloom_id'); // Bloom level index
+            $table->index('difficulty_id'); // Difficulty level index
             $table->index('status'); // Frequently queried
             $table->index(['status', 'deleted_at']); // Active questions filter
-            $table->index(['bloom_level', 'difficulty_level', 'status']); // Question selection criteria
+            $table->index(['bloom_id', 'difficulty_id', 'status']); // Question selection criteria
             $table->index(['type_id', 'status', 'deleted_at']); // Type-based queries
             $table->index('deleted_at'); // Soft delete queries
         });
