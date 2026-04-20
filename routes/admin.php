@@ -15,13 +15,13 @@ use App\Http\Controllers\Admin\ExamTypeController;
 use App\Http\Controllers\Admin\Master\BloomController;
 use App\Http\Controllers\Admin\Master\DifficultyLevelController;
 use App\Http\Controllers\Admin\Master\ProductTypeController;
-use App\Http\Controllers\Admin\Master\QuestionLevelController;
 use App\Http\Controllers\Admin\Master\QuestionTypeController;
 use App\Http\Controllers\Admin\PaymentGatewayController;
 use App\Http\Controllers\Admin\PaymentTransactionController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\System\LogController;
 use App\Http\Controllers\Admin\UserController;
@@ -60,9 +60,6 @@ Route::prefix('master')->name('master.')->group(function () {
     Route::resource('difficulty-levels', DifficultyLevelController::class)->except(['create', 'store']);
     Route::post('difficulty-levels/{difficultyLevel}/toggle-status', [DifficultyLevelController::class, 'toggleStatus'])->name('difficulty-levels.toggle-status');
     Route::post('difficulty-levels/update-order', [DifficultyLevelController::class, 'updateSortOrder'])->name('difficulty-levels.update-order');
-    Route::resource('question-levels', QuestionLevelController::class);
-    Route::post('question-levels/{questionLevel}/toggle-status', [QuestionLevelController::class, 'toggleStatus'])->name('question-levels.toggle-status');
-    Route::post('question-levels/update-order', [QuestionLevelController::class, 'updateSortOrder'])->name('question-levels.update-order');
     Route::resource('question-types', QuestionTypeController::class);
     Route::get('blooms', [BloomController::class, 'index'])->name('blooms.index');
     Route::put('blooms/{id}', [BloomController::class, 'update'])->name('blooms.update');
@@ -99,7 +96,10 @@ Route::prefix('content')->name('content.')->group(function () {
     Route::prefix('questions')->name('questions.')->group(function () {
         Route::get('/', [QuestionController::class, 'index'])->name('index');
         Route::get('/import', [QuestionController::class, 'import'])->name('import');
-        Route::post('/import', [QuestionController::class, 'store'])->name('import.store');
+        Route::post('/import', [QuestionImportController::class, 'importAsync'])->name('import.store');
+        Route::get('/import/status/{importId}', [QuestionImportController::class, 'status'])->name('import.status');
+        Route::get('/{question}', [QuestionController::class, 'show'])->name('show');
+        Route::get('/{question}/edit', [QuestionController::class, 'edit'])->name('edit');
         Route::post('/domains-by-course', [QuestionController::class, 'domainsByCourse'])->name('domains-by-course');
         Route::post('/lessons-by-domain', [QuestionController::class, 'lessonsByDomain'])->name('lessons-by-domain');
         Route::post('/topics-by-lesson', [QuestionController::class, 'topicsByLesson'])->name('topics-by-lesson');
