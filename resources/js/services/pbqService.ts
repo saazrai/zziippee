@@ -8,14 +8,14 @@ export interface PbqListItem {
 }
 
 export const getPbqs = async (params?: { per_page?: number }): Promise<PbqListItem[]> => {
-    const { data } = await axios.get<{ pbqs: PbqListItem[] }>('/api/v1/pbqs', {
+    const { data } = await axios.get<{ pbqs: PbqListItem[] }>('/api/pbqs', {
         params,
     });
     return data.pbqs ?? [];
 };
 
 export const getPbqDemo = async (pbqSlug: string) => {
-    const { data } = await axios.get(`/api/v1/pbqs/${pbqSlug}/demo`);
+    const { data } = await axios.get(`/api/pbqs/${pbqSlug}/demo`);
     return data;
 };
 

@@ -77,7 +77,7 @@ const submitEnrollment = async () => {
     error.value = null;
 
     try {
-        const res = await fetch('/api/v1/orders', {
+        const res = await fetch('/api/orders', {
             method: 'POST',
             headers: {
                  'Accept': 'application/json',
@@ -115,7 +115,7 @@ const submitEnrollment = async () => {
 
 const loadAvailableGateways = async () => {
     try {
-        const response = await fetch('/api/v1/payments/gateways', {
+        const response = await fetch('/api/payments/gateways', {
             headers: {
                  'Accept': 'application/json',
                  'X-Requested-With': 'XMLHttpRequest',
@@ -214,7 +214,7 @@ const verifyPayment = async (response: any) => {
      }
 
     try {
-        const res = await fetch('/api/v1/payments/verify', {
+        const res = await fetch('/api/payments/verify', {
             method: 'POST',
             headers: {
                  'Accept': 'application/json',
