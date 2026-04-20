@@ -100,24 +100,46 @@ class QuestionController extends Controller
     }
 
     /**
+     * Show a specific question.
+     *
+     * @return Response
+     */
+    public function show(string|int $id)
+    {
+        $question = Question::with(['topics.lessons', 'type', 'difficulty', 'bloom'])
+            ->findOrFail($id);
+
+        return Inertia::render('admin/questions/Show', [
+            'question' => $question,
+        ]);
+    }
+
+    /**
+     * Show the edit form for a specific question.
+     *
+     * @return Response
+     */
+    public function edit(string|int $id)
+    {
+        $question = Question::with(['topics', 'type', 'difficulty', 'bloom'])
+            ->findOrFail($id);
+
+        return Inertia::render('admin/questions/Edit', [
+            'question' => $question,
+            'courses' => Course::orderBy('name')->get(),
+            'questionTypes' => QuestionType::orderBy('name')->get(),
+        ]);
+    }
+
+    /**
      * Import questions from file.
      *
      * Accepts XLSX, XLS, or CSV files up to 10MB.
      * TODO: Implement file parsing and question import logic.
-     *
-     * @return RedirectResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
-        ]);
-
-        // TODO: Implement file parsing and question import logic
-        // For now, just redirect back with success message
-        return redirect()
-            ->route('admin.content.questions.index')
-            ->with('success', 'Questions imported successfully (Demo)');
+        return redirect()->route('admin.content.questions.import');
     }
 
     /**
