@@ -8,6 +8,7 @@ import { useSidebarStore } from '@/stores/sidebarStore.js'
 import { useTheme } from '@/composables/useTheme'
 
 import FlashMessage from '@/components/FlashMessage.vue'
+import Toaster from '@/components/shadcn/ui/toast/Toaster.vue'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -762,7 +763,10 @@ onBeforeUnmount(() => {
     <div :class="['min-h-screen theme-transition', isDark ? 'bg-gray-900' : 'bg-gray-200']">
         <!-- Flash Messages -->
         <FlashMessage />
-        
+          
+          <!-- Toast Notifications -->
+          <Toaster />
+           
         <!-- Full-width navbar on top -->
         <header :class="[
             'w-full h-16 flex items-center fixed top-0 left-0 right-0 z-50 theme-transition',
