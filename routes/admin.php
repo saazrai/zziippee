@@ -96,7 +96,9 @@ Route::prefix('content')->name('content.')->group(function () {
     Route::prefix('questions')->name('questions.')->group(function () {
         Route::get('/', [QuestionController::class, 'index'])->name('index');
         Route::get('/import', [QuestionController::class, 'import'])->name('import');
-        Route::post('/import', [QuestionImportController::class, 'importAsync'])->name('import.store');
+        Route::post('/import', [QuestionImportController::class, 'importAsync'])
+            ->middleware(['throttle:question-import'])
+            ->name('import.store');
         Route::get('/import/status/{importId}', [QuestionImportController::class, 'status'])->name('import.status');
         Route::get('/{question}', [QuestionController::class, 'show'])->name('show');
         Route::get('/{question}/edit', [QuestionController::class, 'edit'])->name('edit');

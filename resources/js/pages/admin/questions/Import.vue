@@ -38,7 +38,7 @@
                         class="absolute inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm dark:bg-gray-900/70"
                      >
                          <div class="w-full max-w-lg rounded-lg bg-white p-8 text-center shadow-xl dark:bg-gray-800">
-                             <Loader2 v-if="status === 'processing'" class="mx-auto mb-6 h-16 w-16 animate-spin text-blue-500" />
+                            <Loader2 v-if="status === 'queued' || status === 'processing'" class="mx-auto mb-6 h-16 w-16 animate-spin text-blue-500" />
                              <CheckCircle v-else-if="status === 'done' && errorMessages.length === 0" class="mx-auto mb-6 h-16 w-16 text-green-500" />
                              <AlertCircle v-else-if="status === 'done'" class="mx-auto mb-6 h-16 w-16 text-yellow-500" />
 
@@ -47,6 +47,7 @@
                              <!-- Progress Messages Area (only during processing) -->
                              <div
                                 v-if="status === 'processing' && progressMessages.length > 0"
+                                ref="progressLog"
                                 class="mb-6 max-h-48 overflow-y-auto rounded-lg bg-gray-50 p-4 text-left dark:bg-gray-900/50"
                              >
                                  <div class="space-y-1.5">
@@ -101,16 +102,16 @@
                                </div>
 
                              <!-- Progress Bar (only during processing) -->
-                             <div v-if="status === 'processing'">
+                            <div v-if="status === 'queued' || status === 'processing'">
                                  <div class="mb-2 h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
                                      <div
                                         class="relative h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-300"
-                                         :style="{ width: `${uploadProgress}%` }"
+                                        :style="{ width: `${progressPercent}%` }"
                                      >
                                          <div class="absolute inset-0 animate-pulse bg-white/20"></div>
                                      </div>
                                  </div>
-                                 <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ Math.round(uploadProgress) }}%</p>
+                                <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ Math.round(progressPercent) }}% · {{ progressLabel }}</p>
                              </div>
                          </div>
                      </div>
@@ -251,14 +252,11 @@
                             </li>
                             <li class="flex items-start">
                                 <span class="mr-2 text-blue-500">•</span>
-                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">type_id</code> - Question type ID</span>
+                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">type_code</code> - Question type code (for example MC)</span>
                             </li>
                             <li class="flex items-start">
                                 <span class="mr-2 text-blue-500">•</span>
-                                <span
-                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">difficulty_id</code> - Difficulty level
-                                    ID</span
-                                >
+                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">difficulty</code> - Difficulty level score/code</span>
                             </li>
                             <li class="flex items-start">
                                 <span class="mr-2 text-blue-500">•</span>
@@ -281,8 +279,8 @@
                             <li class="flex items-start">
                                 <span class="mr-2 text-gray-400">•</span>
                                 <span
-                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">bloom_id</code> - Bloom taxonomy
-                                    level</span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">bloom_code</code> - Bloom taxonomy
+                                    code (for example L2)</span
                                 >
                             </li>
                             <li class="flex items-start">
@@ -319,9 +317,7 @@
 
                 <!-- Type Reference -->
                 <div class="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-900/20">
-                    <p class="text-xs text-blue-700 dark:text-blue-300">
-                        <strong>Question Types:</strong> 1 = Multiple Choice, 2 = Multiple Select, 3 = True/False, 4 = Fill in Blank, 5 = Matching
-                    </p>
+                    <p class="text-xs text-blue-700 dark:text-blue-300"><strong>Tip:</strong> Prefer code-based columns like <code>type_code</code> to keep imports portable across environments.</p>
                 </div>
             </div>
         </div>
@@ -339,23 +335,59 @@ import { AlertCircle, CheckCircle, ChevronLeft, Download, FileCheck, FileSpreads
 import { computed, onUnmounted, ref } from 'vue';
 
 const page = usePage();
-const { toasts, addToast, removeToast, getToastClass } = useToast();
+const { addToast } = useToast();
 
 // Reactive state
 const fileInput = ref(null);
+const progressLog = ref(null);
 const selectedFile = ref(null);
 const uploading = ref(false);
 const uploadProgress = ref(0);
-const status = ref('idle'); // idle | processing | done
+const CLIENT_UPLOAD_PROGRESS_CAP = 10; // Keep first 10% for network upload; server processing drives remaining progress.
+const POLLING_TIMEOUT_MS = 15 * 60 * 1000;
+const status = ref('idle'); // idle | queued | processing | done
 const importId = ref('');
 const errorMessages = ref([]);
 const progressMessages = ref([]);
+const importResult = ref({ created: 0, updated: 0, skipped: 0, errors: 0, processed: 0, total: 0 });
 let importChannel = null;
+let pollInterval = null;
+let idleTimer = null;
+let pollingStartedAt = null;
+let importChannelName = null;
 
 // Computed values for overlay control
-const showOverlay = computed(() => uploading.value || status.value === 'processing' || status.value === 'done');
+const showOverlay = computed(() => uploading.value || status.value === 'queued' || status.value === 'processing' || status.value === 'done');
+const progressPercent = computed(() => {
+    const total = Number(importResult.value.total || 0);
+    const processed = Number(importResult.value.processed || 0);
+    const isActive = status.value === 'queued' || status.value === 'processing';
+    if (total > 0) {
+        const percent = Math.max(0, Math.min(100, Math.floor((processed / total) * 100)));
+        return isActive ? Math.min(99, percent) : percent;
+    }
+
+    const fallbackPercent = Math.max(0, Math.min(100, Math.round(uploadProgress.value)));
+    return isActive ? Math.min(99, fallbackPercent) : fallbackPercent;
+});
+const progressLabel = computed(() => {
+    const processed = Number(importResult.value.processed || 0);
+    const total = Number(importResult.value.total || 0);
+    if (status.value === 'processing' && total > 0 && processed >= total) {
+        return `Finalizing (${processed}/${total})`;
+    }
+    if (status.value === 'queued') {
+        return total > 0 ? `Queued (${processed}/${total}) - waiting for worker` : 'Queued - waiting for worker';
+    }
+    if (total > 0) {
+        return `${processed}/${total} rows`;
+    }
+
+    return `${Math.round(progressPercent.value)}%`;
+});
 
 const statusTitle = computed(() => {
+    if (status.value === 'queued') return 'Queued For Processing';
     if (status.value === 'processing') return 'Processing Import';
     if (status.value === 'done') {
         return errorMessages.value.length > 0 ? 'Import Finished With Errors' : 'Import Complete';
@@ -364,14 +396,14 @@ const statusTitle = computed(() => {
 });
 
 const resultsMessage = computed(() => {
-    const created = page.props.importResult?.created ?? 0;
-    const updated = page.props.importResult?.updated ?? 0;
-    const errors = page.props.importResult?.errors ?? 0;
+    const { created, updated, skipped, errors } = importResult.value;
     if (status.value !== 'done') return '';
 
     const parts = [];
     if (created > 0) parts.push(`Created: ${created}`);
     if (updated > 0) parts.push(`Updated: ${updated}`);
+    if (skipped > 0) parts.push(`Skipped duplicates: ${skipped}`);
+    if (importResult.value.total > 0) parts.push(`Rows: ${importResult.value.processed}/${importResult.value.total}`);
     if (errors > 0) {
         parts.push(`${errors} errors`);
     } else if (parts.length === 0) {
@@ -392,9 +424,8 @@ const addProgressMessage = (message, type = 'info') => {
 
     // Auto-scroll to bottom
     setTimeout(() => {
-        const container = document.querySelector('.max-h-48');
-        if (container) {
-            container.scrollTop = container.scrollHeight;
+        if (progressLog.value) {
+            progressLog.value.scrollTop = progressLog.value.scrollHeight;
         }
     }, 10);
 };
@@ -451,15 +482,13 @@ const clearFile = () => {
     }
 };
 
-// Dismiss results and return to upload form
-// Dismiss results and return to upload form
 const dismissResults = () => {
     status.value = 'idle';
     importId.value = '';
     uploading.value = false;
     errorMessages.value = [];
     progressMessages.value = [];
-    page.props.importResult = {};
+    importResult.value = { created: 0, updated: 0, skipped: 0, errors: 0, processed: 0, total: 0 };
     selectedFile.value = null;
     if (fileInput.value) {
         fileInput.value.value = '';
@@ -469,9 +498,10 @@ const dismissResults = () => {
         pollInterval = null;
     }
     if (importChannel) {
-        importChannel.unsubscribe();
+        window.Echo?.leave(importChannelName || '');
         importChannel = null;
     }
+    importChannelName = null;
 };
 
 const uploadFile = async () => {
@@ -479,7 +509,7 @@ const uploadFile = async () => {
 
     uploading.value = true;
     uploadProgress.value = 0;
-    status.value = 'processing';
+    status.value = 'queued';
     errorMessages.value = [];
     progressMessages.value = [];
     importId.value = '';
@@ -498,7 +528,7 @@ const uploadFile = async () => {
             },
             onUploadProgress: (progressEvent) => {
                 if (progressEvent.total) {
-                    uploadProgress.value = Math.min(Math.round((progressEvent.loaded * 100) / progressEvent.total), 10);
+                    uploadProgress.value = Math.min(Math.round((progressEvent.loaded * 100) / progressEvent.total), CLIENT_UPLOAD_PROGRESS_CAP);
                 }
             },
         });
@@ -512,6 +542,7 @@ const uploadFile = async () => {
         }
 
         // Add queued message
+        status.value = 'queued';
         addProgressMessage('Queued for processing...', 'info');
 
         // Set up WebSocket listener for import progress events
@@ -519,7 +550,12 @@ const uploadFile = async () => {
     } catch (error) {
         console.error('Upload error:', error);
 
-        if (error.response?.status === 413) {
+        if (error.response?.status === 401) {
+            addToast('Your session has expired. Please sign in again.', 'error');
+            setTimeout(() => {
+                window.location.href = route('login');
+            }, 300);
+        } else if (error.response?.status === 413) {
             addToast('File is too large. Please reduce the file size and try again.', 'error');
         } else if (error.response?.status === 422) {
             const msgs = Object.values(error.response.data.errors || {}).flat();
@@ -535,119 +571,128 @@ const uploadFile = async () => {
     }
 };
 
-// Set up WebSocket listener for ImportProgress events with polling fallback
-let pollInterval = null;
-let idleTimer = null;
-
 const setupEventListener = () => {
     const userId = page.props.auth?.user?.id;
-    if (!userId || !window.Echo) return;
 
     let hasReceivedEvent = false;
-    importChannel?.unsubscribe();
+    if (importChannelName) {
+        window.Echo?.leave(importChannelName);
+    }
+    importChannel = null;
+    importChannelName = null;
+    clearTimeout(idleTimer);
+    clearInterval(pollInterval);
+    pollingStartedAt = Date.now();
 
-    // Clear polling timer when any WebSocket event arrives
+    const startPolling = () => {
+        clearInterval(pollInterval);
+        pollInterval = setInterval(async () => {
+            if (!importId.value) return;
+            if (pollingStartedAt && Date.now() - pollingStartedAt > POLLING_TIMEOUT_MS) {
+                clearInterval(pollInterval);
+                addToast('Import status polling timed out. You can refresh later to check final status.', 'warning');
+                return;
+            }
+            try {
+                const res = await axios.get(route('admin.content.questions.import.status', importId.value));
+                applyImportEvent({
+                    status: res.data?.status,
+                    progress: res.data?.progress ?? uploadProgress.value,
+                    message: '',
+                    data: res.data?.data ?? {},
+                    importId: importId.value,
+                });
+            } catch {
+                // transient polling errors are ignored and retried
+            }
+        }, 2000);
+    };
+
     idleTimer = setTimeout(() => {
         if (!hasReceivedEvent) {
-            console.log('[Import] No WS events, falling back to polling');
             addProgressMessage('Connected — checking status...', 'info');
-
-            pollInterval = setInterval(async () => {
-                try {
-                    const res = await axios.get(route('admin.content.questions.import.status', importId.value));
-                    if (res.data?.status === 'processing') {
-                        status.value = 'processing';
-                        uploadProgress.value = res.data.progress ?? 0;
-                    } else if (res.data?.status) {
-                        clearInterval(pollInterval);
-                        hasReceivedEvent = true;
-                        status.value = 'done';
-                        uploadProgress.value = 100;
-                        const d = res.data.data || {};
-                        page.props.importResult = { created: d.created ?? 0, updated: d.updated ?? 0, errors: d.errors ?? 0 };
-                        errorMessages.value = d.errorMessages || [];
-
-                        const msgParts = [];
-                        if (d.created > 0) msgParts.push('Created: ' + d.created);
-                        if (d.updated > 0) msgParts.push('Updated: ' + d.updated);
-                        if (d.errors > 0) msgParts.push(d.errors + ' errors');
-                        addProgressMessage(msgParts.join(' \u00b7 ') || 'Import complete', d.errors ? 'warning' : 'success');
-
-                        if (d.errorMessages?.length > 0) {
-                            addToast('Import finished with errors.', 'warning');
-                        }
-                    }
-                } catch { /* ignore */ }
-            }, 2000);
+            startPolling();
         }
     }, 3000);
 
-    importChannel = window.Echo.private(`import.${userId}`).listen('ImportProgress', (event) => {
-        // Ignore stale events from a dismissed/cleared session
-        if (!importId.value && status.value !== 'processing') return;
-        // Only process events for this specific import
-        if (event.importId !== importId.value) return;
+    if (!userId || !window.Echo) {
+        startPolling();
+        return;
+    }
+
+    importChannelName = `import.${userId}`;
+    importChannel = window.Echo.private(importChannelName).listen('ImportProgress', (event) => {
+        if (!importId.value || event.importId !== importId.value) return;
         hasReceivedEvent = true;
-        // Clear polling timer and interval
         clearTimeout(idleTimer);
+        applyImportEvent(event);
+    });
+};
+
+const applyImportEvent = (event) => {
+    const data = event.data || {};
+    if (event.status === 'queued' || event.status === 'processing') {
+        status.value = event.status;
+        importResult.value = {
+            created: data.created ?? importResult.value.created,
+            updated: data.updated ?? importResult.value.updated,
+            skipped: data.skipped ?? importResult.value.skipped,
+            errors: data.errors ?? importResult.value.errors,
+            processed: data.processed ?? importResult.value.processed,
+            total: data.total ?? importResult.value.total,
+        };
+        const total = Number(importResult.value.total || 0);
+        const processed = Number(importResult.value.processed || 0);
+        if (total > 0) {
+            uploadProgress.value = Math.max(uploadProgress.value, Math.floor((processed / total) * 100));
+        } else {
+            uploadProgress.value = Math.max(uploadProgress.value, event.progress ?? CLIENT_UPLOAD_PROGRESS_CAP);
+        }
+        if (event.message) addProgressMessage(event.message, 'info');
+        return;
+    }
+
+    if (['completed', 'completed_with_errors', 'failed'].includes(event.status)) {
         clearInterval(pollInterval);
-
-        switch (event.status) {
-            case 'processing':
-                status.value = 'processing';
-                uploadProgress.value = Math.max(uploadProgress.value, event.progress);
-                addProgressMessage(event.message, 'info');
-                break;
-
-            case 'completed':
-            case 'completed_with_errors':
-                status.value = 'done';
-                uploadProgress.value = 100;
-                page.props.importResult = {
-                    created: event.data?.created ?? 0,
-                    updated: event.data?.updated ?? 0,
-                    errors: event.data?.errors ?? 0,
-                 };
-
-                if (event.data?.errorMessages) {
-                    errorMessages.value = event.data.errorMessages || [];
-                 }
-
-                addProgressMessage(event.message, event.data?.errors ? 'warning' : 'success');
-                break;
-
-            case 'failed':
-                status.value = 'done';
-                uploadProgress.value = 0;
-                page.props.importResult = { created: 0, updated: 0, errors: -1 };
-                errorMessages.value = [event.message || 'Import failed'];
-                addToast('Import failed: ' + event.message, 'error');
-                break;
-
-            default:
-                 break;
-          }
-      });
+        status.value = 'done';
+        uploadProgress.value = event.status === 'failed' ? uploadProgress.value : 100;
+        importResult.value = {
+            created: data.created ?? 0,
+            updated: data.updated ?? 0,
+            skipped: data.skipped ?? 0,
+            errors: data.errors ?? (event.status === 'failed' ? 1 : 0),
+            processed: data.processed ?? 0,
+            total: data.total ?? 0,
+        };
+        errorMessages.value = data.errorMessages || (event.status === 'failed' ? [event.message || 'Import failed'] : []);
+        addProgressMessage(event.message || 'Import finished.', event.status === 'failed' ? 'error' : data.errors ? 'warning' : 'success');
+        if (event.status === 'failed') {
+            addToast(event.message || 'Import failed.', 'error');
+        } else if (errorMessages.value.length > 0) {
+            addToast('Import completed with row-level errors.', 'warning');
+        }
+    }
 };
 
 // Clean up WebSocket listener and polling on component destroy
 onUnmounted(() => {
-    importChannel?.unsubscribe();
+    if (importChannelName) {
+        window.Echo?.leave(importChannelName);
+    }
     clearInterval(pollInterval);
     clearTimeout(idleTimer);
-    clearInterval(window._importInterval);
 });
 
 
 // Download template
 const downloadTemplate = () => {
-    const csvContent = `content,type_id,difficulty_id,bloom_id,options,correct_options,justifications,settings,topics,lesson_code,course_code
-"What is the primary goal of information security?","1","2","2","A) To eliminate all risks
+    const csvContent = `uuid,content,type_code,difficulty,bloom_code,options,correct_options,justifications,settings,topics,lesson_code,course_code
+"","What is the primary goal of information security?","MC","2","L2","A) To eliminate all risks
 B) To protect the confidentiality, integrity, and availability of information
 C) To prevent all cyber attacks
 D) To ensure 100% uptime","B) To protect the confidentiality, integrity, and availability of information","The CIA triad (Confidentiality, Integrity, Availability) is the fundamental model of information security.","{}","CISSP-D1-T1,SECURITY-BASICS","L1.1","CISSP-2024"
-"Which of the following are components of the CIA triad? (Select all that apply)","2","2","2","[""Confidentiality"",""Integrity"",""Authentication"",""Availability"",""Authorization""]","[""Confidentiality"",""Integrity"",""Availability""]","The CIA triad consists of Confidentiality, Integrity, and Availability. Authentication and Authorization are security controls but not part of the triad.","{}","CISSP-D1-T1","L1.1","CISSP-2024"
-"True or False: Encryption is primarily used to ensure data integrity.","3","2","3","True
+"","Which of the following are components of the CIA triad? (Select all that apply)","MC","2","L2","[""Confidentiality"",""Integrity"",""Authentication"",""Availability"",""Authorization""]","[""Confidentiality"",""Integrity"",""Availability""]","The CIA triad consists of Confidentiality, Integrity, and Availability. Authentication and Authorization are security controls but not part of the triad.","{}","CISSP-D1-T1","L1.1","CISSP-2024"
+"","True or False: Encryption is primarily used to ensure data integrity.","TF","2","L3","True
 False","False","Encryption is primarily used to ensure confidentiality. While some encryption methods can help detect tampering, integrity is typically ensured through hashing and digital signatures.","{}","CISSP-D1-T2,CRYPTO-BASICS","L1.2","CISSP-2024"`;
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });

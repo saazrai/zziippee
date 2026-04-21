@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Jobs\ImportQuestionsJob;
+use App\Models\QuestionImportRun;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class QuestionImportController
 {
@@ -25,27 +26,27 @@ class QuestionImportController
 
         try {
             $importId = (string) Str::uuid();
-            $filePath = 'imports/' . $importId . '.xlsx';
+            $file = $request->file('file');
+            $extension = strtolower($file->getClientOriginalExtension());
+            $storedFilename = sprintf('%s.%s', $importId, $extension);
+            $filePath = 'imports/'.$storedFilename;
+            $estimatedRows = $this->estimateTotalRows($file->path(), $extension);
 
-            // Store the uploaded file
-            $request->file('file')->storeAs('imports', $importId . '.xlsx');
+            $file->storeAs('imports', $storedFilename);
 
-            // Set initial state in cache for polling
-            Cache::put('import.'.$importId, [
-                'status' => 'processing',
+            QuestionImportRun::create([
+                'id' => $importId,
+                'user_id' => $request->user()->id,
+                'status' => 'queued',
                 'progress' => 0,
-                'created' => 0,
-                'updated' => 0,
-                'errors' => 0,
-                'errorMessages' => [],
-            ], now()->addMinutes(10));
+                'total_rows' => $estimatedRows,
+                'original_filename' => $file->getClientOriginalName(),
+                'stored_path' => $filePath,
+                'file_extension' => $extension,
+                'message' => 'Import queued for processing.',
+            ]);
 
-            // Dispatch async job
-            ImportQuestionsJob::dispatch(
-                $filePath,
-                $request->user()->id,
-                $importId
-            );
+            ImportQuestionsJob::dispatch($importId);
 
             return response()->json([
                 'importId' => $importId,
@@ -66,42 +67,64 @@ class QuestionImportController
     /**
      * Get the status of an import by ID (for polling fallback).
      */
-    public function status(string $importId): JsonResponse
+    public function status(Request $request, string $importId): JsonResponse
     {
-        $state = Cache::get('import.'.$importId);
+        $run = QuestionImportRun::with(['errors' => fn ($query) => $query->orderBy('id')->limit(25)])
+            ->where('user_id', $request->user()->id)
+            ->find($importId);
 
-        if (! $state) {
+        if (! $run) {
             return response()->json([
                 'importId' => $importId,
                 'status' => 'not_found',
             ], 404);
         }
 
-        // Check job queue for processing state
-        if (($state['status'] ?? '') === 'processing') {
-            // If job has been processing > 10 min, mark as failed
-            return response()->json([
-                'importId' => $importId,
-                'status' => 'processing',
-                'progress' => $state['progress'] ?? 0,
-                'data' => [
-                    'created' => $state['created'] ?? 0,
-                    'updated' => $state['updated'] ?? 0,
-                    'errors' => $state['errors'] ?? 0,
-                    'errorMessages' => $state['errorMessages'] ?? [],
-                ],
+        // Recovery path: queued jobs that never start are likely missing queue workers.
+        if (
+            $run->status === 'queued' &&
+            $run->created_at &&
+            $run->created_at->lt(now()->subMinutes(2))
+        ) {
+            $run->update([
+                'status' => 'failed',
+                'message' => 'Import remained queued for too long. Ensure queue workers are running and retry.',
+                'completed_at' => $run->completed_at ?? now(),
             ]);
+            $run->refresh();
+        }
+
+        // Recovery path: if processing is stale and all rows are processed, finalize state.
+        if (
+            $run->status === 'processing' &&
+            $run->total_rows > 0 &&
+            $run->processed_rows >= $run->total_rows &&
+            $run->updated_at &&
+            $run->updated_at->lt(now()->subSeconds(15))
+        ) {
+            $run->update([
+                'status' => $run->error_count > 0 ? 'completed_with_errors' : 'completed',
+                'progress' => 100,
+                'message' => $run->error_count > 0
+                    ? 'Import finalized after processing all rows with errors.'
+                    : 'Import finalized after processing all rows.',
+                'completed_at' => $run->completed_at ?? now(),
+            ]);
+            $run->refresh();
         }
 
         return response()->json([
             'importId' => $importId,
-            'status' => $state['status'] ?? 'completed',
-            'progress' => $state['progress'] ?? 100,
+            'status' => $run->status,
+            'progress' => $run->progress,
             'data' => [
-                'created' => $state['created'] ?? 0,
-                'updated' => $state['updated'] ?? 0,
-                'errors' => $state['errors'] ?? 0,
-                'errorMessages' => $state['errorMessages'] ?? [],
+                'created' => $run->created_count,
+                'updated' => $run->updated_count,
+                'skipped' => $run->skipped_count,
+                'processed' => $run->processed_rows,
+                'total' => $run->total_rows,
+                'errors' => $run->error_count,
+                'errorMessages' => $run->errors->pluck('message')->all(),
             ],
         ]);
     }
@@ -131,6 +154,37 @@ class QuestionImportController
             return 'Database connection failed. Please try again later.';
         }
 
-        return $e->getMessage();
+        return 'Import failed. Please check logs and try again.';
+    }
+
+    private function estimateTotalRows(string $path, string $extension): int
+    {
+        try {
+            if ($extension === 'csv') {
+                $lineCount = 0;
+                $handle = fopen($path, 'rb');
+                if (! $handle) {
+                    return 0;
+                }
+
+                while (fgetcsv($handle) !== false) {
+                    $lineCount++;
+                }
+                fclose($handle);
+
+                return max(0, $lineCount - 1);
+            }
+
+            $worksheetInfo = IOFactory::createReaderForFile($path)->listWorksheetInfo($path);
+            $rows = $worksheetInfo[0]['totalRows'] ?? 0;
+
+            return max(0, (int) $rows - 1);
+        } catch (\Throwable $exception) {
+            Log::warning('Unable to estimate import row count.', [
+                'message' => $exception->getMessage(),
+            ]);
+
+            return 0;
+        }
     }
 }

@@ -3,217 +3,181 @@
 namespace App\Imports;
 
 use App\Models\Lesson;
+use App\Models\Bloom;
 use App\Models\Question;
 use App\Models\QuestionType;
 use App\Models\Topic;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 {
-    public $createdCount = 0;
+    public int $createdCount = 0;
 
-    public $updatedCount = 0;
+    public int $updatedCount = 0;
 
-    public $errorCount = 0;
+    public int $errorCount = 0;
 
-    public $errors = [];
+    public int $skippedCount = 0;
 
-    // Cache type code → id lookups to avoid repeated DB queries
-    private array $typeCodeCache = [];
+    public int $processedRows = 0;
 
-    public function collection(Collection $rows)
+    private array $pendingErrors = [];
+
+    private array $topicIdByCode = [];
+
+    private array $typeIdByCode = [];
+
+    private array $bloomIdByCode = [];
+
+    private array $lessonTopicIdsByCode = [];
+
+    private array $lessonTopicIdsByCourseAndCode = [];
+
+    private array $ambiguousLessonCodes = [];
+
+    public function __construct(
+        private readonly ?\Closure $progressCallback = null
+    ) {
+        $this->topicIdByCode = Topic::query()
+            ->select(['id', 'code'])
+            ->get()
+            ->mapWithKeys(fn (Topic $topic): array => [strtoupper(trim($topic->code)) => $topic->id])
+            ->all();
+
+        $this->typeIdByCode = QuestionType::query()
+            ->select(['id', 'code'])
+            ->get()
+            ->mapWithKeys(fn (QuestionType $type): array => [strtoupper(trim($type->code)) => $type->id])
+            ->all();
+
+        $this->bloomIdByCode = Bloom::query()
+            ->select(['id', 'code'])
+            ->get()
+            ->mapWithKeys(fn (Bloom $bloom): array => [strtoupper(trim((string) $bloom->code)) => $bloom->id])
+            ->all();
+
+        $lessons = Lesson::query()
+            ->select(['lessons.id', 'lessons.code', 'courses.code as course_code'])
+            ->join('domains', 'domains.id', '=', 'lessons.domain_id')
+            ->join('courses', 'courses.id', '=', 'domains.course_id')
+            ->with(['topics:id,lesson_id'])
+            ->get();
+
+        foreach ($lessons as $lesson) {
+            $lessonCode = strtoupper(trim((string) $lesson->code));
+            $courseCode = strtoupper(trim((string) $lesson->course_code));
+            $topicIds = $lesson->topics->pluck('id')->map(fn ($id) => (int) $id)->all();
+            if (isset($this->lessonTopicIdsByCode[$lessonCode])) {
+                $this->ambiguousLessonCodes[$lessonCode] = true;
+            }
+            $this->lessonTopicIdsByCode[$lessonCode] = $topicIds;
+            $this->lessonTopicIdsByCourseAndCode[$courseCode.'|'.$lessonCode] = $topicIds;
+        }
+    }
+
+    public function collection(Collection $rows): void
     {
-        Log::info('QuestionsImport started', [
-            'total_rows' => $rows->count(),
-            'first_row_keys' => $rows->isNotEmpty() ? array_keys($rows->first()->toArray()) : [],
-        ]);
-
         if ($rows->isEmpty()) {
-            $this->addError(0, 'No data rows found in the file');
+            return;
+        }
+
+        $preparedRows = [];
+
+        foreach ($rows as $rowIndex => $row) {
+            $normalized = $this->normalizeRow($row);
+            $prepared = $this->prepareRowData($normalized, (int) $rowIndex);
+            if ($prepared !== null) {
+                $preparedRows[] = $prepared;
+            }
+            $this->processedRows++;
+        }
+
+        if (empty($preparedRows)) {
+            $this->flushProgress('Chunk skipped due to validation errors.');
 
             return;
         }
 
-        // Define the columns we actually need
-        $requiredColumns = [
-            'content', 'type_id', 'difficulty_id', 'bloom_id',
-            'options', 'correct_options', 'justifications',
-            'settings', 'topics', 'lesson_code', 'course_code', 'domain_code', 'is_free',
-        ];
+        DB::transaction(function () use ($preparedRows): void {
+            $hashes = array_column($preparedRows, 'hash');
+            $uids = array_values(array_filter(array_column($preparedRows, 'uuid')));
 
-        foreach ($rows as $rowIndex => $row) {
-            try {
-                // Normalise XLS columns to internal field names before anything else
-                $row = $this->normaliseRow($row);
+            $existingByHash = Question::query()
+                ->whereIn('hash', $hashes)
+                ->get()
+                ->keyBy('hash');
 
-                // Filter row to only include columns we care about
-                $rowData = [];
-                foreach ($requiredColumns as $column) {
-                    $rowData[$column] = $row[$column] ?? null;
-                }
-
-                // Skip empty rows
-                if (empty($rowData['content']) && empty($rowData['options'])) {
-                    Log::info("Skipping empty row {$rowIndex}");
-
-                    continue;
-                }
-
-                // Validate required fields
-                if (empty($rowData['content'])) {
-                    $this->addError($rowIndex, 'Content is required');
-
-                    continue;
-                }
-
-                if (empty($rowData['type_id'])) {
-                    $this->addError($rowIndex, 'Type ID is required');
-
-                    continue;
-                }
-
-                if (empty($rowData['difficulty_id'])) {
-                    $this->addError($rowIndex, 'Difficulty ID is required');
-
-                    continue;
-                }
-
-                $typeId = trim($rowData['type_id']);
-                $content = trim($rowData['content']);
-                $difficultyId = trim($rowData['difficulty_id']);
-                $bloomId = ! empty($rowData['bloom_id']) ? trim($rowData['bloom_id']) : null;
-
-                // Decode JSON array strings from XLS cells
-                $options = self::_decodeField($rowData['options']);
-                if (empty($options)) {
-                    $this->addError($rowIndex, 'Options are empty');
-
-                    continue;
-                }
-
-                $correct_options = self::_decodeField($rowData['correct_options'] ?? '');
-                if (empty($correct_options)) {
-                    $this->addError($rowIndex, 'Correct options are empty');
-
-                    continue;
-                }
-
-                // Justifications may be JSON array or empty
-                $justifications = ! empty($rowData['justifications']) ? self::_decodeField($rowData['justifications']) : [];
-
-                // Handle settings
-                $settings = [];
-                if (! empty($rowData['settings'])) {
-                    if (is_string($rowData['settings'])) {
-                        $settings = json_decode($rowData['settings'], true);
-                        if (json_last_error() !== JSON_ERROR_NONE) {
-                            Log::warning("Invalid JSON in settings for row {$rowIndex}: ".json_last_error_msg());
-                            $settings = [];
-                        }
-                    } elseif (is_array($rowData['settings'])) {
-                        $settings = $rowData['settings'];
-                    }
-                }
-
-                $questionData = [
-                    'type_id' => $typeId,
-                    'options' => $options,
-                    'correct_options' => $correct_options,
-                    'justifications' => $justifications,
-                    'difficulty_id' => $difficultyId,
-                    'settings' => $settings,
-                ];
-
-                if ($bloomId) {
-                    $questionData['bloom_id'] = $bloomId;
-                }
-
-                // is_free → status mapping
-                if (! empty($rowData['is_free'])) {
-                    $questionData['status'] = filter_var($rowData['is_free'], FILTER_VALIDATE_BOOLEAN) ? 'published' : 'draft';
-                }
-
-                $question = Question::updateOrCreate(
-                    ['content' => $content],
-                    $questionData
-                );
-
-                if ($question->wasRecentlyCreated) {
-                    $this->createdCount++;
-                } else {
-                    $this->updatedCount++;
-                }
-
-                // Attach Question to Topics via topic codes
-                if (! empty($rowData['topics'])) {
-                    $topicCodes = array_map('trim', explode(',', $rowData['topics']));
-                    $topicIds = [];
-                    foreach ($topicCodes as $topicCode) {
-                        if (! empty($topicCode)) {
-                            $topic = Topic::where('code', $topicCode)->first();
-                            if ($topic) {
-                                $topicIds[] = $topic->id;
-                            } else {
-                                $this->addError($rowIndex, "Topic with code '{$topicCode}' not found");
-                            }
-                        }
-                    }
-                    if (! empty($topicIds)) {
-                        $question->topics()->syncWithoutDetaching($topicIds);
-                    }
-                }
-
-                // Handle lesson association via course_code + lesson_code
-                if (! empty($rowData['course_code']) && ! empty($rowData['lesson_code'])) {
-                    $courseCode = trim($rowData['course_code']);
-                    $lessonCode = trim($rowData['lesson_code']);
-                    $lesson = Lesson::where('code', $lessonCode)
-                        ->whereHas('domain.course', fn ($q) => $q->where('code', $courseCode))
-                        ->first();
-                    if ($lesson) {
-                        $lessonTopics = $lesson->topics()->pluck('topics.id')->toArray();
-                        if (! empty($lessonTopics)) {
-                            $question->topics()->syncWithoutDetaching($lessonTopics);
-                        }
-                    } else {
-                        $this->addError($rowIndex, "Lesson '{$lessonCode}' in course '{$courseCode}' not found");
-                    }
-                } elseif (! empty($rowData['lesson_code'])) {
-                    $lessonCode = trim($rowData['lesson_code']);
-                    $lesson = Lesson::where('code', $lessonCode)->first();
-                    if ($lesson) {
-                        $lessonTopics = $lesson->topics()->pluck('topics.id')->toArray();
-                        if (! empty($lessonTopics)) {
-                            $question->topics()->syncWithoutDetaching($lessonTopics);
-                        }
-                    } else {
-                        $this->addError($rowIndex, "Lesson with code '{$lessonCode}' not found");
-                    }
-                }
-
-            } catch (\Exception $e) {
-                $this->addError($rowIndex, 'Error processing row: '.$e->getMessage());
-                Log::error("QuestionsImport error on row {$rowIndex}: ".$e->getMessage(), [
-                    'exception' => $e,
-                ]);
+            $latestByUid = collect();
+            if (! empty($uids)) {
+                $latestByUid = Question::query()
+                    ->joinSub(
+                        Question::query()
+                            ->selectRaw('MAX(id) as id, uuid')
+                            ->whereIn('uuid', $uids)
+                            ->groupBy('uuid'),
+                        'latest_questions',
+                        fn ($join) => $join->on('questions.id', '=', 'latest_questions.id')
+                    )
+                    ->select('questions.*')
+                    ->get()
+                    ->keyBy('uuid');
             }
-        }
 
-        Log::info('QuestionsImport completed', [
-            'created' => $this->createdCount,
-            'updated' => $this->updatedCount,
-            'errors' => $this->errorCount,
-        ]);
+            foreach ($preparedRows as $preparedRow) {
+                $question = $existingByHash[$preparedRow['hash']] ?? null;
+
+                if ($question) {
+                    $this->skippedCount++;
+                    continue;
+                }
+
+                $questionUid = $preparedRow['uuid'];
+                if (! $questionUid) {
+                    $questionUid = (string) Str::uuid();
+                }
+
+                $existingUidQuestion = $latestByUid[$questionUid] ?? null;
+                if ($existingUidQuestion) {
+                    $this->updatedCount++;
+                    $existingUidQuestion->update(['status' => 'retired']);
+                } else {
+                    $this->createdCount++;
+                }
+
+                $question = Question::create([
+                    'uuid' => $questionUid,
+                    'hash' => $preparedRow['hash'],
+                    'content' => $preparedRow['content'],
+                    'type_id' => $preparedRow['type_id'],
+                    'options' => $preparedRow['options'],
+                    'correct_options' => $preparedRow['correct_options'],
+                    'justifications' => $preparedRow['justifications'],
+                    'settings' => $preparedRow['settings'],
+                    'difficulty_id' => $preparedRow['difficulty_id'],
+                    'bloom_id' => $preparedRow['bloom_id'],
+                    'status' => $preparedRow['status'],
+                ]);
+
+                if (! empty($preparedRow['topic_ids'])) {
+                    $question->topics()->sync($preparedRow['topic_ids']);
+                }
+                $existingByHash[$preparedRow['hash']] = $question;
+                $latestByUid[$questionUid] = $question;
+            }
+        });
+
+        $this->flushProgress('Processed chunk successfully.');
     }
 
     /**
      * Decode an XLS cell value: JSON array string → PHP array, fallback to newline-split.
      */
-    private static function _decodeField(mixed $value): array
+    private static function decodeField(mixed $value): array
     {
         if (empty($value)) {
             return [];
@@ -246,16 +210,12 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
      * XLS exports often use human-friendly names (type_code, correct_answer, difficulty)
      * while the importer works with FK-style names (type_id, correct_options, difficulty_id).
      */
-    private function normaliseRow(mixed $row): mixed
+    private function normalizeRow(mixed $row): mixed
     {
         // type_code (e.g. "MCQ") → type_id (integer FK)
         if (empty($row['type_id']) && ! empty($row['type_code'])) {
             $code = strtoupper(trim((string) $row['type_code']));
-            if (! isset($this->typeCodeCache[$code])) {
-                $qt = QuestionType::where('code', $code)->first();
-                $this->typeCodeCache[$code] = $qt?->id;
-            }
-            $row['type_id'] = $this->typeCodeCache[$code];
+            $row['type_id'] = $this->typeIdByCode[$code] ?? null;
         }
 
         // difficulty (integer) → difficulty_id
@@ -273,23 +233,175 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             $row['justifications'] = $row['explanation'];
         }
 
+        // bloom_code (e.g. "L2") -> bloom_id
+        if (empty($row['bloom_id']) && ! empty($row['bloom_code'])) {
+            $bloomCode = strtoupper(trim((string) $row['bloom_code']));
+            $row['bloom_id'] = $this->bloomIdByCode[$bloomCode] ?? null;
+        }
+
         return $row;
     }
 
-    private function addError($rowIndex, $message)
+    private function addError(int $rowIndex, string $message): void
     {
         $this->errorCount++;
-        $this->errors[] = 'Row '.($rowIndex + 2).': '.$message;
-        Log::warning('Import error on row '.($rowIndex + 2).': '.$message);
+        $rowNumber = $rowIndex + 2;
+        $this->pendingErrors[] = [
+            'row_number' => $rowNumber,
+            'message' => 'Row '.$rowNumber.': '.$message,
+        ];
     }
 
-    public function getErrors()
+    public function getErrors(): array
     {
-        return $this->errors;
+        return array_column($this->pendingErrors, 'message');
     }
 
     public function chunkSize(): int
     {
         return 100;
+    }
+
+    public function finalMessage(): string
+    {
+        return sprintf(
+            'Import complete. Created: %d, Updated: %d, Skipped duplicates: %d, Errors: %d.',
+            $this->createdCount,
+            $this->updatedCount,
+            $this->skippedCount,
+            $this->errorCount
+        );
+    }
+
+    private function prepareRowData(mixed $row, int $rowIndex): ?array
+    {
+        $content = trim((string) ($row['content'] ?? ''));
+        if ($content === '') {
+            return null;
+        }
+
+        $typeId = (int) ($row['type_id'] ?? 0);
+        $difficultyId = (int) ($row['difficulty_id'] ?? 0);
+        if ($typeId <= 0 || $difficultyId <= 0) {
+            $this->addError($rowIndex, 'type_id and difficulty_id are required.');
+
+            return null;
+        }
+
+        $options = self::decodeField($row['options'] ?? '');
+        $correctOptions = self::decodeField($row['correct_options'] ?? '');
+        if (empty($options) || empty($correctOptions)) {
+            $this->addError($rowIndex, 'options and correct_options are required.');
+
+            return null;
+        }
+
+        $topicIds = $this->resolveTopicIds($row, $rowIndex);
+        $justifications = self::decodeField($row['justifications'] ?? '');
+        $settings = $this->decodeSettings($row['settings'] ?? []);
+        $bloomId = isset($row['bloom_id']) && $row['bloom_id'] !== '' ? (int) $row['bloom_id'] : null;
+        $status = empty($row['is_free']) || filter_var($row['is_free'], FILTER_VALIDATE_BOOLEAN) ? 'published' : 'draft';
+
+        $hashPayload = [
+            'content' => $content,
+            'type_id' => $typeId,
+            'difficulty_id' => $difficultyId,
+            'options' => array_values($options),
+            'correct_options' => array_values($correctOptions),
+            'settings' => $settings,
+        ];
+
+        return [
+            'uuid' => ! empty($row['uuid']) ? trim((string) $row['uuid']) : null,
+            'hash' => hash('sha256', json_encode($hashPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)),
+            'content' => $content,
+            'type_id' => $typeId,
+            'difficulty_id' => $difficultyId,
+            'bloom_id' => $bloomId,
+            'options' => $options,
+            'correct_options' => $correctOptions,
+            'justifications' => $justifications,
+            'settings' => $settings,
+            'status' => $status,
+            'topic_ids' => $topicIds,
+        ];
+    }
+
+    private function resolveTopicIds(mixed $row, int $rowIndex): array
+    {
+        $resolvedTopicIds = [];
+        $fileTopicCodes = array_filter(array_map('trim', explode(',', (string) ($row['topics'] ?? ''))));
+        foreach ($fileTopicCodes as $topicCode) {
+            $normalizedTopicCode = strtoupper($topicCode);
+            if (! isset($this->topicIdByCode[$normalizedTopicCode])) {
+                $this->addError($rowIndex, "Topic code '{$topicCode}' was not found.");
+                continue;
+            }
+            $resolvedTopicIds[] = $this->topicIdByCode[$normalizedTopicCode];
+        }
+
+        $lessonCode = strtoupper(trim((string) ($row['lesson_code'] ?? '')));
+        $courseCode = strtoupper(trim((string) ($row['course_code'] ?? '')));
+        if ($lessonCode !== '') {
+            $lessonTopics = [];
+            if ($courseCode !== '') {
+                $lessonTopics = $this->lessonTopicIdsByCourseAndCode[$courseCode.'|'.$lessonCode] ?? null;
+                if ($lessonTopics === null) {
+                    $this->addError($rowIndex, "Lesson '{$lessonCode}' was not found for course '{$courseCode}'.");
+                    $lessonTopics = [];
+                }
+            } else {
+                $lessonTopics = $this->lessonTopicIdsByCode[$lessonCode] ?? [];
+            }
+            if ($courseCode === '' && isset($this->ambiguousLessonCodes[$lessonCode])) {
+                $this->addError($rowIndex, "Lesson code '{$lessonCode}' is ambiguous across courses. Provide course_code.");
+                $lessonTopics = [];
+            } elseif (empty($lessonTopics)) {
+                $this->addError($rowIndex, "Lesson '{$lessonCode}' did not resolve to topics.");
+            }
+            $resolvedTopicIds = array_merge($resolvedTopicIds, $lessonTopics);
+        }
+
+        $resolvedTopicIds = array_values(array_unique(array_map('intval', $resolvedTopicIds)));
+        sort($resolvedTopicIds);
+
+        return $resolvedTopicIds;
+    }
+
+    private function decodeSettings(mixed $value): array
+    {
+        if (is_array($value)) {
+            return $value;
+        }
+
+        $raw = trim((string) $value);
+        if ($raw === '') {
+            return [];
+        }
+
+        $decoded = json_decode($raw, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    private function flushProgress(string $message): void
+    {
+        if (! $this->progressCallback) {
+            $this->pendingErrors = [];
+
+            return;
+        }
+
+        ($this->progressCallback)([
+            'processed_rows' => $this->processedRows,
+            'created_count' => $this->createdCount,
+            'updated_count' => $this->updatedCount,
+            'skipped_count' => $this->skippedCount,
+            'error_count' => $this->errorCount,
+            'errors' => $this->pendingErrors,
+            'message' => $message,
+        ]);
+
+        $this->pendingErrors = [];
     }
 }
