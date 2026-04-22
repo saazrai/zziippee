@@ -341,7 +341,7 @@ NORTHBOUND APIs (Controller ↔ Applications):
 └─────────────────────────────────┘
 
 EXAMPLE NORTHBOUND API CALL:
-POST /api/v1/flows
+POST /api/flows
 {
   "flow": {
     "match": {

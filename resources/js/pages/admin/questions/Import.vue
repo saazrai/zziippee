@@ -1,614 +1,708 @@
 <template>
-  <AdminLayout page-title="Import Questions">
-    <!-- Back Navigation -->
-    <div class="mb-6">
-      <Link 
-        :href="route('admin.content.questions.index')" 
-        class="inline-flex items-center text-blue-500 hover:text-blue-400 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium transition-colors"
-      >
-        <ChevronLeft class="w-4 h-4 mr-1" />
-        Back to Questions
-      </Link>
-    </div>
-
-    <!-- Inline Flash Messages -->
-    <InlineFlashMessage />
-
-    <!-- Main Content Container -->
-    <div class="max-w-4xl mx-auto">
-      <!-- Header Section -->
-      <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Import Questions</h1>
-        <p class="text-lg text-gray-600 dark:text-gray-400">
-          Bulk import questions from Excel or CSV files
-        </p>
-      </div>
-
-      <!-- Import Card -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden relative">
-        <!-- Loading Overlay -->
-        <Transition
-          enter-active-class="transition ease-out duration-200"
-          enter-from-class="opacity-0"
-          enter-to-class="opacity-100"
-          leave-active-class="transition ease-in duration-150"
-          leave-from-class="opacity-100"
-          leave-to-class="opacity-0"
-        >
-          <div v-if="uploading" class="absolute inset-0 bg-gray-900/50 dark:bg-gray-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div class="bg-white dark:bg-gray-800 rounded-lg p-8 shadow-xl text-center max-w-lg w-full">
-              <Loader2 class="w-16 h-16 text-blue-500 animate-spin mx-auto mb-6" />
-              <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Processing Import</h3>
-              
-              <!-- Progress Messages Area -->
-              <div class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 mb-6 text-left max-h-48 overflow-y-auto">
-                <div class="space-y-1.5">
-                  <div v-for="(msg, index) in progressMessages" :key="index" class="text-sm">
-                    <span class="text-gray-500 dark:text-gray-500 font-mono text-xs">{{ msg.time }}</span>
-                    <span :class="[
-                      'ml-2',
-                      msg.type === 'success' ? 'text-green-600 dark:text-green-400' :
-                      msg.type === 'warning' ? 'text-yellow-600 dark:text-yellow-400' :
-                      msg.type === 'error' ? 'text-red-600 dark:text-red-400' :
-                      'text-gray-700 dark:text-gray-300'
-                    ]">{{ msg.message }}</span>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- Current Status -->
-              <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 font-medium">
-                {{ uploadMessage || 'Initializing...' }}
-              </p>
-              
-              <!-- Progress Bar -->
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden mb-2">
-                <div 
-                  class="bg-gradient-to-r from-blue-500 to-blue-600 h-full rounded-full transition-all duration-300 relative"
-                  :style="{ width: `${uploadProgress}%` }"
-                >
-                  <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
-                </div>
-              </div>
-              <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ Math.round(uploadProgress) }}%</p>
-            </div>
-          </div>
-        </Transition>
-
-        <!-- Card Header -->
-        <div class="bg-gradient-to-r from-blue-500 to-blue-600 dark:from-blue-600 dark:to-blue-700 p-6">
-          <div class="flex items-center space-x-3">
-            <div class="p-3 bg-white/20 rounded-lg backdrop-blur-sm">
-              <Upload class="w-8 h-8 text-white" />
-            </div>
-            <div>
-              <h2 class="text-xl font-semibold text-white">Upload Question File</h2>
-              <p class="text-blue-100 text-sm mt-1">Supported formats: Excel (.xlsx, .xls) or CSV</p>
-            </div>
-          </div>
+    <AdminLayout page-title="Import Questions">
+        <!-- Back Navigation -->
+        <div class="mb-6">
+            <Link
+                :href="route('admin.content.questions.index')"
+                class="inline-flex items-center text-sm font-medium text-blue-500 transition-colors hover:text-blue-400 dark:text-blue-400 dark:hover:text-blue-300"
+            >
+                <ChevronLeft class="mr-1 h-4 w-4" />
+                Back to Questions
+            </Link>
         </div>
 
-        <!-- Card Body -->
-        <div class="p-8">
-          <!-- Upload Form -->
-          <form @submit.prevent="uploadFile" class="space-y-6">
-            <!-- File Drop Zone -->
-            <div 
-              @drop.prevent="handleDrop"
-              @dragover.prevent
-              @dragenter.prevent
-              class="relative"
-            >
-              <input 
-                id="file-upload" 
-                ref="fileInput" 
-                type="file" 
-                accept=".xlsx,.xls,.csv" 
-                required 
-                class="sr-only"
-                @change="handleFileSelect"
-                :disabled="uploading"
-              />
-              <label 
-                for="file-upload"
-                :class="[
-                  'flex justify-center px-6 py-10 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200',
-                  uploading ? 'opacity-50 cursor-not-allowed' : 'hover:border-blue-400 dark:hover:border-blue-500',
-                  'border-gray-300 dark:border-gray-600',
-                  'bg-gray-50 dark:bg-gray-900/50'
-                ]"
-              >
-                <div class="space-y-2 text-center">
-                  <div class="flex justify-center">
-                    <div :class="[
-                      'p-4 rounded-full transition-colors',
-                      selectedFile ? 'bg-green-100 dark:bg-green-900/30' : 'bg-gray-100 dark:bg-gray-800'
-                    ]">
-                      <FileCheck v-if="selectedFile" class="w-10 h-10 text-green-600 dark:text-green-400" />
-                      <Upload v-else class="w-10 h-10 text-gray-400 dark:text-gray-500" />
+        <!-- Inline Flash Messages -->
+        <InlineFlashMessage />
+
+        <!-- Main Content Container -->
+        <div class="mx-auto max-w-4xl">
+            <!-- Header Section -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Import Questions</h1>
+                <p class="text-lg text-gray-600 dark:text-gray-400">Bulk import questions from Excel or CSV files</p>
+            </div>
+
+            <!-- Import Card -->
+            <div class="relative overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                <!-- Loading Overlay -->
+                <Transition
+                    enter-active-class="transition ease-out duration-200"
+                    enter-from-class="opacity-0"
+                    enter-to-class="opacity-100"
+                    leave-active-class="transition ease-in duration-150"
+                    leave-from-class="opacity-100"
+                    leave-to-class="opacity-0"
+                 >
+                     <div
+                        v-if="showOverlay"
+                        class="absolute inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm dark:bg-gray-900/70"
+                     >
+                         <div class="w-full max-w-lg rounded-lg bg-white p-8 text-center shadow-xl dark:bg-gray-800">
+                            <Loader2 v-if="status === 'queued' || status === 'processing'" class="mx-auto mb-6 h-16 w-16 animate-spin text-blue-500" />
+                             <CheckCircle v-else-if="status === 'done' && errorMessages.length === 0" class="mx-auto mb-6 h-16 w-16 text-green-500" />
+                             <AlertCircle v-else-if="status === 'done'" class="mx-auto mb-6 h-16 w-16 text-yellow-500" />
+
+                             <h3 class="mb-4 text-xl font-semibold text-gray-900 dark:text-white">{{ statusTitle }}</h3>
+
+                             <!-- Progress Messages Area (only during processing) -->
+                             <div
+                                v-if="status === 'processing' && progressMessages.length > 0"
+                                ref="progressLog"
+                                class="mb-6 max-h-48 overflow-y-auto rounded-lg bg-gray-50 p-4 text-left dark:bg-gray-900/50"
+                             >
+                                 <div class="space-y-1.5">
+                                     <div v-for="(msg, index) in progressMessages" :key="index" class="text-sm">
+                                         <span class="font-mono text-xs text-gray-500 dark:text-gray-500">{{ msg.time }}</span>
+                                         <span
+                                            :class="[
+                                                 'ml-2',
+                                                msg.type === 'success'
+                                                     ? 'text-green-600 dark:text-green-400'
+                                                     : msg.type === 'warning'
+                                                       ? 'text-yellow-600 dark:text-yellow-400'
+                                                       : msg.type === 'error'
+                                                         ? 'text-red-600 dark:text-red-400'
+                                                         : 'text-gray-700 dark:text-gray-300',
+                                             ]"
+                                             >{{ msg.message }}</span
+                                         >
+                                     </div>
+                                 </div>
+                             </div>
+
+                             <!-- Results Message (only after completion) -->
+                             <p v-if="status === 'done' && resultsMessage" class="mb-4 text-sm font-medium text-gray-600 dark:text-gray-400">
+                                 {{ resultsMessage }}
+                             </p>
+
+                             <!-- Error Details (only on errors) -->
+                             <div v-if="status === 'done' && errorMessages.length > 0" class="mb-4 max-h-32 overflow-y-auto rounded-lg bg-red-50 p-3 text-left dark:bg-red-900/20">
+                                 <ul class="list-inside list-disc text-xs text-red-700 dark:text-red-300">
+                                     <li v-for="(err, index) in errorMessages" :key="index">{{ err }}</li>
+                                 </ul>
+                             </div>
+
+                               <!-- Action Buttons (only after completion) -->
+                               <div v-if="status === 'done'" class="mt-4 flex items-center justify-center gap-3">
+                                   <Link
+                                       :href="route('admin.content.questions.index')"
+                                     class="inline-flex items-center justify-center rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                                  >
+                                      <ChevronLeft class="mr-2 h-4 w-4" />
+                                     Back to Questions
+                                  </Link>
+                                  <button
+                                    type="button"
+                                     @click="dismissResults"
+                                    class="inline-flex items-center justify-center rounded-md bg-blue-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+                                  >
+                                      <Upload class="mr-2 h-4 w-4" />
+                                     Import Another File
+                                  </button>
+                               </div>
+
+                             <!-- Progress Bar (only during processing) -->
+                            <div v-if="status === 'queued' || status === 'processing'">
+                                 <div class="mb-2 h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                                     <div
+                                        class="relative h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-300"
+                                        :style="{ width: `${progressPercent}%` }"
+                                     >
+                                         <div class="absolute inset-0 animate-pulse bg-white/20"></div>
+                                     </div>
+                                 </div>
+                                <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ Math.round(progressPercent) }}% · {{ progressLabel }}</p>
+                             </div>
+                         </div>
+                     </div>
+                 </Transition>
+
+                <!-- Card Header -->
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 p-6 dark:from-blue-600 dark:to-blue-700">
+                    <div class="flex items-center space-x-3">
+                        <div class="rounded-lg bg-white/20 p-3 backdrop-blur-sm">
+                            <Upload class="h-8 w-8 text-white" />
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-semibold text-white">Upload Question File</h2>
+                            <p class="mt-1 text-sm text-blue-100">Supported formats: Excel (.xlsx, .xls) or CSV</p>
+                        </div>
                     </div>
-                  </div>
-                  <div class="text-gray-600 dark:text-gray-400">
-                    <span class="font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300">
-                      Click to upload
-                    </span>
-                    <span class="ml-1">or drag and drop</span>
-                  </div>
-                  <p class="text-xs text-gray-500 dark:text-gray-500">
-                    Excel files (.xlsx, .xls) or CSV files up to 10MB
-                  </p>
                 </div>
-              </label>
+
+                <!-- Card Body -->
+                <div class="p-8">
+                    <!-- Upload Form -->
+                    <form @submit.prevent="uploadFile" class="space-y-6">
+                        <!-- File Drop Zone -->
+                        <div @drop.prevent="handleDrop" @dragover.prevent @dragenter.prevent class="relative">
+                            <input
+                                id="file-upload"
+                                ref="fileInput"
+                                type="file"
+                                accept=".xlsx,.xls,.csv"
+                                                                class="sr-only"
+                                @change="handleFileSelect"
+                                :disabled="uploading"
+                            />
+                            <label
+                                for="file-upload"
+                                :class="[
+                                    'flex cursor-pointer justify-center rounded-xl border-2 border-dashed px-6 py-10 transition-all duration-200',
+                                    uploading ? 'cursor-not-allowed opacity-50' : 'hover:border-blue-400 dark:hover:border-blue-500',
+                                    'border-gray-300 dark:border-gray-600',
+                                    'bg-gray-50 dark:bg-gray-900/50',
+                                ]"
+                            >
+                                <div class="space-y-2 text-center">
+                                    <div class="flex justify-center">
+                                        <div
+                                            :class="[
+                                                'rounded-full p-4 transition-colors',
+                                                selectedFile ? 'bg-green-100 dark:bg-green-900/30' : 'bg-gray-100 dark:bg-gray-800',
+                                            ]"
+                                        >
+                                            <FileCheck v-if="selectedFile" class="h-10 w-10 text-green-600 dark:text-green-400" />
+                                            <Upload v-else class="h-10 w-10 text-gray-400 dark:text-gray-500" />
+                                        </div>
+                                    </div>
+                                    <div class="text-gray-600 dark:text-gray-400">
+                                        <span class="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300">
+                                            Click to upload
+                                        </span>
+                                        <span class="ml-1">or drag and drop</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 dark:text-gray-500">Excel files (.xlsx, .xls) or CSV files up to 10MB</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Selected File Display -->
+                        <Transition
+                            enter-active-class="transition ease-out duration-200"
+                            enter-from-class="opacity-0 translate-y-1"
+                            enter-to-class="opacity-100 translate-y-0"
+                            leave-active-class="transition ease-in duration-150"
+                            leave-from-class="opacity-100 translate-y-0"
+                            leave-to-class="opacity-0 translate-y-1"
+                        >
+                            <div
+                                v-if="selectedFile"
+                                class="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20"
+                            >
+                                <div class="flex items-center space-x-3">
+                                    <FileSpreadsheet class="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                                    <div>
+                                        <p class="font-medium text-gray-900 dark:text-white">{{ selectedFile.name }}</p>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">{{ formatFileSize(selectedFile.size) }}</p>
+                                    </div>
+                                </div>
+                                <button
+                                    v-if="!uploading"
+                                    type="button"
+                                    @click="clearFile"
+                                    class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
+                                >
+                                    <X class="h-5 w-5" />
+                                </button>
+                            </div>
+                        </Transition>
+
+                        <!-- Submit Button -->
+                        <div class="flex items-center justify-between pt-4">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                @click="downloadTemplate"
+                                :disabled="uploading"
+                                class="dark:border-gray-600 dark:hover:bg-gray-700"
+                            >
+                                <Download class="mr-2 h-4 w-4" />
+                                Download Template
+                            </Button>
+                            <Button
+                                type="submit"
+                                :disabled="!selectedFile || uploading"
+                                class="border-0 bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <Loader2 v-if="uploading" class="mr-2 h-4 w-4 animate-spin" />
+                                <Upload v-else class="mr-2 h-4 w-4" />
+                                {{ uploading ? 'Importing...' : 'Import Questions' }}
+                            </Button>
+                        </div>
+                    </form>
+                </div>
             </div>
 
-            <!-- Selected File Display -->
-            <Transition
-              enter-active-class="transition ease-out duration-200"
-              enter-from-class="opacity-0 translate-y-1"
-              enter-to-class="opacity-100 translate-y-0"
-              leave-active-class="transition ease-in duration-150"
-              leave-from-class="opacity-100 translate-y-0"
-              leave-to-class="opacity-0 translate-y-1"
-            >
-              <div v-if="selectedFile" class="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <div class="flex items-center space-x-3">
-                  <FileSpreadsheet class="w-8 h-8 text-blue-600 dark:text-blue-400" />
-                  <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{{ selectedFile.name }}</p>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ formatFileSize(selectedFile.size) }}</p>
-                  </div>
+            <!-- File Format Information -->
+            <div class="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-900/50">
+                <h3 class="mb-4 flex items-center text-lg font-semibold text-gray-900 dark:text-white">
+                    <FileText class="mr-2 h-5 w-5 text-gray-600 dark:text-gray-400" />
+                    File Format Guide
+                </h3>
+
+                <div class="grid gap-6 md:grid-cols-2">
+                    <!-- Required Columns -->
+                    <div>
+                        <h4 class="mb-2 font-medium text-gray-900 dark:text-white">Required Columns</h4>
+                        <ul class="space-y-1 text-sm text-gray-600 dark:text-gray-400">
+                            <li class="flex items-start">
+                                <span class="mr-2 text-blue-500">•</span>
+                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">content</code> - Question text</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-blue-500">•</span>
+                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">type_code</code> - Question type code (for example MC)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-blue-500">•</span>
+                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">difficulty</code> - Difficulty level score/code</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-blue-500">•</span>
+                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">options</code> - Answer choices</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-blue-500">•</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">correct_options</code> - Correct
+                                    answer(s)</span
+                                >
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Optional Columns -->
+                    <div>
+                        <h4 class="mb-2 font-medium text-gray-900 dark:text-white">Optional Columns</h4>
+                        <ul class="space-y-1 text-sm text-gray-600 dark:text-gray-400">
+                            <li class="flex items-start">
+                                <span class="mr-2 text-gray-400">•</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">bloom_code</code> - Bloom taxonomy
+                                    code (for example L2)</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-gray-400">•</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">justifications</code> - Answer
+                                    explanations</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-gray-400">•</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">settings</code> - Type-specific config
+                                    (JSON)</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-gray-400">•</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">topics</code> - Topic codes
+                                    (comma-separated)</span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-gray-400">•</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">lesson_code</code> - Associated
+                                    lesson</span
+                                >
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-                <button
-                  v-if="!uploading"
-                  type="button"
-                  @click="clearFile"
-                  class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
-                >
-                  <X class="w-5 h-5" />
-                </button>
-              </div>
-            </Transition>
 
-
-            <!-- Submit Button -->
-            <div class="flex items-center justify-between pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                @click="downloadTemplate"
-                :disabled="uploading"
-                class="dark:border-gray-600 dark:hover:bg-gray-700"
-              >
-                <Download class="w-4 h-4 mr-2" />
-                Download Template
-              </Button>
-              <Button 
-                type="submit" 
-                :disabled="!selectedFile || uploading"
-                class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-0 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Loader2 v-if="uploading" class="w-4 h-4 mr-2 animate-spin" />
-                <Upload v-else class="w-4 h-4 mr-2" />
-                {{ uploading ? 'Importing...' : 'Import Questions' }}
-              </Button>
+                <!-- Type Reference -->
+                <div class="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-900/20">
+                    <p class="text-xs text-blue-700 dark:text-blue-300"><strong>Tip:</strong> Prefer code-based columns like <code>type_code</code> to keep imports portable across environments.</p>
+                </div>
             </div>
-          </form>
         </div>
-      </div>
-
-
-      <!-- File Format Information -->
-      <div class="mt-8 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
-          <FileText class="w-5 h-5 mr-2 text-gray-600 dark:text-gray-400" />
-          File Format Guide
-        </h3>
-        
-        <div class="grid md:grid-cols-2 gap-6">
-          <!-- Required Columns -->
-          <div>
-            <h4 class="font-medium text-gray-900 dark:text-white mb-2">Required Columns</h4>
-            <ul class="space-y-1 text-sm text-gray-600 dark:text-gray-400">
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">content</code> - Question text</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">type_id</code> - Question type ID</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">difficulty_id</code> - Difficulty level ID</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">options</code> - Answer choices</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">correct_options</code> - Correct answer(s)</span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Optional Columns -->
-          <div>
-            <h4 class="font-medium text-gray-900 dark:text-white mb-2">Optional Columns</h4>
-            <ul class="space-y-1 text-sm text-gray-600 dark:text-gray-400">
-              <li class="flex items-start">
-                <span class="text-gray-400 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">bloom_id</code> - Bloom taxonomy level</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-gray-400 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">justifications</code> - Answer explanations</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-gray-400 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">settings</code> - Type-specific config (JSON)</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-gray-400 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">topics</code> - Topic codes (comma-separated)</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-gray-400 mr-2">•</span>
-                <span><code class="text-xs bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded">lesson_code</code> - Associated lesson</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- Type Reference -->
-        <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p class="text-xs text-blue-700 dark:text-blue-300">
-            <strong>Question Types:</strong> 1 = Multiple Choice, 2 = Multiple Select, 3 = True/False, 4 = Fill in Blank, 5 = Matching
-          </p>
-        </div>
-      </div>
-    </div>
-  </AdminLayout>
+    </AdminLayout>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { router, Link, usePage } from '@inertiajs/vue3'
-import AdminLayout from '@/layouts/AdminLayout.vue'
-import InlineFlashMessage from '@/components/InlineFlashMessage.vue'
-import { Button } from '@/components/shadcn/ui/button'
-import {
-  ChevronLeft,
-  Upload,
-  Loader2,
-  CheckCircle,
-  XCircle,
-  Info,
-  Download,
-  FileSpreadsheet,
-  FileCheck,
-  X,
-  AlertCircle,
-  FileText
-} from 'lucide-vue-next'
+import InlineFlashMessage from '@/components/InlineFlashMessage.vue';
+import { Button } from '@/components/shadcn/ui/button';
+import { useToast } from '@/composables/useToast';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
+import { AlertCircle, CheckCircle, ChevronLeft, Download, FileCheck, FileSpreadsheet, FileText, Loader2, Upload, X } from 'lucide-vue-next';
+import { computed, onUnmounted, ref } from 'vue';
 
-const page = usePage()
+const page = usePage();
+const { addToast } = useToast();
 
 // Reactive state
-const fileInput = ref(null)
-const selectedFile = ref(null)
-const uploading = ref(false)
-const uploadProgress = ref(0)
-const uploadMessage = ref('')
-const progressMessages = ref([])
+const fileInput = ref(null);
+const progressLog = ref(null);
+const selectedFile = ref(null);
+const uploading = ref(false);
+const uploadProgress = ref(0);
+const CLIENT_UPLOAD_PROGRESS_CAP = 10; // Keep first 10% for network upload; server processing drives remaining progress.
+const POLLING_TIMEOUT_MS = 15 * 60 * 1000;
+const status = ref('idle'); // idle | queued | processing | done
+const importId = ref('');
+const errorMessages = ref([]);
+const progressMessages = ref([]);
+const importResult = ref({ created: 0, updated: 0, skipped: 0, errors: 0, processed: 0, total: 0 });
+let importChannel = null;
+let pollInterval = null;
+let idleTimer = null;
+let pollingStartedAt = null;
+let importChannelName = null;
+
+// Computed values for overlay control
+const showOverlay = computed(() => uploading.value || status.value === 'queued' || status.value === 'processing' || status.value === 'done');
+const progressPercent = computed(() => {
+    const total = Number(importResult.value.total || 0);
+    const processed = Number(importResult.value.processed || 0);
+    const isActive = status.value === 'queued' || status.value === 'processing';
+    if (total > 0) {
+        const percent = Math.max(0, Math.min(100, Math.floor((processed / total) * 100)));
+        return isActive ? Math.min(99, percent) : percent;
+    }
+
+    const fallbackPercent = Math.max(0, Math.min(100, Math.round(uploadProgress.value)));
+    return isActive ? Math.min(99, fallbackPercent) : fallbackPercent;
+});
+const progressLabel = computed(() => {
+    const processed = Number(importResult.value.processed || 0);
+    const total = Number(importResult.value.total || 0);
+    if (status.value === 'processing' && total > 0 && processed >= total) {
+        return `Finalizing (${processed}/${total})`;
+    }
+    if (status.value === 'queued') {
+        return total > 0 ? `Queued (${processed}/${total}) - waiting for worker` : 'Queued - waiting for worker';
+    }
+    if (total > 0) {
+        return `${processed}/${total} rows`;
+    }
+
+    return `${Math.round(progressPercent.value)}%`;
+});
+
+const statusTitle = computed(() => {
+    if (status.value === 'queued') return 'Queued For Processing';
+    if (status.value === 'processing') return 'Processing Import';
+    if (status.value === 'done') {
+        return errorMessages.value.length > 0 ? 'Import Finished With Errors' : 'Import Complete';
+    }
+    return 'Importing...';
+});
+
+const resultsMessage = computed(() => {
+    const { created, updated, skipped, errors } = importResult.value;
+    if (status.value !== 'done') return '';
+
+    const parts = [];
+    if (created > 0) parts.push(`Created: ${created}`);
+    if (updated > 0) parts.push(`Updated: ${updated}`);
+    if (skipped > 0) parts.push(`Skipped duplicates: ${skipped}`);
+    if (importResult.value.total > 0) parts.push(`Rows: ${importResult.value.processed}/${importResult.value.total}`);
+    if (errors > 0) {
+        parts.push(`${errors} errors`);
+    } else if (parts.length === 0) {
+        parts.push('All questions imported successfully');
+    }
+    return parts.join(' · ');
+});
 
 // Add progress message
 const addProgressMessage = (message, type = 'info') => {
-  const time = new Date().toLocaleTimeString('en-US', { 
-    hour12: false, 
-    hour: '2-digit', 
-    minute: '2-digit', 
-    second: '2-digit' 
-  })
-  progressMessages.value.push({ time, message, type })
-  
-  // Auto-scroll to bottom
-  setTimeout(() => {
-    const container = document.querySelector('.max-h-48')
-    if (container) {
-      container.scrollTop = container.scrollHeight
-    }
-  }, 10)
-}
+    const time = new Date().toLocaleTimeString('en-US', {
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+    });
+    progressMessages.value.push({ time, message, type });
+
+    // Auto-scroll to bottom
+    setTimeout(() => {
+        if (progressLog.value) {
+            progressLog.value.scrollTop = progressLog.value.scrollHeight;
+        }
+    }, 10);
+};
 
 // Format file size
 const formatFileSize = (bytes) => {
-  if (bytes < 1024) return bytes + ' B'
-  if (bytes < 1048576) return Math.round(bytes / 1024) + ' KB'
-  return Math.round(bytes / 1048576 * 10) / 10 + ' MB'
-}
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return Math.round(bytes / 1024) + ' KB';
+    return Math.round((bytes / 1048576) * 10) / 10 + ' MB';
+};
 
 // Handle file selection
 const handleFileSelect = (event) => {
-  const file = event.target.files[0]
-  if (file && validateFile(file)) {
-    selectedFile.value = file
-  }
-}
+    const file = event.target.files[0];
+    if (file && validateFile(file)) {
+        selectedFile.value = file;
+    }
+};
 
 // Handle drag and drop
 const handleDrop = (event) => {
-  const file = event.dataTransfer.files[0]
-  if (file && validateFile(file)) {
-    selectedFile.value = file
-  }
-}
+    const file = event.dataTransfer.files[0];
+    if (file && validateFile(file)) {
+        selectedFile.value = file;
+    }
+};
 
 // Validate file
 const validateFile = (file) => {
-  const validTypes = ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv']
-  const validExtensions = ['.xlsx', '.xls', '.csv']
-  const maxSize = 10 * 1024 * 1024 // 10MB
+    const validTypes = ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'];
+    const validExtensions = ['.xlsx', '.xls', '.csv'];
+    const maxSize = 10 * 1024 * 1024; // 10MB
 
-  const extension = '.' + file.name.split('.').pop().toLowerCase()
-  
-  if (!validTypes.includes(file.type) && !validExtensions.includes(extension)) {
-    alert('Invalid file type. Please upload an Excel (.xlsx, .xls) or CSV file.')
-    return false
-  }
+    const extension = '.' + file.name.split('.').pop().toLowerCase();
 
-  if (file.size > maxSize) {
-    alert('File size exceeds 10MB limit.')
-    return false
-  }
+    if (!validTypes.includes(file.type) && !validExtensions.includes(extension)) {
+        addToast('Invalid file type. Please upload an Excel (.xlsx, .xls) or CSV file.', 'error');
+        return false;
+    }
 
-  return true
-}
+    if (file.size > maxSize) {
+        addToast('File size exceeds 10MB limit.', 'error');
+        return false;
+    }
+
+    return true;
+};
 
 // Clear selected file
 const clearFile = () => {
-  selectedFile.value = null
-  if (fileInput.value) {
-    fileInput.value.value = ''
-  }
-}
+    selectedFile.value = null;
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
+};
 
-// Upload file with progress simulation
+const dismissResults = () => {
+    status.value = 'idle';
+    importId.value = '';
+    uploading.value = false;
+    errorMessages.value = [];
+    progressMessages.value = [];
+    importResult.value = { created: 0, updated: 0, skipped: 0, errors: 0, processed: 0, total: 0 };
+    selectedFile.value = null;
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
+    if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+    }
+    if (importChannel) {
+        window.Echo?.leave(importChannelName || '');
+        importChannel = null;
+    }
+    importChannelName = null;
+};
+
 const uploadFile = async () => {
-  if (!selectedFile.value) return
+    if (!selectedFile.value) return;
 
-  uploading.value = true
-  uploadProgress.value = 0
-  uploadMessage.value = 'Initializing import process...'
-  progressMessages.value = []
+    uploading.value = true;
+    uploadProgress.value = 0;
+    status.value = 'queued';
+    errorMessages.value = [];
+    progressMessages.value = [];
+    importId.value = '';
 
-  // Add initial messages
-  addProgressMessage('Import process started', 'success')
-  addProgressMessage(`File: ${selectedFile.value.name} (${formatFileSize(selectedFile.value.size)})`, 'info')
+    // Start upload with actual network progress only
+    const formData = new FormData();
+    formData.append('file', selectedFile.value);
 
-  const formData = new FormData()
-  formData.append('file', selectedFile.value)
+    addProgressMessage(`File: ${selectedFile.value.name} (${formatFileSize(selectedFile.value.size)})`, 'info');
 
-  // Estimate processing time based on file size
-  const fileSizeMB = selectedFile.value.size / (1024 * 1024)
-  const estimatedSeconds = Math.max(5, fileSizeMB * 3) // 3 seconds per MB, minimum 5 seconds
-  const progressIncrement = 100 / (estimatedSeconds * 10) // Update every 100ms
+    try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const response = await axios.post(route('admin.content.questions.import.store'), formData, {
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            onUploadProgress: (progressEvent) => {
+                if (progressEvent.total) {
+                    uploadProgress.value = Math.min(Math.round((progressEvent.loaded * 100) / progressEvent.total), CLIENT_UPLOAD_PROGRESS_CAP);
+                }
+            },
+        });
 
-  // Progress tracking with realistic messages
-  let lastMessageStage = 0
-  const progressInterval = setInterval(() => {
-    if (uploadProgress.value < 95) {
-      // More realistic progress that slows down at certain points
-      if (uploadProgress.value < 10) {
-        uploadProgress.value += 2
-      } else if (uploadProgress.value < 30) {
-        uploadProgress.value += 1.5
-      } else if (uploadProgress.value < 50) {
-        uploadProgress.value += 0.8
-      } else if (uploadProgress.value < 70) {
-        uploadProgress.value += 0.5
-      } else if (uploadProgress.value < 90) {
-        uploadProgress.value += 0.3
-      } else {
-        uploadProgress.value += 0.1
-      }
-      
-      // Add stage-based messages with more realistic flow
-      if (uploadProgress.value >= 5 && lastMessageStage < 5) {
-        addProgressMessage('Uploading file to server...', 'info')
-        uploadMessage.value = 'Uploading file...'
-        lastMessageStage = 5
-      } else if (uploadProgress.value >= 10 && lastMessageStage < 10) {
-        addProgressMessage('File received by server', 'success')
-        lastMessageStage = 10
-      } else if (uploadProgress.value >= 15 && lastMessageStage < 15) {
-        addProgressMessage('Opening Excel file...', 'info')
-        uploadMessage.value = 'Reading Excel file...'
-        lastMessageStage = 15
-      } else if (uploadProgress.value >= 20 && lastMessageStage < 20) {
-        addProgressMessage('Detecting worksheet structure...', 'info')
-        lastMessageStage = 20
-      } else if (uploadProgress.value >= 25 && lastMessageStage < 25) {
-        addProgressMessage('Found "Questions" worksheet', 'success')
-        uploadMessage.value = 'Processing Questions sheet...'
-        lastMessageStage = 25
-      } else if (uploadProgress.value >= 30 && lastMessageStage < 30) {
-        addProgressMessage('Validating column headers...', 'info')
-        lastMessageStage = 30
-      } else if (uploadProgress.value >= 35 && lastMessageStage < 35) {
-        addProgressMessage('All required columns found', 'success')
-        lastMessageStage = 35
-      } else if (uploadProgress.value >= 40 && lastMessageStage < 40) {
-        const questionCount = Math.floor(Math.random() * 50) + 50 // Simulate 50-100 questions
-        addProgressMessage(`Found ${questionCount} questions to import`, 'info')
-        uploadMessage.value = 'Processing questions...'
-        lastMessageStage = 40
-      } else if (uploadProgress.value >= 45 && lastMessageStage < 45) {
-        addProgressMessage('Processing row 10 of 100...', 'info')
-        lastMessageStage = 45
-      } else if (uploadProgress.value >= 50 && lastMessageStage < 50) {
-        addProgressMessage('Processing row 25 of 100...', 'info')
-        lastMessageStage = 50
-      } else if (uploadProgress.value >= 55 && lastMessageStage < 55) {
-        addProgressMessage('Processing row 40 of 100...', 'info')
-        lastMessageStage = 55
-      } else if (uploadProgress.value >= 60 && lastMessageStage < 60) {
-        addProgressMessage('Processing row 55 of 100...', 'info')
-        lastMessageStage = 60
-      } else if (uploadProgress.value >= 65 && lastMessageStage < 65) {
-        addProgressMessage('Processing row 70 of 100...', 'info')
-        uploadMessage.value = 'Validating questions...'
-        lastMessageStage = 65
-      } else if (uploadProgress.value >= 70 && lastMessageStage < 70) {
-        addProgressMessage('Validating question types...', 'info')
-        lastMessageStage = 70
-      } else if (uploadProgress.value >= 75 && lastMessageStage < 75) {
-        addProgressMessage('Linking questions to topics...', 'info')
-        uploadMessage.value = 'Creating relationships...'
-        lastMessageStage = 75
-      } else if (uploadProgress.value >= 80 && lastMessageStage < 80) {
-        addProgressMessage('Processing question options...', 'info')
-        lastMessageStage = 80
-      } else if (uploadProgress.value >= 85 && lastMessageStage < 85) {
-        addProgressMessage('Validating correct answers...', 'info')
-        uploadMessage.value = 'Saving to database...'
-        lastMessageStage = 85
-      } else if (uploadProgress.value >= 90 && lastMessageStage < 90) {
-        addProgressMessage('Writing to database...', 'info')
-        lastMessageStage = 90
-      } else if (uploadProgress.value >= 93 && lastMessageStage < 93) {
-        addProgressMessage('Updating search indexes...', 'info')
-        uploadMessage.value = 'Finalizing import...'
-        lastMessageStage = 93
-      }
-    }
-  }, 200)
-
-  try {
-    // Use Inertia router for consistent navigation
-    await router.post(route('admin.content.questions.import.store'), formData, {
-      forceFormData: true,
-      preserveScroll: true,
-      preserveState: false, // Allow the page to refresh with new props
-      onProgress: (progress) => {
-        // Use actual upload progress for first 10% (file upload)
-        if (progress.percentage) {
-          const actualProgress = Math.min(progress.percentage * 0.1, 10)
-          if (actualProgress > uploadProgress.value && uploadProgress.value < 10) {
-            uploadProgress.value = actualProgress
-          }
+        importId.value = response.data?.importId || '';
+        if (!importId.value) {
+            addToast('Import failed -- server did not return an ID.', 'error');
+            uploading.value = false;
+            status.value = 'idle';
+            return;
         }
-      },
-      onSuccess: (page) => {
-        clearInterval(progressInterval)
-        
-        // Add completion message
-        addProgressMessage('Import completed!', 'success')
-        
-        // Wait a moment then close modal
-        setTimeout(() => {
-          uploading.value = false
-          uploadProgress.value = 0
-          uploadMessage.value = ''
-          progressMessages.value = []
-          
-          // Reset form
-          selectedFile.value = null
-          if (fileInput.value) {
-            fileInput.value.value = ''
-          }
-        }, 1500)
-      },
-      onError: (errors) => {
-        clearInterval(progressInterval)
-        
-        // Check for different error types
-        if (errors.file) {
-          handleImportError(errors.file[0])
-        } else if (errors.message) {
-          handleImportError(errors.message)
+
+        // Add queued message
+        status.value = 'queued';
+        addProgressMessage('Queued for processing...', 'info');
+
+        // Set up WebSocket listener for import progress events
+        setupEventListener();
+    } catch (error) {
+        console.error('Upload error:', error);
+
+        if (error.response?.status === 401) {
+            addToast('Your session has expired. Please sign in again.', 'error');
+            setTimeout(() => {
+                window.location.href = route('login');
+            }, 300);
+        } else if (error.response?.status === 413) {
+            addToast('File is too large. Please reduce the file size and try again.', 'error');
+        } else if (error.response?.status === 422) {
+            const msgs = Object.values(error.response.data.errors || {}).flat();
+            addToast(msgs[0] || 'Invalid file format.', 'error');
+        } else if (error.response?.data?.message) {
+            addToast(error.response.data.message, 'error');
         } else {
-          // Check for server error response
-          const errorMessage = getErrorMessage(errors)
-          handleImportError(errorMessage)
+            addToast('An unexpected error occurred. Please try again.', 'error');
         }
-      },
-      onFinish: () => {
-        // Ensure interval is cleared
-        clearInterval(progressInterval)
-      }
-    })
-  } catch (error) {
-    clearInterval(progressInterval)
-    console.error('Upload error:', error)
-    
-    // Better error handling for different error types
-    const errorMessage = getErrorMessage(error)
-    handleImportError(errorMessage)
-  }
-}
 
-// Extract error message from various error formats
-const getErrorMessage = (error) => {
-  // Check for axios error response
-  if (error.response) {
-    if (error.response.data?.message) {
-      return error.response.data.message
+        uploading.value = false;
+        status.value = 'idle';
     }
-    if (error.response.status === 500) {
-      return 'Server error occurred. This may be due to a large or corrupted file. Please check your file and try again.'
-    }
-    if (error.response.status === 413) {
-      return 'File is too large. Please reduce the file size and try again.'
-    }
-    if (error.response.status === 422) {
-      return 'Invalid file format. Please ensure you are uploading an Excel (.xlsx, .xls) or CSV file.'
-    }
-  }
-  
-  // Check for network errors
-  if (error.code === 'ERR_NETWORK') {
-    return 'Network error. Please check your connection and try again.'
-  }
-  
-  // Default error message
-  return 'An unexpected error occurred. Please try again or contact support if the problem persists.'
-}
+};
 
-// Handle import error
-const handleImportError = (errorMessage) => {
-  // Simply close the modal and let the error show via flash message
-  uploading.value = false
-  uploadProgress.value = 0
-  uploadMessage.value = ''
-  progressMessages.value = []
-  
-  // Reset file input
-  selectedFile.value = null
-  if (fileInput.value) {
-    fileInput.value.value = ''
-  }
-}
+const setupEventListener = () => {
+    const userId = page.props.auth?.user?.id;
+
+    let hasReceivedEvent = false;
+    if (importChannelName) {
+        window.Echo?.leave(importChannelName);
+    }
+    importChannel = null;
+    importChannelName = null;
+    clearTimeout(idleTimer);
+    clearInterval(pollInterval);
+    pollingStartedAt = Date.now();
+
+    const startPolling = () => {
+        clearInterval(pollInterval);
+        pollInterval = setInterval(async () => {
+            if (!importId.value) return;
+            if (pollingStartedAt && Date.now() - pollingStartedAt > POLLING_TIMEOUT_MS) {
+                clearInterval(pollInterval);
+                addToast('Import status polling timed out. You can refresh later to check final status.', 'warning');
+                return;
+            }
+            try {
+                const res = await axios.get(route('admin.content.questions.import.status', importId.value));
+                applyImportEvent({
+                    status: res.data?.status,
+                    progress: res.data?.progress ?? uploadProgress.value,
+                    message: '',
+                    data: res.data?.data ?? {},
+                    importId: importId.value,
+                });
+            } catch {
+                // transient polling errors are ignored and retried
+            }
+        }, 2000);
+    };
+
+    idleTimer = setTimeout(() => {
+        if (!hasReceivedEvent) {
+            addProgressMessage('Connected — checking status...', 'info');
+            startPolling();
+        }
+    }, 3000);
+
+    if (!userId || !window.Echo) {
+        startPolling();
+        return;
+    }
+
+    importChannelName = `import.${userId}`;
+    importChannel = window.Echo.private(importChannelName).listen('ImportProgress', (event) => {
+        if (!importId.value || event.importId !== importId.value) return;
+        hasReceivedEvent = true;
+        clearTimeout(idleTimer);
+        applyImportEvent(event);
+    });
+};
+
+const applyImportEvent = (event) => {
+    const data = event.data || {};
+    if (event.status === 'queued' || event.status === 'processing') {
+        status.value = event.status;
+        importResult.value = {
+            created: data.created ?? importResult.value.created,
+            updated: data.updated ?? importResult.value.updated,
+            skipped: data.skipped ?? importResult.value.skipped,
+            errors: data.errors ?? importResult.value.errors,
+            processed: data.processed ?? importResult.value.processed,
+            total: data.total ?? importResult.value.total,
+        };
+        const total = Number(importResult.value.total || 0);
+        const processed = Number(importResult.value.processed || 0);
+        if (total > 0) {
+            uploadProgress.value = Math.max(uploadProgress.value, Math.floor((processed / total) * 100));
+        } else {
+            uploadProgress.value = Math.max(uploadProgress.value, event.progress ?? CLIENT_UPLOAD_PROGRESS_CAP);
+        }
+        if (event.message) addProgressMessage(event.message, 'info');
+        return;
+    }
+
+    if (['completed', 'completed_with_errors', 'failed'].includes(event.status)) {
+        clearInterval(pollInterval);
+        status.value = 'done';
+        uploadProgress.value = event.status === 'failed' ? uploadProgress.value : 100;
+        importResult.value = {
+            created: data.created ?? 0,
+            updated: data.updated ?? 0,
+            skipped: data.skipped ?? 0,
+            errors: data.errors ?? (event.status === 'failed' ? 1 : 0),
+            processed: data.processed ?? 0,
+            total: data.total ?? 0,
+        };
+        errorMessages.value = data.errorMessages || (event.status === 'failed' ? [event.message || 'Import failed'] : []);
+        addProgressMessage(event.message || 'Import finished.', event.status === 'failed' ? 'error' : data.errors ? 'warning' : 'success');
+        if (event.status === 'failed') {
+            addToast(event.message || 'Import failed.', 'error');
+        } else if (errorMessages.value.length > 0) {
+            addToast('Import completed with row-level errors.', 'warning');
+        }
+    }
+};
+
+// Clean up WebSocket listener and polling on component destroy
+onUnmounted(() => {
+    if (importChannelName) {
+        window.Echo?.leave(importChannelName);
+    }
+    clearInterval(pollInterval);
+    clearTimeout(idleTimer);
+});
+
 
 // Download template
 const downloadTemplate = () => {
-  const csvContent = `content,type_id,difficulty_id,bloom_id,options,correct_options,justifications,settings,topics,lesson_code,course_code
-"What is the primary goal of information security?","1","2","2","A) To eliminate all risks
+    const csvContent = `uuid,content,type_code,difficulty,bloom_code,options,correct_options,justifications,settings,topics,lesson_code,course_code
+"","What is the primary goal of information security?","MC","2","L2","A) To eliminate all risks
 B) To protect the confidentiality, integrity, and availability of information
 C) To prevent all cyber attacks
 D) To ensure 100% uptime","B) To protect the confidentiality, integrity, and availability of information","The CIA triad (Confidentiality, Integrity, Availability) is the fundamental model of information security.","{}","CISSP-D1-T1,SECURITY-BASICS","L1.1","CISSP-2024"
-"Which of the following are components of the CIA triad? (Select all that apply)","2","2","2","[""Confidentiality"",""Integrity"",""Authentication"",""Availability"",""Authorization""]","[""Confidentiality"",""Integrity"",""Availability""]","The CIA triad consists of Confidentiality, Integrity, and Availability. Authentication and Authorization are security controls but not part of the triad.","{}","CISSP-D1-T1","L1.1","CISSP-2024"
-"True or False: Encryption is primarily used to ensure data integrity.","3","2","3","True
-False","False","Encryption is primarily used to ensure confidentiality. While some encryption methods can help detect tampering, integrity is typically ensured through hashing and digital signatures.","{}","CISSP-D1-T2,CRYPTO-BASICS","L1.2","CISSP-2024"`
+"","Which of the following are components of the CIA triad? (Select all that apply)","MC","2","L2","[""Confidentiality"",""Integrity"",""Authentication"",""Availability"",""Authorization""]","[""Confidentiality"",""Integrity"",""Availability""]","The CIA triad consists of Confidentiality, Integrity, and Availability. Authentication and Authorization are security controls but not part of the triad.","{}","CISSP-D1-T1","L1.1","CISSP-2024"
+"","True or False: Encryption is primarily used to ensure data integrity.","TF","2","L3","True
+False","False","Encryption is primarily used to ensure confidentiality. While some encryption methods can help detect tampering, integrity is typically ensured through hashing and digital signatures.","{}","CISSP-D1-T2,CRYPTO-BASICS","L1.2","CISSP-2024"`;
 
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-  const link = document.createElement('a')
-  const url = URL.createObjectURL(blob)
-  link.setAttribute('href', url)
-  link.setAttribute('download', 'question_import_template.csv')
-  link.style.visibility = 'hidden'
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-}
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'question_import_template.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
 </script>

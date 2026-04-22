@@ -86,7 +86,7 @@ export const useTheme = () => {
         
         try {
             isLoading.value = true
-            const response = await axios.get('/api/v1/profile/ui-preferences', {
+            const response = await axios.get('/api/profile/ui-preferences', {
                 withCredentials: true
             })
             if (response.data.success) {
@@ -127,7 +127,7 @@ export const useTheme = () => {
         }
         
         try {
-            const response = await axios.patch('/api/v1/profile/ui-preferences', updates, {
+            const response = await axios.patch('/api/profile/ui-preferences', updates, {
                 withCredentials: true
             })
             if (response.data.success) {

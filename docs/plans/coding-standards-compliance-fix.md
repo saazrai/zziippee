@@ -133,7 +133,7 @@ Bring the codebase into full compliance with `/docs/CODING-STANDARDS.md` by addr
 import axios from 'axios';
 
 export const getPbqs = async (params?: { per_page?: number }) => {
-    const { data } = await axios.get<{ pbqs: PbqListItem[] }>('/api/v1/pbqs', { params });
+    const { data } = await axios.get<{ pbqs: PbqListItem[] }>('/api/pbqs', { params });
     return data.pbqs;
 };
 

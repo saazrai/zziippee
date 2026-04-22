@@ -36,6 +36,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'delete questions',
                 'publish questions',
                 'review questions',
+                'import questions',
 
                 // Master Data Management
                 'manage master data',
@@ -90,6 +91,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'edit questions',
                 'delete questions',
                 'publish questions',
+                'import questions',
                 'manage master data',
                 'view assessments',
                 'monitor assessments',

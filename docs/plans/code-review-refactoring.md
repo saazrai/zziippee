@@ -46,7 +46,7 @@ Extract logic from controllers into Laravel Policy classes to ensure granular, r
 
 **2.2 API Versioning Strategy**
 Prevent breaking changes for frontend/mobile consumers by introducing versioned routing.
-- **Action:** Wrap API routes in `Route::prefix('api/v1')->group(...)`.
+- **Action:** Route names follow `api.*` convention without version prefix since all API consumers are controlled by this team.
 
 ---
 
@@ -145,4 +145,4 @@ Implement structured logging and error tracking.
 | **High**   | Form Requests | Bloat | Low | Parallel validation checks during transition |
 | **Medium** | DB Indexing | Perf. | Medium | Test on staging with production-sized dataset |
 | **Medium** | Event Patterns | Testing | Medium | Unit tests for listeners in isolation |
-| **Low**    | API Versioning | DX | Low | Maintain v1 compatibility for a transition period |
+| **Low**     | API Versioning | DX | Low | N/A — routes are unversioned |

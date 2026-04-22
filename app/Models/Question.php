@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable as Auditing;
 use OwenIt\Auditing\Contracts\Auditable;
 
@@ -10,11 +11,14 @@ class Question extends BaseModel implements Auditable
 {
     use Auditing;
     use HasFactory;
+    use SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
      */
     protected $fillable = [
+        'uuid',
+        'hash',
         'content',
         'type_id',
         'options',
@@ -27,11 +31,10 @@ class Question extends BaseModel implements Auditable
         'irt_difficulty_b',
         'irt_discrimination_a',
         'irt_guessing_c',
-        'lesson_id',
-        'domain_id',
     ];
 
     protected $casts = [
+        'uuid' => 'string',
         'options' => 'array',
         'correct_options' => 'array',
         'justifications' => 'array',

@@ -7,21 +7,9 @@
 	},
 	"statusLine": {
 		"type": "command",
-		"command": "bash /Users/saaz/Projects/zziippee/.claude/statusline-command.sh"
+		"command": "bash /Users/saaz/.claude/statusline-command.sh"
 	},
 	"hooks": {
-		"SessionStart": [
-			{
-				"hooks": [
-					{
-						"type": "command",
-						"command": "bash .claude/statusline-command.sh 2>/dev/null || true",
-						"timeout": 10,
-						"statusMessage": "Initializing status line..."
-					}
-				]
-			}
-		],
 		"PostToolUse": [
 			{
 				"matcher": "Bash",

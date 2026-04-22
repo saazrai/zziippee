@@ -4,6 +4,7 @@ namespace Tests\Browser;
 
 use App\Models\Enrollment;
 use App\Models\Product;
+use App\Models\ProductPrice;
 use App\Models\User;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -127,13 +128,20 @@ class StorefrontEnrollmentTest extends DuskTestCase
     {
         $user = User::factory()->create(['is_active' => true, 'name' => 'Test User', 'email' => 'test@example.com']);
         $product = Product::factory()->create(['is_active' => true]);
-
+        $product->activePrices()->create([
+            'price' => 0,
+            'discount_percent' => 0,
+            'plan' => 'lifetime',
+            'duration' => null,
+            'currency_code' => 'USD',
+            'is_active' => true,
+        ]);
         $this->browse(function (Browser $browser) use ($user, $product) {
             $browser->loginAs($user)
                 ->visit("/checkout/{$product->slug}")
                 ->assertPathIs("/checkout/{$product->slug}")
-                ->press('Enroll for Free')
+                ->press('Enroll')
                 ->assertPathStartsWith('/order-status/');
         });
-    }
+     }
 }

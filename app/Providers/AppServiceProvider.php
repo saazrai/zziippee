@@ -22,6 +22,9 @@ use App\Services\PBQComponentService;
 use App\Services\PrivacyConsentService;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -79,6 +82,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('question-import', function (Request $request) {
+            $userKey = $request->user()?->id ?: $request->ip();
+
+            return [
+                Limit::perMinute(5)->by('question-import:'.$userKey),
+            ];
+        });
+
         Event::listen(Login::class, UpdateLastLoginAt::class);
         Event::listen(PaymentConfirmedEvent::class, CreateEnrollmentsOnPayment::class);
         Event::listen(PaymentConfirmedEvent::class, TrackPaymentAnalytics::class);

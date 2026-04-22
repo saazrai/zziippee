@@ -197,7 +197,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/order-status/{order:order_number}', function (Order $order) {
         abort_if($order->user_id !== auth()->id(), 403);
-        $order->load(['items.product', 'payment']);
+        $order->load(['items.product', 'items.product.course', 'payment']);
 
         return Inertia::render('commerce/OrderStatus', ['order' => $order]);
     })->name('order.status');
@@ -210,7 +210,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/orders', [OrderController::class, 'index']);
         Route::post('/orders', [OrderController::class, 'store'])
             ->middleware('throttle:10,1');
-        Route::post('/orders/enrollments/free/{course}', [OrderController::class, 'enrollFree']);
         Route::get('/orders/{order}', [OrderController::class, 'show']);
         Route::get('/payments/gateways', [OrderController::class, 'getGateways']);
         Route::post('/payments/verify', [PaymentController::class, 'verify']);

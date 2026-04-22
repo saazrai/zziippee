@@ -91,19 +91,9 @@ Created migration `2026_04_13_172835_add_indexes_to_commonly_filtered_columns.ph
 - `study_notes` - user_id
 - `vendors` - is_active
 
-### 5. API Versioning (Domain 2.2)
+### 5. API Naming Convention (Domain 2.2)
 
-Updated `routes/api.php` to wrap all public API routes in a `v1` prefix:
-- PBQ endpoints
-- PBQ Session endpoints
-- Order endpoints
-- Payment endpoints
-- Product Types endpoints
-- Enrollment endpoints
-- Course endpoints
-- Vendor endpoints
-
-Backend-only admin routes remain unversioned for internal use.
+Route names follow `api.*` convention without a version prefix since all API consumers are controlled by this team and can be updated alongside any backend change.
 
 ## Files Created
 
@@ -121,13 +111,13 @@ Backend-only admin routes remain unversioned for internal use.
 3. `app/Http/Controllers/Admin/Catalog/CourseController.php` - Added services and authorization
 4. `app/Http/Controllers/Admin/Catalog/VendorController.php` - Added service
 5. `app/Http/Controllers/Admin/EnrollmentController.php` - Added services and authorization
-6. `routes/api.php` - Added v1 prefix for API routes
+6. `routes/api.php` - Used `api.*` route naming without version prefix
 
 ## Testing Recommendations
 
 1. Run existing tests to ensure no regressions
 2. Test authorization policies with different user roles
-3. Verify API v1 routes work correctly
+3. Verify API routes under `/api/*` work correctly
 4. Test file upload service with various file types
 5. Run database migration and verify indexes are created
 
