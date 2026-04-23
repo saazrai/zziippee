@@ -224,7 +224,7 @@
                <!-- Submit Button -->
                <div class="mt-8 flex items-center justify-end gap-3">
                  <Link
-                   href="{{ route('admin.pbqs.index') }}"
+                   href="{{ route('admin.catalog.pbqs.index') }}"
                    :class="[isDark ? 'text-gray-400 hover:text-gray-300' : 'text-gray-600 hover:text-gray-900']"
                    class="text-sm font-medium"
                    >

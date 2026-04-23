@@ -233,6 +233,7 @@
  <script setup lang="ts">
   import { Link, router, useForm } from '@inertiajs/vue3'
   import { ref, onMounted } from 'vue'
+import { useTheme } from '@/composables/useTheme'
   import AdminLayout from '@/layouts/AdminLayout.vue'
   import { ArrowLeft } from 'lucide-vue-next'
 

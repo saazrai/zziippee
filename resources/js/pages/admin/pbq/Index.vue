@@ -231,6 +231,7 @@
 import { Link, router, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { ref, onMounted } from 'vue'
+import { useTheme } from '@/composables/useTheme'
   
   interface PBQ {
     id: number

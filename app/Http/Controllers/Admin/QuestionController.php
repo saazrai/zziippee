@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Domain;
+use App\Models\Lesson;
 use App\Models\Question;
 use App\Models\QuestionType;
 use App\Models\Topic;
@@ -132,17 +133,6 @@ class QuestionController extends Controller
     }
 
     /**
-     * Import questions from file.
-     *
-     * Accepts XLSX, XLS, or CSV files up to 10MB.
-     * TODO: Implement file parsing and question import logic.
-     */
-    public function store(Request $request): RedirectResponse
-    {
-        return redirect()->route('admin.content.questions.import');
-    }
-
-    /**
      * Get domains for a specific course.
      *
      * AJAX endpoint for course selection dropdown.
@@ -166,21 +156,13 @@ class QuestionController extends Controller
      * @return JsonResponse
      */
     public function lessonsByDomain(Request $request)
-    {
-        $lessons = PBQ::select('lesson_id', 'id as lesson_id_temp')
-            ->where('domain_id', $request->domain_id)
-            ->distinct()
-            ->orderBy('lesson_id')
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'id' => $item->lesson_id_temp,
-                    'name' => 'Lesson '.$item->lesson_id_temp,
-                ];
-            });
+     {
+         $lessons = Lesson::where('domain_id', $request->domain_id)
+             ->orderBy('number')
+             ->get(['id', 'number', 'name']);
 
         return response()->json($lessons);
-    }
+     }
 
     /**
      * Get topics for a specific lesson.

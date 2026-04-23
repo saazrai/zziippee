@@ -9,10 +9,10 @@
         <div>
           <h1 :class="[
             'text-3xl font-bold',
-            isDarkMode ? 'text-white' : 'text-gray-900'
+            isDark ? 'text-white' : 'text-gray-900'
           ]">Edit Question</h1>
           <p :class="[
-            isDarkMode ? 'text-gray-300' : 'text-gray-600'
+            isDark ? 'text-gray-300' : 'text-gray-600'
           ]">Question ID: #{{ question.id }}</p>
         </div>
         <div class="flex gap-4 mt-4 md:mt-0">
@@ -29,14 +29,14 @@
 
       <!-- Form -->
       <Card :class="[
-        isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+        isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
       ]">
         <CardHeader>
           <CardTitle :class="[
-            isDarkMode ? 'text-white' : 'text-gray-900'
+            isDark ? 'text-white' : 'text-gray-900'
           ]">Question Details</CardTitle>
           <CardDescription :class="[
-            isDarkMode ? 'text-gray-400' : 'text-gray-600'
+            isDark ? 'text-gray-400' : 'text-gray-600'
           ]">Update the question information and settings</CardDescription>
         </CardHeader>
         <CardContent>
@@ -45,14 +45,14 @@
             <div>
               <label :class="[
                 'block text-sm font-medium mb-2',
-                isDarkMode ? 'text-gray-200' : 'text-gray-700'
+                isDark ? 'text-gray-200' : 'text-gray-700'
               ]">Question Content *</label>
               <textarea
                 v-model="form.content"
                 rows="4"
                 :class="[
                   'w-full rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
-                  isDarkMode 
+                  isDark 
                     ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                     : 'bg-white border-gray-300 text-gray-900'
                 ]"
@@ -67,11 +67,11 @@
               <div>
                 <label :class="[
                   'block text-sm font-medium mb-2',
-                  isDarkMode ? 'text-gray-200' : 'text-gray-700'
+                  isDark ? 'text-gray-200' : 'text-gray-700'
                 ]">Question Type *</label>
                 <Select v-model="form.type_id" required>
                   <SelectTrigger :class="[
-                    isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
+                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                   ]">
                     <SelectValue placeholder="Select question type" />
                   </SelectTrigger>
@@ -87,11 +87,11 @@
               <div>
                 <label :class="[
                   'block text-sm font-medium mb-2',
-                  isDarkMode ? 'text-gray-200' : 'text-gray-700'
+                  isDark ? 'text-gray-200' : 'text-gray-700'
                 ]">Difficulty Level *</label>
                 <Select v-model="form.difficulty_id" required>
                   <SelectTrigger :class="[
-                    isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
+                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                   ]">
                     <SelectValue placeholder="Select difficulty" />
                   </SelectTrigger>
@@ -107,11 +107,11 @@
               <div>
                 <label :class="[
                   'block text-sm font-medium mb-2',
-                  isDarkMode ? 'text-gray-200' : 'text-gray-700'
+                  isDark ? 'text-gray-200' : 'text-gray-700'
                 ]">Bloom's Level *</label>
                 <Select v-model="form.bloom_id" required>
                   <SelectTrigger :class="[
-                    isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
+                    isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                   ]">
                     <SelectValue placeholder="Select Bloom's level" />
                   </SelectTrigger>
@@ -129,13 +129,13 @@
             <div>
               <label :class="[
                 'block text-sm font-medium mb-2',
-                isDarkMode ? 'text-gray-200' : 'text-gray-700'
+                isDark ? 'text-gray-200' : 'text-gray-700'
               ]">Answer Options *</label>
               <div class="space-y-3">
                 <div v-for="(option, index) in form.options" :key="index" class="flex items-center gap-3">
                   <div :class="[
                     'w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold',
-                    isDarkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700'
+                    isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700'
                   ]">
                     {{ String.fromCharCode(65 + index) }}
                   </div>
@@ -145,7 +145,7 @@
                       rows="2"
                       :class="[
                         'w-full rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
-                        isDarkMode 
+                        isDark 
                           ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                           : 'bg-white border-gray-300 text-gray-900'
                       ]"
@@ -161,12 +161,12 @@
                         type="checkbox"
                         :class="[
                           'h-4 w-4 text-green-600 focus:ring-green-500 rounded',
-                          isDarkMode ? 'border-gray-600 bg-gray-700' : 'border-gray-300 bg-white'
+                          isDark ? 'border-gray-600 bg-gray-700' : 'border-gray-300 bg-white'
                         ]"
                       />
                       <span :class="[
                         'ml-2 text-sm',
-                        isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                        isDark ? 'text-gray-300' : 'text-gray-700'
                       ]">Correct</span>
                     </label>
                     <Button 
@@ -177,7 +177,7 @@
                       type="button"
                       :class="[
                         'text-red-600 hover:text-red-700',
-                        isDarkMode ? 'border-red-600 hover:bg-red-900/10' : 'border-red-300 hover:bg-red-50'
+                        isDark ? 'border-red-600 hover:bg-red-900/10' : 'border-red-300 hover:bg-red-50'
                       ]"
                     >
                       <Trash2 class="h-4 w-4" />
@@ -192,7 +192,7 @@
                   size="sm"
                   type="button"
                   :class="[
-                    isDarkMode ? 'border-gray-600 text-gray-300 hover:bg-gray-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                    isDark ? 'border-gray-600 text-gray-300 hover:bg-gray-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
                   ]"
                 >
                   <Plus class="mr-2 h-4 w-4" />
@@ -207,17 +207,17 @@
             <div>
               <label :class="[
                 'block text-sm font-medium mb-2',
-                isDarkMode ? 'text-gray-200' : 'text-gray-700'
+                isDark ? 'text-gray-200' : 'text-gray-700'
               ]">Justifications (Optional)</label>
               <p :class="[
                 'text-sm mb-3',
-                isDarkMode ? 'text-gray-400' : 'text-gray-600'
+                isDark ? 'text-gray-400' : 'text-gray-600'
               ]">Provide explanations for each answer option</p>
               <div class="space-y-3">
                 <div v-for="(justification, index) in form.justifications" :key="index" class="flex items-start gap-3">
                   <div :class="[
                     'w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-1',
-                    isDarkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700'
+                    isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700'
                   ]">
                     {{ String.fromCharCode(65 + index) }}
                   </div>
@@ -226,7 +226,7 @@
                     rows="2"
                     :class="[
                       'flex-1 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
-                      isDarkMode 
+                      isDark 
                         ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                         : 'bg-white border-gray-300 text-gray-900'
                     ]"
@@ -241,11 +241,11 @@
             <div>
               <label :class="[
                 'block text-sm font-medium mb-2',
-                isDarkMode ? 'text-gray-200' : 'text-gray-700'
+                isDark ? 'text-gray-200' : 'text-gray-700'
               ]">Topics *</label>
               <div :class="[
                 'border rounded-md p-3 max-h-40 overflow-y-auto',
-                isDarkMode ? 'border-gray-600 bg-gray-700' : 'border-gray-300 bg-white'
+                isDark ? 'border-gray-600 bg-gray-700' : 'border-gray-300 bg-white'
               ]">
                 <div v-for="topic in topics" :key="topic.id" class="flex items-center mb-2 last:mb-0">
                   <input
@@ -255,14 +255,14 @@
                     :id="`topic-${topic.id}`"
                     :class="[
                       'h-4 w-4 text-blue-600 focus:ring-blue-500 rounded',
-                      isDarkMode ? 'border-gray-600 bg-gray-700' : 'border-gray-300 bg-white'
+                      isDark ? 'border-gray-600 bg-gray-700' : 'border-gray-300 bg-white'
                     ]"
                   />
                   <label 
                     :for="`topic-${topic.id}`" 
                     :class="[
                       'ml-2 text-sm',
-                      isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                      isDark ? 'text-gray-300' : 'text-gray-700'
                     ]"
                   >
                     {{ topic.name }}
@@ -277,14 +277,14 @@
               <div>
                 <label :class="[
                   'block text-sm font-medium mb-2',
-                  isDarkMode ? 'text-gray-200' : 'text-gray-700'
+                  isDark ? 'text-gray-200' : 'text-gray-700'
                 ]">Explanation (Optional)</label>
                 <textarea
                   v-model="form.explanation"
                   rows="3"
                   :class="[
                     'w-full rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
-                    isDarkMode 
+                    isDark 
                       ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                       : 'bg-white border-gray-300 text-gray-900'
                   ]"
@@ -296,14 +296,14 @@
               <div>
                 <label :class="[
                   'block text-sm font-medium mb-2',
-                  isDarkMode ? 'text-gray-200' : 'text-gray-700'
+                  isDark ? 'text-gray-200' : 'text-gray-700'
                 ]">Hints (Optional)</label>
                 <textarea
                   v-model="form.hints"
                   rows="3"
                   :class="[
                     'w-full rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
-                    isDarkMode 
+                    isDark 
                       ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                       : 'bg-white border-gray-300 text-gray-900'
                   ]"
@@ -315,7 +315,7 @@
 
             <!-- Submit Buttons -->
             <div class="flex justify-end gap-4 pt-6 border-t" :class="[
-              isDarkMode ? 'border-gray-700' : 'border-gray-200'
+              isDark ? 'border-gray-700' : 'border-gray-200'
             ]">
               <Button 
                 @click="navigateTo('/admin/content/questions')" 
@@ -369,7 +369,7 @@ const props = defineProps({
 })
 
 // Dark mode detection
-const isDarkMode = computed(() => {
+const isDark = computed(() => {
   return localStorage.getItem('adminDarkMode') === 'true' || 
          (localStorage.getItem('adminDarkMode') === null && true)
 })

@@ -285,6 +285,7 @@
 
 <script setup lang="ts">
   import { ref, onMounted } from 'vue'
+import { useTheme } from '@/composables/useTheme'
   import { Link, router } from '@inertiajs/vue3'
   import AdminLayout from '@/layouts/AdminLayout.vue'
   import { BookOpen, ArrowLeft } from 'lucide-vue-next'
@@ -324,7 +325,7 @@
     course: Course
   }>()
 
-  const isDark = ref(false)
+  const { isDark } = useTheme()
   const newDomainName = ref('')
   const newTopic: { [domainId: number]: string } = {}
 
