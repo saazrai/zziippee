@@ -27,11 +27,6 @@ class LearningStage extends Model
             ->withTimestamps();
     }
 
-    public function studyNoteBlocks(): BelongsToMany
-    {
-        return $this->belongsToMany(StudyNoteBlock::class, 'study_note_block_stages');
-    }
-
     public function userProgress(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_stage_progress')

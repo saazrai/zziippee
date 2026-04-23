@@ -33,8 +33,8 @@
               id="topic_id"
               v-model="form.topic_id"
               :class="[
-                'mt-1 block w-full rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
-                isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
+                'mt-1',
+                inputClass
               ]"
               required
               @change="updateTopicInfo"
@@ -64,8 +64,8 @@
               id="level"
               v-model="form.level"
               :class="[
-                'mt-1 block w-full rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
-                isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
+                'mt-1',
+                inputClass
               ]"
               required
             >
@@ -87,8 +87,8 @@
               v-model="form.ai_prompt"
               rows="3"
               :class="[
-                'mt-1 block w-full rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
-                isDarkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+                'mt-1',
+                inputClass
               ]"
               placeholder="Optional prompt for future AI content generation"
             ></textarea>
@@ -125,33 +125,14 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useForm, Link } from '@inertiajs/vue3'
+import { route } from 'ziggy-js'
 import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useTheme } from '@/composables/useTheme'
 
-const isDarkMode = ref(false)
-
-const handleDarkModeChange = (event) => {
-  if (event.key === 'adminDarkMode') {
-    isDarkMode.value = JSON.parse(event.newValue || 'false')
-  }
-}
-
-const handleAdminDarkModeChange = (event) => {
-  isDarkMode.value = event.detail
-}
-
-onMounted(() => {
-  const saved = localStorage.getItem('adminDarkMode')
-  if (saved !== null) isDarkMode.value = JSON.parse(saved)
-  window.addEventListener('storage', handleDarkModeChange)
-  window.addEventListener('adminDarkModeChanged', handleAdminDarkModeChange)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('storage', handleDarkModeChange)
-  window.removeEventListener('adminDarkModeChanged', handleAdminDarkModeChange)
-})
+const { isDark } = useTheme()
+const isDarkMode = computed(() => isDark.value)
 
 const props = defineProps({
   topics: Array,
@@ -165,6 +146,13 @@ const form = useForm({
 })
 
 const selectedTopic = ref(null)
+
+const inputClass = computed(() => [
+  'w-full px-3 py-2 rounded-lg border text-sm transition-colors',
+  isDarkMode.value
+    ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500'
+    : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400 focus:border-blue-500',
+])
 
 const groupedTopics = computed(() => {
   const groups = {}

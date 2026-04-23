@@ -24,7 +24,7 @@
           <div>
             <h1 :class="['mt-4 text-2xl font-bold', isDarkMode ? 'text-white' : 'text-gray-900']">Edit Study Note</h1>
             <p :class="['mt-1 text-sm', isDarkMode ? 'text-gray-400' : 'text-gray-600']">
-              Topic: {{ studyNote.topic?.name }} | Version: {{ studyNote.version || 1 }}
+              Topic: {{ studyNote.topic?.name }}
             </p>
           </div>
           <div class="flex gap-2">
@@ -48,7 +48,14 @@
       <div :class="['shadow-sm rounded-lg', isDarkMode ? 'bg-gray-800' : 'bg-white']">
         <!-- Preview Mode -->
         <div v-if="showPreview" :class="['p-6', isDarkMode ? 'bg-gray-800' : 'bg-white']">
-          <div :class="['prose prose-md max-w-none', isDarkMode ? 'prose-invert' : '']" v-html="markdownToHtml(form.content)"></div>
+          <div
+            v-if="previewHtml"
+            :class="['prose prose-md max-w-none', isDarkMode ? 'prose-invert' : '']"
+            v-html="previewHtml"
+          ></div>
+          <p v-else :class="['text-sm', isDarkMode ? 'text-gray-400' : 'text-gray-500']">
+            No previewable content yet. Add markdown or study note blocks to see a preview.
+          </p>
         </div>
 
         <!-- Edit Mode -->
@@ -56,29 +63,23 @@
           <!-- Basic Info -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label for="title" :class="['block text-sm font-medium', isDarkMode ? 'text-gray-200' : 'text-gray-700']">Title *</label>
+              <label for="title" :class="labelClass">Title *</label>
               <input
                 id="title"
                 v-model="form.title"
                 type="text"
-                :class="[
-                  'mt-1 block w-full rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
-                  isDarkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900'
-                ]"
+                :class="inputClass(form.errors.title)"
                 required
               />
               <div v-if="form.errors.title" class="mt-2 text-sm text-red-600">{{ form.errors.title }}</div>
             </div>
 
             <div>
-              <label for="level" :class="['block text-sm font-medium', isDarkMode ? 'text-gray-200' : 'text-gray-700']">Level *</label>
+              <label for="level" :class="labelClass">Level *</label>
               <select
                 id="level"
                 v-model="form.level"
-                :class="[
-                  'mt-1 block w-full rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
-                  isDarkMode ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
-                ]"
+                :class="inputClass(form.errors.level)"
                 required
               >
                 <option value="beginner">Beginner</option>
@@ -104,7 +105,7 @@
             </div>
 
             <div>
-              <label for="estimated_read_time" :class="['block text-sm font-medium', isDarkMode ? 'text-gray-200' : 'text-gray-700']">
+              <label for="estimated_read_time" :class="labelClass">
                 Estimated Read Time (seconds)
               </label>
               <input
@@ -113,10 +114,7 @@
                 type="number"
                 min="60"
                 step="60"
-                :class="[
-                  'mt-1 block w-full rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
-                  isDarkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900'
-                ]"
+                :class="inputClass(form.errors.estimated_read_time)"
               />
               <p :class="['mt-1 text-xs', isDarkMode ? 'text-gray-400' : 'text-gray-500']">
                 {{ Math.round(form.estimated_read_time / 60) }} minutes
@@ -126,17 +124,14 @@
 
           <!-- AI Prompt -->
           <div>
-            <label for="ai_prompt" :class="['block text-sm font-medium', isDarkMode ? 'text-gray-200' : 'text-gray-700']">
+            <label for="ai_prompt" :class="labelClass">
               AI Prompt (for regeneration)
             </label>
             <textarea
               id="ai_prompt"
               v-model="form.ai_prompt"
               rows="3"
-              :class="[
-                'mt-1 block w-full rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
-                isDarkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900'
-              ]"
+              :class="inputClass(form.errors.ai_prompt)"
               placeholder="Custom prompt for AI content regeneration"
             ></textarea>
             <div v-if="form.errors.ai_prompt" class="mt-2 text-sm text-red-600">{{ form.errors.ai_prompt }}</div>
@@ -144,16 +139,13 @@
 
           <!-- Learn objectives -->
           <div>
-            <label :class="['block text-sm font-medium mb-2', isDarkMode ? 'text-gray-200' : 'text-gray-700']">Learn objectives</label>
+            <label :class="labelClass">Learn objectives</label>
             <div class="space-y-2">
               <div v-for="(objective, index) in form.learn_objectives" :key="index" class="flex gap-2">
                 <input
                   v-model="form.learn_objectives[index]"
                   type="text"
-                  :class="[
-                    'flex-1 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
-                    isDarkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900'
-                  ]"
+                  :class="['flex-1', ...inputClass()]"
                   placeholder="Enter a learn objective"
                 />
                 <button
@@ -178,37 +170,13 @@
             </div>
           </div>
 
-          <!-- Content Editor -->
           <div>
-            <label for="content" :class="['block text-sm font-medium mb-2', isDarkMode ? 'text-gray-200' : 'text-gray-700']">
-              Content (Markdown) *
-            </label>
-            <div :class="['border rounded-md overflow-hidden', isDarkMode ? 'border-gray-600' : 'border-gray-300']">
-              <div :class="['px-4 py-2 border-b', isDarkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-300']">
-                <div :class="['flex items-center gap-4 text-sm', isDarkMode ? 'text-gray-300' : 'text-gray-600']">
-                  <span>Markdown Editor</span>
-                  <div class="flex items-center gap-2 ml-auto">
-                    <button @click.prevent="insertMarkdown('**', '**')" type="button" :class="['px-2 py-1 rounded', isDarkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200']" title="Bold"><strong>B</strong></button>
-                    <button @click.prevent="insertMarkdown('*', '*')" type="button" :class="['px-2 py-1 rounded', isDarkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200']" title="Italic"><em>I</em></button>
-                    <button @click.prevent="insertMarkdown('## ', '')" type="button" :class="['px-2 py-1 rounded', isDarkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200']" title="Heading">H2</button>
-                    <button @click.prevent="insertMarkdown('- ', '')" type="button" :class="['px-2 py-1 rounded', isDarkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200']" title="List">•</button>
-                    <button @click.prevent="insertMarkdown('```\n', '\n```')" type="button" :class="['px-2 py-1 rounded', isDarkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200']" title="Code Block">&lt;/&gt;</button>
-                  </div>
-                </div>
-              </div>
-              <textarea
-                id="content"
-                ref="contentEditor"
-                v-model="form.content"
-                rows="20"
-                :class="[
-                  'w-full p-4 font-mono text-sm focus:outline-none',
-                  isDarkMode ? 'bg-gray-800 text-white placeholder-gray-400' : 'bg-white text-gray-900'
-                ]"
-                required
-              ></textarea>
-            </div>
-            <div v-if="form.errors.content" class="mt-2 text-sm text-red-600">{{ form.errors.content }}</div>
+            <label :class="['block text-sm font-medium mb-2', isDarkMode ? 'text-gray-200' : 'text-gray-700']">Content Blocks</label>
+            <BlockEditor
+              :blocks="blocks"
+              :study-note-id="studyNote.study_note_id"
+              @update:blocks="(nextBlocks) => blocks = nextBlocks"
+            />
           </div>
 
           <!-- Form Actions -->
@@ -244,44 +212,26 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useForm, Link } from '@inertiajs/vue3'
+import { route } from 'ziggy-js'
 import AdminLayout from '@/layouts/AdminLayout.vue'
+import BlockEditor from '@/components/study-notes/BlockEditor.vue'
 import { Eye, EyeOff, Plus, X } from 'lucide-vue-next'
 import { marked } from 'marked'
+import { useTheme } from '@/composables/useTheme'
 
 const props = defineProps({
   studyNote: Object,
   levels: Array,
 })
 
-const isDarkMode = ref(false)
-
-const handleDarkModeChange = (event) => {
-  if (event.key === 'adminDarkMode') {
-    isDarkMode.value = JSON.parse(event.newValue || 'false')
-  }
-}
-
-const handleCustomDarkModeChange = (event) => {
-  isDarkMode.value = event.detail.isDarkMode
-}
-
-onMounted(() => {
-  const saved = localStorage.getItem('adminDarkMode')
-  if (saved !== null) isDarkMode.value = JSON.parse(saved)
-  window.addEventListener('storage', handleDarkModeChange)
-  window.addEventListener('adminDarkModeChanged', handleCustomDarkModeChange)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('storage', handleDarkModeChange)
-  window.removeEventListener('adminDarkModeChanged', handleCustomDarkModeChange)
-})
+const blocks = ref(props.studyNote.blocks || [])
+const { isDark } = useTheme()
+const isDarkMode = computed(() => isDark.value)
 
 const form = useForm({
   title: props.studyNote.title || '',
-  content: props.studyNote.content || '',
   level: props.studyNote.level || 'beginner',
   is_active: props.studyNote.is_active ?? true,
   ai_prompt: props.studyNote.ai_prompt || '',
@@ -290,31 +240,129 @@ const form = useForm({
 })
 
 const showPreview = ref(false)
-const contentEditor = ref(null)
+
+const inputClass = (error = '') => [
+  'mt-1 block w-full px-3 py-2 rounded-lg border text-sm transition-colors focus:ring-indigo-500 focus:border-indigo-500',
+  isDarkMode.value
+    ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
+    : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400',
+  error ? 'border-red-500' : '',
+]
+
+const labelClass = computed(() => [
+  'block text-sm font-medium mb-1',
+  isDarkMode.value ? 'text-gray-200' : 'text-gray-700',
+])
 
 const togglePreview = () => { showPreview.value = !showPreview.value }
 
 const markdownToHtml = (markdown) => marked(markdown)
 
-const insertMarkdown = (before, after) => {
-  const textarea = contentEditor.value
-  const start = textarea.selectionStart
-  const end = textarea.selectionEnd
-  const selectedText = form.content.substring(start, end)
-  const replacement = before + selectedText + after
-  form.content = form.content.substring(0, start) + replacement + form.content.substring(end)
-  setTimeout(() => {
-    textarea.focus()
-    const newPosition = start + before.length + selectedText.length
-    textarea.setSelectionRange(newPosition, newPosition)
-  }, 0)
-}
+const previewMarkdown = computed(() => {
+  if (!blocks.value.length) return ''
+
+  return blocks.value.map((block, index) => {
+    const content = block.content || {}
+    const sectionTitle = content.subtopic_id || content.subtopic_title || content.title || `Block ${index + 1}`
+    const lines = [`### ${sectionTitle}`]
+
+    if (block.type === 'image' && content.src) {
+      lines.push('', `![${content.alt || 'Study image'}](${content.src})`)
+      if (content.caption) {
+        lines.push('', `*${content.caption}*`)
+      }
+      return lines.join('\n')
+    }
+
+    if (typeof content.markdown === 'string' && content.markdown.trim()) {
+      lines.push('', content.markdown.trim())
+      return lines.join('\n')
+    }
+
+    if (content.opening) {
+      lines.push('', content.opening)
+    }
+
+    if (Array.isArray(content.key_points) && content.key_points.length) {
+      lines.push('', '**Key Points**', ...content.key_points.map((point) => `- ${point}`))
+    }
+
+    if (Array.isArray(content.exam_focus) && content.exam_focus.length) {
+      lines.push('', '**Exam Focus**', ...content.exam_focus.map((item) => `- ${item}`))
+    }
+
+    if (content.must_know) {
+      lines.push('', '**Must Know**', `> ${content.must_know}`)
+    }
+
+    if (content.formula) {
+      lines.push('', '**Formula**', `\`${content.formula}\``)
+    }
+
+    if (content.mnemonic) {
+      lines.push('', '**Mnemonic**', `> ${content.mnemonic}`)
+    }
+
+    if (Array.isArray(content.process) && content.process.length) {
+      lines.push('', '**Process**', ...content.process.map((step, processIndex) => `${processIndex + 1}. ${step}`))
+    }
+
+    if (Array.isArray(content.comparison) && content.comparison.length) {
+      lines.push('', '**Comparison**')
+      content.comparison.forEach((row) => {
+        const left = row.concept_a || 'N/A'
+        const right = row.concept_b || 'N/A'
+        const attribute = row.attribute || 'No attribute provided'
+        lines.push(`- ${left} vs ${right}: ${attribute}`)
+      })
+    }
+
+    if (Array.isArray(content.table) && content.table.length) {
+      lines.push('', '**Table**')
+      content.table.forEach((tableItem) => {
+        if (Array.isArray(tableItem.headers) && tableItem.headers.length) {
+          lines.push(`- Headers: ${tableItem.headers.join(' | ')}`)
+        }
+        if (Array.isArray(tableItem.rows) && tableItem.rows.length) {
+          tableItem.rows.forEach((row) => {
+            if (Array.isArray(row)) {
+              lines.push(`  - ${row.join(' | ')}`)
+            }
+          })
+        }
+      })
+    }
+
+    if (content.example) {
+      lines.push('', '**Example**', content.example)
+    }
+
+    if (content.cross_reference) {
+      lines.push('', '**Related**', content.cross_reference)
+    }
+
+    if (content.caution) {
+      lines.push('', '**Caution**', `> ${content.caution}`)
+    }
+
+    if (content.exam_tip) {
+      lines.push('', '**Exam Tip**', content.exam_tip)
+    }
+
+    return lines.join('\n')
+  }).join('\n\n---\n\n')
+})
+
+const previewHtml = computed(() => {
+  if (!previewMarkdown.value) return ''
+  return markdownToHtml(previewMarkdown.value)
+})
 
 const addObjective = () => { form.learn_objectives.push('') }
 const removeObjective = (index) => { form.learn_objectives.splice(index, 1) }
 
 function submit() {
-  form.patch(route('admin.content.study-notes.update', props.studyNote.id))
+  form.patch(route('admin.content.study-notes.update', props.studyNote.study_note_id))
 }
 </script>
 

@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Study Note Model
@@ -13,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class StudyNote extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'study_notes';
 
     protected $primaryKey = 'study_note_id';
@@ -26,31 +30,36 @@ class StudyNote extends Model
         'study_note_id',
         'slug',
         'title',
-        'content',
-        'content_type',
-        'study_material_type',
-        'access_level',
+        'description',
         'level',
-        'version',
         'is_active',
+        'tags',
+        'sort_order',
         'ai_prompt',
         'learn_objectives',
         'estimated_read_time',
-        'created_by',
-        'generated_at',
-        'generation_metadata',
+        'creator_id',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'tags' => 'array',
         'learn_objectives' => 'array',
-        'generation_metadata' => 'array',
-        'generated_at' => 'datetime',
     ];
+
+    public function getRouteKeyName(): string
+    {
+        return 'study_note_id';
+    }
 
     public function topic(): BelongsTo
     {
         return $this->belongsTo(Topic::class);
+    }
+
+    public function blocks(): HasMany
+    {
+        return $this->hasMany(StudyNoteBlock::class, 'study_note_id', 'study_note_id');
     }
 
     /**
@@ -68,15 +77,5 @@ class StudyNote extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
-    }
-
-    public function scopePublic($query)
-    {
-        return $query->where('access_level', 'public');
-    }
-
-    public function scopePremium($query)
-    {
-        return $query->where('access_level', 'premium');
     }
 }

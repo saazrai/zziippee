@@ -3,6 +3,7 @@
 @import 'tailwindcss';
 @import './theme.css';
 @import './theme-tokens.css';
+@import './study-note-markdown.css';
 
 /* Material Icons */
 .material-symbols-outlined {

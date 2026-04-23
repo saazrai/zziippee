@@ -17,6 +17,7 @@ return new class extends Migration
             $table->text('credentials')->nullable(); // encrypted JSON
             $table->timestamps();
         });
+
     }
 
     public function down(): void

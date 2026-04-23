@@ -60,6 +60,7 @@ class DatabaseSeeder extends Seeder
             PBQSeeder::class,           // Imports all PBQ JSON files into pbqs table
             ExamTypesSeeder::class,
             ExamSettingSeeder::class,
+            AIProviderSettingsSeeder::class, // Seeds default AI providers/models (Ollama/OpenAI/Anthropic)
         ]);
 
         // Seed CISSP course structure (domains, lessons, topics with codes)

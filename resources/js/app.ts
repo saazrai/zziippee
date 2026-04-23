@@ -11,12 +11,18 @@ import { createPinia } from 'pinia';
 import { initializeTheme } from './config/theme';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-const pages = import.meta.glob<DefineComponent>([
+const discoveredPages = import.meta.glob<DefineComponent>([
     './pages/**/*.vue',
     '!./pages/**/* 2.vue',
     '!./pages/**/* 2/**/*.vue',
     '!./pages/**/*.disabled',
 ]);
+
+const pages = {
+    ...discoveredPages,
+    './pages/admin/master/ai-providers/Index.vue': () => import('./pages/admin/master/ai-providers/Index.vue'),
+    './pages/admin/study-notes/CourseWorkspace.vue': () => import('./pages/admin/study-notes/CourseWorkspace.vue'),
+};
 
 function syncZiggyFromPage(ziggy: unknown): void {
     if (ziggy && typeof ziggy === 'object') {
@@ -39,7 +45,16 @@ createInertiaApp({
             return resolvePageComponent('./pages/Admin/Dashboard.vue', pages);
         }
         
-        return resolvePageComponent(`./pages/${name}.vue`, pages);
+        const requestedPath = `./pages/${name}.vue`;
+        const resolvedPath = pages[requestedPath]
+            ? requestedPath
+            : Object.keys(pages).find((key) => key.toLowerCase() === requestedPath.toLowerCase());
+
+        if (!resolvedPath) {
+            throw new Error(`Page not found: ${requestedPath}`);
+        }
+
+        return resolvePageComponent(resolvedPath, pages);
     },
     setup({ el, App, props, plugin }) {
         syncZiggyFromPage(props.initialPage.props.ziggy);

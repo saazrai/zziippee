@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Learn;
 use App\Http\Controllers\Controller;
 use App\Models\Domain;
 use App\Models\Product;
+use App\Models\StudyNote;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
@@ -42,18 +43,21 @@ class StudyNotesController extends Controller
                 ->with('error', 'Study note not found.');
         }
 
-        // Get study note for this topic
-        $studyNote = DB::table('study_notes')
+        // Same study note resolution as admin workspace: latest row for the topic.
+        // Among learner-visible notes, only active notes; order so we never pick an arbitrary row when several exist.
+        $studyNote = StudyNote::query()
             ->where('topic_id', $topic->id)
             ->where('is_active', true)
+            ->orderByDesc('updated_at')
             ->first();
 
-        // Get study note blocks
-        $blocks = $studyNote ? DB::table('study_note_blocks')
-            ->where('study_note_id', $studyNote->study_note_id)
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->get() : [];
+        $blocks = collect();
+        if ($studyNote) {
+            $blocks = $studyNote->blocks()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->get();
+        }
 
         // Get next/previous topics
         $allTopics = DB::table('topics')
@@ -75,8 +79,8 @@ class StudyNotesController extends Controller
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'topic' => (array) $topic,
-            'studyNote' => $studyNote ? (array) $studyNote : null,
-            'blocks' => $blocks ? $blocks->toArray() : [],
+            'studyNote' => $studyNote,
+            'blocks' => $blocks->values()->all(),
             'previousNote' => $previousNote ? (array) $previousNote : null,
             'nextNote' => $nextNote ? (array) $nextNote : null,
             'needsGeneration' => ! $studyNote,

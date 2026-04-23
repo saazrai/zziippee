@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch, provide, nextTick } from 'vue'
 import { Link, usePage, router } from '@inertiajs/vue3'
+import { route } from 'ziggy-js'
 import { useTheme } from '@/composables/useTheme'
 import NavigationLoader from '@/components/NavigationLoader.vue'
 import {
@@ -57,6 +58,35 @@ const props = defineProps({
     isFocusMode: {
         type: Boolean,
         default: false,
+    },
+    topicRouteName: {
+        type: String,
+        default: 'learn.study-notes.slug',
+    },
+    indexRouteName: {
+        type: String,
+        default: 'learn.study-notes.index',
+    },
+    routeParamKey: {
+        type: String,
+        default: 'product',
+    },
+    routeParamValue: {
+        type: String,
+        default: '',
+    },
+    routeExtraParams: {
+        type: Object,
+        default: () => ({}),
+    },
+    onTopicNavigate: {
+        type: Function,
+        default: null,
+    },
+    /** When false, hides the “N/M completed” row above the block list (e.g. admin workspace). */
+    showBlocksProgressHeader: {
+        type: Boolean,
+        default: true,
     },
 })
 
@@ -197,6 +227,35 @@ const getQuizNumber = (blocks, index) => {
     return quizCount
 }
 
+/** JSON study-note blocks: lists + optional markdown/opening. */
+const parseStructuredBlockContent = (raw) => {
+    if (raw == null) return null
+    let obj = raw
+    if (typeof raw === 'string') {
+        const trimmed = raw.trim()
+        if (!trimmed.startsWith('{')) return null
+        try {
+            obj = JSON.parse(trimmed)
+        } catch {
+            return null
+        }
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null
+    const hasStructuredShape =
+        Array.isArray(obj.key_points) ||
+        Array.isArray(obj.exam_focus) ||
+        typeof obj.opening === 'string' ||
+        typeof obj.markdown === 'string' ||
+        typeof obj.body === 'string'
+    return hasStructuredShape ? obj : null
+}
+
+const isGenericSidebarTitle = (value) => {
+    if (typeof value !== 'string') return false
+    const normalized = value.replace(/^#{1,6}\s+/, '').trim().toLowerCase()
+    return normalized === 'key points' || normalized === 'exam focus'
+}
+
 /** Unwrap block.content / title when API stores JSON-as-string `{ "markdown": "..." }`. */
 const unwrapMarkdownForTitle = (raw) => {
     if (raw == null) return ''
@@ -231,6 +290,8 @@ const getBlockTitle = (block, index) => {
         return 'Quiz'
     }
 
+    const blockNumberLabel = `Block ${index + 1}`
+
     const headingFromMarkdown = (str) => {
         if (typeof str !== 'string' || !str.trim()) return null
         const hash = str.match(/^#{1,6}\s+(.+)$/m)
@@ -240,12 +301,27 @@ const getBlockTitle = (block, index) => {
         return null
     }
 
+    const structured = parseStructuredBlockContent(block.content)
+    if (structured) {
+        const sid = typeof structured.subtopic_id === 'string' ? structured.subtopic_id.trim() : ''
+        if (sid) return sid.slice(0, 55)
+
+        const kpt = typeof structured.key_points_title === 'string' ? structured.key_points_title.trim() : ''
+        if (kpt && !isGenericSidebarTitle(kpt)) return kpt.slice(0, 55)
+
+        const eft = typeof structured.exam_focus_title === 'string' ? structured.exam_focus_title.trim() : ''
+        if (eft && !isGenericSidebarTitle(eft)) return eft.slice(0, 55)
+    }
+
     const rawTitle = block.title && String(block.title).trim() ? String(block.title).trim() : ''
     if (rawTitle) {
         if (rawTitle.startsWith('{') && /"markdown"\s*:/.test(rawTitle)) {
             const fromTitle = headingFromMarkdown(unwrapMarkdownForTitle(rawTitle))
-            if (fromTitle) return fromTitle
+            if (fromTitle) {
+                return isGenericSidebarTitle(fromTitle) ? blockNumberLabel : fromTitle
+            }
         } else {
+            if (isGenericSidebarTitle(rawTitle)) return blockNumberLabel
             return rawTitle
         }
     }
@@ -253,7 +329,16 @@ const getBlockTitle = (block, index) => {
     const md = unwrapMarkdownForTitle(block.content)
     if (md) {
         const fromContent = headingFromMarkdown(md)
-        if (fromContent) return fromContent
+        if (fromContent) {
+            return isGenericSidebarTitle(fromContent) ? blockNumberLabel : fromContent
+        }
+    }
+
+    if (block.content && typeof block.content === 'object' && !Array.isArray(block.content)) {
+        const sid = block.content.subtopic_id
+        if (sid && typeof sid === 'string' && sid.trim()) {
+            return sid.trim().slice(0, 55)
+        }
     }
 
     switch (block.type) {
@@ -262,7 +347,7 @@ const getBlockTitle = (block, index) => {
         case 'summary':
             return 'Summary'
         default:
-            return `Section ${index + 1}`
+            return blockNumberLabel
     }
 }
 
@@ -271,11 +356,12 @@ const breadcrumbs = computed(() => {
     const crumbs = []
     
     if (props.product) {
+        const indexParamValue = props.routeParamValue || props.product.slug
         crumbs.push({
             name: 'Study Notes',
-            href: typeof route !== 'undefined' && props.product.slug ? 
-                route('learn.study-notes.index', { product: props.product.slug }) : 
-                `/learn/${props.product?.slug}/study-notes`
+            href: indexParamValue
+                ? route(props.indexRouteName, { [props.routeParamKey]: indexParamValue, ...props.routeExtraParams })
+                : `/learn/${props.product?.slug}/study-notes`,
         })
     }
     
@@ -460,13 +546,20 @@ const selectTopic = (topicId) => {
 
     // Navigate to the topic only if it's different from the current one
     if (topicId !== currentTopicIdNumber.value) {
-        if (props.product?.slug && typeof route !== 'undefined') {
+        const topic = findTopicById(topicId)
+        if (props.onTopicNavigate) {
+            props.onTopicNavigate(topicId, topic)
+            return
+        }
+
+        const routeParamValue = props.routeParamValue || props.product?.slug
+        if (routeParamValue) {
             // Find the topic slug from the course outline
-            const topic = findTopicById(topicId);
             if (topic) {
-                router.visit(route('learn.study-notes.slug', {
-                    product: props.product.slug,
-                    topicSlug: topic.slug
+                router.visit(route(props.topicRouteName, {
+                    [props.routeParamKey]: routeParamValue,
+                    topicSlug: topic.slug,
+                    ...props.routeExtraParams,
                 }), {
                     preserveState: false,
                     preserveScroll: false
@@ -917,7 +1010,10 @@ onBeforeUnmount(() => {
                         <div v-show="!isFocusMode && !isMobile && showBlocksSidebar && blocksForSidebar.length > 0" 
                              class="w-[300px] shrink-0 flex flex-col overflow-hidden bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
                             <!-- Fixed Header -->
-                            <div class="shrink-0 p-4 border-b border-gray-200 dark:border-gray-700">
+                            <div
+                                v-if="availableStages.length > 0 || showBlocksProgressHeader"
+                                class="shrink-0 p-4 border-b border-gray-200 dark:border-gray-700"
+                            >
                                 <!-- Stage Selector -->
                                 <div v-if="availableStages.length > 0" class="mb-4">
                                     <div class="flex items-center space-x-1">
@@ -938,7 +1034,10 @@ onBeforeUnmount(() => {
                                     </div>
                                 </div>
                                 
-                                <div class="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
+                                <div
+                                    v-if="showBlocksProgressHeader"
+                                    class="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400"
+                                >
                                     <span>{{ getCompletedBlocks() }}/{{ blocksForSidebar.length }} completed</span>
                                     <span>{{ getBlocksProgress() }}%</span>
                                 </div>

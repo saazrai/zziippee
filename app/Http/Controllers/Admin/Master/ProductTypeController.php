@@ -29,6 +29,34 @@ class ProductTypeController extends Controller
     }
 
     /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return Inertia::render('admin/master/product-types/Create');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(ProductType $productType)
+    {
+        return Inertia::render('admin/master/product-types/Show', [
+            'productType' => $productType->loadCount('products'),
+        ]);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(ProductType $productType)
+    {
+        return Inertia::render('admin/master/product-types/Edit', [
+            'productType' => $productType,
+        ]);
+    }
+
+    /**
      * Store a newly created product type
      */
     public function store(Request $request)

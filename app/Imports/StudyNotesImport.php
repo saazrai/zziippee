@@ -26,7 +26,6 @@ class StudyNotesImport implements ToModel, WithHeadingRow
                     'lesson_id' => $lesson->id,
                 ],
                 [
-                    'content' => $row['content'],
                     'sort_order' => $row['sort_order'],
                 ]
             );

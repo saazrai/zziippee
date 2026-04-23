@@ -164,119 +164,68 @@
                 <div class="progressive-blocks-container">
                     <!-- All Blocks Display -->
                     <div class="blocks-list">
-                        <div 
-                            v-for="(block, index) in getAccessibleBlocks()" 
+                        <div
+                            v-for="block in getAccessibleBlocks()"
                             :key="block.id"
-                            class="block-wrapper"
-                            :class="{
-                                'opacity-50': block.isLocked,
-                                'pointer-events-none': block.isLocked
-                            }"
+                            class="block-wrapper mb-6"
                         >
-                            <!-- Block label row (no gray stripe) -->
-                            <div class="block-label mb-4 flex items-center justify-between">
-                                <div class="flex items-center gap-3">
-                                    <span class="block-number text-sm font-medium text-gray-500 dark:text-gray-400">
-                                        Block {{ getSidebarBlockNumber(block.id) }}
-                                    </span>
-                                    <span class="block-type-badge text-xs" :class="block.type">
-                                        {{ getBlockTypeLabel(block.type) }}
-                                    </span>
-                                    <!-- Completion indicator -->
-                                    <span v-if="block.is_completed || readBlocks.has(block.id)" class="text-green-600 dark:text-green-400">
-                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                        </svg>
-                                    </span>
-                                </div>
-                                <!-- Difficulty badges -->
-                                <div class="difficulty-badges" v-if="block.difficulty_levels && block.difficulty_levels.length > 0">
-                                    <span 
-                                        v-if="block.difficulty_levels.includes('beginner')" 
-                                        class="difficulty-badge beginner"
-                                    >Beginner</span>
-                                    <span 
-                                        v-if="block.difficulty_levels.includes('intermediate')" 
-                                        class="difficulty-badge intermediate"
-                                    >Intermediate</span>
-                                    <span 
-                                        v-if="block.difficulty_levels.includes('advanced')" 
-                                        class="difficulty-badge advanced"
-                                    >Advanced</span>
-                                </div>
-                            </div>
-
-                            <!-- Lock Notice -->
-                            <div v-if="block.isLocked" class="block-status-notice locked mb-4">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
-                                </svg>
-                                <span>Complete the previous quiz to unlock this content</span>
-                            </div>
-
-                            <!-- Block Content -->
-                            <div 
-                                class="block-content bg-white dark:bg-gray-800 rounded-b-lg p-6" 
+                            <!-- Match admin workspace: one bordered article per block (read-only; no edit/generate). -->
+                            <article
                                 :id="`block-${block.id}`"
+                                class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 text-gray-800 dark:text-gray-100"
+                                :class="{
+                                    'opacity-50': block.isLocked,
+                                    'pointer-events-none': block.isLocked,
+                                }"
                                 :style="{ opacity: block.opacity || 1 }"
                             >
-                                <!-- Exam Objectives Block (Component not implemented yet) -->
-                                <!-- <ExamObjectivesBlock 
-                                    v-if="block.type === 'exam_objectives'"
-                                    :exam-refs="block.content?.exam_refs"
-                                    :objectives="block.content?.objectives"
-                                    :topic-name="props.topic?.name"
-                                /> -->
-
-                                <!-- Text Block -->
-                                <div v-if="block.type === 'content' || block.type === 'text'" class="text-block">
-                                    <h2 v-if="block.title" class="block-title">{{ block.title }}</h2>
-                                    <div 
-                                        class="markdown-content block-prose-content prose prose-base max-w-none"
-                                        :class="isDarkMode ? 'prose-invert' : ''"
-                                        v-html="renderMarkdown(block.content?.markdown || block.content)"
-                                    ></div>
-                                </div>
-
-                                <!-- Case Study Block -->
-                                <div v-else-if="block.type === 'case_study'" class="case-study-block">
-                                    <div class="case-study-header">
-                                        <span class="case-study-badge">Case Study</span>
-                                        <h2 v-if="block.title" class="block-title">{{ block.title }}</h2>
+                                <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <span class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                                            Section {{ getSidebarBlockNumber(block.id) }}
+                                        </span>
+                                        <span class="block-type-badge text-xs" :class="block.type">
+                                            {{ getBlockTypeLabel(block.type) }}
+                                        </span>
+                                        <span v-if="block.is_completed || readBlocks.has(block.id)" class="text-green-600 dark:text-green-400">
+                                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                            </svg>
+                                        </span>
                                     </div>
-                                    <div 
-                                        class="markdown-content block-prose-content prose prose-base max-w-none"
-                                        :class="isDarkMode ? 'prose-invert' : ''"
-                                        v-html="renderMarkdown(block.content?.markdown || block.content)"
-                                    ></div>
                                 </div>
 
-                                <!-- Quiz Block -->
-                                <div v-else-if="block.type === 'quiz'" class="quiz-block">
+                                <div v-if="block.isLocked" class="block-status-notice locked mb-4">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span>Complete the previous quiz to unlock this content</span>
+                                </div>
+
+                                <!-- Quiz -->
+                                <div v-if="block.type === 'quiz'" class="quiz-block">
                                     <div class="quiz-header">
                                         <span class="quiz-badge">Knowledge Check</span>
-                                        <h2 v-if="block.title" class="block-title">{{ block.title }}</h2>
+                                        <h2 v-if="block.title" class="block-title text-lg font-semibold text-gray-900 dark:text-gray-100">{{ block.title }}</h2>
                                     </div>
-                                    
+
                                     <div v-if="block.content?.instructions" class="quiz-instructions">
                                         {{ block.content.instructions }}
                                     </div>
 
-                                    <!-- Show quiz content as markdown if it's already completed -->
-                                    <div v-if="(block.is_completed || readBlocks.has(block.id)) && block.content?.markdown" 
-                                         class="markdown-content block-prose-content prose prose-base max-w-none mb-4"
-                                         :class="isDarkMode ? 'prose-invert' : ''"
-                                         v-html="renderMarkdown(block.content.markdown)">
-                                    </div>
+                                    <div
+                                        v-if="(block.is_completed || readBlocks.has(block.id)) && block.content?.markdown"
+                                        class="sn-study-prose markdown-content block-prose-content prose prose-base max-w-none mb-4"
+                                        :class="effectiveDarkMode ? 'prose-invert' : ''"
+                                        v-html="renderMarkdown(block.content.markdown)"
+                                    />
 
-                                    <!-- Interactive quiz -->
                                     <div v-if="(block.content?.questions && block.content.questions.length > 0) || block.content?.question" class="quiz-question">
-                                        <!-- Show quiz using QuizBlockComponent -->
                                         <QuizBlockComponent
                                             :block="block"
                                             :block-id="block.id"
                                             :checkpoint-number="getSidebarBlockNumber(block.id)"
-                                            :is-dark-mode="isDarkMode"
+                                            :is-dark-mode="effectiveDarkMode"
                                             :product-slug="product?.slug"
                                             @quiz-started="handleQuizStarted"
                                             @quiz-completed="handleQuizCompleted"
@@ -284,46 +233,94 @@
                                         />
                                     </div>
 
-                                    <!-- No questions message -->
                                     <div v-else class="quiz-completed">
                                         <p class="text-gray-600 dark:text-gray-400">
                                             This quiz block has no questions configured.
                                         </p>
-                                        <button @click="() => markBlockAsCompleted(block)" class="primary-button mt-4">
+                                        <button type="button" @click="() => markBlockAsCompleted(block)" class="primary-button mt-4">
                                             Mark as Complete
                                         </button>
                                     </div>
                                 </div>
 
-                                <!-- Knowledge Checkpoint Block -->
+                                <!-- Knowledge Checkpoint -->
                                 <div v-else-if="block.type === 'knowledge_checkpoint'" class="knowledge-checkpoint-block">
                                     <KnowledgeMilestone
                                         :topic-id="currentTopicId"
-                                        :study-note-id="studyNote?.id"
+                                        :study-note-id="studyNote?.study_note_id ?? studyNote?.id"
                                         :product-slug="product?.slug"
                                         :block-number="getSidebarBlockNumber(block.id)"
-                                        :is-dark-mode="isDarkMode"
+                                        :is-dark-mode="effectiveDarkMode"
                                         @completed="handleKCComplete"
                                         @navigate="handleKCNavigation"
                                     />
                                 </div>
-                                
-                                <!-- Block End Marker for Auto-completion -->
-                                <div 
+
+                                <!-- Exam objectives (synthetic block from topic metadata) -->
+                                <div v-else-if="block.type === 'exam_objectives'" class="space-y-4">
+                                    <h3 v-if="block.title" class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ block.title }}</h3>
+                                    <div v-if="block.content?.exam_refs" class="rounded-lg border border-gray-200 dark:border-gray-600 p-4 text-sm text-gray-700 dark:text-gray-300">
+                                        <p class="font-medium text-gray-900 dark:text-gray-100 mb-1">Exam references</p>
+                                        <p class="whitespace-pre-wrap">{{ typeof block.content.exam_refs === 'string' ? block.content.exam_refs : JSON.stringify(block.content.exam_refs) }}</p>
+                                    </div>
+                                    <div v-if="block.content?.objectives" class="rounded-lg border border-gray-200 dark:border-gray-600 p-4 text-sm">
+                                        <p class="font-medium text-gray-900 dark:text-gray-100 mb-2">Learn objectives</p>
+                                        <div
+                                            class="sn-study-prose prose prose-sm max-w-none"
+                                            :class="effectiveDarkMode ? 'prose-invert' : ''"
+                                            v-html="parseObjectives(typeof block.content.objectives === 'string' ? block.content.objectives : String(block.content.objectives ?? ''))"
+                                        />
+                                    </div>
+                                </div>
+
+                                <!-- Read-only body: same order as admin workspace (image → structured → markdown → raw). -->
+                                <template v-else>
+                                    <h3 v-if="block.title" class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">{{ block.title }}</h3>
+                                    <div v-if="block.type === 'case_study'" class="case-study-header mb-3">
+                                        <span class="case-study-badge">Case Study</span>
+                                    </div>
+
+                                    <figure v-if="block.type === 'image' && imageBlockSrcForBlock(block)" class="space-y-2">
+                                        <img
+                                            :src="imageBlockSrcForBlock(block)"
+                                            :alt="imageBlockContent(block)?.alt || ''"
+                                            class="max-h-96 rounded mx-auto"
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                        <figcaption v-if="imageBlockContent(block)?.caption" class="text-xs text-center text-gray-500 dark:text-gray-400">
+                                            {{ imageBlockContent(block).caption }}
+                                        </figcaption>
+                                    </figure>
+                                    <StudyNoteBlockRenderer
+                                        v-else-if="getStructuredContent(block.content)"
+                                        :content="getStructuredContent(block.content)"
+                                        :is-dark-mode="effectiveDarkMode"
+                                    />
+                                    <div
+                                        v-else-if="renderMarkdown(block.content?.markdown || block.content)"
+                                        class="sn-study-prose prose prose-base max-w-none text-gray-800 dark:text-gray-100 dark:prose-invert [&_a]:underline"
+                                        v-html="renderMarkdown(block.content?.markdown || block.content)"
+                                    />
+                                    <pre
+                                        v-else
+                                        class="rounded-md p-3 text-xs overflow-x-auto bg-gray-50 text-gray-800 border border-gray-200 dark:bg-gray-900 dark:text-gray-200 dark:border-gray-700"
+                                    >{{ stringifyContent(block.content) }}</pre>
+                                </template>
+
+                                <div
                                     v-if="block.type !== 'quiz' && block.type !== 'knowledge_checkpoint' && (!block.is_completed && !readBlocks.has(block.id))"
-                                    class="block-end-marker" 
+                                    class="block-end-marker"
                                     :data-block-id="block.id"
                                     style="margin-top: 40px;"
                                 >
-                                    <!-- Add a visual indicator for the end of block -->
                                     <div class="text-center py-8">
                                         <div class="inline-flex flex-col items-center gap-4">
                                             <div class="text-gray-400 dark:text-gray-500 text-sm">
                                                 End of section
                                             </div>
-                                            
-                                            <!-- Manual completion button -->
-                                            <button 
+                                            <button
+                                                type="button"
                                                 @click="() => markBlockAsCompleted(block)"
                                                 class="primary-button"
                                             >
@@ -332,7 +329,7 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </article>
                         </div>
                     </div>
 
@@ -572,9 +569,8 @@
 
 <script setup>
 import { ref, computed, inject, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { marked } from 'marked'
-import DOMPurify from 'dompurify'
 import { showToast } from '@/utils/dialogService'
+import { renderStudyNoteMarkdown } from '@/utils/studyNoteMarkdown'
 import StudyLayout from '@/layouts/StudyLayout.vue'
 import StudyNoteGenerator from '@/components/learn/StudyNoteGenerator.vue'
 // import ExamObjectivesBlock from '@/components/learn/ExamObjectivesBlock.vue'
@@ -583,28 +579,11 @@ import Type1Review from '@/components/quiz-types/Type1Review.vue'
 import KnowledgeMilestone from '@/components/learn/KnowledgeMilestoneInertia.vue'
 // import MilestoneTransition from '@/components/learn/MilestoneTransition.vue'
 import QuizBlockComponent from '@/components/learn/QuizBlockComponent.vue'
+import StudyNoteBlockRenderer from '@/components/learn/StudyNoteBlockRenderer.vue'
 import { usePage, router, Link } from '@inertiajs/vue3'
 
 const { props: pageProps } = usePage()
 const route = window.route
-
-// Configure marked (GFM is default in marked v16)
-marked.setOptions({
-    breaks: true,
-    gfm: true,
-})
-
-const STUDY_NOTE_MARKDOWN_PURIFY = {
-    ALLOWED_TAGS: [
-        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-        'p', 'br', 'strong', 'em', 'b', 'i', 'u', 's', 'del',
-        'ul', 'ol', 'li', 'blockquote',
-        'a', 'code', 'pre', 'hr', 'span',
-        'table', 'thead', 'tbody', 'tr', 'th', 'td',
-        'img',
-    ],
-    ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'align', 'src', 'alt', 'title'],
-}
 
 /**
  * Normalize block content from API/DB: JSON columns may arrive as objects or JSON strings.
@@ -709,6 +688,14 @@ const props = defineProps({
 
 // Refs
 const isDarkMode = inject('isDarkMode', ref(false))
+/** Match admin workspace / StudyNoteBlockRenderer dark styling when inject is unset. */
+const effectiveDarkMode = computed(() => {
+    if (Boolean(isDarkMode?.value)) return true
+    if (typeof document !== 'undefined') {
+        return document.documentElement.classList.contains('dark')
+    }
+    return false
+})
 const isFocusMode = ref(false)
 const toggleFocusMode = () => {
     isFocusMode.value = !isFocusMode.value
@@ -717,8 +704,8 @@ const loading = ref(true)
 const error = ref(null)
 const scrollY = ref(0)
 
-// Difficulty level state - initialize from props
-const currentDifficulty = ref('intermediate')
+// Difficulty level state - initialize from props (beginner matches default DB block tags when no placement/settings)
+const currentDifficulty = ref('beginner')
 const placementTestTaken = ref(false)
 
 // Level completion stats
@@ -745,42 +732,18 @@ const readBlocks = ref(new Set())
 const completedCheckpoints = ref(new Set())
 const blockStartTimes = ref({})
 
-// Check if block is for current difficulty level
-const isBlockForUserLevel = (block) => {
-    if (!block.difficulty_levels || block.difficulty_levels.length === 0) {
-        return true // All levels
+const normalizeDifficultyLevels = (raw) => {
+    if (raw == null) return []
+    if (Array.isArray(raw)) return raw.filter(Boolean)
+    if (typeof raw === 'string') {
+        try {
+            const parsed = JSON.parse(raw)
+            return Array.isArray(parsed) ? parsed.filter(Boolean) : []
+        } catch {
+            return []
+        }
     }
-    return block.difficulty_levels.includes(currentDifficulty.value)
-}
-
-// Check if a block should be shown based on checkpoint completion
-const shouldShowBlock = (block, index) => {
-    // If block is not for current difficulty level, let the difficulty filter handle it
-    if (!isBlockForUserLevel(block)) {
-        return true // Let it be handled by isDisabled flag
-    }
-    
-    // For blocks of the current difficulty level, apply progressive unlocking
-    // Find all blocks of the same difficulty level that come before this one
-    const sameLevelBlocksBefore = allBlocks.value
-        .slice(0, index)
-        .filter(b => isBlockForUserLevel(b))
-    
-    // If this is the first block of this difficulty level, it's always unlocked
-    if (sameLevelBlocksBefore.length === 0) return true
-    
-    // Find the last quiz block of the same level before this one
-    const lastQuizBefore = sameLevelBlocksBefore
-        .filter(b => b.type === 'quiz')
-        .pop() // Get the last quiz
-    
-    // If there's a quiz before this block, it must be completed
-    if (lastQuizBefore) {
-        return completedCheckpoints.value.has(lastQuizBefore.id)
-    }
-    
-    // If no quiz before, block is unlocked
-    return true
+    return []
 }
 
 // Check if a filtered block should be shown based on checkpoint completion
@@ -842,63 +805,31 @@ const allBlocksForSidebar = computed(() => {
                           completedCheckpoints.value.has(block.id)
         
         // Check if block should be locked based on previous quiz completion
-        const isLocked = !shouldShowBlock(block, index)
-        
-        // Check if block is for current difficulty level
-        const isForCurrentLevel = isBlockForUserLevel(block)
-        
+        const isLocked = !shouldShowBlockFiltered(block, index, allBlocks.value)
+
         return {
             ...block,
             is_completed: isCompleted,
-            isLocked: isLocked && isForCurrentLevel, // Only lock if it's for current level
-            isDisabled: !isForCurrentLevel, // Disable if not for current level
-            interactive: !isLocked && isForCurrentLevel, // Can interact if unlocked and for current level
-            opacity: isForCurrentLevel ? 1 : 0.5
+            isLocked: isLocked,
+            isDisabled: false,
+            interactive: !isLocked,
+            opacity: 1
         }
     })
 })
 
-// Filter blocks based on difficulty - show only blocks matching user's level
 const visibleBlocks = computed(() => {
     if (!allBlocks.value.length) return []
-    
+
     // Force reactivity by accessing the size
     const readBlocksSize = readBlocks.value.size
-    
+
     // Get set of completed block IDs for faster lookup
     const completedBlockIds = new Set(props.completedBlocks || [])
-    
-    // Filter blocks based on difficulty level and completion
-    const filteredBlocks = allBlocks.value.filter(block => {
-        // Must match current difficulty level
-        if (!isBlockForUserLevel(block)) return false
-        
-        // If user is above beginner level, filter out blocks they've already seen
-        if (currentDifficulty.value !== 'beginner' && completedBlockIds.has(block.id)) {
-            // Check if this block was meant for a lower level too
-            const blockLevels = block.difficulty_levels || []
-            const hasLowerLevel = blockLevels.some(level => {
-                if (currentDifficulty.value === 'intermediate') {
-                    return level === 'beginner'
-                } else if (currentDifficulty.value === 'advanced') {
-                    return level === 'beginner' || level === 'intermediate'
-                }
-                return false
-            })
-            
-            // If block was available at a lower level and already completed, hide it
-            if (hasLowerLevel) {
-                // Block filtered out
-                return false
-            }
-        }
-        
-        return true
-    })
-    
-    // Map filtered blocks with progressive unlocking
-    const mappedBlocks = filteredBlocks.map((block, index) => {
-        const isUnlocked = shouldShowBlockFiltered(block, index, filteredBlocks)
+
+    // Map all blocks with progressive quiz-based unlocking
+    const mappedBlocks = allBlocks.value.map((block, index) => {
+        const isUnlocked = shouldShowBlockFiltered(block, index, allBlocks.value)
         
         // Check if this specific block was already completed
         const isAlreadyCompleted = completedBlockIds.has(block.id) || 
@@ -930,7 +861,7 @@ const visibleBlocks = computed(() => {
             },
             sort_order: mappedBlocks.length,
             is_required: true,
-            difficulty_levels: [currentDifficulty.value],
+            difficulty_levels: [],
             isRecommended: true,
             isLocked: !allPreviousBlocksCompleted,
             isDisabled: !allPreviousBlocksCompleted,
@@ -1113,10 +1044,8 @@ const canNavigateNext = computed(() => {
         return false
     }
     
-    // For quiz blocks that match user's difficulty level, must complete before moving forward
-    if (currentBlock && 
-        currentBlock.type === 'quiz' && 
-        isBlockForUserLevel(currentBlock)) {
+    // For quiz blocks, must complete before moving forward
+    if (currentBlock && currentBlock.type === 'quiz') {
         // Check if quiz has been answered and results shown
         if (!showResults.value || !isAnswerCorrect.value) {
             // Quiz not completed or incorrect
@@ -1280,18 +1209,99 @@ const initializeFromProps = () => {
 const renderMarkdown = (content) => {
     const markdown = extractMarkdownString(content)
     if (!markdown) return ''
+    return renderStudyNoteMarkdown(markdown)
+}
 
-    const processed = markdown
-        .replace(/^• /gm, '- ')
-        .replace(/^(#{1,6} .+)$/gm, '$1\n')
-        .replace(/\r\n/g, '\n')
-
+const safeImageSrc = (src) => {
+    if (typeof src !== 'string' || !src.trim()) return ''
     try {
-        const html = marked.parse(processed)
-        return DOMPurify.sanitize(html, STUDY_NOTE_MARKDOWN_PURIFY)
+        const url = new URL(src.trim(), typeof window !== 'undefined' ? window.location.origin : undefined)
+        if (!['http:', 'https:'].includes(url.protocol)) return ''
+        if (typeof window !== 'undefined' && url.pathname.startsWith('/images/study-notes/')) {
+            return new URL(`${url.pathname}${url.search}${url.hash}`, window.location.origin).toString()
+        }
+        return url.toString()
     } catch {
         return ''
     }
+}
+
+/** Same content resolution as admin `CourseWorkspace` so learner view matches author preview. */
+const hasMarkdownBody = (content) => {
+    if (!content || typeof content !== 'object' || Array.isArray(content)) return false
+    const md = content.markdown ?? content.body
+    return typeof md === 'string' && md.trim().length > 0
+}
+
+const isLegacyStructuredContent = (content) => {
+    if (!content || typeof content !== 'object' || Array.isArray(content)) return false
+    if (hasMarkdownBody(content)) return false
+    if (typeof content.opening === 'string' && content.opening.trim() !== '') return true
+    if (Array.isArray(content.key_points) && content.key_points.some((item) => String(item ?? '').trim() !== '')) return true
+    if (Array.isArray(content.exam_focus) && content.exam_focus.some((item) => String(item ?? '').trim() !== '')) return true
+    if (typeof content.must_know === 'string' && content.must_know.trim() !== '') return true
+    if (typeof content.formula === 'string' && content.formula.trim() !== '') return true
+    if (typeof content.mnemonic === 'string' && content.mnemonic.trim() !== '') return true
+    if (Array.isArray(content.comparison) && content.comparison.length > 0) return true
+    if (Array.isArray(content.process) && content.process.some((item) => String(item ?? '').trim() !== '')) return true
+    if (Array.isArray(content.table) && content.table.length > 0) return true
+    if (typeof content.example === 'string' && content.example.trim() !== '') return true
+    if (typeof content.cross_reference === 'string' && content.cross_reference.trim() !== '') return true
+    if (typeof content.caution === 'string' && content.caution.trim() !== '') return true
+    if (typeof content.exam_tip === 'string' && content.exam_tip.trim() !== '') return true
+    return false
+}
+
+const getStructuredContent = (raw) => {
+    if (raw && typeof raw === 'object' && !Array.isArray(raw) && isLegacyStructuredContent(raw)) {
+        return raw
+    }
+    if (typeof raw === 'string') {
+        const trimmed = raw.trim()
+        if (trimmed.startsWith('{')) {
+            try {
+                const parsed = JSON.parse(trimmed)
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && isLegacyStructuredContent(parsed)) {
+                    return parsed
+                }
+            } catch {
+                return null
+            }
+        }
+    }
+    return null
+}
+
+const stringifyContent = (content) => {
+    if (content == null) return 'No content available.'
+    if (typeof content === 'string') return content
+    try {
+        return JSON.stringify(content, null, 2)
+    } catch {
+        return String(content)
+    }
+}
+
+const imageBlockContent = (block) => {
+    if (!block || block.type !== 'image') return null
+    let raw = block.content
+    if (typeof raw === 'string') {
+        const trimmed = raw.trim()
+        if (trimmed.startsWith('{')) {
+            try {
+                raw = JSON.parse(trimmed)
+            } catch {
+                return null
+            }
+        }
+    }
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null
+}
+
+const imageBlockSrcForBlock = (block) => {
+    const content = imageBlockContent(block)
+    const src = content && typeof content.src === 'string' ? content.src : ''
+    return safeImageSrc(src)
 }
 
 const getBlockTypeLabel = (type) => {
@@ -1344,17 +1354,6 @@ const parsedExamRefs = computed(() => {
     }
 })
 
-const getIntendedLevels = (block) => {
-    if (!block?.difficulty_levels) return 'other'
-    const levels = block.difficulty_levels
-    if (levels.length === 1) {
-        return levels[0]
-    } else if (levels.length === 2) {
-        return `${levels[0]} and ${levels[1]}`
-    } else {
-        return levels.join(', ')
-    }
-}
 
 const navigateToPreviousBlock = () => {
     if (!canNavigatePrevious.value) return
@@ -2076,7 +2075,7 @@ const getLevelsCompleted = () => {
     const levels = new Set()
     allBlocks.value.forEach(block => {
         if (props.completedBlocks?.includes(block.id)) {
-            (block.difficulty_levels || []).forEach(level => levels.add(level))
+            normalizeDifficultyLevels(block.difficulty_levels).forEach(level => levels.add(level))
         }
     })
     return levels.size
@@ -2371,7 +2370,7 @@ const initializeDifficultySettings = () => {
     } else if (data.global) {
         currentDifficulty.value = data.global
     }
-    // Else: keep default `intermediate` from initial ref
+    // Else: keep default from initial ref (`beginner` until settings load)
 }
 
 // Watch for when user reaches the last block

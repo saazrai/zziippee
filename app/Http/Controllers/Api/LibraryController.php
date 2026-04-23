@@ -9,6 +9,7 @@ use App\Models\Lesson;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\StudyNote;
 use App\Models\Topic;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -186,18 +187,19 @@ class LibraryController extends Controller
                 ->with('error', 'Study note not found.');
         }
 
-        // Get study note for this topic
-        $studyNote = DB::table('study_notes')
+        $studyNote = StudyNote::query()
             ->where('topic_id', $topic->id)
             ->where('is_active', true)
+            ->orderByDesc('updated_at')
             ->first();
 
-        // Get study note blocks
-        $blocks = $studyNote ? DB::table('study_note_blocks')
-            ->where('study_note_id', $studyNote->study_note_id)
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->get() : [];
+        $blocks = collect();
+        if ($studyNote) {
+            $blocks = $studyNote->blocks()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->get();
+        }
 
         // Get next/previous topics
         $allTopics = DB::table('topics')
@@ -219,8 +221,8 @@ class LibraryController extends Controller
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => $this->courseOutlineForProduct($product),
             'topic' => (array) $topic,
-            'studyNote' => $studyNote ? (array) $studyNote : null,
-            'blocks' => $blocks ? $blocks->toArray() : [],
+            'studyNote' => $studyNote,
+            'blocks' => $blocks->values()->all(),
             'previousNote' => $previousNote ? (array) $previousNote : null,
             'nextNote' => $nextNote ? (array) $nextNote : null,
             'needsGeneration' => ! $studyNote,

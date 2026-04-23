@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminStatsController;
+use App\Http\Controllers\Admin\AIProviderController;
 use App\Http\Controllers\Admin\Catalog\CourseController;
 use App\Http\Controllers\Admin\Catalog\CourseLevelController;
 use App\Http\Controllers\Admin\Catalog\DomainController;
@@ -23,8 +24,12 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\RefundController;
+use App\Http\Controllers\Admin\StudyNoteBlockController;
+use App\Http\Controllers\Admin\StudyNoteController;
 use App\Http\Controllers\Admin\System\LogController;
 use App\Http\Controllers\Admin\UserController;
+use App\Models\Course;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -64,6 +69,8 @@ Route::prefix('master')->name('master.')->group(function () {
     Route::get('blooms', [BloomController::class, 'index'])->name('blooms.index');
     Route::put('blooms/{id}', [BloomController::class, 'update'])->name('blooms.update');
     Route::post('blooms/{id}/toggle-status', [BloomController::class, 'toggleStatus'])->name('blooms.toggle-status');
+    Route::get('ai-providers', [AIProviderController::class, 'index'])->name('ai-providers.index');
+    Route::post('ai-providers', [AIProviderController::class, 'upsert'])->name('ai-providers.upsert');
 });
 
 // Certification Catalog (Products)
@@ -91,6 +98,17 @@ Route::prefix('catalog')->name('catalog.')->middleware('can:manage products')->g
     Route::post('pbqs/{pbq}/sync-courses', [PBQController::class, 'syncCourses'])->name('pbqs.sync-courses');
 });
 
+// Study notes workspace: /admin/learn/{product-slug}/study-notes
+Route::prefix('learn/{product:slug}/study-notes')->name('learn.study-notes.')->group(function () {
+    Route::get('/', [StudyNoteController::class, 'workspace'])->name('workspace');
+    Route::get('/{topicSlug}/generate', [StudyNoteController::class, 'workspaceGenerateForm'])
+        ->where('topicSlug', '[a-zA-Z0-9][a-zA-Z0-9\-]*')
+        ->name('workspace.generate');
+    Route::get('/{topicSlug}', [StudyNoteController::class, 'workspaceTopic'])
+        ->where('topicSlug', '[a-zA-Z0-9][a-zA-Z0-9\-]*')
+        ->name('workspace.topic');
+});
+
 // Questions Management
 Route::prefix('content')->name('content.')->group(function () {
     Route::prefix('questions')->name('questions.')->group(function () {
@@ -105,6 +123,59 @@ Route::prefix('content')->name('content.')->group(function () {
         Route::post('/domains-by-course', [QuestionController::class, 'domainsByCourse'])->name('domains-by-course');
         Route::post('/lessons-by-domain', [QuestionController::class, 'lessonsByDomain'])->name('lessons-by-domain');
         Route::post('/topics-by-lesson', [QuestionController::class, 'topicsByLesson'])->name('topics-by-lesson');
+    });
+
+    Route::prefix('study-notes')->name('study-notes.')->group(function () {
+        Route::get('/', [StudyNoteController::class, 'index'])->name('index');
+        Route::get('/course/{course}', function (Course $course) {
+            $product = Product::query()
+                ->where('course_id', $course->id)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->first()
+                ?? Product::query()->where('course_id', $course->id)->orderBy('name')->first();
+            abort_unless($product, 404);
+
+            return redirect()->route('admin.learn.study-notes.workspace', ['product' => $product->slug], 301);
+        })->name('study-notes.workspace-redirect');
+        Route::get('/course/{course}/{topicSlug}', function (Course $course, string $topicSlug) {
+            $product = Product::query()
+                ->where('course_id', $course->id)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->first()
+                ?? Product::query()->where('course_id', $course->id)->orderBy('name')->first();
+            abort_unless($product, 404);
+
+            return redirect()->route('admin.learn.study-notes.workspace.topic', [
+                'product' => $product->slug,
+                'topicSlug' => $topicSlug,
+            ], 301);
+        })->name('study-notes.workspace-topic-redirect');
+        Route::get('/generate', [StudyNoteController::class, 'generateForm'])->name('generate');
+        Route::get('/generate/tree', [StudyNoteController::class, 'generateTree'])->name('generate.tree');
+        Route::post('/generate/prompt', [StudyNoteController::class, 'generatePrompt'])->name('generate.prompt');
+        Route::post('/generate', [StudyNoteController::class, 'generate'])->name('generate.run');
+        Route::get('/generate/stream', [StudyNoteController::class, 'generateStream'])->name('generate.run.stream');
+        Route::post('/save-generated', [StudyNoteController::class, 'saveGenerated'])->name('save-generated');
+        Route::post('/upload-image', [StudyNoteBlockController::class, 'uploadImageForPreview'])->name('upload-image');
+        Route::get('/create', [StudyNoteController::class, 'create'])->name('create');
+        Route::post('/', [StudyNoteController::class, 'store'])->name('store');
+        Route::get('/{studyNote}', [StudyNoteController::class, 'show'])->name('show');
+        Route::get('/{studyNote}/edit', [StudyNoteController::class, 'edit'])->name('edit');
+        Route::patch('/{studyNote}', [StudyNoteController::class, 'update'])->name('update');
+        Route::delete('/{studyNote}', [StudyNoteController::class, 'destroy'])->name('destroy');
+        Route::patch('/{studyNote}/status', [StudyNoteController::class, 'toggleStatus'])->name('status.toggle');
+
+        Route::prefix('{studyNote}/blocks')->name('blocks.')->group(function () {
+            Route::post('/upload-image', [StudyNoteBlockController::class, 'uploadImage'])->name('upload-image');
+            Route::post('/', [StudyNoteBlockController::class, 'store'])->name('store');
+            Route::patch('/reorder', [StudyNoteBlockController::class, 'reorder'])->name('reorder');
+            Route::patch('/{block}', [StudyNoteBlockController::class, 'update'])->name('update');
+            Route::delete('/{block}', [StudyNoteBlockController::class, 'destroy'])->name('destroy');
+            Route::post('/{block}/regenerate', [StudyNoteBlockController::class, 'regenerate'])->name('regenerate');
+            Route::post('/{block}/duplicate', [StudyNoteBlockController::class, 'duplicate'])->name('duplicate');
+        });
     });
 });
 

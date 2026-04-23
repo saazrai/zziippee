@@ -270,7 +270,10 @@ class CourseController extends Controller
             : 0;
 
         $totalStudyNotes = Schema::hasTable('study_notes')
-            ? DB::table('study_notes')->where('course_id', $course->id)->count()
+            ? DB::table('study_notes')
+                ->join('topics', 'topics.id', '=', 'study_notes.topic_id')
+                ->whereIn('topics.domain_id', $domainIds)
+                ->count()
             : 0;
         $totalVideos = Schema::hasTable('videos')
             ? DB::table('videos')->where('course_id', $course->id)->count()

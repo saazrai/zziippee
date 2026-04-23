@@ -47,6 +47,19 @@ return [
             'report' => false,
         ],
 
+        /*
+        | Study note block images: served from public/images/study-notes/{course_id}/
+        | (not under storage/) so paths match public web structure without the storage symlink.
+        */
+        'study_note_images' => [
+            'driver' => 'local',
+            'root' => public_path('images/study-notes'),
+            'url' => env('APP_URL').'/images/study-notes',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

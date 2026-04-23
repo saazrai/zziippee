@@ -1,5 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3'
+import { route } from 'ziggy-js'
 import { inject, ref } from 'vue'
 
 defineProps({
@@ -18,7 +19,6 @@ defineProps({
 })
 
 const isDarkMode = inject('isDarkMode', ref(false))
-const route = window.route
 </script>
 
 <template>

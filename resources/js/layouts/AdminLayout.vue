@@ -39,6 +39,7 @@ import {
     ChevronDown,
     FileText,
     Upload,
+    NotebookText,
     Moon,
     Sun,
     ClipboardCheck,
@@ -183,16 +184,18 @@ const menuItems = computed(() => [
              { title: 'Bloom Levels', href: safeRoute('admin.master.blooms.index'), icon: Brain },
              { title: 'Difficulty Levels', href: safeRoute('admin.master.difficulty-levels.index'), icon: Brain },
               { title: 'Product Types', href: safeRoute('admin.master.product-types.index'), icon: Building2 },
+             { title: 'AI Providers', href: safeRoute('admin.master.ai-providers.index'), icon: Settings },
          ]
      },
-      {
-        title: 'Question Bank',
-        key: 'questions',
-       items: [
-              { title: 'All Questions', href: safeRoute('admin.content.questions.index'), icon: Shapes },
-              { title: 'Import Questions', href: safeRoute('admin.content.questions.import'), icon: Upload },
-          ]
-      },
+    {
+        title: 'Learn Content',
+        key: 'learn-content',
+        items: [
+            { title: 'Study Notes', href: safeRoute('admin.content.study-notes.index'), icon: NotebookText },
+            { title: 'All Questions', href: safeRoute('admin.content.questions.index'), icon: Shapes },
+            { title: 'Import Questions', href: safeRoute('admin.content.questions.import'), icon: Upload },
+        ]
+    },
          {
             title: 'Products & Orders',
             key: 'products-orders',

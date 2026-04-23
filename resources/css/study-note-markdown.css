@@ -1,0 +1,460 @@
+/* Study note markdown (admin workspace + learner) — spacing, lists, section colors */
+
+.sn-study-prose {
+    --sn-study-stack: 1rem;
+    --sn-study-section-gap: 1.5rem;
+}
+
+.sn-study-prose > *:first-child {
+    margin-top: 0;
+}
+
+.sn-study-prose p {
+    margin-top: 0;
+    margin-bottom: var(--sn-study-stack);
+    line-height: 1.65;
+}
+
+.sn-study-prose h1 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+    line-height: 1.3;
+}
+
+.sn-study-prose h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0 0 0.5rem;
+    line-height: 1.35;
+}
+
+.sn-study-prose h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 1rem 0 0.4rem;
+}
+
+.sn-study-prose ul,
+.sn-study-prose ol {
+    margin: 0.35rem 0 var(--sn-study-stack);
+    padding-left: 1.35rem;
+}
+
+.sn-study-prose ul {
+    list-style-type: disc;
+}
+
+.sn-study-prose ol {
+    list-style-type: decimal;
+}
+
+.sn-study-prose li {
+    margin: 0.4rem 0;
+    padding-left: 0.2rem;
+}
+
+.sn-study-prose li::marker {
+    color: rgb(59 130 246);
+}
+
+.sn-study-prose blockquote {
+    margin: 0.75rem 0;
+    padding-left: 1rem;
+    border-left: 3px solid rgb(251 191 36);
+}
+
+/* Trailing figures moved out of any sn-study-section (see studyNoteMarkdown.js) */
+.sn-study-media-below {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Markdown images: ![alt](/images/study-notes/... "title") */
+.sn-study-prose img,
+.sn-study-section img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0.75rem auto;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(226 232 240);
+}
+
+.dark .sn-study-prose img,
+.dark .sn-study-section img {
+    border-color: rgb(51 65 85);
+}
+
+.sn-study-media-below img {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* Section shells (from wrapStudyNoteSectionDivs) */
+.sn-study-section {
+    margin-top: var(--sn-study-section-gap);
+    margin-bottom: 0.25rem;
+}
+
+.sn-study-section:first-child {
+    margin-top: 0;
+}
+
+.sn-study-section--key-points {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(226 232 240);
+    background: rgb(248 250 252);
+}
+
+.sn-study-section--key-points > h2 {
+    color: rgb(30 41 59);
+}
+
+.sn-study-section--key-points p,
+.sn-study-section--key-points li {
+    color: rgb(51 65 85);
+}
+
+.sn-study-section--exam-focus {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(191 219 254);
+    background: rgb(239 246 255);
+}
+
+.sn-study-section--exam-focus > h2 {
+    color: rgb(29 78 216);
+}
+
+.sn-study-section--exam-focus p,
+.sn-study-section--exam-focus li {
+    color: rgb(30 64 175);
+}
+
+.sn-study-section--exam-focus li::marker {
+    color: rgb(37 99 235);
+}
+
+.sn-study-section--must-know {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(253 230 138);
+    background: rgb(255 251 235);
+}
+
+.sn-study-section--must-know > h2 {
+    color: rgb(146 64 14);
+}
+
+.sn-study-section--caution {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(254 202 202);
+    background: rgb(254 242 242);
+}
+
+.sn-study-section--caution > h2 {
+    color: rgb(153 27 27);
+}
+
+.sn-study-section--exam-tip {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(167 243 208);
+    background: rgb(236 253 245);
+}
+
+.sn-study-section--exam-tip > h2 {
+    color: rgb(4 120 87);
+}
+
+/* Dark mode (Tailwind `dark` on html/body) */
+.dark .sn-study-section--key-points {
+    border-color: rgb(51 65 85);
+    background: rgb(15 23 42 / 0.55);
+}
+
+.dark .sn-study-section--key-points > h2 {
+    color: rgb(226 232 240);
+}
+
+.dark .sn-study-section--key-points p,
+.dark .sn-study-section--key-points li {
+    color: rgb(203 213 225);
+}
+
+.dark .sn-study-section--exam-focus {
+    border-color: rgb(37 99 235 / 0.45);
+    background: rgb(30 58 138 / 0.35);
+}
+
+.dark .sn-study-section--exam-focus > h2 {
+    color: rgb(191 219 254);
+}
+
+.dark .sn-study-section--exam-focus p,
+.dark .sn-study-section--exam-focus li {
+    color: rgb(219 234 254);
+}
+
+.dark .sn-study-section--must-know {
+    border-color: rgb(245 158 11 / 0.4);
+    background: rgb(120 53 15 / 0.25);
+}
+
+.dark .sn-study-section--must-know > h2 {
+    color: rgb(253 230 138);
+}
+
+.dark .sn-study-section--caution {
+    border-color: rgb(248 113 113 / 0.35);
+    background: rgb(127 29 29 / 0.25);
+}
+
+.dark .sn-study-section--caution > h2 {
+    color: rgb(254 202 202);
+}
+
+.dark .sn-study-section--exam-tip {
+    border-color: rgb(52 211 153 / 0.35);
+    background: rgb(6 78 59 / 0.3);
+}
+
+.dark .sn-study-section--exam-tip > h2 {
+    color: rgb(167 243 208);
+}
+
+/* Optional blocks: Formula, Mnemonic, Comparison, Process, Table, Example, Cross-Reference */
+
+.sn-study-section--formula {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(203 213 225);
+    background: rgb(241 245 249);
+}
+
+.sn-study-section--formula > h2 {
+    color: rgb(51 65 85);
+}
+
+.sn-study-section--formula p,
+.sn-study-section--formula li {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: rgb(30 41 59);
+}
+
+.sn-study-section--mnemonic {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(216 180 254);
+    background: rgb(250 245 255);
+}
+
+.sn-study-section--mnemonic > h2 {
+    color: rgb(107 33 168);
+}
+
+.sn-study-section--mnemonic p,
+.sn-study-section--mnemonic li,
+.sn-study-section--mnemonic blockquote {
+    color: rgb(91 33 182);
+}
+
+.sn-study-section--comparison,
+.sn-study-section--table {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(226 232 240);
+    background: rgb(248 250 252);
+}
+
+.sn-study-section--comparison > h2,
+.sn-study-section--table > h2 {
+    color: rgb(51 65 85);
+}
+
+.sn-study-section--process {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(187 247 208);
+    background: rgb(240 253 244);
+}
+
+.sn-study-section--process > h2 {
+    color: rgb(21 128 61);
+}
+
+.sn-study-section--process p,
+.sn-study-section--process li {
+    color: rgb(22 101 52);
+}
+
+.sn-study-section--example {
+    padding: 0.65rem 1rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(226 232 240);
+    background: rgb(249 250 251);
+}
+
+.sn-study-section--example > h2 {
+    color: rgb(71 85 105);
+}
+
+.sn-study-section--example p,
+.sn-study-section--example li,
+.sn-study-section--example em {
+    color: rgb(71 85 105);
+    font-style: italic;
+}
+
+.sn-study-section--cross-reference {
+    padding: 0.5rem 0.85rem 0.65rem;
+    border-radius: 0.375rem;
+    border: 1px dashed rgb(203 213 225);
+    background: rgb(248 250 252 / 0.8);
+}
+
+.sn-study-section--cross-reference > h2 {
+    font-size: 0.8rem;
+    color: rgb(100 116 139);
+}
+
+.sn-study-section--cross-reference p,
+.sn-study-section--cross-reference li {
+    font-size: 0.875rem;
+    color: rgb(100 116 139);
+}
+
+.sn-study-section--must-know blockquote {
+    border-left-color: rgb(245 158 11);
+    background: rgb(255 251 235 / 0.5);
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.25rem;
+    margin-top: 0.5rem;
+}
+
+.sn-study-section table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    margin: 0.5rem 0 0;
+}
+
+.sn-study-section th,
+.sn-study-section td {
+    border: 1px solid rgb(203 213 225);
+    padding: 0.35rem 0.55rem;
+    text-align: left;
+}
+
+.sn-study-section thead th {
+    background: rgb(241 245 249);
+    font-weight: 600;
+}
+
+.dark .sn-study-section--formula {
+    border-color: rgb(71 85 105);
+    background: rgb(15 23 42 / 0.55);
+}
+
+.dark .sn-study-section--formula > h2 {
+    color: rgb(226 232 240);
+}
+
+.dark .sn-study-section--formula p,
+.dark .sn-study-section--formula li {
+    color: rgb(203 213 225);
+}
+
+.dark .sn-study-section--mnemonic {
+    border-color: rgb(147 51 234 / 0.45);
+    background: rgb(88 28 135 / 0.25);
+}
+
+.dark .sn-study-section--mnemonic > h2 {
+    color: rgb(233 213 255);
+}
+
+.dark .sn-study-section--mnemonic p,
+.dark .sn-study-section--mnemonic li,
+.dark .sn-study-section--mnemonic blockquote {
+    color: rgb(216 180 254);
+}
+
+.dark .sn-study-section--comparison,
+.dark .sn-study-section--table {
+    border-color: rgb(51 65 85);
+    background: rgb(15 23 42 / 0.45);
+}
+
+.dark .sn-study-section--comparison > h2,
+.dark .sn-study-section--table > h2 {
+    color: rgb(226 232 240);
+}
+
+.dark .sn-study-section--comparison p,
+.dark .sn-study-section--comparison li,
+.dark .sn-study-section--table p,
+.dark .sn-study-section--table li {
+    color: rgb(203 213 225);
+}
+
+.dark .sn-study-section--process {
+    border-color: rgb(34 197 94 / 0.35);
+    background: rgb(20 83 45 / 0.25);
+}
+
+.dark .sn-study-section--process > h2 {
+    color: rgb(187 247 208);
+}
+
+.dark .sn-study-section--process p,
+.dark .sn-study-section--process li {
+    color: rgb(209 250 229);
+}
+
+.dark .sn-study-section--example {
+    border-color: rgb(71 85 105);
+    background: rgb(15 23 42 / 0.35);
+}
+
+.dark .sn-study-section--example > h2 {
+    color: rgb(203 213 225);
+}
+
+.dark .sn-study-section--example p,
+.dark .sn-study-section--example li {
+    color: rgb(186 199 216);
+}
+
+.dark .sn-study-section--cross-reference {
+    border-color: rgb(100 116 139 / 0.5);
+    background: rgb(15 23 42 / 0.35);
+}
+
+.dark .sn-study-section--cross-reference > h2,
+.dark .sn-study-section--cross-reference p,
+.dark .sn-study-section--cross-reference li {
+    color: rgb(148 163 184);
+}
+
+.dark .sn-study-section th,
+.dark .sn-study-section td {
+    border-color: rgb(71 85 105);
+}
+
+.dark .sn-study-section thead th {
+    background: rgb(30 41 59);
+    color: rgb(226 232 240);
+}
+
+.dark .sn-study-section--must-know blockquote {
+    border-left-color: rgb(251 191 36 / 0.7);
+    background: rgb(120 53 15 / 0.2);
+    color: rgb(254 243 199);
+}
