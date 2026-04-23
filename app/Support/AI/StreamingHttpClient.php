@@ -63,7 +63,7 @@ class StreamingHttpClient
         {
             $curlHeaders = [];
          foreach ($headers as $name => $value) {
-                $curlHeaders[] = "{$name}: {$value}";
+                $curlHeaders[] = is_int($name) ? $value : "{$name}: {$value}";
              }
 
             return $curlHeaders;

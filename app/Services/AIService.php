@@ -69,7 +69,7 @@ class AIService
          }
      }
 
-    public function streamForGeneration(string $task, string $prompt, ?string $providerName = null, ?string $model = null, array $options = [], callable $emit = null): void
+    public function streamForGeneration(string $task, string $prompt, ?string $providerName = null, ?string $model = null, array $options = [], ?callable $emit = null): void
       {
         if ($emit === null) {
              $emit = fn () => null; // no-op when no emitter is provided (safety fallback)
