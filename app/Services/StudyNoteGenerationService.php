@@ -28,7 +28,7 @@ class StudyNoteGenerationService
         $prompt = ! empty($input['prompt']) && is_string($input['prompt'])
             ? $input['prompt']
             : $this->buildPrompt($input);
-        $maxAttempts = (int) config('ai.generation.max_retries', 3);
+        $maxAttempts = $this->resolveMaxAttempts($input['provider'] ?? null);
         $preview = $this->runWithRetry(
             $prompt,
             'generate',
@@ -130,7 +130,7 @@ class StudyNoteGenerationService
              $prompt = ! empty($input['prompt']) && is_string($input['prompt'])
                  ? $input['prompt']
                  : $this->buildPrompt($input);
-            $maxAttempts = (int) config('ai.generation.max_retries', 3);
+            $maxAttempts = $this->resolveMaxAttempts($input['provider'] ?? null);
              $provider = $input['provider'] ?? null;
             $model = $input['model'] ?? null;
 
@@ -266,5 +266,17 @@ class StudyNoteGenerationService
             detail: $lastError?->getMessage(),
             previous: $lastError
         );
+    }
+
+    private function resolveMaxAttempts(?string $provider): int
+    {
+        $resolvedProvider = $provider ?: config('ai.tasks.generate.provider');
+        $defaultAttempts = (int) config('ai.generation.max_retries', 3);
+
+        if ($resolvedProvider === 'ollama') {
+            return max(1, (int) config('ai.generation.ollama_max_retries', 1));
+        }
+
+        return max(1, $defaultAttempts);
     }
 }

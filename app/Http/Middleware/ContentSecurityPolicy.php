@@ -88,13 +88,21 @@ class ContentSecurityPolicy
             $connectSrc[] = 'ws://localhost:5174';
             $connectSrc[] = 'ws://127.0.0.1:8080';
             $connectSrc[] = 'ws://localhost:8080';
+            // Echo uses wss when REVERB_SCHEME=https; allow common local ports CSP would otherwise block
+            $connectSrc[] = 'wss://127.0.0.1:8080';
+            $connectSrc[] = 'wss://localhost:8080';
+            $connectSrc[] = 'wss://127.0.0.1:80';
+            $connectSrc[] = 'wss://localhost:80';
+            $connectSrc[] = 'wss://127.0.0.1:443';
+            $connectSrc[] = 'wss://localhost:443';
         }
 
-        // Add WebSocket support for broadcasting
+        // Add WebSocket support for broadcasting (browser must match REVERB_HOST / REVERB_PORT)
         if (config('broadcasting.default') === 'reverb' && env('VITE_ENABLE_WEBSOCKETS') === 'true') {
-            $host = parse_url(config('app.url'), PHP_URL_HOST);
-            $port = env('REVERB_PORT', 6001);
-            $connectSrc[] = "wss://{$host}:{$port}";
+            $reverbHost = env('REVERB_HOST') ?: parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost';
+            $reverbPort = (int) env('REVERB_PORT', (int) config('reverb.servers.reverb.port', 8080));
+            $connectSrc[] = "ws://{$reverbHost}:{$reverbPort}";
+            $connectSrc[] = "wss://{$reverbHost}:{$reverbPort}";
         }
 
         // Fallback: Always add WebSocket for zziippee.com domain

@@ -29,6 +29,7 @@
          <select :class="inputClass" :value="block.type || 'text'" @change="updateType($event.target.value)">
            <option value="text">text</option>
            <option value="image">image</option>
+           <option value="quiz">quiz</option>
          </select>
        </div>
        <div class="flex items-end gap-2">
@@ -37,7 +38,8 @@
        </div>
      </div>
 
-     <template v-if="isImageBlock">
+     <!-- Image block -->
+     <template v-if="block.type === 'image'">
        <div>
          <label :class="['block text-xs font-medium mb-1', isDark ? 'text-gray-300' : 'text-gray-700']">Image URL</label>
          <input :class="inputClass" type="url" :value="block.content?.src || ''" @input="updateContent('src', $event.target.value)" placeholder="https://..." />
@@ -61,6 +63,43 @@
        <p v-if="uploadError" class="text-xs text-red-500">{{ uploadError }}</p>
      </template>
 
+     <!-- Quiz block -->
+     <template v-else-if="block.type === 'quiz'">
+       <div class="space-y-3">
+         <div class="flex items-center gap-2">
+           <span :class="['text-xs font-medium', isDark ? 'text-gray-300' : 'text-gray-700']">Knowledge Check</span>
+           <span :class="['text-xs px-2 py-0.5 rounded-full', isDark ? 'bg-indigo-900/40 text-indigo-300' : 'bg-indigo-100 text-indigo-700']">
+             {{ quizQuestionCount }} question{{ quizQuestionCount === 1 ? '' : 's' }}
+           </span>
+         </div>
+
+         <div v-if="quizQuestionCount === 0" :class="['text-xs rounded p-3', isDark ? 'bg-gray-700 text-gray-400' : 'bg-gray-50 text-gray-500']">
+           No questions found in content.questions
+         </div>
+
+         <div v-for="(q, qi) in (block.content?.questions || [])" :key="qi"
+              :class="['rounded-lg border p-3 space-y-2', isDark ? 'bg-gray-700/50 border-gray-600' : 'bg-gray-50 border-gray-200']">
+           <p :class="['text-sm font-medium leading-snug', isDark ? 'text-white' : 'text-gray-900']">{{ q.content || q.question || '(no question text)' }}</p>
+           <ul class="space-y-1">
+             <li v-for="(opt, oi) in (q.options || [])" :key="oi"
+                 :class="['flex items-start gap-2 text-xs rounded px-2 py-1.5',
+                   isCorrectOption(q, opt)
+                     ? (isDark ? 'bg-green-900/30 text-green-300 border border-green-700/50' : 'bg-green-50 text-green-800 border border-green-200')
+                     : (isDark ? 'text-gray-300' : 'text-gray-600')]">
+               <span :class="['shrink-0 font-bold', isDark ? 'text-gray-400' : 'text-gray-400']">{{ String.fromCharCode(65 + oi) }}.</span>
+               <span class="flex-1">{{ opt }}</span>
+               <span v-if="isCorrectOption(q, opt)" class="shrink-0 text-green-500">✓</span>
+             </li>
+           </ul>
+           <div v-if="q.justifications?.length"
+                :class="['text-xs rounded p-2 border-l-2', isDark ? 'border-indigo-500 text-gray-400' : 'border-indigo-300 text-gray-500']">
+             <span class="font-medium">Justifications: </span>{{ q.justifications.length }} provided
+           </div>
+         </div>
+       </div>
+     </template>
+
+     <!-- Text block (default) -->
      <template v-else>
        <div>
          <label :class="['block text-xs font-medium mb-1', isDark ? 'text-gray-300' : 'text-gray-700']">Subtopic ID (optional)</label>
@@ -100,7 +139,12 @@ const props = defineProps({
 const emit = defineEmits(['update:block', 'regenerate', 'duplicate', 'toggleActive', 'delete', 'insertAbove', 'insertBelow'])
 const { isDark } = useTheme()
 const uploadError = ref('')
-const isImageBlock = computed(() => (props.block.type || 'text') === 'image')
+
+const isCorrectOption = (question, option) => {
+  if (Array.isArray(question.correct_options)) return question.correct_options.includes(option)
+  if (typeof question.correct_answer === 'string') return question.correct_answer === option
+  return false
+}
 
 const textMarkdownBody = computed(() => {
   const c = props.block.content || {}
@@ -128,6 +172,12 @@ const textMarkdownBody = computed(() => {
   return parts.join('\n').trim()
 })
 
+const quizQuestionCount = computed(() => {
+  const questions = props.block.content?.questions
+  return Array.isArray(questions) ? questions.length : 0
+})
+
+
 const inputClass = computed(() => [
    'w-full border rounded p-2 text-sm',
   isDark.value ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900',
@@ -150,15 +200,19 @@ const updateContent = (key, value) => {
 
 const updateType = (nextType) => {
   const nextContent = nextType === 'image'
-     ? {
+    ? {
       src: props.block.content?.src || '',
       alt: props.block.content?.alt || '',
       caption: props.block.content?.caption || '',
-     }
-     : {
+    }
+    : nextType === 'quiz'
+      ? {
+        questions: Array.isArray(props.block.content?.questions) ? props.block.content.questions : [],
+      }
+      : {
       subtopic_id: props.block.content?.subtopic_id || '',
       markdown: textMarkdownBody.value || '',
-     }
+      }
 
   emit('update:block', {
      ...props.block,

@@ -52,7 +52,20 @@ class AIResponseValidator
             $type = $block['type'] ?? 'text';
             if ($type === 'text') {
                 $this->assertTextBlockMarkdown($content, $index);
+            } elseif ($type === 'quiz') {
+                $this->assertQuizBlockContent($content, $index);
             }
+        }
+
+        $quizBlocks = array_filter($parsed['blocks'], fn ($b) => ($b['type'] ?? 'text') === 'quiz');
+        $quizCount = count($quizBlocks);
+        if ($quizCount !== 1) {
+            throw new InvalidArgumentException("Study note must contain exactly 1 quiz block; found {$quizCount}.");
+        }
+
+        $lastBlock = end($parsed['blocks']);
+        if (($lastBlock['type'] ?? 'text') !== 'quiz') {
+            throw new InvalidArgumentException('The quiz block must be the last block in the study note.');
         }
     }
 
@@ -67,6 +80,51 @@ class AIResponseValidator
         }
 
         $this->assertTextBlockMarkdown($content, 0);
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     */
+    private function assertQuizBlockContent(array $content, int $blockIndex): void
+    {
+        $questions = $content['questions'] ?? null;
+        if (! is_array($questions) || count($questions) === 0) {
+            throw new InvalidArgumentException("Block {$blockIndex} quiz content must have a non-empty questions array.");
+        }
+
+        $qCount = count($questions);
+        if ($qCount < 3 || $qCount > 5) {
+            throw new InvalidArgumentException("Block {$blockIndex} quiz must contain 3–5 questions; found {$qCount}.");
+        }
+
+        foreach ($questions as $qIdx => $question) {
+            $label = "Block {$blockIndex}, question {$qIdx}";
+
+            if (! is_string($question['content'] ?? null) || trim($question['content']) === '') {
+                throw new InvalidArgumentException("{$label} must have a non-empty content string (question stem).");
+            }
+
+            $options = $question['options'] ?? null;
+            if (! is_array($options) || count($options) !== 4) {
+                throw new InvalidArgumentException("{$label} must have exactly 4 options.");
+            }
+
+            $correctOptions = $question['correct_options'] ?? null;
+            if (! is_array($correctOptions) || count($correctOptions) < 1) {
+                throw new InvalidArgumentException("{$label} must have a non-empty correct_options array.");
+            }
+
+            foreach ($correctOptions as $co) {
+                if (! in_array($co, $options, true)) {
+                    throw new InvalidArgumentException("{$label} each correct_options entry must exactly match one of the options.");
+                }
+            }
+
+            $justifications = $question['justifications'] ?? null;
+            if (! is_array($justifications) || count($justifications) !== 4) {
+                throw new InvalidArgumentException("{$label} must have exactly 4 justifications (one per option).");
+            }
+        }
     }
 
     /**

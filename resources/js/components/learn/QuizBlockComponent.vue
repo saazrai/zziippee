@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import Type1 from '@/components/quiz-types/Type1.vue'
-import { showError, showInfo, showSuccess } from '@/utils/dialogService'
+import Type1Review from '@/components/quiz-types/Type1Review.vue'
+import { showError, showInfo } from '@/utils/dialogService'
 
 const props = defineProps({
     block: {
@@ -72,6 +73,13 @@ function resolveCorrectIndex(raw, optionStrings) {
         }
     }
 
+    if (Array.isArray(raw.correct_options) && raw.correct_options.length) {
+        const byText = optionStrings.findIndex((s) => s === String(raw.correct_options[0]).trim())
+        if (byText >= 0) {
+            return byText
+        }
+    }
+
     return -1
 }
 
@@ -115,37 +123,52 @@ function normalizeRawQuestion(raw) {
     }
 }
 
-const normalizedQuestions = computed(() => {
+const rawQuestions = computed(() => {
     const c = props.block?.content ?? {}
-    let list = []
-    if (Array.isArray(c.questions) && c.questions.length) {
-        list = c.questions
-    } else if (c.question && typeof c.question === 'object') {
-        list = [c.question]
-    } else {
-        list = []
-    }
-    return list.map(normalizeRawQuestion).filter((q) => q.type1.options.length > 0)
+    if (Array.isArray(c.questions) && c.questions.length) return c.questions
+    if (c.question && typeof c.question === 'object') return [c.question]
+    return []
 })
+
+const normalizedQuestions = computed(() =>
+    rawQuestions.value.map(normalizeRawQuestion).filter((q) => q.type1.options.length > 0),
+)
 
 const step = ref(0)
 const lastSelected = ref([])
+const resultRevealed = ref(false)
+const resultAnswer = ref(null)
 
-watch(
-    () => props.blockId,
-    () => {
-        step.value = 0
-        lastSelected.value = []
-    },
-)
+function resetState() {
+    step.value = 0
+    lastSelected.value = []
+    resultRevealed.value = false
+    resultAnswer.value = null
+}
+
+watch(() => props.blockId, resetState)
 
 watch(step, () => {
     lastSelected.value = []
+    resultRevealed.value = false
+    resultAnswer.value = null
 })
 
 const currentQuestion = computed(() => normalizedQuestions.value[step.value] ?? null)
 
 const type1Question = computed(() => currentQuestion.value?.type1 ?? { content: '', options: [], settings: {} })
+
+// Question shaped for Type1Review: includes correct_options (string array) and justifications.
+// Type1Review resolves correct_options by matching option text, so passing [correct_answer] works.
+const reviewQuestion = computed(() => {
+    const raw = rawQuestions.value[step.value]
+    if (!raw) return type1Question.value
+    return {
+        ...type1Question.value,
+        correct_options: raw.correct_options ?? (raw.correct_answer ? [raw.correct_answer] : []),
+        justifications: Array.isArray(raw.justifications) ? raw.justifications : [],
+    }
+})
 
 function selectionsMatch(normalized, selected) {
     if (!selected?.length) {
@@ -193,9 +216,7 @@ function submitAnswer() {
     }
 
     const q = nq[step.value]
-    if (!q) {
-        return
-    }
+    if (!q) return
 
     const selected = lastSelected.value
     if (!selected.length) {
@@ -205,22 +226,28 @@ function submitAnswer() {
 
     try {
         const ok = selectionsMatch(q, selected)
-        if (!ok) {
-            showError('Not quite — try again.')
-            return
+        resultAnswer.value = {
+            selected_options: Array.isArray(selected) ? selected : [selected],
+            is_correct: ok,
+            duration: 0,
+            question_id: null,
         }
-
-        if (step.value >= nq.length - 1) {
-            showSuccess('Correct! Great job!')
-            emit('quiz-completed', { blockId: props.blockId, isCorrect: true })
-        } else {
-            showSuccess('Correct! Next question…')
-            step.value += 1
-        }
+        resultRevealed.value = true
     } catch (e) {
         console.error(e)
         showError('Something went wrong checking your answer.')
         emit('quiz-error', props.blockId, e)
+    }
+}
+
+function continueFromResult() {
+    const ok = resultAnswer.value?.is_correct ?? false
+    const nq = normalizedQuestions.value
+
+    if (step.value >= nq.length - 1) {
+        emit('quiz-completed', { blockId: props.blockId, isCorrect: ok })
+    } else {
+        step.value += 1
     }
 }
 
@@ -233,28 +260,66 @@ onMounted(() => {
     <div class="quiz-block-component space-y-4">
         <div
             v-if="checkpointNumber > 0"
-            class="text-xs font-medium uppercase tracking-wide"
-            :class="isDarkMode ? 'text-slate-500' : 'text-slate-500'"
+            class="text-xs font-medium uppercase tracking-wide text-slate-500"
         >
             Question {{ step + 1 }} of {{ normalizedQuestions.length || 1 }}
         </div>
 
         <div v-if="normalizedQuestions.length">
+            <!-- Selection state -->
             <Type1
-                :key="`${blockId}-${step}`"
+                v-if="!resultRevealed"
+                :key="`q-${blockId}-${step}`"
                 :question="type1Question"
                 :is-dark="isDarkMode"
                 :answer="{ question_id: null, selected_options: [], duration: 0, is_correct: false }"
                 @selected="onSelected"
             />
 
-            <div class="flex justify-end pt-2">
+            <!-- Result state: show correct/incorrect with justifications -->
+            <Type1Review
+                v-else
+                :key="`r-${blockId}-${step}`"
+                :question="reviewQuestion"
+                :answer="resultAnswer"
+                :is-dark="isDarkMode"
+                :show-explanations="true"
+            />
+
+            <!-- Result banner -->
+            <div
+                v-if="resultRevealed"
+                class="mt-3 flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium"
+                :class="resultAnswer?.is_correct
+                    ? (isDarkMode ? 'bg-green-900/30 text-green-300' : 'bg-green-50 text-green-700')
+                    : (isDarkMode ? 'bg-red-900/30 text-red-300' : 'bg-red-50 text-red-700')"
+            >
+                <svg v-if="resultAnswer?.is_correct" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                </svg>
+                <svg v-else class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>{{ resultAnswer?.is_correct ? 'Correct' : 'Incorrect — see the correct answer above' }}</span>
+            </div>
+
+            <div class="flex justify-end pt-3">
                 <button
+                    v-if="!resultRevealed"
                     type="button"
                     class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
                     @click="submitAnswer"
                 >
-                    {{ step >= normalizedQuestions.length - 1 ? 'Submit' : 'Check & continue' }}
+                    Check answer
+                </button>
+                <button
+                    v-else
+                    type="button"
+                    class="inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-medium text-white transition-colors"
+                    :class="resultAnswer?.is_correct ? 'bg-green-600 hover:bg-green-700' : 'bg-slate-600 hover:bg-slate-700'"
+                    @click="continueFromResult"
+                >
+                    {{ step >= normalizedQuestions.length - 1 ? 'Finish' : 'Next question' }}
                 </button>
             </div>
         </div>

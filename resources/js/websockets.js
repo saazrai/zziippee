@@ -5,14 +5,49 @@ window.Pusher = Pusher;
 
 // Configure WebSocket connection based on environment
 const isProduction = import.meta.env.PROD;
-const wsHost = import.meta.env.VITE_REVERB_HOST;
-const wsPort = import.meta.env.VITE_REVERB_PORT;
+const wsHost = import.meta.env.VITE_REVERB_HOST || 'localhost';
+const wsPortEnv = import.meta.env.VITE_REVERB_PORT;
 const wsScheme = import.meta.env.VITE_REVERB_SCHEME;
+
+const hostLower = String(wsHost).toLowerCase();
+const isLocalReverbHost =
+    hostLower === 'localhost'
+    || hostLower === '127.0.0.1'
+    || hostLower === '[::1]';
+
+/**
+ * Reverb listen port for Echo (must match REVERB_PORT / php artisan reverb:start).
+ * Production Vite builds used on localhost must not fall back to 80/443 — Reverb defaults to 8080.
+ */
+function resolveReverbPort() {
+    const raw = wsPortEnv;
+    if (raw !== undefined && raw !== null && raw !== '') {
+        const n = Number(raw);
+        if (!Number.isNaN(n) && n > 0) {
+            return n;
+        }
+    }
+    if (!isProduction || isLocalReverbHost) {
+        return 8080;
+    }
+    return wsScheme === 'https' ? 443 : 80;
+}
+
+const reverbPort = resolveReverbPort();
+
+/**
+ * Local `reverb:start` speaks ws on 8080 by default, even when the app is served over https.
+ * Use wss to Reverb on 8080 only when VITE_REVERB_USE_TLS=true (e.g. TLS in front of Reverb).
+ */
+const forceTLS = isLocalReverbHost && reverbPort === 8080
+    ? import.meta.env.VITE_REVERB_USE_TLS === 'true'
+    : wsScheme === 'https';
 
 console.log('🔧 WebSocket Config:', {
     host: wsHost,
-    port: wsPort,
+    port: reverbPort,
     scheme: wsScheme,
+    forceTLS,
     isProduction
 });
 
@@ -24,10 +59,10 @@ if (useReverb) {
         window.Echo = new Echo({
             broadcaster: 'reverb',
             key: import.meta.env.VITE_REVERB_APP_KEY,
-            wsHost: wsHost,
-            wsPort: isProduction ? (wsScheme === 'https' ? 443 : 80) : (wsPort ?? 8080),
-            wssPort: isProduction ? (wsScheme === 'https' ? 443 : 80) : (wsPort ?? 8080),
-            forceTLS: wsScheme === 'https',
+            wsHost,
+            wsPort: reverbPort,
+            wssPort: reverbPort,
+            forceTLS,
             enabledTransports: ['ws', 'wss'],
             disableStats: true,
             cluster: null,

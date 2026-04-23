@@ -14,6 +14,18 @@ class StudyNoteStreamResponse
         array $validated,
     ): StreamedResponse {
         return new StreamedResponse(function () use ($generationService, $validated) {
+            $provider = $validated['provider'] ?? config('ai.tasks.generate.provider');
+            $timeout = (int) config("ai.providers.{$provider}.timeout", 90);
+            $maxAttempts = $provider === 'ollama'
+                ? max(1, (int) config('ai.generation.ollama_max_retries', 1))
+                : max(1, (int) config('ai.generation.max_retries', 3));
+            $maxExecutionSeconds = max(240, ($timeout * $maxAttempts) + 30);
+
+            if (function_exists('set_time_limit')) {
+                @set_time_limit($maxExecutionSeconds);
+            }
+            @ini_set('max_execution_time', (string) $maxExecutionSeconds);
+
             header('Content-Type: text/event-stream');
             header('Cache-Control: no-cache');
             header('Connection: keep-alive');

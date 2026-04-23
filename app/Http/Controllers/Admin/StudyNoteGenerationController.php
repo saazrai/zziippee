@@ -167,11 +167,7 @@ class StudyNoteGenerationController
       */
     public function generate(GenerateStudyNoteRequest $request): JsonResponse
         {
-            // Local models (e.g., Ollama) can exceed default PHP execution limits.
-        if (function_exists('set_time_limit')) {
-                @set_time_limit(240);
-            }
-            @ini_set('max_execution_time', '240');
+            $this->extendExecutionLimit($request->input('provider'));
 
         try {
                 $result = $this->generationService->generatePreview($request->validated(), true);
@@ -192,6 +188,24 @@ class StudyNoteGenerationController
                 ], 422);
             }
         }
+
+    protected function extendExecutionLimit(?string $provider = null): void
+    {
+        $resolvedProvider = $provider ?: $this->aiSettings->getTaskProvider('generate');
+        $timeout = (int) config("ai.providers.{$resolvedProvider}.timeout", 90);
+        $maxAttempts = $resolvedProvider === 'ollama'
+            ? max(1, (int) config('ai.generation.ollama_max_retries', 1))
+            : max(1, (int) config('ai.generation.max_retries', 3));
+
+        // Add a small cushion for prompt build + validation overhead.
+        $maxExecutionSeconds = max(240, ($timeout * $maxAttempts) + 30);
+
+        if (function_exists('set_time_limit')) {
+            @set_time_limit($maxExecutionSeconds);
+        }
+
+        @ini_set('max_execution_time', (string) $maxExecutionSeconds);
+    }
 
      /**
       * Stream a generated study note via Server-Sent Events.

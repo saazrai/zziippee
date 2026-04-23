@@ -43,6 +43,7 @@ return [
     ],
     'generation' => [
         'max_retries' => 3,
+        'ollama_max_retries' => (int) env('AI_OLLAMA_MAX_RETRIES', 1),
         'max_tokens' => 8192,
         'temperature' => 0.7,
     ],

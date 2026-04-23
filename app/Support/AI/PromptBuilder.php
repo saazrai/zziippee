@@ -7,13 +7,14 @@ class PromptBuilder
     public function buildGenerationPrompt(array $context): string
     {
         $example = $this->exampleBlock();
+        $quizExample = $this->exampleQuizBlock();
         $rules = $this->contentDesignRules();
         $template = $this->blockTemplate();
 
         return <<<PROMPT
 You are an expert instructional designer and {$context['course_name']} exam trainer.
 
-Generate exam-focused study note blocks for the course below. Follow the template and example exactly. Respond ONLY with valid JSON — no prose, no markdown fences.
+Generate exam-focused study note blocks for the course below. Follow the template and examples exactly. Respond ONLY with valid JSON — no prose, no markdown fences.
 
 ---
 
@@ -36,9 +37,15 @@ COURSE CONTEXT
 
 ---
 
-EXAMPLE BLOCK
+EXAMPLE BLOCK (text type)
 
 {$example}
+
+---
+
+EXAMPLE BLOCK (quiz type — one question per quiz block)
+
+{$quizExample}
 
 ---
 
@@ -57,13 +64,31 @@ OUTPUT FORMAT (strict JSON only)
       "type": "text",
       "difficulty_levels": ["{$context['level']}"],
       "content": {"markdown": "string"}
+    },
+    {
+      "type": "quiz",
+      "difficulty_levels": ["{$context['level']}"],
+      "content": {
+        "questions": [
+          {
+            "content": "string (scenario-based question stem)",
+            "options": ["string", "string", "string", "string"],
+            "correct_options": ["string (exact text of the one correct option)"],
+            "justifications": ["string", "string", "string", "string"]
+          }
+        ]
+      }
     }
   ]
 }
 
 CONSTRAINTS
 
-- Blocks: between 7 and 9 — no more, no less.
+- Blocks: between 7 and 9 total (6–8 text blocks + 1 quiz block) — no more, no less.
+- Quiz blocks: exactly 1 quiz block per study note, always the last block.
+- Quiz questions: 3 to 5 questions per quiz block. Each question must be scenario-based (a professional faces a situation) and must test concepts from the preceding text blocks. Not definitional.
+- Quiz options: exactly 4 per question. Exactly 1 correct option (in correct_options array). All options must be plausible — no obviously wrong distractors.
+- Justifications: exactly 4 per question, one per option in the same order. Prefix the correct one with "Correct — " and each wrong one with "Incorrect — ".
 - No repeated concepts across blocks.
 - No null fields.
 - Estimated time: 2–4 minutes per block.
@@ -134,6 +159,7 @@ CONTENT DESIGN RULES (NON-NEGOTIABLE)
 4. Exam logic over theory — prioritize what is tested, not academic depth.
 5. Business context always matters — frame security decisions in terms of organizational risk and value.
 6. No filler — every sentence must earn its place.
+7. Knowledge checks reinforce learning — place exactly 1 quiz block as the final block of the study note, containing 3–5 scenario-based questions that span the concepts taught in the preceding text blocks.
 RULES;
     }
 
@@ -192,6 +218,34 @@ OPTIONAL SECTIONS — include only when they add exam value, not for completenes
 ## Exam Tip
 - [Common trap or elimination strategy.]
 TEMPLATE;
+    }
+
+    private function exampleQuizBlock(): string
+    {
+        return json_encode([
+            'type' => 'quiz',
+            'difficulty_levels' => ['advanced'],
+            'content' => [
+                'questions' => [
+                    [
+                        'content' => 'An organization deployed a DLP solution two years ago but has never reviewed its rule set or tested whether it correctly blocks data exfiltration. A breach occurs through an unconfigured channel. Which legal standard did the organization MOST likely fail to meet?',
+                        'options' => [
+                            'Due care — the organization failed to implement any protective control',
+                            'Due diligence — the organization failed to verify the control was working effectively',
+                            'Separation of duties — no one reviewed the DLP configuration',
+                            'Least privilege — users had excessive access to sensitive data channels',
+                        ],
+                        'correct_options' => ['Due diligence — the organization failed to verify the control was working effectively'],
+                        'justifications' => [
+                            'Incorrect — due care was satisfied when the DLP solution was deployed; a control existed. The failure was in ongoing verification, not initial action.',
+                            'Correct — due diligence requires ongoing verification that implemented controls remain effective. Installing a tool satisfies due care; testing and reviewing it satisfies due diligence.',
+                            'Incorrect — separation of duties addresses dividing tasks to prevent fraud, not whether a monitoring control is reviewed.',
+                            'Incorrect — least privilege restricts access rights; it does not address whether an implemented control is functioning.',
+                        ],
+                    ],
+                ],
+            ],
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     private function exampleBlock(): string

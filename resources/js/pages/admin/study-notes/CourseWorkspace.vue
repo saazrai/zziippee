@@ -201,6 +201,66 @@ const removeCustomSectionItem = (sectionIndex, itemIndex) => {
   if (section.items.length === 0) section.items.push('')
 }
 
+// Quiz editing helpers
+const addQuizQuestion = () => {
+  if (!editForm.value) return
+  editForm.value.questions.push({
+    content: '',
+    options: ['', '', '', ''],
+    correct_options: [],
+    justifications: ['', '', '', ''],
+   })
+}
+
+const removeQuizQuestion = (index) => {
+  if (!editForm.value) return
+  editForm.value.questions.splice(index, 1)
+}
+
+const addQuizOption = (questionIndex) => {
+  if (!editForm.value) return
+  const q = editForm.value.questions[questionIndex]
+  if (!q) return
+  q.options.push('')
+  q.correct_options.push('')
+  q.justifications.push('')
+}
+
+const removeQuizOption = (questionIndex, optionIndex) => {
+  if (!editForm.value) return
+  const q = editForm.value.questions[questionIndex]
+  if (!q || q.options.length <= 2) return
+  q.options.splice(optionIndex, 1)
+  q.correct_options.splice(optionIndex, 1)
+  q.justifications.splice(optionIndex, 1)
+}
+
+const addQuizJustification = (questionIndex) => {
+  if (!editForm.value) return
+  const q = editForm.value.questions[questionIndex]
+  if (!q) return
+  q.justifications.push('')
+}
+
+const removeQuizJustification = (questionIndex, justIndex) => {
+  if (!editForm.value) return
+  const q = editForm.value.questions[questionIndex]
+  if (!q) return
+  q.justifications.splice(justIndex, 1)
+}
+
+const onOptionCorrect = (question, optionIndex, event) => {
+  if (!question.correct_options) return
+  const value = question.options[optionIndex]
+  if (event.target.checked) {
+    if (!question.correct_options.includes(value)) {
+      question.correct_options.push(value)
+     }
+   } else {
+    question.correct_options = question.correct_options.filter((v) => v !== value)
+   }
+}
+
 const cleanedList = (field) => {
   if (!editForm.value) return []
   return editForm.value[field].map((item) => item.trim()).filter(Boolean)
@@ -215,7 +275,26 @@ const saveBlockEdit = async (block) => {
   }
 
   let content = {}
-  if (editForm.value.mode === 'image') {
+  if (editForm.value.mode === 'quiz') {
+    const questions = (editForm.value.questions || [])
+      .filter((q) => (q.content || '').trim() !== '' && (q.options || []).some((o) => (o || '').trim() !== ''))
+       .map((q) => {
+        const options = (q.options || []).map((o) => (o || '').trim()).filter(Boolean)
+        const correct_options = (q.correct_options || [])
+           .map((c) => (c || '').trim())
+           .filter((c) => options.includes(c))
+        const justifications = (q.justifications || [])
+           .map((j) => (j || '').trim())
+           .filter(Boolean)
+        return {
+          content: (q.content || '').trim(),
+          options,
+          correct_options,
+          justifications: justifications.length > 0 ? justifications : undefined,
+         }
+       })
+    content = { questions }
+   } else if (editForm.value.mode === 'image') {
     const draft = getImageDraft(block)
     content = {
       src: toString(draft.src).trim(),
@@ -584,7 +663,120 @@ const imageBlockSrc = (block) => {
                 </button>
               </div>
             </div>
-            <div v-if="editingBlockId === block.id" class="space-y-3">
+            <div v-if="editingBlockId === block.id && (editForm?.mode || editForm?.value?.mode) === 'quiz'" class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Questions</span>
+                <button
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-300 dark:border-emerald-700 bg-emerald-50/90 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+                  title="Add question"
+                  aria-label="Add question"
+                    @click="addQuizQuestion"
+                    >
+                      <Plus class="h-4 w-4" />
+                </button>
+              </div>
+              
+              <div v-for="(q, qi) in editForm.questions" :key="`quiz-q-${qi}`"
+                  class="rounded-lg border border-gray-200 dark:border-gray-700 p-4 space-y-3"
+                >
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-semibold text-gray-900 dark:text-gray-100">Question {{ qi + 1 }}</span>
+                  <button
+                    class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-rose-300 dark:border-rose-700 bg-rose-50/90 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors"
+                    title="Remove question"
+                    aria-label="Remove question"
+                      @click="removeQuizQuestion(qi)"
+                      >
+                        <Minus class="h-4 w-4" />
+                  </button>
+                </div>
+                
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Question Text</label>
+                  <textarea v-model="q.content" rows="3"
+                    class="w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
+                    placeholder="Enter the question text..." />
+                </div>
+                
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-medium text-gray-600 dark:text-gray-400">Options <span class="text-gray-400 font-normal">(check correct answers)</span></label>
+                    <button
+                      class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-emerald-300 dark:border-emerald-700 bg-emerald-50/90 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+                      title="Add option"
+                        @click="addQuizOption(qi)"
+                        >
+                          <Plus class="h-3 w-3" />
+                    </button>
+                  </div>
+                  <div class="space-y-2">
+                    <div v-for="(opt, oi) in q.options" :key="`quiz-opt-${qi}-${oi}`"
+                      class="flex items-start gap-2"
+                    >
+                      <div class="flex items-center mt-5">
+                        <input type="checkbox" :checked="(q.correct_options || []).includes(opt)"
+                          @change="onOptionCorrect(q, oi, $event)"
+                        class="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500"
+                        title="Mark as correct answer" />
+                      </div>
+                      <input v-model="q.options[oi]" type="text"
+                        class="flex-1 rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
+                          :placeholder="`Option ${String.fromCharCode(65 + oi)}`" />
+                      <button
+                        v-if="q.options.length > 2"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-rose-300 dark:border-rose-700 bg-rose-50/90 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors"
+                        title="Remove option"
+                          @click="removeQuizOption(qi, oi)"
+                          >
+                            <Minus class="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-medium text-gray-600 dark:text-gray-400">Option Justifications <span class="text-gray-400 font-normal">(one per option)</span></label>
+                    <button
+                      class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-emerald-300 dark:border-emerald-700 bg-emerald-50/90 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+                      title="Add justification"
+                        @click="addQuizJustification(qi)"
+                        >
+                          <Plus class="h-3 w-3" />
+                    </button>
+                  </div>
+                  <div class="space-y-2">
+                    <div v-for="(just, jji) in (q.justifications || [])" :key="`quiz-just-${qi}-${jji}`"
+                      class="flex items-start gap-2"
+                    >
+                      <span class="shrink-0 text-xs font-bold text-gray-400 mt-3">{{ String.fromCharCode(65 + jji) }}.</span>
+                      <textarea v-model="q.justifications[jji]" rows="2"
+                        class="flex-1 rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
+                          :placeholder="`Justification for option ${String.fromCharCode(65 + jji)}`" />
+                      <button
+                        v-if="(q.justifications || []).length > 1"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-rose-300 dark:border-rose-700 bg-rose-50/90 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors"
+                        title="Remove justification"
+                          @click="removeQuizJustification(qi, jji)"
+                          >
+                            <Minus class="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <p v-if="editError" class="text-sm text-red-600 dark:text-red-400">{{ editError }}</p>
+              <div class="flex items-center gap-2">
+                <button class="px-3 py-1.5 text-xs rounded bg-blue-600 hover:bg-blue-700 text-white" @click="saveBlockEdit(block)">
+                  Save
+                </button>
+                <button class="px-3 py-1.5 text-xs rounded bg-gray-600 hover:bg-gray-700 text-white" @click="cancelEditBlock">
+                  Cancel
+                </button>
+              </div>
+            </div>
+            <div v-else-if="editingBlockId === block.id" class="space-y-3">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <template v-if="editForm.mode === 'image'">
                   <div class="md:col-span-2">

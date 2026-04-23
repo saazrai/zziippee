@@ -51,6 +51,15 @@ class StoreGeneratedStudyNoteRequest extends FormRequest
             'blocks.*.content.src' => ['required_if:blocks.*.type,image', 'nullable', 'url', 'max:2048'],
             'blocks.*.content.alt' => ['nullable', 'string', 'max:255'],
             'blocks.*.content.caption' => ['nullable', 'string', 'max:500'],
+            'blocks.*.content.questions' => ['required_if:blocks.*.type,quiz', 'array', 'min:1'],
+            'blocks.*.content.questions.*.content' => ['required_with:blocks.*.content.questions', 'string', 'min:5'],
+            'blocks.*.content.questions.*.options' => ['required_with:blocks.*.content.questions', 'array', 'min:2'],
+            'blocks.*.content.questions.*.options.*' => ['required_with:blocks.*.content.questions.*.options', 'string', 'min:1'],
+            'blocks.*.content.questions.*.correct_options' => ['required_with:blocks.*.content.questions', 'array', 'min:1'],
+            'blocks.*.content.questions.*.correct_options.*' => ['required_with:blocks.*.content.questions.*.correct_options', 'string', 'min:1'],
+            'blocks.*.content.questions.*.explanation' => ['nullable', 'string', 'max:2000'],
+            'blocks.*.content.questions.*.justifications' => ['nullable', 'array'],
+            'blocks.*.content.questions.*.justifications.*' => ['nullable', 'string'],
             'blocks.*.difficulty_levels' => ['required', 'array', 'min:1'],
         ];
     }
