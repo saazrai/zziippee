@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('topics', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('domain_id')->cascadeOnDelete();
+             $table->foreignId('domain_id')->cascadeOnDelete()->index();
             $table->foreignId('lesson_id')->nullable()->after('domain_id')->cascadeOnDelete()->index();
             $table->string('name')->index();
             $table->string('code')->nullable();

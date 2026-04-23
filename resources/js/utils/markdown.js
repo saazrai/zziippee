@@ -31,6 +31,17 @@ const md = new MarkdownIt({
  * @param {boolean} isDark - Whether dark theme is active
  * @returns {string} - The converted HTML string
  */
+// Sanitize HTML output to prevent XSS when rendering AI-generated markdown via v-html
+function sanitize(html) {
+      // DOMPurify is not a dependency in this project.
+      // Use a lightweight regex-based sanitizer for common attack vectors.
+     return html
+          .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+          .replace(/<iframe[^>]*>[\s\S]*?<\/iframe>/gi, '')
+          .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
+          .replace(/on\w+\s*=\s*\S+/gi, '');
+}
+
 export function renderMarkdown(content, isDark = false) {
     if (!content) return '';
     

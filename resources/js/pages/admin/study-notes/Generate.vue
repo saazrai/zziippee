@@ -86,22 +86,25 @@ const productBridge = computed(() => ({
 const loadTree = async () => {
   if (!selectedCourseId.value) return
   loadingTree.value = true
-  const { data } = await axios.get(route('admin.content.study-notes.generate.tree'), {
-    params: { course_id: selectedCourseId.value },
-  })
-  tree.domains = data.domains || []
-  layoutCourse.value = {
-    ...(layoutCourse.value || {}),
-    id: Number(selectedCourseId.value),
-    name:
-      props.courses.find((c) => String(c.id) === String(selectedCourseId.value))?.name ||
-      layoutCourse.value?.name ||
-      'Course',
-    domains: tree.domains,
+  try {
+    const { data } = await axios.get(route('admin.content.study-notes.generate.tree'), {
+      params: { course_id: selectedCourseId.value },
+    })
+    tree.domains = Array.isArray(data) ? data : data?.domains || []
+    layoutCourse.value = {
+      ...(layoutCourse.value || {}),
+      id: Number(selectedCourseId.value),
+      name:
+        props.courses.find((c) => String(c.id) === String(selectedCourseId.value))?.name ||
+        layoutCourse.value?.name ||
+        'Course',
+      domains: tree.domains,
+    }
+    openDomains.value = new Set()
+    openLessons.value = new Set()
+  } finally {
+    loadingTree.value = false
   }
-  openDomains.value = new Set()
-  openLessons.value = new Set()
-  loadingTree.value = false
 }
 
 const handleTopicSelect = (topicId, topic) => {
@@ -135,6 +138,11 @@ const setTopicContext = (topic, domain, lesson) => {
   editablePrompt.value = ''
 }
 
+const selectTopic = async (topic, domain, lesson) => {
+  setTopicContext(topic, domain, lesson)
+  await buildPrompt()
+}
+
 const toggleDomain = (id) => {
   openDomains.value.has(id) ? openDomains.value.delete(id) : openDomains.value.add(id)
 }
@@ -145,6 +153,8 @@ const toggleLesson = (id) => {
 
 const buildPrompt = async () => {
   if (!topicContext.topic || !selectedCourseId.value) return
+  errorMessage.value = ''
+  errorDetail.value = ''
   const payload = {
     course_id: selectedCourseId.value,
     domain: topicContext.domain?.name || '',
@@ -155,8 +165,13 @@ const buildPrompt = async () => {
     provider: generateForm.provider || null,
     model: generateForm.model || null,
   }
-  const promptRes = await axios.post(route('admin.content.study-notes.generate.prompt'), payload)
-  editablePrompt.value = promptRes?.data?.prompt || ''
+  try {
+    const promptRes = await axios.post(route('admin.content.study-notes.generate.prompt'), payload)
+    editablePrompt.value = promptRes?.data?.prompt || ''
+  } catch (error) {
+    errorMessage.value = error?.response?.data?.message || 'Unable to build prompt.'
+    errorDetail.value = error?.response?.data?.detail || ''
+  }
 }
 
 const runGenerate = async () => {
@@ -357,7 +372,7 @@ onMounted(async () => {
                     <span>{{ topic.code || topic.name }}</span>
                     <button
                       class="text-xs px-2 py-1 rounded bg-indigo-600 text-white"
-                      @click="setTopicContext(topic, domain, lesson)"
+                      @click="selectTopic(topic, domain, lesson)"
                     >
                       Select
                     </button>
@@ -393,7 +408,7 @@ onMounted(async () => {
           </button>
           <button
             class="px-4 py-2 rounded bg-indigo-600 text-white disabled:opacity-50"
-            :disabled="loadingGenerate || !editablePrompt.trim()"
+            :disabled="loadingGenerate"
             @click="runGenerate"
           >
             {{ loadingGenerate ? 'Generating...' : 'Generate Study Notes' }}

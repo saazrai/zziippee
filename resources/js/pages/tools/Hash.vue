@@ -314,6 +314,10 @@ const clearResults = () => {
                             v-for="algo in ALGORITHMS"
                             :key="algo.key"
                             @click="toggleAlgorithm(algo.key)"
+                              @keydown.enter="toggleAlgorithm(algo.key)"
+                              @keydown.space.prevent="toggleAlgorithm(algo.key)"
+                             role="button"
+                             tabindex="0"
                             :class="[
                                 'group cursor-pointer p-3 rounded-md border transition-all duration-150',
                                 selectedAlgorithms.includes(algo.key)
@@ -363,6 +367,10 @@ const clearResults = () => {
                         @dragleave="handleDragLeave"
                         @drop="handleDrop"
                         @click="triggerFileInput"
+                          @keydown.enter="triggerFileInput"
+                          @keydown.space.prevent="triggerFileInput"
+                         role="button"
+                         tabindex="0"
                         :class="[
                             'relative border-2 border-dashed rounded-lg p-8 text-center transition-all duration-200 cursor-pointer',
                             isDragging

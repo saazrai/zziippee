@@ -10,13 +10,29 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Manage AI provider settings (enabled, default, models, task-specific models).
+ *
+ * Stores provider configuration in the database so admins can toggle providers
+ * and assign per-task models without touching config files.
+ *
+ * Requires the 'manage-ai-settings' permission.
+ */
 class AIProviderController extends Controller
 {
+     /**
+     * Inject auth middleware gate for 'manage-ai-settings' permission.
+      */
     public function __construct()
        {
            $this->middleware('can:manage-ai-settings')->only(['upsert', 'index']);
        }
 
+     /**
+      * Display the AI provider management page.
+      *
+      * @return \Inertia\Response Rendered with settings and task_keys
+      */
     public function index(): Response
        {
            $settings = AIProviderSetting::query()->orderBy('priority')->get();
@@ -27,6 +43,16 @@ class AIProviderController extends Controller
            ]);
        }
 
+     /**
+      * Create or update an AI provider setting.
+      *
+      * When is_default is true, clears the default flag on all other providers
+      * first. Stores provider name, enabled state, model list, task-specific
+      * models, and priority order.
+      *
+      * @param  \Illuminate\Http\Request   $request  Validated provider data
+      * @return \Illuminate\Http\JsonResponse Success response with saved setting
+      */
     public function upsert(Request $request): JsonResponse
        {
            $validated = $request->validate([

@@ -9,8 +9,8 @@ class AIProviderSettingsSeeder extends Seeder
 {
     public function run(): void
     {
-        $defaultProvider = env('AI_DEFAULT_PROVIDER', 'ollama');
-        $generateModel = env('AI_GENERATE_MODEL', env('OLLAMA_DEFAULT_MODEL', 'gemma4:31b'));
+        $defaultProvider = env('AI_DEFAULT_PROVIDER', 'openai');
+        $generateModel = env('AI_GENERATE_MODEL', env('OPENAI_DEFAULT_MODEL', 'gpt-5.4'));
         $regenerateModel = env('AI_REGENERATE_MODEL', $generateModel);
         $validateModel = env('AI_VALIDATE_MODEL', env('ANTHROPIC_DEFAULT_MODEL', 'claude-sonnet-4-6'));
         $preprocessModel = env('AI_PREPROCESS_MODEL', env('OLLAMA_DEFAULT_MODEL', 'gemma4:31b'));
@@ -18,7 +18,7 @@ class AIProviderSettingsSeeder extends Seeder
         $providers = [
             'ollama' => [
                 'is_enabled' => true,
-                'priority' => 1,
+                'priority' => 3,
                 'models' => array_values(array_unique(array_filter([
                     env('OLLAMA_DEFAULT_MODEL', 'gemma4:31b'),
                     'gemma4:31b',
@@ -34,22 +34,22 @@ class AIProviderSettingsSeeder extends Seeder
             ],
             'openai' => [
                 'is_enabled' => filled(env('OPENAI_API_KEY')),
-                'priority' => 2,
+                'priority' => 1,
                 'models' => array_values(array_unique(array_filter([
                     'gpt-5.4',
-                    env('OPENAI_DEFAULT_MODEL', 'gpt-4o'),
+                    env('OPENAI_DEFAULT_MODEL', 'gpt-5.4'),
                     'gpt-4o',
                     'gpt-4o-mini',
                     'gpt-4-turbo',
                 ]))),
                 'task_models' => [
-                    'generate' => env('OPENAI_DEFAULT_MODEL', 'gpt-4o'),
-                    'regenerate' => env('OPENAI_DEFAULT_MODEL', 'gpt-4o'),
+                    'generate' => env('OPENAI_DEFAULT_MODEL', 'gpt-5.4'),
+                    'regenerate' => env('OPENAI_DEFAULT_MODEL', 'gpt-5.4'),
                 ],
             ],
             'anthropic' => [
                 'is_enabled' => filled(env('ANTHROPIC_API_KEY')),
-                'priority' => 3,
+                'priority' => 2,
                 'models' => array_values(array_unique(array_filter([
                     'claude-opus-4-7-thinking-high',
                     env('ANTHROPIC_DEFAULT_MODEL', 'claude-sonnet-4-6'),

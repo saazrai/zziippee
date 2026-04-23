@@ -6,11 +6,11 @@ return [
     'tasks' => [
         'generate' => [
             'provider' => env('AI_GENERATE_PROVIDER', env('AI_DEFAULT_PROVIDER', 'openai')),
-            'model' => env('AI_GENERATE_MODEL', env('OPENAI_DEFAULT_MODEL', 'gpt-4o')),
+            'model' => env('AI_GENERATE_MODEL', env('OPENAI_DEFAULT_MODEL', 'gpt-5.4')),
         ],
         'regenerate' => [
             'provider' => env('AI_REGENERATE_PROVIDER', env('AI_DEFAULT_PROVIDER', 'openai')),
-            'model' => env('AI_REGENERATE_MODEL', env('OPENAI_DEFAULT_MODEL', 'gpt-4o')),
+            'model' => env('AI_REGENERATE_MODEL', env('OPENAI_DEFAULT_MODEL', 'gpt-5.4')),
         ],
         'validate' => [
             'provider' => env('AI_VALIDATE_PROVIDER', 'anthropic'),

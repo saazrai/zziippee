@@ -6,6 +6,9 @@ export interface FlashState {
 }
 
 // ─── Flash state (inline button feedback) ────────────────────────────
+/**
+ * Create a reactive flash state object for inline button feedback animations.
+ */
 export function useFlashState(): FlashState {
     return {
         value: ref<Record<string, boolean>>({}),
@@ -51,7 +54,7 @@ export async function copyText(
     }
 }
 
-/** Download text as a file. Calls flashButton on success. */
+/** Download content as a .txt file using a temporary blob URL. */
 export function downloadText(
     flash: FlashState,
     content: string,
@@ -70,12 +73,22 @@ export function downloadText(
 
 // ─── HTTP helpers ────────────────────────────────────────────────────
 
-/** Read the CSRF token from the meta tag. */
+/**
+ * Read the CSRF token from the HTML meta tag.
+ *
+ * @returns The token string or empty string if meta tag is missing
+ */
 export function csrfToken(): string {
     return (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content ?? ''
 }
 
-/** POST request with JSON body and CSRF header. */
+/**
+ * Send a POST request with JSON body and CSRF header via Ziggy route helper.
+ *
+ * @param  string   routeName  Ziggy route name
+ * @param  Record<string, unknown>  body  Request payload
+ * @returns The fetch Response object
+ */
 export async function post(
     routeName: string,
     body: Record<string, unknown>,
@@ -92,7 +105,7 @@ export async function post(
 
 // ─── Validators ──────────────────────────────────────────────────────
 
-/** Check if a string looks like a PEM-encoded key. */
+/** Check if a string starts with a PEM header like '-----BEGIN RSA PRIVATE KEY-----'. */
 export function isPem(key: string): boolean {
     return /^-----BEGIN[\w\s]+----- *\r?\n/.test(key.trim())
 }

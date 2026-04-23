@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 trait QueriesDifficultyLevels
 {
+     /**
+      * Filter Eloquent queries on the difficulty_levels JSONB column.
+      *
+      * Provides scope methods to check containment (ANY) and
+      * super-set (ALL) against PostgreSQL's native JSONB array operators.
+      */
     /**
      * Filter records where difficulty_levels JSONB array contains ANY of the given levels.
      * Uses bound parameters to prevent SQL injection.

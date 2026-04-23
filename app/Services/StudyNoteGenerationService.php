@@ -10,6 +10,7 @@ use App\Models\StudyNoteBlock;
 use App\Support\AI\AIResponseValidator;
 use App\Support\AI\PromptBuilder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
@@ -66,9 +67,9 @@ class StudyNoteGenerationService
             return 'Unknown Course';
         }
 
-        $course = Course::query()->select('name')->find($courseId);
+        $name = Course::query()->where('id', $courseId)->value('name');
 
-        return $course?->name ?? (string) $courseId;
+        return $name ?? (string) $courseId;
     }
 
     public function persist(array $validated, int $creatorId): StudyNote
@@ -88,17 +89,37 @@ class StudyNoteGenerationService
                 'slug' => Str::slug($studyNotePayload['title']).'-'.Str::lower(Str::random(8)),
             ]);
 
-            foreach ($validated['blocks'] as $index => $block) {
-                StudyNoteBlock::create([
+            $now = now();
+            $hasBloomLevelColumn = Schema::hasColumn('study_note_blocks', 'bloom_level');
+            $records = collect($validated['blocks'])->map(function ($block, $index) use ($studyNote, $now) {
+                $content = is_array($block['content'] ?? null) ? $block['content'] : [];
+                $difficultyLevels = $block['difficulty_levels'] ?? ['beginner'];
+                if (! is_array($difficultyLevels)) {
+                    $difficultyLevels = ['beginner'];
+                }
+
+               return [
                     'study_note_id' => $studyNote->study_note_id,
                     'type' => $block['type'],
-                    'content' => $block['content'],
+                    // Bulk insert bypasses Eloquent casts/mutators, so JSON encode explicitly.
+                    'content' => json_encode($content, JSON_UNESCAPED_UNICODE),
                     'sort_order' => $index,
                     'is_active' => true,
-                    'difficulty_levels' => $block['difficulty_levels'] ?? ['beginner'],
-                    'bloom_level' => $block['bloom_level'] ?? 1,
-                ]);
-            }
+                    'difficulty_levels' => json_encode(array_values($difficultyLevels), JSON_UNESCAPED_UNICODE),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            })->map(function (array $record) use ($hasBloomLevelColumn) {
+                if ($hasBloomLevelColumn) {
+                    $record['bloom_level'] = 1;
+                }
+
+                return $record;
+            })->toArray();
+
+            if (! empty($records)) {
+                StudyNoteBlock::insert($records);
+             }
 
             return $studyNote->load(['blocks' => fn ($query) => $query->ordered()]);
         });

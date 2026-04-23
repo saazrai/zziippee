@@ -3,12 +3,32 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Spatie\Permission\Models\Permission;
 
 class GenerateStudyNoteRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+        if (! $user) {
+            return false;
+        }
+
+        $guard = config('auth.defaults.guard', 'web');
+        $permissionCandidates = ['manage study-notes', 'manage study notes', 'manage catalog'];
+
+        foreach ($permissionCandidates as $permissionName) {
+            $exists = Permission::query()
+                ->where('name', $permissionName)
+                ->where('guard_name', $guard)
+                ->exists();
+
+            if ($exists && $user->hasPermissionTo($permissionName, $guard)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function rules(): array
@@ -20,7 +40,12 @@ class GenerateStudyNoteRequest extends FormRequest
             'topic' => ['required', 'string', 'max:255'],
             'level' => ['sometimes', 'in:advanced'],
             'mode' => ['sometimes', 'in:exam_focused'],
-            'provider' => ['nullable', 'in:openai,anthropic,ollama'],
+            'provider' => ['nullable', function ($attribute, $value, $fail) {
+             $allowed = \App\Models\AIProviderSetting::where('is_enabled', true)->pluck('provider')->all();
+             if (!empty($value) && !in_array($value, $allowed)) {
+                 $fail('The selected provider is not enabled.');
+             }
+         },],
             'model' => ['nullable', 'string', 'max:100'],
             'prompt' => ['nullable', 'string'],
         ];

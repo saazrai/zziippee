@@ -12,6 +12,7 @@ use App\Listeners\SendEnrollmentConfirmationEmail;
 use App\Listeners\SendRefundNotificationEmail;
 use App\Listeners\TrackPaymentAnalytics;
 use App\Listeners\UpdateLastLoginAt;
+use App\Models\User;
 use App\Services\EnrollmentService as EnrollmentServiceAlias;
 use App\Services\FileUploadService;
 use App\Services\FilterBuilderService;
@@ -89,6 +90,17 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(5)->by('question-import:'.$userKey),
             ];
         });
+
+        $aiGenerationLimiter = function (Request $request) {
+            $userKey = $request->user()?->id ?: $request->ip();
+
+            return [
+                Limit::perMinute(20)->by('ai-generation:'.$userKey),
+            ];
+        };
+
+        RateLimiter::for('ai-generation', $aiGenerationLimiter);
+        RateLimiter::for(User::class.'::ai-generation', $aiGenerationLimiter);
 
         Event::listen(Login::class, UpdateLastLoginAt::class);
         Event::listen(PaymentConfirmedEvent::class, CreateEnrollmentsOnPayment::class);

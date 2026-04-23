@@ -3,24 +3,44 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Spatie\Permission\Models\Permission;
 
 class StoreGeneratedStudyNoteRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+        if (! $user) {
+            return false;
+        }
+
+        $guard = config('auth.defaults.guard', 'web');
+        $permissionCandidates = ['manage study-notes', 'manage study notes', 'manage catalog'];
+
+        foreach ($permissionCandidates as $permissionName) {
+            $exists = Permission::query()
+                ->where('name', $permissionName)
+                ->where('guard_name', $guard)
+                ->exists();
+
+            if ($exists && $user->hasPermissionTo($permissionName, $guard)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function rules(): array
     {
         return [
             'topic_id' => ['required', 'exists:topics,id'],
-            'ai_prompt' => ['nullable', 'string'],
+            'ai_prompt' => ['nullable', 'string', 'max:16384'],
             '_source' => ['nullable', 'in:workspace'],
             'study_note' => ['required', 'array'],
             'study_note.title' => ['required', 'string', 'max:255'],
             'study_note.level' => ['required', 'in:beginner,intermediate,advanced'],
-            'study_note.description' => ['nullable', 'string'],
+            'study_note.description' => ['nullable', 'string', 'max:4096'],
             'study_note.tags' => ['nullable', 'array'],
             'study_note.estimated_study_minutes' => ['nullable', 'integer', 'min:1'],
             'blocks' => ['required', 'array', 'min:1'],
