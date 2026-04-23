@@ -1092,7 +1092,7 @@ import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { useFlash } from '@/composables/useFlash';
-import { copyText, downloadText, truncate } from '@/composables/useTools';
+import { copyText, downloadText, truncate, flashButton, useFlashState } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
 
@@ -1118,16 +1118,7 @@ const error = ref<string | null>(null);
 const successMsg = ref<string | null>(null);
 
 // Flash messages for UI feedback
-const flash = ref<Record<string, boolean>>({});
-
-const flashButton = (key: string, ms = 2000) => {
-	flash.value = { ...flash.value, [key]: true };
-		setTimeout(() => {
-			const next = { ...flash.value };
-			delete next[key];
-			flash.value = next;
-			}, ms);
-	};
+const flash = useFlashState();
 
 const flashButton = (key: string, ms = 2000) => {
 	flash.value = { ...flash.value, [key]: true };
@@ -1180,28 +1171,6 @@ const verifyResult = ref<null | {
 	}>;
 }>(null);
 const tampered = ref(false);
-
-// Helper: Copy text to clipboard
-const copyText = async (text: string, key: string) => {
-	try {
-		await navigator.clipboard.writeText(text);
-		flashButton(key);
-	} catch {
-		const ta = document.createElement('textarea');
-		ta.value = text;
-		ta.style.cssText = 'position:fixed;opacity:0';
-		document.body.appendChild(ta);
-		ta.select();
-		try {
-			document.execCommand('copy');
-			flashButton(key);
-		} catch {
-			error.value = 'Clipboard copy failed.';
-		} finally {
-			document.body.removeChild(ta);
-		}
-	}
-};
 
 // Helper: CSRF token
 const csrfToken = () =>
