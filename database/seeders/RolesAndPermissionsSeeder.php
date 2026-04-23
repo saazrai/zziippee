@@ -57,6 +57,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'edit settings',
                 'manage system',
                 'view system logs',
+			'manage-ai-settings',
 
                 // Certification Catalog Management
                 'manage catalog',
@@ -103,9 +104,10 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view settings',
                 'manage catalog',
                 'manage permissions',
-            ]);
+			'manage-ai-settings',
+			]);
 
-            // Moderator - limited permissions (no catalog access)
+			// Moderator - limited permissions (no catalog access)
             $moderatorRole = Role::firstOrCreate(['name' => 'moderator', 'guard_name' => 'web']);
             $moderatorRole->syncPermissions([
                 'access admin panel',
