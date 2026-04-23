@@ -255,7 +255,7 @@ const clearResults = () => {
         <div>
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Hash Generator</h1>
             <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Multi-algorithm hash calculator — hash files or text with MD5, SHA1, SHA256, SHA384, SHA512.
+                Multi-algorithm hash calculator — hash files or text with MD5, SHA1, SHA224, SHA256, SHA384, SHA3.
             </p>
         </div>
 
@@ -265,6 +265,7 @@ const clearResults = () => {
                 <!-- Tab Navigation -->
                 <div class="flex gap-1 border-b border-gray-200 dark:border-gray-700">
                     <button
+                        type="button"
                         @click="activeTab = 'file'"
                         :class="[
                             'px-5 py-2.5 text-sm font-medium transition-all -mb-px border-b-2',
@@ -276,6 +277,7 @@ const clearResults = () => {
                         Multi-File Hash
                     </button>
                     <button
+                        type="button"
                         @click="activeTab = 'text'"
                         :class="[
                             'px-5 py-2.5 text-sm font-medium transition-all -mb-px border-b-2',
@@ -298,6 +300,7 @@ const clearResults = () => {
                             Select Hash Algorithm(s)
                         </h2>
                         <button
+                            type="button"
                             @click="toggleAllAlgorithms"
                             class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
                         >
@@ -420,6 +423,7 @@ const clearResults = () => {
                             {{ selectedFiles.length }} file{{ selectedFiles.length !== 1 ? 's' : '' }} ready
                         </div>
                         <button
+                            type="button"
                             @click="hashFiles"
                             :disabled="isProcessing || selectedFiles.length === 0 || selectedAlgorithms.length === 0"
                             class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white text-sm font-semibold rounded-md transition disabled:cursor-not-allowed"
@@ -483,6 +487,7 @@ const clearResults = () => {
                                 Processing time: {{ processingTime }}ms
                             </div>
                             <button
+                                type="button"
                                 @click="copyAllHashes"
                                 class="text-xs font-mono text-green-500 hover:text-green-400 flex items-center gap-1 transition-colors"
                             >
@@ -533,6 +538,7 @@ const clearResults = () => {
                                         </div>
                                     </div>
                                     <button
+                                        type="button"
                                         @click="copyToClipboard(hashData.hash)"
                                         class="p-2 text-green-700 hover:text-green-400 hover:bg-green-900/20 rounded transition-colors"
                                         title="Copy hash"
@@ -561,6 +567,7 @@ const clearResults = () => {
                                 Processing time: {{ processingTime }}ms
                             </div>
                             <button
+                                type="button"
                                 @click="copyAllHashes"
                                 class="text-xs font-mono text-green-500 hover:text-green-400 flex items-center gap-1 transition-colors"
                             >
@@ -606,6 +613,7 @@ const clearResults = () => {
                                     </div>
                                 </div>
                                 <button
+                                    type="button"
                                     @click="copyToClipboard(hashData.hash)"
                                     class="p-2 text-green-700 hover:text-green-400 hover:bg-green-900/20 rounded transition-colors"
                                     title="Copy hash"
@@ -630,6 +638,7 @@ const clearResults = () => {
                     class="flex justify-center"
                 >
                     <button
+                        type="button"
                         @click="clearResults"
                         class="text-xs font-mono text-green-700 hover:text-green-400 flex items-center gap-2 transition-colors px-4 py-2"
                     >

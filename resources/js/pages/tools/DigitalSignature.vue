@@ -502,6 +502,8 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { useFlash } from '@/composables/useFlash';
+import { copyText, downloadText, isPem } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
 import Card from '@/components/shadcn/ui/card/Card.vue';
@@ -571,16 +573,6 @@ const flashButton = (key: string, ms = 2000) => {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-const showError = (msg: string) => {
-  error.value = msg;
-  setTimeout(() => { error.value = null; }, 10000);
-};
-
-const showSuccess = (msg: string) => {
-  successMsg.value = msg;
-  setTimeout(() => { successMsg.value = null; }, 5000);
-};
-
 const truncate = (str: string, len = 32) =>
   str.length > len ? str.slice(0, len) + '…' : str;
 
@@ -597,22 +589,6 @@ const post = async (routeName: string, body: Record<string, unknown>) => {
     body: JSON.stringify(body),
   });
   return response;
-};
-
-const copyText = async (text: string, key: string) => {
-  try {
-    await navigator.clipboard.writeText(text);
-    flashButton(key);
-  } catch {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); flashButton(key); }
-    catch { showError('Clipboard copy failed.'); }
-    finally { document.body.removeChild(ta); }
-  }
 };
 
 const downloadText = (content: string, filename: string, key: string) => {
@@ -639,9 +615,9 @@ const generateKeys = async () => {
     generatedPrivateKey.value = data.data.private_key;
     senderPrivateKey.value    = data.data.private_key;
     receiverPublicKey.value   = data.data.public_key;
-    showSuccess(`RSA ${keySize.value}-bit key pair generated and pre-filled.`);
+    successMsg.value = `${keySize.value}-bit key pair generated and pre-filled.`;
   } catch (e) {
-    showError(e instanceof Error ? e.message : 'Key generation failed.');
+    error.value = e instanceof Error ? e.message : 'Key generation failed.';
   } finally {
     loadingKeys.value = false;
   }
@@ -685,7 +661,7 @@ const signMessage = async () => {
     }
     signResult.value        = data.data;
     receiverSignature.value = data.data.signature;
-    showSuccess('Message signed successfully.');
+    successMsg.value = 'Message signed successfully.';
   } catch (e) {
     signError.value = e instanceof Error ? e.message : 'Signing failed.';
   } finally {

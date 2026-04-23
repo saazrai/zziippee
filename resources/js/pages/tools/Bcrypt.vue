@@ -176,6 +176,7 @@ const maskedHash = computed(() => {
                         </label>
                         <div class="flex items-center gap-3">
                             <button
+                                type="button"
                                 @click="decreaseCost"
                                 class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition"
                             >-</button>
@@ -183,6 +184,7 @@ const maskedHash = computed(() => {
                                 <div class="h-full bg-green-500 transition-all" :style="{ width: `${sliderPercent}%` }"></div>
                             </div>
                             <button
+                                type="button"
                                 @click="increaseCost"
                                 class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition"
                             >+</button>
@@ -190,6 +192,7 @@ const maskedHash = computed(() => {
                     </div>
 
                     <button
+                        type="button"
                         @click="performGenerate"
                         :disabled="generateLoading || !generateText"
                         class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition"
@@ -206,6 +209,7 @@ const maskedHash = computed(() => {
                                 class="flex-1 rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 text-sm font-mono"
                             />
                             <button
+                                type="button"
                                 @click="copyToClipboard(generatedHash)"
                                 :class="[
                                     'px-4 py-2 rounded-xl font-semibold text-sm transition-all duration-200',
@@ -253,6 +257,7 @@ const maskedHash = computed(() => {
                     </div>
 
                     <button
+                        type="button"
                         @click="performVerify"
                         :disabled="verifyLoading || !verifyHash || !verifyText"
                         class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition"

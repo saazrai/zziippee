@@ -1091,6 +1091,8 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { useFlash } from '@/composables/useFlash';
+import { copyText, downloadText, truncate } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
 
@@ -1117,6 +1119,15 @@ const successMsg = ref<string | null>(null);
 
 // Flash messages for UI feedback
 const flash = ref<Record<string, boolean>>({});
+
+const flashButton = (key: string, ms = 2000) => {
+	flash.value = { ...flash.value, [key]: true };
+		setTimeout(() => {
+			const next = { ...flash.value };
+			delete next[key];
+			flash.value = next;
+			}, ms);
+	};
 
 const flashButton = (key: string, ms = 2000) => {
 	flash.value = { ...flash.value, [key]: true };
@@ -1190,28 +1201,6 @@ const copyText = async (text: string, key: string) => {
 			document.body.removeChild(ta);
 		}
 	}
-};
-
-// Helper: Download text as file
-const downloadText = (content: string, filename: string, key: string) => {
-	const blob = new Blob([content], { type: 'text/plain' });
-	const url = URL.createObjectURL(blob);
-	const a = Object.assign(document.createElement('a'), {
-		href: url,
-		download: filename,
-	});
-	document.body.appendChild(a);
-	a.click();
-	document.body.removeChild(a);
-	URL.revokeObjectURL(url);
-	flashButton(key);
-};
-
-// Helper: Truncate long strings
-const truncate = (str: string, len = 20) => {
-	if (!str) return '';
-	if (str.length <= len) return str;
-	return str.slice(0, len) + '…';
 };
 
 // Helper: CSRF token

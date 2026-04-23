@@ -524,6 +524,8 @@ import { ref, computed } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { useFlash } from '@/composables/useFlash';
+import { copyText, downloadText } from '@/composables/useTools';
 import Card from '@/components/shadcn/ui/card/Card.vue';
 import CardHeader from '@/components/shadcn/ui/card/CardHeader.vue';
 import CardContent from '@/components/shadcn/ui/card/CardContent.vue';
@@ -535,6 +537,17 @@ import Separator from '@/components/shadcn/ui/separator/Separator.vue';
 import Icon from '@/components/Icon.vue';
 
 defineOptions({ layout: AppLayout });
+
+// Per-button flash state
+const flash = ref<Record<string, boolean>>({});
+const flashButton = (key: string, ms = 2000) => {
+  flash.value = { ...flash.value, [key]: true };
+  setTimeout(() => {
+    const next = { ...flash.value };
+    delete next[key];
+    flash.value = next;
+  }, ms);
+};
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -603,15 +616,6 @@ const decryptPlaintextDisplay = computed(() =>
 const errorMsg   = ref<string | null>(null);
 const successMsg = ref<string | null>(null);
 
-const showError = (msg: string) => {
-  errorMsg.value = msg;
-  setTimeout(() => { errorMsg.value = null; }, 10000);
-};
-const showSuccess = (msg: string) => {
-  successMsg.value = msg;
-  setTimeout(() => { successMsg.value = null; }, 5000);
-};
-
 // ─── Mode watchers ────────────────────────────────────────────────────────────
 
 const setEncryptMode = (m: AesMode) => {
@@ -643,18 +647,18 @@ const post = (routeName: string, body: Record<string, unknown>) =>
     body:    JSON.stringify(body),
   });
 
-const copyText = async (text: string, msg: string) => {
+const copyText = async (text: string, key: string) => {
   try {
     await navigator.clipboard.writeText(text);
-    showSuccess(msg);
+    flashButton(key);
   } catch {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.cssText = 'position:fixed;opacity:0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showSuccess(msg); }
-    catch { showError('Clipboard copy failed.'); }
+    try { document.execCommand('copy'); flashButton(key); }
+    catch { errorMsg.value = 'Clipboard copy failed.'; }
     finally { document.body.removeChild(ta); }
   }
 };
@@ -674,8 +678,8 @@ const fillEncryptIv = () => {
 // ─── Encryption ───────────────────────────────────────────────────────────────
 
 const performEncryption = async () => {
-  if (!encryptPlaintext.value.trim()) { showError('Please enter a message.'); return; }
-  if (!encryptKey.value.trim())       { showError('Please enter or generate a key.'); return; }
+  if (!encryptPlaintext.value.trim()) { errorMsg.value = 'Please enter a message.'; return; }
+  if (!encryptKey.value.trim())       { errorMsg.value = 'Please enter or generate a key.'; return; }
 
   loadingEncrypt.value = true;
   errorMsg.value       = null;
@@ -696,9 +700,9 @@ const performEncryption = async () => {
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.message || data.errors?.key?.[0] || data.errors?.iv?.[0] || 'Encryption failed.');
     encryptResult.value = data.data;
-    showSuccess('Message encrypted successfully.');
+    successMsg.value = 'Message encrypted successfully.';
   } catch (e) {
-    showError(e instanceof Error ? e.message : 'Encryption failed.');
+    errorMsg.value = e instanceof Error ? e.message : 'Encryption failed.';
   } finally {
     loadingEncrypt.value = false;
   }
@@ -719,7 +723,7 @@ const sendToDecrypt = () => {
   decryptIvFormat.value         = encryptIvFormat.value;
   isTampered.value              = false;
   decryptResult.value           = null;
-  showSuccess('Ciphertext and parameters sent to Decryptor panel.');
+  successMsg.value = 'Ciphertext and parameters sent to Decryptor panel.';
 };
 
 // ─── Tamper ───────────────────────────────────────────────────────────────────
@@ -732,14 +736,14 @@ const tamperCiphertext = () => {
   decryptCiphertext.value = chars.join('');
   isTampered.value        = true;
   decryptResult.value     = null;
-  showError('Ciphertext tampered! Decryption will fail — AES integrity check demonstrates the importance of authenticated modes (GCM).');
+  errorMsg.value = 'Ciphertext tampered! Decryption will fail — AES integrity check demonstrates the importance of authenticated modes (GCM).';
 };
 
 // ─── Decryption ───────────────────────────────────────────────────────────────
 
 const performDecryption = async () => {
-  if (!decryptCiphertext.value.trim()) { showError('Please enter ciphertext.'); return; }
-  if (!decryptKey.value.trim())        { showError('Please enter the decryption key.'); return; }
+  if (!decryptCiphertext.value.trim()) { errorMsg.value = 'Please enter ciphertext.'; return; }
+  if (!decryptKey.value.trim())        { errorMsg.value = 'Please enter the decryption key.'; return; }
 
   loadingDecrypt.value = true;
   errorMsg.value       = null;
@@ -764,7 +768,7 @@ const performDecryption = async () => {
       return;
     }
     decryptResult.value = { success: true, ...data.data };
-    showSuccess('Message decrypted successfully.');
+    successMsg.value = 'Message decrypted successfully.';
   } catch (e) {
     decryptResult.value = { success: false, message: e instanceof Error ? e.message : 'Decryption failed.', plaintext: '', plaintext_base64: '', steps: [] };
   } finally {

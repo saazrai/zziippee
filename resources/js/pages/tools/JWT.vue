@@ -10,6 +10,7 @@
       <div class="flex justify-center mb-8">
          <div class="inline-flex rounded-full bg-gray-100 dark:bg-gray-800 p-1 gap-1">
             <button
+               type="button"
                @click="activeTab = 'encode'"
                :class="[
                   'px-6 py-2 rounded-full text-sm font-semibold transition-all duration-150',
@@ -19,6 +20,7 @@
                ]"
             >JWT Encoder</button>
             <button
+               type="button"
                @click="activeTab = 'decode'"
                :class="[
                   'px-6 py-2 rounded-full text-sm font-semibold transition-all duration-150',
@@ -41,6 +43,7 @@
                Paste a JWT below that you'd like to decode, validate, and verify.
             </p>
             <button
+               type="button"
                @click="loadExampleDecoder"
                class="text-sm font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap shrink-0"
             >Example</button>
@@ -59,6 +62,7 @@
                   <div class="bg-white dark:bg-gray-900 p-4 space-y-3">
                      <div class="flex flex-wrap gap-1.5">
                         <button
+                           type="button"
                            v-for="alg in algorithmOptions"
                            :key="alg.value"
                            @click="verifyAlg = alg.value"
@@ -82,6 +86,7 @@
                      <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">›_ JSON Web Token (JWT)</span>
                      <div class="flex items-center gap-0.5">
                         <button
+                           type="button"
                            @click="copyText(decodeTokenInput, 'copy-decode-input')"
                            :class="['p-1.5 rounded-md transition-colors', flash['copy-decode-input'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
                            title="Copy token"
@@ -89,6 +94,7 @@
                            <Icon :name="flash['copy-decode-input'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
                         </button>
                         <button
+                           type="button"
                            @click="clearDecoder"
                            class="p-1.5 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                            title="Clear"
@@ -160,15 +166,18 @@
                      <div class="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
                         <div class="flex gap-1">
                            <button
+                              type="button"
                               @click="headerView = 'json'"
                               :class="['px-3 py-1 text-xs font-medium rounded-md transition-colors', headerView === 'json' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200']"
                            >JSON</button>
                            <button
+                              type="button"
                               @click="headerView = 'claims'"
                               :class="['px-3 py-1 text-xs font-medium rounded-md transition-colors', headerView === 'claims' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200']"
                            >Claims Breakdown</button>
                         </div>
                         <button
+                           type="button"
                            @click="copyText(JSON.stringify(decodedData?.header ?? {}, null, 2), 'copy-dec-header')"
                            :class="['p-1.5 rounded-md transition-colors', flash['copy-dec-header'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
                            title="Copy"
@@ -220,15 +229,18 @@
                      <div class="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
                         <div class="flex gap-1">
                            <button
+                              type="button"
                               @click="payloadView = 'json'"
                               :class="['px-3 py-1 text-xs font-medium rounded-md transition-colors', payloadView === 'json' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200']"
                            >JSON</button>
                            <button
+                              type="button"
                               @click="payloadView = 'claims'"
                               :class="['px-3 py-1 text-xs font-medium rounded-md transition-colors', payloadView === 'claims' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200']"
                            >Claims Breakdown</button>
                         </div>
                         <button
+                           type="button"
                            @click="copyText(JSON.stringify(decodedData?.payload ?? {}, null, 2), 'copy-dec-payload')"
                            :class="['p-1.5 rounded-md transition-colors', flash['copy-dec-payload'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
                            title="Copy"
@@ -315,6 +327,7 @@
                         </span>
                         <div class="flex items-center gap-2">
                            <button
+                              type="button"
                               @click="copyText(verifyAlg === 'RS256' ? verifyPublicKey : verifySecret, 'copy-verify-secret')"
                               :class="['p-1.5 rounded-md transition-colors', flash['copy-verify-secret'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
                               title="Copy"
@@ -322,6 +335,7 @@
                               <Icon :name="flash['copy-verify-secret'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
                            </button>
                            <button
+                              type="button"
                               :disabled="verifyingToken"
                               @click="runVerify"
                               class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors disabled:opacity-40"
@@ -350,6 +364,7 @@
                         />
                         <div v-if="generatedPublicKey && verifyAlg === 'RS256'" class="mt-2">
                            <button
+                              type="button"
                               @click="verifyPublicKey = generatedPublicKey; flashButton('used-gen-pubkey')"
                               :class="['text-xs font-medium transition-colors', flash['used-gen-pubkey'] ? 'text-green-500' : 'text-blue-600 dark:text-blue-400 hover:underline']"
                            >
@@ -363,6 +378,7 @@
                   <template v-if="verificationResult && verificationSteps.length > 0">
                      <div class="mt-3">
                         <button
+                           type="button"
                            @click="showVerifySteps = !showVerifySteps"
                            class="text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 flex items-center gap-1 transition-colors"
                         >
@@ -401,6 +417,7 @@
                Build and sign a JWT token with a header, payload, and secret key.
             </p>
             <button
+               type="button"
                @click="loadExamplePayload(); loadExampleHeader()"
                class="text-sm font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap shrink-0"
             >Load example</button>
@@ -420,6 +437,7 @@
                   <div class="bg-white dark:bg-gray-900 p-4 space-y-3">
                      <div class="flex flex-wrap gap-1.5">
                         <button
+                           type="button"
                            v-for="alg in algorithmOptions"
                            :key="alg.value"
                            @click="headerAlg = alg.value"
@@ -439,7 +457,7 @@
                <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
                   <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
                      <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">›_ Header</span>
-                     <button @click="loadExampleHeader" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">Reset</button>
+                     <button type="button" @click="loadExampleHeader" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">Reset</button>
                   </div>
                   <div class="relative overflow-hidden" :style="{ backgroundColor: encoderTextareaBg }">
                      <textarea
@@ -462,7 +480,7 @@
                <div class="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
                   <div class="flex items-center justify-between px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
                      <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">›_ Payload</span>
-                     <button @click="loadExamplePayload" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">Reset</button>
+                     <button type="button" @click="loadExamplePayload" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">Reset</button>
                   </div>
                   <div class="relative overflow-hidden" :style="{ backgroundColor: encoderTextareaBg }">
                      <textarea
@@ -487,8 +505,8 @@
                      <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">
                         {{ headerAlg.startsWith('HS') ? '›_ Secret' : '›_ Private Key (PKCS8 PEM)' }}
                      </span>
-                     <button v-if="headerAlg.startsWith('HS')" @click="generateRandomSecret" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">Random</button>
-                     <button v-else @click="generateRS256Keys" :disabled="generatingToken" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-40">Generate Key Pair</button>
+                     <button type="button" v-if="headerAlg.startsWith('HS')" @click="generateRandomSecret" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">Random</button>
+                     <button type="button" v-else @click="generateRS256Keys" :disabled="generatingToken" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-40">Generate Key Pair</button>
                   </div>
                   <div class="p-4 bg-white dark:bg-gray-900">
                      <input
@@ -516,6 +534,7 @@
 
                <!-- Sign Button -->
                <button
+                  type="button"
                   :disabled="generatingToken"
                   @click="generateToken"
                   class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
@@ -537,6 +556,7 @@
                         <span class="text-xs font-mono text-gray-400 dark:text-gray-500 select-none">›_ JSON Web Token (JWT)</span>
                         <div class="flex items-center gap-0.5">
                            <button
+                              type="button"
                               @click="copyToken('generated')"
                               :class="['p-1.5 rounded-md transition-colors', flash['copy-generated'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
                               title="Copy token"
@@ -544,6 +564,7 @@
                               <Icon :name="flash['copy-generated'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
                            </button>
                            <button
+                              type="button"
                               v-if="generatedToken"
                               @click="sendGeneratedToDecoder"
                               :class="['p-1.5 rounded-md transition-colors', flash['send-to-dec'] ? 'text-green-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700']"
@@ -595,6 +616,7 @@
                <template v-if="tokenSteps.length > 0">
                   <div>
                      <button
+                        type="button"
                         @click="showEncodeSteps = !showEncodeSteps"
                         class="text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 flex items-center gap-1 transition-colors mb-2"
                      >
@@ -627,7 +649,7 @@
          <div v-if="error" class="mt-6 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 flex items-start gap-3">
             <Icon name="alert-circle" class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
             <p class="text-sm text-red-700 dark:text-red-400 flex-1">{{ error }}</p>
-            <button class="text-red-400 hover:text-red-600 dark:hover:text-red-300" @click="error = null">
+            <button type="button" class="text-red-400 hover:text-red-600 dark:hover:text-red-300" @click="error = null">
                <Icon name="x" class="w-4 h-4" />
             </button>
          </div>
@@ -637,7 +659,7 @@
          <div v-if="successMsg" class="mt-6 rounded-xl border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 p-4 flex items-start gap-3">
             <Icon name="check-circle" class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 shrink-0" />
             <p class="text-sm text-green-700 dark:text-green-400 flex-1">{{ successMsg }}</p>
-            <button class="text-green-400 hover:text-green-600 dark:hover:text-green-300" @click="successMsg = null">
+            <button type="button" class="text-green-400 hover:text-green-600 dark:hover:text-green-300" @click="successMsg = null">
                <Icon name="x" class="w-4 h-4" />
             </button>
          </div>
@@ -651,6 +673,8 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { useFlash } from '@/composables/useFlash';
+import { copyText } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
 
@@ -787,16 +811,12 @@ const decodingToken    = ref(false);
 const decodedData      = ref<DecodedData | null>(null);
 
 // ─── Verifier state ──────────────────────────────────────────────────────────
-const verifyTokenInput  = ref('');
 const verifyAlg         = ref<string>('HS256');
 const verifySecret      = ref('');
 const verifyPublicKey   = ref('');
 const verifyingToken    = ref(false);
 const verificationResult  = ref<VerificationResult | null>(null);
 const verificationSteps   = ref<Step[]>([]);
-
-// Keep verifyTokenInput in sync with decodeTokenInput
-watch(decodeTokenInput, (val) => { verifyTokenInput.value = val; });
 
 // ─── Notifications ───────────────────────────────────────────────────────────
 const error      = ref<string | null>(null);
@@ -831,10 +851,6 @@ const decodeJwtParts = computed(() => {
 
 const safeParsePayload = computed(() => {
    try { return JSON.parse(payloadJson.value || '{}'); } catch { return null; }
-});
-
-const safeParseHeader = computed(() => {
-   try { return JSON.parse(headerJson.value || '{}'); } catch { return null; }
 });
 
 const encodeJwtParts = computed(() => {
@@ -1075,7 +1091,7 @@ const decodeToken = async () => {
 
 // ─── Token Verification ──────────────────────────────────────────────────────
 const runVerify = async () => {
-   const token = verifyTokenInput.value || decodeTokenInput.value;
+   const token = decodeTokenInput.value;
    if (!token.trim()) { showError('Please paste a JWT token first.'); return; }
 
    const alg = verifyAlg.value || 'HS256';

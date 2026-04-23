@@ -384,11 +384,11 @@
           <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="text-xs font-mono bg-white dark:bg-gray-900 p-2 rounded border border-green-200 dark:border-green-800">
               <strong>Alice's Secret:</strong><br />
-              {{ truncateString(aliceSharedSecret, 60) }}
+              {{ truncate(aliceSharedSecret, 60) }}
             </div>
             <div class="text-xs font-mono bg-white dark:bg-gray-900 p-2 rounded border border-green-200 dark:border-green-800">
               <strong>Bob's Secret:</strong><br />
-              {{ truncateString(bobSharedSecret, 60) }}
+              {{ truncate(bobSharedSecret, 60) }}
             </div>
           </div>
         </div>
@@ -586,6 +586,8 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { useFlash } from '@/composables/useFlash';
+import { copyText, downloadText, isPem } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
 
@@ -680,55 +682,8 @@ const flashButton = (key: string, ms = 2000) => {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-const showError = (msg: string) => {
-  error.value = msg;
-  setTimeout(() => { error.value = null; }, 10000);
-};
 
-const showSuccess = (msg: string) => {
-  successMsg.value = msg;
-  setTimeout(() => { successMsg.value = null; }, 5000);
-};
-
-const isPem = (key: string) => /^-----BEGIN[\w\s]+----- *\r?\n/.test(key.trim());
-
-const csrfToken = () => (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content ?? '';
-
-const post = (routeName: string, body: Record<string, unknown>) =>
-  fetch(route(routeName), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
-    body: JSON.stringify(body),
-  });
-
-const copyText = async (text: string, key: string) => {
-  try {
-    await navigator.clipboard.writeText(text);
-    flashButton(key);
-  } catch {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); flashButton(key); }
-    catch { showError('Clipboard copy failed.'); }
-    finally { document.body.removeChild(ta); }
-  }
-};
-
-const downloadText = (content: string, filename: string, key: string) => {
-  const blob = new Blob([content], { type: 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  flashButton(key);
-};
-
-const truncateString = (str: string, length: number) => {
+const truncate = (str: string, length: number) => {
   return str.length > length ? str.substring(0, length) + '...' : str;
 };
 
@@ -755,17 +710,17 @@ const generateKeys = async () => {
     aliceSharedSecret.value = '';
     bobSharedSecret.value = '';
 
-    showSuccess(`ECC (${data.data.curve_name}) key pair generated successfully!`);
+    successMsg.value = `ECC (${data.data.curve_name}) key pair generated successfully!`;
   } catch (e) {
-    showError(e instanceof Error ? e.message : 'Key generation failed.');
+    error.value = e instanceof Error ? e.message : 'Key generation failed.';
   } finally {
     loadingKeys.value = false;
   }
 };
 
 const prefillSenderPublicKey = () => {
-  senderPrivateKey.value = generatedPrivateKey.value;
-  flashButton('use-priv-key');
+  senderPublicKey.value = generatedPublicKey.value;
+  flashButton('use-pub-key');
 };
 
 const prefillSenderPrivateKey = () => {
@@ -843,39 +798,10 @@ const verifySignature = async () => {
 
 // ─── ECDH Shared Secret Computation ───────────────────────────────────────────
 
-// Generate Alice's key pair
-const generateAliceKeyPair = async () => {
-  try {
-    const res = await post('tools.ecc.generate-keys', { curve: selectedCurve.value });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      alicePrivateKey.value = data.data.private_key;
-      alicePublicKey.value = data.data.public_key;
-      aliceSharedSecret.value = '';
-    }
-  } catch (e) {
-    showError('Failed to generate Alice\'s keys.');
-  }
-};
-
-// Generate Bob's key pair
-const generateBobKeyPair = async () => {
-  try {
-    const res = await post('tools.ecc.generate-keys', { curve: selectedCurve.value });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      bobPrivateKey.value = data.data.private_key;
-      bobPublicKeyDisplay.value = data.data.public_key;
-      bobSharedSecret.value = '';
-    }
-  } catch (e) {
-    showError('Failed to generate Bob\'s keys.');
-  }
-};
 
 const computeAliceSecret = async () => {
   if (!alicePrivateKey.value || !bobPublicKey.value) {
-    showError('Please generate keys and provide Bob\'s public key.');
+    error.value = 'Please generate keys and provide Bob\'s public key.';
     return;
   }
   loadingSecret.value = true;
@@ -890,7 +816,7 @@ const computeAliceSecret = async () => {
       aliceSharedSecret.value = data.data.shared_secret;
     }
   } catch (e) {
-    showError('Failed to compute shared secret.');
+    error.value = 'Failed to compute shared secret.';
   } finally {
     loadingSecret.value = false;
   }
@@ -898,11 +824,11 @@ const computeAliceSecret = async () => {
 
 const computeBobSecret = async () => {
   if (!bobPrivateKey.value && !bobPublicKey.value) {
-    showError('Please generate Bob\'s key pair first.');
+    error.value = 'Please generate Bob\'s key pair first.';
     return;
   }
   if (!bobPrivateKey.value || !alicePublicKey.value) {
-    showError('Please provide Alice\'s public key.');
+    error.value = 'Please provide Alice\'s public key.';
     return;
   }
   loadingSecret.value = true;
@@ -917,15 +843,11 @@ const computeBobSecret = async () => {
       bobSharedSecret.value = data.data.shared_secret;
     }
   } catch (e) {
-    showError('Failed to compute shared secret.');
+    error.value = 'Failed to compute shared secret.';
   } finally {
     loadingSecret.value = false;
   }
 };
-
-// Auto-generate initial key pairs
-generateAliceKeyPair();
-generateBobKeyPair();
 </script>
 
 <style scoped>

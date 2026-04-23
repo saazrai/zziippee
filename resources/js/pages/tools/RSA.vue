@@ -740,6 +740,8 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { useFlash } from '@/composables/useFlash';
+import { copyText, downloadText, isPem } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
 
@@ -826,8 +828,6 @@ const successMsg = ref<string | null>(null);
 const encryptError = ref<string | null>(null);
 const decryptError = ref<string | null>(null);
 const signError    = ref<string | null>(null);
-const verifyError  = ref<string | null>(null);
-
 // Per-button flash state (key → true while flashing)
 const flash = ref<Record<string, boolean>>({});
 const flashButton = (key: string, ms = 2000) => {
@@ -836,58 +836,7 @@ const flashButton = (key: string, ms = 2000) => {
     const next = { ...flash.value };
     delete next[key];
     flash.value = next;
-   }, ms);
-};
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-const showError = (msg: string) => {
-  error.value = msg;
-  setTimeout(() => { error.value = null; }, 10000);
-};
-
-const showSuccess = (msg: string) => {
-  successMsg.value = msg;
-  setTimeout(() => { successMsg.value = null; }, 5000);
-};
-
-const isPem = (key: string) => /^-----BEGIN[\w\s]+----- *\r?\n/.test(key.trim());
-
-const csrfToken = () =>
-   (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content ?? '';
-
-const post = (routeName: string, body: Record<string, unknown>) =>
-  fetch(route(routeName), {
-    method:   'POST',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
-    body:    JSON.stringify(body),
-   });
-
-const copyText = async (text: string, key: string) => {
-  try {
-    await navigator.clipboard.writeText(text);
-    flashButton(key);
-   } catch {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); flashButton(key); }
-    catch { showError('Clipboard copy failed.'); }
-    finally { document.body.removeChild(ta); }
-   }
-};
-
-const downloadText = (content: string, filename: string, key: string) => {
-  const blob = new Blob([content], { type: 'text/plain' });
-  const url   = URL.createObjectURL(blob);
-  const a     = Object.assign(document.createElement('a'), { href: url, download: filename });
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  flashButton(key);
+     }, ms);
 };
 
 // ─── Key Generation ───────────────────────────────────────────────────────────
@@ -905,9 +854,9 @@ const generateKeys = async () => {
     receiverPrivateKey.value    = data.data.private_key;
     verifierPublicKey.value     = data.data.public_key;
     signerPrivateKey.value      = data.data.private_key;
-    showSuccess(`RSA ${keySize.value}-bit key pair generated and pre-filled.`);
+    successMsg.value = `RSA ${keySize.value}-bit key pair generated and pre-filled.`;
    } catch (e) {
-    showError(e instanceof Error ? e.message : 'Key generation failed.');
+    error.value = e instanceof Error ? e.message : 'Key generation failed.';
    } finally {
     loadingKeys.value = false;
    }

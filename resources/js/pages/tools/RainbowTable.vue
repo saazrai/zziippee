@@ -456,8 +456,13 @@ import CardTitle from '@/components/shadcn/ui/card/CardTitle.vue'
 import CardDescription from '@/components/shadcn/ui/card/CardDescription.vue'
 import Button from '@/components/shadcn/ui/button/Button.vue'
 import Textarea from '@/components/shadcn/ui/textarea/Textarea.vue'
-import Separator from '@/components/shadcn/ui/separator/Separator.vue'
 import Icon from '@/components/Icon.vue'
+import { useFlash } from '@/composables/useFlash'
+import { post } from '@/composables/useTools'
+
+// ─── Toast ───────────────────────────────────────────────────────────
+
+const { error: showToast } = useFlash()
 
 // ─── State ───────────────────────────────────────────────────────────
 
@@ -523,12 +528,12 @@ const lookupHash = async () => {
   result.value = null
 
   if (!inputHash.value.trim()) {
-    alert('Please enter a hash to look up')
+    showToast('Please enter a hash to look up')
     return
   }
 
   if (!isValidHash(inputHash.value, algorithm.value)) {
-    alert(
+    showToast(
       'Invalid hash format. MD5 must be 32 hex chars, SHA-1 must be 40 hex chars.'
     )
     return
@@ -537,27 +542,16 @@ const lookupHash = async () => {
   loading.value = true
 
   try {
-    const csrfToken =
-      (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)
-        ?.content ?? ''
-
-    const res = await fetch(route('tools.rainbow.lookup'), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': csrfToken,
-      },
-      body: JSON.stringify({
+    const res = await post('tools.rainbow.lookup', {
         hash: inputHash.value.trim(),
         algorithm: algorithm.value,
         salted: salted.value,
-      }),
-    })
+       })
 
     const data = await res.json()
 
     if (!res.ok || !data.success) {
-      alert(data.message || 'Lookup failed')
+      showToast(data.message || 'Lookup failed')
       return
     }
 
@@ -572,7 +566,7 @@ const lookupHash = async () => {
       steps: data.steps,
     }
   } catch (error) {
-    alert('Lookup failed. Please try again.')
+    showToast('Lookup failed. Please try again.')
     console.error(error)
   } finally {
     loading.value = false
