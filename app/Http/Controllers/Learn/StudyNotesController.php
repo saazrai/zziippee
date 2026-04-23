@@ -3,16 +3,18 @@
 namespace App\Http\Controllers\Learn;
 
 use App\Http\Controllers\Controller;
-use App\Models\Domain;
 use App\Models\Product;
 use App\Models\StudyNote;
+use App\Services\CourseOutlineService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StudyNotesController extends Controller
 {
+    public function __construct(
+        private readonly CourseOutlineService $outline,
+    ) {}
     /**
      * Display study notes index for a product
      */
@@ -20,7 +22,7 @@ class StudyNotesController extends Controller
     {
         return Inertia::render('learn/study-notes/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
-            'course' => $this->courseOutlineForProduct($product),
+            'course' => $this->outline->forCourse($product->course()->firstOrFail(), activeOnly: true),
         ]);
     }
 
@@ -77,7 +79,7 @@ class StudyNotesController extends Controller
 
         return Inertia::render('learn/study-notes/Show', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
-            'course' => $this->courseOutlineForProduct($product),
+            'course' => $this->outline->forCourse($product->course()->firstOrFail(), activeOnly: true),
             'topic' => (array) $topic,
             'studyNote' => $studyNote,
             'blocks' => $blocks->values()->all(),
@@ -87,81 +89,4 @@ class StudyNotesController extends Controller
         ]);
     }
 
-    /**
-     * Domains → lessons → topics → study notes (metadata) for learner navigation.
-     *
-     * Matches the catalog model: {@see Lesson::topics()}, {@see Topic}'s topic_id on study_notes.
-     */
-    protected function courseOutlineForProduct(Product $product): array
-    {
-        $course = $product->course()->firstOrFail();
-        $domains = Domain::where('course_id', $course->id)
-            ->orderBy('number')
-            ->orderBy('name')
-            ->get();
-
-        $lessons = \App\Models\Lesson::whereIn('domain_id', $domains->pluck('id'))
-            ->orderBy('number')
-            ->orderBy('code')
-            ->get()
-            ->groupBy('domain_id');
-
-        $topics = \App\Models\Topic::whereIn('domain_id', $domains->pluck('id'))
-            ->orderBy('order')
-            ->get()
-            ->groupBy('lesson_id');
-
-        $topicIds = $topics->flatten()->pluck('id')->unique()->values()->all();
-        $studyNotesByTopic = collect();
-
-        if (Schema::hasTable('study_notes') && count($topicIds) > 0) {
-            $studyNotesByTopic = DB::table('study_notes')
-                ->whereIn('topic_id', $topicIds)
-                ->where('is_active', true)
-                ->orderBy('sort_order')
-                ->get()
-                ->groupBy('topic_id');
-        }
-
-        return [
-            'id' => $course->id,
-            'name' => $course->name,
-            'code' => $course->code,
-            'domains' => $domains->map(function ($domain) use ($lessons, $topics, $studyNotesByTopic) {
-                $domainLessons = ($lessons[$domain->id] ?? collect())->map(function ($lesson) use ($topics, $studyNotesByTopic) {
-                    $lessonTopics = ($topics[$lesson->id] ?? collect())->map(function ($topic) use ($studyNotesByTopic) {
-                        $notes = $studyNotesByTopic->get($topic->id, collect());
-
-                        return [
-                            'id' => $topic->id,
-                            'name' => $topic->name,
-                            'code' => $topic->code,
-                            'slug' => $topic->slug,
-                            'study_notes' => $notes->map(fn ($n) => [
-                                'study_note_id' => $n->study_note_id,
-                                'title' => $n->title,
-                            ])->values()->all(),
-                        ];
-                    })->values()->all();
-
-                    return [
-                        'id' => $lesson->id,
-                        'number' => $lesson->number ?? 0,
-                        'code' => $lesson->code,
-                        'name' => $lesson->name,
-                        'slug' => $lesson->slug,
-                        'topics' => $lessonTopics,
-                    ];
-                })->values()->all();
-
-                return [
-                    'id' => $domain->id,
-                    'number' => $domain->number,
-                    'name' => $domain->name,
-                    'slug' => $domain->slug,
-                    'lessons' => $domainLessons,
-                ];
-            })->values()->all(),
-        ];
-    }
 }

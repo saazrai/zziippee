@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\StudyNoteBlockController;
 use App\Http\Controllers\Admin\StudyNoteController;
+use App\Http\Controllers\Admin\StudyNoteGenerationController;
 use App\Http\Controllers\Admin\System\LogController;
 use App\Http\Controllers\Admin\UserController;
 use App\Models\Course;
@@ -101,7 +102,7 @@ Route::prefix('catalog')->name('catalog.')->middleware('can:manage products')->g
 // Study notes workspace: /admin/learn/{product-slug}/study-notes
 Route::prefix('learn/{product:slug}/study-notes')->name('learn.study-notes.')->group(function () {
     Route::get('/', [StudyNoteController::class, 'workspace'])->name('workspace');
-    Route::get('/{topicSlug}/generate', [StudyNoteController::class, 'workspaceGenerateForm'])
+    Route::get('/{topicSlug}/generate', [StudyNoteGenerationController::class, 'workspaceGenerateForm'])
         ->where('topicSlug', '[a-zA-Z0-9][a-zA-Z0-9\-]*')
         ->name('workspace.generate');
     Route::get('/{topicSlug}', [StudyNoteController::class, 'workspaceTopic'])
@@ -152,12 +153,12 @@ Route::prefix('content')->name('content.')->group(function () {
                 'topicSlug' => $topicSlug,
             ], 301);
         })->name('study-notes.workspace-topic-redirect');
-        Route::get('/generate', [StudyNoteController::class, 'generateForm'])->name('generate');
-        Route::get('/generate/tree', [StudyNoteController::class, 'generateTree'])->name('generate.tree');
-        Route::post('/generate/prompt', [StudyNoteController::class, 'generatePrompt'])->name('generate.prompt');
-        Route::post('/generate', [StudyNoteController::class, 'generate'])->name('generate.run');
-        Route::get('/generate/stream', [StudyNoteController::class, 'generateStream'])->name('generate.run.stream');
-        Route::post('/save-generated', [StudyNoteController::class, 'saveGenerated'])->name('save-generated');
+        Route::get('/generate', [StudyNoteGenerationController::class, 'generateForm'])->name('generate');
+        Route::get('/generate/tree', [StudyNoteGenerationController::class, 'generateTree'])->name('generate.tree');
+        Route::post('/generate/prompt', [StudyNoteGenerationController::class, 'generatePrompt'])->name('generate.prompt');
+        Route::post('/generate', [StudyNoteGenerationController::class, 'generate'])->name('generate.run');
+        Route::get('/generate/stream', [StudyNoteGenerationController::class, 'generateStream'])->name('generate.run.stream');
+        Route::post('/save-generated', [StudyNoteGenerationController::class, 'saveGenerated'])->name('save-generated');
         Route::post('/upload-image', [StudyNoteBlockController::class, 'uploadImageForPreview'])->name('upload-image');
         Route::get('/create', [StudyNoteController::class, 'create'])->name('create');
         Route::post('/', [StudyNoteController::class, 'store'])->name('store');
