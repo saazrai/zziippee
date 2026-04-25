@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Learn;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\StudyNote;
+use App\Models\StudyNoteBlock;
+use App\Models\StudyNoteBlockCompletion;
 use App\Services\CourseOutlineService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -87,6 +90,81 @@ class StudyNotesController extends Controller
             'nextNote' => $nextNote ? (array) $nextNote : null,
             'needsGeneration' => ! $studyNote,
         ]);
+    }
+
+
+    /**
+     * Track a block interaction (view, quiz answer, etc.) for progress tracking.
+     */
+    public function trackInteraction(Product $product, StudyNoteBlock $block): JsonResponse
+    {
+        // Silently skip orphaned blocks or blocks not belonging to this product's course
+        if (! $block->studyNote || $block->studyNote->topic->domain->course_id !== $product->course_id) {
+            return response()->json(['status' => 'ok']);
+        }
+
+        $user = request()->user();
+        $data = request()->validate([
+            'action' => ['required', 'in:view,answer'],
+            'completion_time' => ['nullable', 'numeric'],
+            'selected_options' => ['nullable', 'array'],
+            'selected_options.*' => ['string'],
+            'question_type' => ['nullable', 'integer'],
+            'is_correct' => ['nullable', 'boolean'],
+        ]);
+
+        if ($data['action'] === 'answer') {
+            $completion = StudyNoteBlockCompletion::getOrCreateForUser($user->id, $block->id);
+            
+            // Determine correctness from request or backend validation
+            $isCorrect = $data['is_correct'] ?? $this->validateQuizAnswer($block, $data['selected_options'] ?? []);
+            
+            $completion->markCompleted(array_filter([
+                'is_completed' => true,
+                'is_correct' => $isCorrect,
+                'selected_answer' => $data['selected_options'] ?? null,
+                'completion_time' => $data['completion_time'] ?? null,
+            ]));
+
+            return response()->json([
+                'status' => 'ok',
+                'is_correct' => $isCorrect,
+            ]);
+        }
+
+        $completion = StudyNoteBlockCompletion::getOrCreateForUser($user->id, $block->id);
+        $completion->update([
+            'is_completed' => true,
+            'completed_at' => now(),
+            'completion_time' => $data['completion_time'] ?? $completion->completion_time,
+        ]);
+
+        return response()->json(['status' => 'ok']);
+    }
+
+    /**
+     * Validate quiz answer against the block's content.
+     */
+    protected function validateQuizAnswer(StudyNoteBlock $block, array $selected): bool
+    {
+        if ($block->type !== 'quiz' || ! is_array($block->content ?? null)) {
+            return false;
+        }
+
+        $questions = $block->content['questions'] ?? [];
+        if (empty($questions)) {
+            return false;
+        }
+
+        // Check against the first question's correct_options
+        $firstQuestion = $questions[0];
+        $correct = $firstQuestion['correct_options'] ?? [];
+        if (empty($correct)) {
+            return false;
+        }
+
+        return collect($selected)->every(fn ($s) => in_array($s, $correct))
+            && count($selected) === count($correct);
     }
 
 }

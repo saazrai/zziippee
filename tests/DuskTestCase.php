@@ -6,58 +6,66 @@ use Facebook\WebDriver\Chrome\ChromeOptions;
 use Facebook\WebDriver\Remote\DesiredCapabilities;
 use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Laravel\Dusk\TestCase as BaseTestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 abstract class DuskTestCase extends BaseTestCase
 {
     /**
      * Prepare for Dusk test execution.
+     *
+     * Points to the chromedriver bundled with the project's npm dependencies,
+     * which is guaranteed to match the installed Chrome version.
+     *
+     * The #[BeforeClass] attribute is what wires this into PHPUnit's lifecycle —
+     * without it, this method is dead code and ChromeDriver never starts.
      */
+    #[BeforeClass]
     public static function prepare(): void
     {
-        ChromeOptions::addArguments([
-            '--disable-dev-shm-usage',
-            '--no-sandbox',
-            '--headless=new',
-            '--disable-gpu',
-        ]);
+        if (static::runningInSail()) {
+            return;
+        }
+
+        static::useChromedriver(
+            __DIR__ . '/../node_modules/chromedriver/lib/chromedriver/chromedriver'
+        );
+
+        static::startChromeDriver(['--port=9515']);
+
+        // Give ChromeDriver a moment to bind to the port before tests connect.
+        usleep(500_000);
     }
 
     /**
      * Create the RemoteWebDriver instance.
+     *
+     * Connects to ChromeDriver (port 9515), not the app server.
+     * Chrome binary is resolved by ChromeDriver itself — no PATH detection needed.
      */
     protected function driver(): RemoteWebDriver
     {
-        $url = env('DUSK_DRIVER_URL', 'http://127.0.0.1:8000');
+        $arguments = [
+            '--disable-dev-shm-usage',
+            '--no-sandbox',
+            '--disable-gpu',
+            '--window-size=1920,1080',
+        ];
 
-        // Check if Chrome is available
-        $chromePath = shell_exec('which google-chrome 2>/dev/null');
-        $chromiumPath = shell_exec('which chromium-browser 2>/dev/null');
-        $chromiumPath2 = shell_exec('which chromium 2>/dev/null');
+        $headlessValue = $_ENV['DUSK_HEADLESS'] ?? $_SERVER['DUSK_HEADLESS'] ?? env('DUSK_HEADLESS', 'false');
+        $isHeadless = filter_var($headlessValue, FILTER_VALIDATE_BOOL);
 
-        if (empty($chromePath) && empty($chromiumPath) && empty($chromiumPath2)) {
-            // Skip browser tests if Chrome is not available
-            $this->markTestSkipped('Chrome or Chromium is not installed. Please install it to run browser tests.');
+        if ($isHeadless) {
+            $arguments[] = '--headless=new';
         }
 
-        $capabilities = DesiredCapabilities::chrome();
-        $capabilities->setCapability(ChromeOptions::class, [
-            'args' => [
-                '--disable-dev-shm-usage',
-                '--no-sandbox',
-                '--headless=new',
-                '--disable-gpu',
-            ],
-        ]);
+        $options = (new ChromeOptions)->addArguments($arguments);
 
-        return RemoteWebDriver::create($url, $capabilities);
-    }
-
-    /**
-     * Determine whether the WebDriver should be started.
-     */
-    protected static function shouldStartWebDriver(): bool
-    {
-        return false;
+        return RemoteWebDriver::create(
+            $_ENV['DUSK_DRIVER_URL'] ?? env('DUSK_DRIVER_URL', 'http://localhost:9515'),
+            DesiredCapabilities::chrome()->setCapability(
+                ChromeOptions::CAPABILITY, $options
+            )
+        );
     }
 
     /**
@@ -75,34 +83,25 @@ abstract class DuskTestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Set database config for browser tests
         config()->set('database.default', 'pgsql');
         config()->set('database.connections.pgsql', [
-            'driver' => 'pgsql',
-            'host' => '127.0.0.1',
-            'port' => '5432',
-            'database' => 'zziippee',
-            'username' => 'saaz',
-            'password' => 'Password',
-            'charset' => 'utf8',
-            'prefix' => '',
+            'driver'         => 'pgsql',
+            'host'           => env('DB_HOST', '127.0.0.1'),
+            'port'           => env('DB_PORT', '5432'),
+            'database'       => env('DB_DATABASE', 'zziippee_test'),
+            'username'       => env('DB_USERNAME', 'saaz'),
+            'password'       => env('DB_PASSWORD', 'Password'),
+            'charset'        => 'utf8',
+            'prefix'         => '',
             'prefix_indexes' => true,
         ]);
     }
 
     /**
-     * Get the base URL for Dusk tests.
-     */
-    protected function getBaseUrl(): string
-    {
-        return 'http://127.0.0.1:8000';
-    }
-
-    /**
-     * Get the base URL for Dusk tests (public override).
+     * Base URL for the running application server.
      */
     public function baseUrl(): string
     {
-        return 'http://127.0.0.1:8000';
+        return env('APP_URL', 'http://127.0.0.1:8000');
     }
 }

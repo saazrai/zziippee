@@ -10,7 +10,7 @@ const { toggleTheme } = useTheme();
 </script>
 
 <template>
-    <div class="min-h-screen flex flex-col bg-gray-100 dark:bg-gray-900">
+    <div class="min-h-screen flex flex-col bg-gray-200 dark:bg-gray-900">
         <NavigationLoader />
 
         <!-- Minimal top bar -->

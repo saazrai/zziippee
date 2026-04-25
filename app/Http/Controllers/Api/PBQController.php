@@ -194,7 +194,7 @@ class PBQController extends Controller
     public function userAttempts(Request $request): JsonResponse
     {
         $query = PBQAttempt::where('user_id', Auth::id())
-            ->with(['pbq:id,slug,title,type']);
+            ->with(['pbq:id,slug,title']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));

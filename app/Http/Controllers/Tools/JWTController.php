@@ -547,8 +547,8 @@ class JWTController extends Controller
         }
 
         $token = $request->string('token')->toString();
-        $tamperField = $request->string('tamper_field', 'role');
-        $tamperValue = $request->string('tamper_value', 'admin');
+        $tamperField = $request->string('tamper_field', 'role')->toString();
+        $tamperValue = $request->string('tamper_value', 'admin')->toString();
 
         // Validate basic JWT format
         $parts = explode('.', $token);

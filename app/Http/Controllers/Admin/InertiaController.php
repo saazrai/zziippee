@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller as BaseController;
 use Inertia\Inertia;
@@ -9,6 +10,8 @@ use Inertia\Response;
 
 abstract class InertiaController extends BaseController
 {
+    use AuthorizesRequests;
+
     /**
      * Share common data with all Inertia views.
      */
@@ -23,8 +26,8 @@ abstract class InertiaController extends BaseController
             ],
             'user' => auth()->check() ? [
                 'id' => auth()->id(),
-                'name' => auth()->name(),
-                'email' => auth()->email(),
+                'name' => auth()->user()?->name,
+                'email' => auth()->user()?->email,
             ] : null,
         ];
     }

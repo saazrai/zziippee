@@ -21,6 +21,7 @@ class CatalogController extends Controller
             'activePrices',
         ])
             ->where('is_active', true)
+            ->whereHas('course.vendor', fn ($q) => $q->where('is_active', true))
             ->orderByDesc('created_at')
             ->paginate(12);
 
@@ -45,7 +46,7 @@ class CatalogController extends Controller
         $product->load([
             'course:id,name,slug,code,vendor_id,exam_duration_minutes,description,passing_score,total_questions',
             'course.vendor:id,name,code,logo_url',
-            'course.domains:id,name,weight',
+            'course.domains:id,course_id,name,weight_percentage',
             'activePrices',
         ]);
 

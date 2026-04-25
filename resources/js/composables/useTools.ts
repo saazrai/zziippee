@@ -78,7 +78,7 @@ export function downloadText(
  *
  * @returns The token string or empty string if meta tag is missing
  */
-export function csrfToken(): string {
+function csrfToken(): string {
     return (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content ?? ''
 }
 

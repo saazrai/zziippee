@@ -114,6 +114,21 @@ const buildEditForm = (block) => {
     return emptyForm
   }
 
+  if (block?.type === 'quiz' && Array.isArray(content?.questions)) {
+    emptyForm.mode = 'quiz'
+    const questions = []
+    for (const q of content.questions) {
+      questions.push({
+        content: toString(q.content ?? q.question ?? ''),
+        options: Array.isArray(q.options) ? [...q.options] : [],
+        correct_options: Array.isArray(q.correct_options) ? [...q.correct_options] : (q.correct_answer ? [q.correct_answer] : []),
+        justifications: Array.isArray(q.justifications) ? [...q.justifications] : [],
+       })
+    }
+    emptyForm.questions = questions
+    return emptyForm
+  }
+
   const structured = getStructuredContent(content)
   if (structured) {
     emptyForm.mode = 'structured'

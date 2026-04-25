@@ -83,7 +83,7 @@ class RefundController extends Controller
     public function process(Request $request, Payment $payment)
     {
         $validated = $request->validate([
-            'amount' => 'required|numeric|min:0.01|lte:amount',
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:'.$payment->amount],
             'reason' => 'nullable|string|max:255',
         ]);
 

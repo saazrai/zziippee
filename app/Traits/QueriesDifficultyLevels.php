@@ -18,7 +18,15 @@ trait QueriesDifficultyLevels
      */
     public function scopeForDifficultyLevel(Builder $query, string|array $levels): Builder
         {
-            $levels = is_array($levels) ? $levels : [$levels];
+            $levels = array_values(array_filter(
+                is_array($levels) ? $levels : [$levels],
+                fn ($v) => is_string($v) && strlen($v) <= 100
+            ));
+
+            if (empty($levels)) {
+                return $query->whereRaw('1=0');
+            }
+
             $placeholders = implode(',', array_fill(0, count($levels), '?'));
 
             return $query->whereRaw(
@@ -32,6 +40,15 @@ trait QueriesDifficultyLevels
      */
     public function scopeForAllDifficultyLevels(Builder $query, array $levels): Builder
         {
+            $levels = array_values(array_filter(
+                $levels,
+                fn ($v) => is_string($v) && strlen($v) <= 100
+            ));
+
+            if (empty($levels)) {
+                return $query->whereRaw('1=0');
+            }
+
             return $query->whereRaw(
                 'difficulty_levels @> ?',
                 [json_encode($levels)]

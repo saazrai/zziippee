@@ -16,7 +16,7 @@ class RSAController extends Controller
     public function generateKeys(Request $request): JsonResponse
     {
         $request->validate([
-            'key_size' => 'nullable|integer|in:1024,2048,4096',
+            'key_size' => 'nullable|integer|in:1024,2048,3072,4096',
         ]);
 
         $keySize = $request->integer('key_size', 2048);

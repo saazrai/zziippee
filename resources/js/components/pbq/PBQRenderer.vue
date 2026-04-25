@@ -1076,6 +1076,7 @@
 </template>
 
 <script setup lang="ts">
+import DOMPurify from 'dompurify';
 import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue';
 import axios, { isAxiosError } from 'axios';
 import Draggable from 'vuedraggable';
@@ -1314,11 +1315,10 @@ const visibleComponents = computed((): PBQComponent[] => {
 });
 
 const currentInstructions = computed(() => {
-  if (hasSteps.value) {
-    const stepInstr = props.pbq.steps![currentStep.value].instructions;
-    if (stepInstr) return stepInstr;
-  }
-  return props.pbq.instructions;
+  const raw = hasSteps.value
+    ? (props.pbq.steps![currentStep.value].instructions || props.pbq.instructions)
+    : props.pbq.instructions;
+  return DOMPurify.sanitize(raw ?? '');
 });
 
 const isComponentScorable = (c: PBQComponent): boolean => c.scorable !== false;

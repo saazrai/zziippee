@@ -2,13 +2,6 @@
 
 namespace App\Enums;
 
-use App\Http\Controllers\Webhook\PaypalWebhookController;
-use App\Http\Controllers\Webhook\RazorpayWebhookController;
-use App\Http\Controllers\Webhook\StripeWebhookController;
-use App\Services\PaypalPaymentService;
-use App\Services\RazorpayPaymentService;
-use App\Services\StripePaymentService;
-
 enum PaymentGateway: string
 {
     case Razorpay = 'razorpay';
@@ -24,30 +17,6 @@ enum PaymentGateway: string
             self::Razorpay => 'Razorpay',
             self::Stripe => 'Stripe',
             self::Paypal => 'PayPal',
-        };
-    }
-
-    /**
-     * Get the webhook handler class for this gateway.
-     */
-    public function webhookHandler(): string
-    {
-        return match ($this) {
-            self::Razorpay => RazorpayWebhookController::class,
-            self::Stripe => StripeWebhookController::class,
-            self::Paypal => PaypalWebhookController::class,
-        };
-    }
-
-    /**
-     * Get the payment service class for this gateway.
-     */
-    public function paymentService(): string
-    {
-        return match ($this) {
-            self::Razorpay => RazorpayPaymentService::class,
-            self::Stripe => StripePaymentService::class,
-            self::Paypal => PaypalPaymentService::class,
         };
     }
 

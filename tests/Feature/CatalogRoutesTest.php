@@ -21,7 +21,7 @@ test('catalog show renders an active product by slug', function () {
 
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
-        ->component('Products/Show')
+        ->component('catalog/Show')
         ->where('product.slug', 'test-cert-catalog'));
 });
 

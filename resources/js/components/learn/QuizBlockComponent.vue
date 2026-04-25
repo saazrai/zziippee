@@ -260,9 +260,9 @@ onMounted(() => {
     <div class="quiz-block-component space-y-4">
         <div
             v-if="checkpointNumber > 0"
-            class="text-xs font-medium uppercase tracking-wide text-slate-500"
+            class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1"
         >
-            Question {{ step + 1 }} of {{ normalizedQuestions.length || 1 }}
+            Question {{ step + 1 }} <span class="font-normal text-slate-500 dark:text-slate-400">of {{ normalizedQuestions.length || 1 }}</span>
         </div>
 
         <div v-if="normalizedQuestions.length">
@@ -303,11 +303,28 @@ onMounted(() => {
                 <span>{{ resultAnswer?.is_correct ? 'Correct' : 'Incorrect — see the correct answer above' }}</span>
             </div>
 
-            <div class="flex justify-end pt-3">
+            <div class="flex items-center justify-between pt-3">
+                <!-- Dot pagination -->
+                <div v-if="normalizedQuestions.length > 1" class="flex items-center gap-1.5">
+                    <span
+                        v-for="(_, i) in normalizedQuestions"
+                        :key="i"
+                        class="inline-block rounded-full transition-all duration-200"
+                        :class="i === step
+                            ? 'w-5 h-2 bg-blue-500'
+                            : 'w-2 h-2 bg-gray-300 dark:bg-gray-600'"
+                    />
+                </div>
+                <div v-else />
+                <!-- Action button -->
                 <button
                     v-if="!resultRevealed"
                     type="button"
-                    class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                    :disabled="lastSelected.length === 0"
+                    class="inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-medium text-white transition-colors"
+                    :class="lastSelected.length === 0
+                        ? 'bg-blue-600/40 cursor-not-allowed'
+                        : 'bg-blue-600 hover:bg-blue-700'"
                     @click="submitAnswer"
                 >
                     Check answer

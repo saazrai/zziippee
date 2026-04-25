@@ -1,81 +1,49 @@
+import DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
 
-// Configure markdown-it with Vue-friendly settings
+// html:false — raw HTML in source is escaped rather than passed through.
+// This prevents authors from embedding arbitrary HTML tags inside markdown content.
 const md = new MarkdownIt({
-    // Enable HTML tags in source
-    html: true,
-    
-    // Use '/' to close single tags (<br />)
+    html: false,
     xhtmlOut: false,
-    
-    // Convert '\n' in paragraphs into <br>
     breaks: true,
-    
-    // CSS language prefix for fenced blocks
     langPrefix: 'language-',
-    
-    // Autoconvert URL-like text to links
     linkify: true,
-    
-    // Enable some language-neutral replacement + quotes beautification
     typographer: true,
-    
-    // Double + single quotes replacement pairs, when typographer enabled,
-    // and smartquotes on. Could be either a String or an Array.
     quotes: '""\'\'',
 });
 
-/**
- * Convert markdown content to HTML with proper styling for both light and dark themes
- * @param {string} content - The markdown content to convert
- * @param {boolean} isDark - Whether dark theme is active
- * @returns {string} - The converted HTML string
- */
-// Sanitize HTML output to prevent XSS when rendering AI-generated markdown via v-html
-function sanitize(html) {
-      // DOMPurify is not a dependency in this project.
-      // Use a lightweight regex-based sanitizer for common attack vectors.
-     return html
-          .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-          .replace(/<iframe[^>]*>[\s\S]*?<\/iframe>/gi, '')
-          .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
-          .replace(/on\w+\s*=\s*\S+/gi, '');
+function applyThemeStyling(html, isDark) {
+    if (isDark) {
+        return html
+            .replace(/<strong>/g, '<strong style="color: white; font-weight: 600;">')
+            .replace(/<b>/g, '<b style="color: white; font-weight: 600;">')
+            .replace(/<p>/g, '<p style="color: #d1d5db; margin-bottom: 0.5rem;">')
+            .replace(/<h([1-6])>/g, '<h$1 style="color: white; font-weight: 700;">')
+            .replace(/<code>/g, '<code style="background-color: #374151; color: #e5e7eb; padding: 2px 8px; border-radius: 4px;">');
+    }
+    return html
+        .replace(/<strong>/g, '<strong style="color: #111827; font-weight: 700;">')
+        .replace(/<b>/g, '<b style="color: #111827; font-weight: 700;">')
+        .replace(/<p>/g, '<p style="color: #374151; margin-bottom: 0.5rem;">')
+        .replace(/<h([1-6])>/g, '<h$1 style="color: #111827; font-weight: 700;">')
+        .replace(/<code>/g, '<code style="background-color: #f3f4f6; color: #1f2937; padding: 2px 4px; border-radius: 4px;">');
 }
 
 export function renderMarkdown(content, isDark = false) {
     if (!content) return '';
-    
-    let html = md.render(content);
-    
-    // Apply theme-specific styling for better integration with Vue components
-    if (isDark) {
-        // Force appropriate colors for dark theme
-        html = html.replace(/<strong>/g, '<strong style="color: white; font-weight: 600;">');
-        html = html.replace(/<b>/g, '<b style="color: white; font-weight: 600;">');
-        html = html.replace(/<p>/g, '<p style="color: #d1d5db; margin-bottom: 0.5rem;">');
-        html = html.replace(/<h([1-6])>/g, '<h$1 style="color: white; font-weight: 700;">');
-        html = html.replace(/<code>/g, '<code style="background-color: #374151; color: #e5e7eb; padding: 2px 8px; border-radius: 4px;">');
-    } else {
-        // Light theme styling
-        html = html.replace(/<strong>/g, '<strong style="color: #111827; font-weight: 700;">');
-        html = html.replace(/<b>/g, '<b style="color: #111827; font-weight: 700;">');
-        html = html.replace(/<p>/g, '<p style="color: #374151; margin-bottom: 0.5rem;">');
-        html = html.replace(/<h([1-6])>/g, '<h$1 style="color: #111827; font-weight: 700;">');
-        html = html.replace(/<code>/g, '<code style="background-color: #f3f4f6; color: #1f2937; padding: 2px 4px; border-radius: 4px;">');
-    }
-    
-    return html;
+    const raw = md.render(content);
+    const styled = applyThemeStyling(raw, isDark);
+    return DOMPurify.sanitize(styled, { USE_PROFILES: { html: true } });
 }
 
 /**
- * Simple version that just processes content without theme styling
- * Useful for cases where CSS handles the styling
- * @param {string} content - The markdown content to convert
- * @returns {string} - The converted HTML string
+ * Simple version without theme styling — CSS handles the look.
+ * Still DOMPurify-sanitized; safe to use with v-html.
  */
 export function renderMarkdownSimple(content) {
     if (!content) return '';
-    return md.render(content);
+    return DOMPurify.sanitize(md.render(content), { USE_PROFILES: { html: true } });
 }
 
 export default {

@@ -3,8 +3,7 @@
 namespace App\Http\Responses;
 
 use App\Services\StudyNoteGenerationService;
-use Closure;
-use Illuminate\Http\StreamedResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class StudyNoteStreamResponse

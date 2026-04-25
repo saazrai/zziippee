@@ -165,12 +165,12 @@ class PBQAdminController extends Controller
     /**
      * Upload background image for PBQ.
      *
-     * Stores PNG, JPG, JPEG, or SVG images up to 5MB.
+     * Stores PNG, JPG, or JPEG images up to 5MB.
      */
     public function uploadBackground(Request $request): JsonResponse
     {
         $request->validate([
-            'image' => 'required|image|mimes:png,jpg,jpeg,svg|max:5120', // Max 5MB
+            'image' => 'required|image|mimes:png,jpg,jpeg|max:5120', // Max 5MB — SVG excluded (XSS risk)
         ]);
 
         $path = $request->file('image')->store('pbq/backgrounds', 'public');

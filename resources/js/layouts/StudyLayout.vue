@@ -287,7 +287,7 @@ const unwrapMarkdownForTitle = (raw) => {
 
 const getBlockTitle = (block, index) => {
     if (block.type === 'quiz') {
-        return 'Quiz'
+        return 'Knowledge Check'
     }
 
     const blockNumberLabel = `Block ${index + 1}`
@@ -520,6 +520,25 @@ const domainHasContent = (domainId) => {
 const scrollToBlock = (blockId) => {
     emit('scroll-to-block', blockId)
     mobileMenuOpen.value = false
+
+    nextTick(() => {
+        const target = document.getElementById(`block-${blockId}`)
+        if (!target) return
+
+        // Find the scrollable content area: the div with overflow-y-auto that
+         // contains the block articles (has prose classes or block IDs)
+        const contentArea = target.closest('[id^="block-"]')?.parentElement?.closest('[class*="overflow-y-auto"]')
+            || Array.from(document.querySelectorAll('[class*="overflow-y-auto"]'))
+                .find(el => el.scrollHeight > el.clientHeight && el.contains(target))
+        if (contentArea) {
+            const targetRect = target.getBoundingClientRect()
+            const contentRect = contentArea.getBoundingClientRect()
+            contentArea.scrollTo({
+                top: contentArea.scrollTop + targetRect.top - contentRect.top - 80,
+                behavior: 'smooth',
+            })
+        }
+    })
 }
 
 const clearSearch = () => {
@@ -729,13 +748,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="h-screen flex flex-col overflow-hidden bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-sans">
+    <div class="h-screen flex flex-col overflow-hidden bg-gray-200 dark:bg-gray-900 text-gray-900 dark:text-gray-100" style="font-family: 'DM Sans', 'Helvetica Neue', sans-serif;">
         <!-- Navigation Loader -->
         <NavigationLoader />
         
         <div class="flex flex-1 flex-col min-h-0 overflow-hidden">
-            <!-- Study Header (StudyLayout1 shell: gray-800 bar, gray borders) -->
-            <header class="study-header shrink-0 z-30 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+             <!-- Study Header -->
+             <header class="study-header shrink-0 z-30 border-b border-gray-300 dark:border-gray-700 bg-gray-50/80 dark:bg-gray-800 backdrop-blur-sm">
                 <div class="flex items-center justify-between px-4 h-14">
                     <!-- Exit/Back Button -->
                     <Link 
@@ -788,14 +807,14 @@ onBeforeUnmount(() => {
                 <div 
                     v-show="showNavigation && !isFocusMode"
                     :class="[
-                        'notes-sidebar bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col transition-all duration-300 ease-in-out overflow-hidden',
+                        'notes-sidebar bg-gray-50/60 dark:bg-gray-800 border-r border-gray-300 dark:border-gray-700 flex flex-col transition-all duration-300 ease-in-out overflow-hidden',
                         sidebarCollapsed ? 'w-16' : 'w-[360px]',
                         isMobile && !mobileMenuOpen ? '-translate-x-full' : isMobile ? 'translate-x-0' : '',
                         isMobile ? 'fixed left-0 top-14 h-[calc(100vh-3.5rem)] z-50 shadow-xl' : 'relative'
                     ]"
                 >
                     <!-- Sidebar Header with Search -->
-                    <div class="shrink-0 p-4 border-b border-gray-200 dark:border-gray-700">
+                    <div class="shrink-0 p-4 border-b border-gray-300 dark:border-gray-700">
                         <!-- Header section with fixed height -->
                         <div class="h-12 flex items-center justify-between mb-3">
                             <div class="overflow-hidden transition-all duration-300 ease-in-out" :class="sidebarCollapsed ? 'w-0 opacity-0' : 'flex-1 opacity-100'">
@@ -837,7 +856,7 @@ onBeforeUnmount(() => {
                                         v-model="searchQuery"
                                         type="text"
                                         placeholder="Search outline…"
-                                        class="w-full h-full pl-10 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+                                        class="w-full h-full pl-10 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
                                         :class="{ 'pr-10': searchQuery && searchQuery.length > 0, 'pr-4': !searchQuery }"
                                         :disabled="sidebarCollapsed"
                                     >
@@ -987,12 +1006,12 @@ onBeforeUnmount(() => {
                 <!-- Main Content Area -->
                 <div class="flex-1 flex flex-col overflow-hidden" :class="{ 'w-full': isFocusMode }">
                     <!-- Mobile Header -->
-                    <div v-if="isMobile && topicName" class="px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                    <div v-if="isMobile && topicName" class="px-4 py-3 bg-gray-50/80 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
                         <h2 class="text-base font-medium text-gray-900 dark:text-gray-100">{{ topicName }}</h2>
                     </div>
                     
                     <!-- Breadcrumbs -->
-                    <nav v-if="breadcrumbs.length > 0" class="px-4 py-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                    <nav v-if="breadcrumbs.length > 0" class="px-4 py-2 bg-gray-50/80 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
                         <ol class="flex flex-wrap items-center space-x-2 text-sm">
                             <li v-for="(crumb, index) in breadcrumbs" :key="index" class="flex items-center">
                                 <Link v-if="crumb.href !== '#'" :href="crumb.href" class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors">
@@ -1008,11 +1027,11 @@ onBeforeUnmount(() => {
                     <div class="flex-1 flex overflow-hidden">
                         <!-- Blocks Sidebar -->
                         <div v-show="!isFocusMode && !isMobile && showBlocksSidebar && blocksForSidebar.length > 0" 
-                             class="w-[300px] shrink-0 flex flex-col overflow-hidden bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
+                             class="w-[300px] shrink-0 flex flex-col overflow-hidden bg-gray-50/60 dark:bg-gray-800 border-r border-gray-300 dark:border-gray-700">
                             <!-- Fixed Header -->
                             <div
                                 v-if="availableStages.length > 0 || showBlocksProgressHeader"
-                                class="shrink-0 p-4 border-b border-gray-200 dark:border-gray-700"
+                                class="shrink-0 p-4 border-b border-gray-300 dark:border-gray-700"
                             >
                                 <!-- Stage Selector -->
                                 <div v-if="availableStages.length > 0" class="mb-4">
@@ -1082,8 +1101,8 @@ onBeforeUnmount(() => {
                         </div>
                         
                         <!-- Main Content -->
-                        <div class="flex-1 overflow-y-auto min-w-0 bg-white dark:bg-gray-900">
-                            <div class="max-w-4xl mx-auto">
+                        <div class="flex-1 overflow-y-auto min-w-0 bg-gray-200 dark:bg-gray-900 p-4 md:p-6 lg:p-8">
+                            <div class="max-w-5xl mx-auto">
                                 <slot />
                             </div>
                         </div>
@@ -1095,6 +1114,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&display=swap');
+
 /* Custom Scrollbar */
 .notes-sidebar::-webkit-scrollbar,
 aside::-webkit-scrollbar {

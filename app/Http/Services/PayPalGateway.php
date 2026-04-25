@@ -3,6 +3,7 @@
 namespace App\Http\Services;
 
 use App\Contracts\PaymentGatewayInterface;
+use App\Helpers\PIIRedaction;
 use App\Models\Order;
 use App\Models\Payment;
 use Exception;
@@ -54,7 +55,11 @@ class PayPalGateway implements PaymentGatewayInterface
                 'amount' => $order->total_amount,
                 'currency_code' => $order->currency_code,
                 'status' => 'created',
-                'response_data' => $paypalOrder->toArray(),
+                'response_data' => PIIRedaction::redactNestedData($paypalOrder->toArray(), [
+                    'email_address', 'given_name', 'surname', 'name',
+                    'payer_id', 'address_line_1', 'address_line_2',
+                    'admin_area_1', 'admin_area_2', 'postal_code', 'phone',
+                ]),
             ]);
 
             return [
@@ -118,7 +123,11 @@ class PayPalGateway implements PaymentGatewayInterface
                     'gateway_payment_id' => $paymentId ?? $paymentId,
                     'status' => 'captured',
                     'paid_at' => now(),
-                    'response_data' => $paypalOrder ? $paypalOrder->toArray() : [],
+                    'response_data' => PIIRedaction::redactNestedData($paypalOrder ? $paypalOrder->toArray() : [], [
+                        'email_address', 'given_name', 'surname', 'name',
+                        'payer_id', 'address_line_1', 'address_line_2',
+                        'admin_area_1', 'admin_area_2', 'postal_code', 'phone',
+                    ]),
                 ]);
 
                 // Mark order as completed

@@ -740,8 +740,7 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { useFlash } from '@/composables/useFlash';
-import { copyText, downloadText, isPem } from '@/composables/useTools';
+import { copyText as copyWithFlash, downloadText as downloadWithFlash, isPem } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
 
@@ -828,6 +827,7 @@ const successMsg = ref<string | null>(null);
 const encryptError = ref<string | null>(null);
 const decryptError = ref<string | null>(null);
 const signError    = ref<string | null>(null);
+const verifyError  = ref<string | null>(null);
 // Per-button flash state (key → true while flashing)
 const flash = ref<Record<string, boolean>>({});
 const flashButton = (key: string, ms = 2000) => {
@@ -837,6 +837,32 @@ const flashButton = (key: string, ms = 2000) => {
     delete next[key];
     flash.value = next;
      }, ms);
+};
+
+const csrfToken = () =>
+  (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content ?? '';
+
+const post = async (routeName: string, body: Record<string, unknown>) => {
+  const response = await fetch(route(routeName), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-TOKEN': csrfToken(),
+    },
+    body: JSON.stringify(body),
+  });
+
+  return response;
+};
+
+const copyText = async (text: string, key: string) => {
+  await copyWithFlash(flash, text, key, (msg) => {
+    error.value = msg;
+  });
+};
+
+const downloadText = (content: string, filename: string, key: string) => {
+  downloadWithFlash(flash, content, filename, key);
 };
 
 // ─── Key Generation ───────────────────────────────────────────────────────────

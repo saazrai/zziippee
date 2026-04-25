@@ -33,7 +33,7 @@ class PBQFactory extends Factory
 
         return [
             'pbq_id' => (string) Str::uuid(),
-            'slug' => 'test-pbq',
+            'slug' => 'pbq-'.fake()->unique()->numberBetween(1, 999999),
             'title' => fake()->sentence(3),
             'description' => fake()->paragraph(),
             'instructions' => '<p>Please complete all components.</p>',

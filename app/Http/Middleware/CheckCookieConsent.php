@@ -25,8 +25,9 @@ class CheckCookieConsent
 
             $response = $next($request);
 
-            $response->header('X-Consent-Given', $consentStatus['consent_given'] ? 'true' : 'false');
-            $response->header('X-Consent-Date', $consentStatus['consent_date'] ?? '');
+            // Symfony responses (e.g. StreamedResponse) use HeaderBag; Laravel's header() helper is not available.
+            $response->headers->set('X-Consent-Given', $consentStatus['consent_given'] ? 'true' : 'false');
+            $response->headers->set('X-Consent-Date', $consentStatus['consent_date'] ?? '');
 
             return $response;
         }

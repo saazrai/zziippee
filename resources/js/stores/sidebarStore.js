@@ -19,7 +19,7 @@ export const useSidebarStore = defineStore('sidebar', {
             
             // Default groups to be open if no stored state
             if (this.openGroups.length === 0) {
-                this.openGroups = ['overview', 'content', 'products-orders']
+                this.openGroups = ['overview', 'learn-content', 'products-orders']
             }
             
             this.initialized = true

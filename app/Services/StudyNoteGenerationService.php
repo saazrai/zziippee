@@ -168,6 +168,8 @@ class StudyNoteGenerationService
                                    throw new \InvalidArgumentException('Provider returned empty content.');
                                      }
 
+                                      $emit('validating', ['chars' => strlen($rawResult)]);
+
                                       try {
                                          $parsed = $this->validator->parse($rawResult);
                                            $this->validator->validate($parsed);

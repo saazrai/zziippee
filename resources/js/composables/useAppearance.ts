@@ -2,7 +2,7 @@ import { onMounted, onBeforeUnmount, ref } from 'vue';
 
 type Appearance = 'light' | 'dark' | 'system';
 
-export function updateTheme(value: Appearance) {
+function updateTheme(value: Appearance) {
     if (typeof window === 'undefined') {
         return;
     }
@@ -72,19 +72,6 @@ const handleSystemThemeChange = () => {
 
     updateTheme(currentAppearance || 'dark');
 };
-
-export function initializeTheme() {
-    if (typeof window === 'undefined') {
-        return;
-    }
-
-    // Initialize theme from saved preference or default to dark...
-    const savedAppearance = getStoredAppearance();
-    updateTheme(savedAppearance || 'dark');
-
-    // Set up system theme change listener...
-    mediaQuery()?.addEventListener('change', handleSystemThemeChange);
-}
 
 const appearance = ref<Appearance>('dark');
 

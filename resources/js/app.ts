@@ -1,6 +1,7 @@
 import './bootstrap';
 import '../css/app.css';
 import '../css/theme.css';
+import '../css/neo-theme.css';
 
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
@@ -28,6 +29,19 @@ function syncZiggyFromPage(ziggy: unknown): void {
     if (ziggy && typeof ziggy === 'object') {
         globalThis.Ziggy = ziggy as typeof globalThis.Ziggy;
     }
+}
+
+function applyAdminThemeFromPage(page: { component?: string } | undefined): void {
+    const component = page?.component?.toLowerCase() ?? '';
+    const isAdminPage = component.startsWith('admin/');
+
+    if (!isAdminPage) {
+        document.documentElement.removeAttribute('data-admin-theme');
+        return;
+    }
+
+    // Hard-coded for now: always use neo theme on admin routes.
+    document.documentElement.setAttribute('data-admin-theme', 'neo');
 }
 
 createInertiaApp({
@@ -58,9 +72,11 @@ createInertiaApp({
     },
     setup({ el, App, props, plugin }) {
         syncZiggyFromPage(props.initialPage.props.ziggy);
+        applyAdminThemeFromPage(props.initialPage);
 
         router.on('success', (event) => {
             syncZiggyFromPage(event.detail.page.props.ziggy);
+            applyAdminThemeFromPage(event.detail.page);
         });
 
         const pinia = createPinia();

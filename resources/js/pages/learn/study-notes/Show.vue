@@ -54,20 +54,19 @@
         
         <!-- Topic Introduction Section -->
         <div v-if="topic && (topic.exam_refs || topic.objectives) && !props.needsGeneration" 
-             class="topic-introduction mb-8 px-6 py-6 rounded-2xl"
-             :class="isDarkMode ? 'bg-gray-800' : 'bg-white'">
+             class="topic-introduction mb-8">
             <!-- Topic Header -->
             <div class="flex items-start justify-between mb-4">
                 <div>
-                    <h2 :class="['text-2xl font-bold mb-2', isDarkMode ? 'text-white' : 'text-gray-900']">
+                    <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-white">
                         {{ topic.name }}
                     </h2>
                     <div class="flex items-center gap-3 text-sm">
-                        <span :class="['font-medium', isDarkMode ? 'text-gray-400' : 'text-gray-600']">
+                        <span class="font-medium text-gray-600 dark:text-gray-400">
                             Topic Code: {{ topic.code }}
                         </span>
-                        <span :class="isDarkMode ? 'text-gray-600' : 'text-gray-300'">•</span>
-                        <span :class="isDarkMode ? 'text-gray-400' : 'text-gray-600'">
+                        <span class="text-gray-300 dark:text-gray-600">•</span>
+                        <span class="text-gray-600 dark:text-gray-400">
                             {{ topic.domain?.name || 'General' }}
                         </span>
                     </div>
@@ -76,23 +75,23 @@
 
             <!-- Exam References -->
             <div v-if="topic.exam_refs" class="mb-6">
-                <h3 :class="['text-lg font-semibold mb-3', isDarkMode ? 'text-gray-200' : 'text-gray-800']">
+                <h3 class="text-lg font-semibold mb-3 text-blue-800 dark:text-blue-300">
                     <svg class="inline-block w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
                         <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H4v10a2 2 0 002 2h8a2 2 0 002-2V5h-2a1 1 0 100-2 2 2 0 012 2v10a4 4 0 01-4 4H6a4 4 0 01-4-4V5z" clip-rule="evenodd"/>
                     </svg>
                     Exam References
                 </h3>
-                <div :class="['p-4 rounded-xl', isDarkMode ? 'bg-gray-700/50' : 'bg-gray-50']">
+                <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/60">
                     <div v-if="parsedExamRefs" class="flex items-start gap-3">
-                        <span :class="['px-3 py-1 rounded-lg text-sm font-medium', isDarkMode ? 'bg-blue-900/50 text-blue-300' : 'bg-blue-100 text-blue-800']">
+                        <span class="px-3 py-1 rounded-lg text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/70 dark:text-blue-200">
                             Domain {{ parsedExamRefs.domain }} - Section {{ parsedExamRefs.section }}
                         </span>
-                        <p :class="['text-sm leading-relaxed flex-1', isDarkMode ? 'text-gray-300' : 'text-gray-700']">
+                        <p class="text-sm leading-relaxed flex-1 text-blue-900 dark:text-blue-200">
                             {{ parsedExamRefs.name }}
                         </p>
                     </div>
-                    <p v-else :class="['text-sm leading-relaxed', isDarkMode ? 'text-gray-300' : 'text-gray-700']">
+                    <p v-else class="text-sm leading-relaxed text-blue-900 dark:text-blue-200">
                         {{ topic.exam_refs }}
                     </p>
                 </div>
@@ -100,17 +99,17 @@
 
             <!-- Learn objectives -->
             <div v-if="topic.objectives">
-                <h3 :class="['text-lg font-semibold mb-3', isDarkMode ? 'text-gray-200' : 'text-gray-800']">
+                <h3 class="text-lg font-semibold mb-3 text-emerald-800 dark:text-emerald-300">
                     <svg class="inline-block w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 1.414L10.586 9.5H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd"/>
                     </svg>
                     Learn objectives
                 </h3>
-                <div :class="['p-4 rounded-xl', isDarkMode ? 'bg-gray-700/50' : 'bg-gray-50']">
-                    <div v-html="parseObjectives(topic.objectives)" 
-                         :class="['prose prose-sm max-w-none', 
+                <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100 dark:border-emerald-900/60">
+                    <div v-html="parseObjectives(topic.objectives)"
+                         :class="['prose prose-sm max-w-none text-emerald-900 dark:text-emerald-100',
                                   isDarkMode ? 'prose-invert' : '',
-                                  'prose-li:marker:text-blue-600 prose-li:my-1']">
+                                  'prose-li:marker:text-emerald-600 dark:prose-li:marker:text-emerald-400 prose-li:my-1']">
                     </div>
                 </div>
             </div>
@@ -172,7 +171,7 @@
                             <!-- Match admin workspace: one bordered article per block (read-only; no edit/generate). -->
                             <article
                                 :id="`block-${block.id}`"
-                                class="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 text-gray-800 dark:text-gray-100"
+                                class="p-6 text-gray-800 dark:text-gray-100"
                                 :class="{
                                     'opacity-50': block.isLocked,
                                     'pointer-events-none': block.isLocked,
@@ -204,9 +203,8 @@
 
                                 <!-- Quiz -->
                                 <div v-if="block.type === 'quiz'" class="quiz-block">
-                                    <div class="quiz-header">
-                                        <span class="quiz-badge">Knowledge Check</span>
-                                        <h2 v-if="block.title" class="block-title text-lg font-semibold text-gray-900 dark:text-gray-100">{{ block.title }}</h2>
+                                    <div v-if="block.title" class="quiz-header">
+                                        <h2 class="block-title text-lg font-semibold text-gray-900 dark:text-gray-100">{{ block.title }}</h2>
                                     </div>
 
                                     <div v-if="block.content?.instructions" class="quiz-instructions">
@@ -243,30 +241,17 @@
                                     </div>
                                 </div>
 
-                                <!-- Knowledge Checkpoint -->
-                                <div v-else-if="block.type === 'knowledge_checkpoint'" class="knowledge-checkpoint-block">
-                                    <KnowledgeMilestone
-                                        :topic-id="currentTopicId"
-                                        :study-note-id="studyNote?.study_note_id ?? studyNote?.id"
-                                        :product-slug="product?.slug"
-                                        :block-number="getSidebarBlockNumber(block.id)"
-                                        :is-dark-mode="effectiveDarkMode"
-                                        @completed="handleKCComplete"
-                                        @navigate="handleKCNavigation"
-                                    />
-                                </div>
-
                                 <!-- Exam objectives (synthetic block from topic metadata) -->
                                 <div v-else-if="block.type === 'exam_objectives'" class="space-y-4">
                                     <h3 v-if="block.title" class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ block.title }}</h3>
-                                    <div v-if="block.content?.exam_refs" class="rounded-lg border border-gray-200 dark:border-gray-600 p-4 text-sm text-gray-700 dark:text-gray-300">
-                                        <p class="font-medium text-gray-900 dark:text-gray-100 mb-1">Exam references</p>
+                                    <div v-if="block.content?.exam_refs" class="rounded-lg border border-blue-100 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/50 p-4 text-sm text-blue-900 dark:text-blue-200">
+                                        <p class="font-semibold text-blue-800 dark:text-blue-300 mb-1">Exam references</p>
                                         <p class="whitespace-pre-wrap">{{ typeof block.content.exam_refs === 'string' ? block.content.exam_refs : JSON.stringify(block.content.exam_refs) }}</p>
                                     </div>
-                                    <div v-if="block.content?.objectives" class="rounded-lg border border-gray-200 dark:border-gray-600 p-4 text-sm">
-                                        <p class="font-medium text-gray-900 dark:text-gray-100 mb-2">Learn objectives</p>
+                                    <div v-if="block.content?.objectives" class="rounded-lg border border-emerald-100 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/50 p-4 text-sm">
+                                        <p class="font-semibold text-emerald-800 dark:text-emerald-300 mb-2">Learn objectives</p>
                                         <div
-                                            class="sn-study-prose prose prose-sm max-w-none"
+                                            class="sn-study-prose prose prose-sm max-w-none text-emerald-900 dark:text-emerald-100"
                                             :class="effectiveDarkMode ? 'prose-invert' : ''"
                                             v-html="parseObjectives(typeof block.content.objectives === 'string' ? block.content.objectives : String(block.content.objectives ?? ''))"
                                         />
@@ -309,7 +294,7 @@
                                 </template>
 
                                 <div
-                                    v-if="block.type !== 'quiz' && block.type !== 'knowledge_checkpoint' && (!block.is_completed && !readBlocks.has(block.id))"
+                                    v-if="block.type !== 'quiz' && (!block.is_completed && !readBlocks.has(block.id))"
                                     class="block-end-marker"
                                     :data-block-id="block.id"
                                     style="margin-top: 40px;"
@@ -333,89 +318,6 @@
                         </div>
                     </div>
 
-                    <!-- Knowledge Checkpoint CTA (shown when all content blocks are complete) -->
-                    <div v-if="areAllContentBlocksCompleted() && !hasCompletedKnowledgeCheckpoint" class="last-block-footer mt-12">
-                        <div v-if="!hasCompletedKnowledgeCheckpoint" class="last-block-header">
-                            <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
-                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
-                            </svg>
-                            <h3 class="text-lg font-semibold">Ready for Knowledge Checkpoint?</h3>
-                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                Test your understanding with 5-6 questions
-                            </p>
-                        </div>
-                        <div v-else class="last-block-header">
-                            <svg class="w-8 h-8 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                            </svg>
-                            <h3 class="text-lg font-semibold">Content Complete!</h3>
-                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                You've finished all content blocks. What's next?
-                            </p>
-                        </div>
-                        
-                        <div class="last-block-actions">
-                            <!-- Start Knowledge Checkpoint button -->
-                            <button 
-                                v-if="!hasCompletedKnowledgeCheckpoint"
-                                @click="navigateToKCBlock"
-                                class="primary-button large"
-                            >
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                Start Knowledge Checkpoint
-                            </button>
-                            
-                            <!-- Show completion options if KC passed -->
-                            <template v-else>
-                                <button 
-                                    v-if="canProgressToNextLevel()"
-                                    @click="progressToNextLevel"
-                                    class="primary-button large"
-                                >
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
-                                    </svg>
-                                    Progress to {{ getNextLevelName() }} Level
-                                </button>
-                                
-                                <Link 
-                                    v-if="props.nextNote"
-                                    :href="route('learn.study-notes.slug', { 
-                                        product: props.product?.slug, 
-                                        topicSlug: props.nextNote.slug 
-                                    })"
-                                    class="secondary-button large"
-                                >
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                    </svg>
-                                    Next Topic: {{ props.nextNote.title }}
-                                </Link>
-                            </template>
-                            
-                            <!-- Take a break button -->
-                            <button 
-                                @click="saveAndExit"
-                                class="secondary-button large"
-                            >
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                Save Progress & Take a Break
-                            </button>
-                            
-                            <!-- Go back button -->
-                            <button 
-                                @click="navigateToPreviousBlock"
-                                class="text-button"
-                            >
-                                ← Review Previous Block
-                            </button>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Progress Overview -->
@@ -430,50 +332,6 @@
                     </div>
                 </div>
                 
-                <!-- Completion CTA when all blocks are done including KC -->
-                <div v-if="topicProgress === 100 && hasCompletedKnowledgeCheckpoint" class="completion-cta">
-                    <div class="completion-header">
-                        <svg class="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                        </svg>
-                        <h2 class="text-2xl font-bold mb-2">
-                            {{ currentDifficulty === 'advanced' ? 'Topic Mastered!' : 'Level Complete!' }}
-                        </h2>
-                        <p class="text-gray-600 dark:text-gray-400 mb-6">
-                            {{ getCompletionMessage() }}
-                        </p>
-                    </div>
-                    
-                    <div class="completion-actions">
-                        <!-- Level progression options -->
-                        <div v-if="canProgressToNextLevel()" class="mb-4">
-                            <button @click="progressToNextLevel" class="primary-button large">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
-                                </svg>
-                                Progress to {{ getNextLevelName() }} Level
-                            </button>
-                        </div>
-                        
-                        <!-- Next topic option -->
-                        <div v-if="props.nextNote" class="mb-4">
-                            <Link :href="route('learn.study-notes.slug', { 
-                                product: props.product?.slug, 
-                                topicSlug: props.nextNote.slug 
-                            })" class="secondary-button large">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                </svg>
-                                Next Topic: {{ props.nextNote.title }}
-                            </Link>
-                        </div>
-                        
-                        <!-- Review option -->
-                        <button @click="scrollToFirstBlock" class="text-button">
-                            Review Content Again
-                        </button>
-                    </div>
-                </div>
             </div>
 
             <!-- No Content State -->
@@ -543,28 +401,6 @@
         </div>
     </StudyLayout>
     
-    <!-- Milestone Transition (Component not implemented yet) -->
-    <!-- <MilestoneTransition
-        :show="showKCTransition"
-        :message="kcTransitionData?.message"
-        :suggested-level="kcTransitionData?.suggestedLevel"
-        :study-progress="kcTransitionData?.studyProgress"
-        :action-text="kcTransitionData?.actionText"
-        @continue="handleKCTransitionContinue"
-        @show-options="handleKCTransitionOptions"
-    /> -->
-    
-    <!-- Knowledge Checkpoint Transition (Component not implemented yet) -->
-    <!-- <MilestoneTransition
-        :show="showKCTransition"
-        :message="kcTransitionData?.message || 'Great progress! Let\'s check your understanding'"
-        :suggested-level="kcTransitionData?.suggestedLevel || currentDifficulty"
-        :study-progress="kcTransitionData?.studyProgress || 0.9"
-        :action-text="kcTransitionData?.actionText || 'Continue to Knowledge Milestone'"
-        :hide-options="true"
-        @continue="handleKCTransitionContinue"
-        @showOptions="handleKCTransitionOptions"
-    /> -->
 </template>
 
 <script setup>
@@ -576,14 +412,14 @@ import StudyNoteGenerator from '@/components/learn/StudyNoteGenerator.vue'
 // import ExamObjectivesBlock from '@/components/learn/ExamObjectivesBlock.vue'
 import Type1 from '@/components/quiz-types/Type1.vue'
 import Type1Review from '@/components/quiz-types/Type1Review.vue'
-import KnowledgeMilestone from '@/components/learn/KnowledgeMilestoneInertia.vue'
 // import MilestoneTransition from '@/components/learn/MilestoneTransition.vue'
 import QuizBlockComponent from '@/components/learn/QuizBlockComponent.vue'
 import StudyNoteBlockRenderer from '@/components/learn/StudyNoteBlockRenderer.vue'
+import axios from 'axios'
 import { usePage, router, Link } from '@inertiajs/vue3'
+import { route } from 'ziggy-js'
 
 const { props: pageProps } = usePage()
-const route = window.route
 
 /**
  * Normalize block content from API/DB: JSON columns may arrive as objects or JSON strings.
@@ -711,10 +547,6 @@ const placementTestTaken = ref(false)
 // Level completion stats
 const levelCompletionStats = ref({})
 
-// Knowledge Checkpoint state
-const hasCompletedKnowledgeCheckpoint = ref(false)
-const showKCTransition = ref(false)
-const kcTransitionData = ref(null)
 
 // Study data from props
 const currentStudyNote = computed(() => props.studyNote)
@@ -847,30 +679,6 @@ const visibleBlocks = computed(() => {
         }
     })
     
-    // Always add Knowledge Checkpoint block at the end (visible from the start)
-    if (mappedBlocks.length > 0) {
-        // KC is unlocked when all previous blocks are completed
-        const allPreviousBlocksCompleted = mappedBlocks.every(block => block.is_completed)
-        
-        mappedBlocks.push({
-            id: 'knowledge-checkpoint',
-            type: 'knowledge_checkpoint',
-            title: 'Knowledge Checkpoint',
-            content: {
-                description: 'Test your understanding with adaptive questions'
-            },
-            sort_order: mappedBlocks.length,
-            is_required: true,
-            difficulty_levels: [],
-            isRecommended: true,
-            isLocked: !allPreviousBlocksCompleted,
-            isDisabled: !allPreviousBlocksCompleted,
-            opacity: allPreviousBlocksCompleted ? 1 : 0.5,
-            interactive: allPreviousBlocksCompleted,
-            is_completed: hasCompletedKnowledgeCheckpoint.value
-        })
-    }
-    
     return mappedBlocks
 })
 
@@ -1001,20 +809,10 @@ const topicProgress = computed(() => {
         if (b.type === 'quiz') {
             return completedCheckpoints.value.has(b.id)
         }
-        if (b.type === 'knowledge_checkpoint') {
-            return hasCompletedKnowledgeCheckpoint.value
-        }
         return readBlocks.value.has(b.id)
     }).length
-    
-    // Don't show 100% progress unless KC is also completed
-    const progressPercentage = Math.round((completedCount / interactiveBlocks.length) * 100)
-    if (progressPercentage === 100 && !hasCompletedKnowledgeCheckpoint.value) {
-        // Show 95% if all content is done but KC isn't completed
-        return 95
-    }
-    
-    return progressPercentage
+
+    return Math.round((completedCount / interactiveBlocks.length) * 100)
 })
 
 
@@ -1381,29 +1179,18 @@ const navigateToNextBlock = () => {
             newReadBlocks.add(currentBlock.id)
             readBlocks.value = newReadBlocks
         }
-        
-        // Track completion via Inertia - skip KC block and exam objectives
-        if (currentBlock.id !== 'knowledge-checkpoint' && currentBlock.id !== 'exam-objectives') {
-            router.post(
-                route('learn.study-note-blocks.track-interaction', { 
+          // Track completion via API - skip exam objectives (frontend-only)
+        if (currentBlock.id !== 'exam-objectives') {
+            axios.post(
+                route('api.study-note-blocks.track-interaction', {
                     product: props.product.slug,
-                    blockId: currentBlock.id 
+                    blockId: currentBlock.id
                 }),
                 {
-                    action: 'view', // Use 'view' for content blocks
+                    action: 'view',
                     completion_time: Date.now() - (blockStartTimes.value[currentBlock.id] || Date.now())
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    onSuccess: () => {
-                        // Block tracked
-                    },
-                    onError: (errors) => {
-                        // Track error
-                    }
                 }
-            )
+            ).catch(() => {})
         }
         
         saveProgress()
@@ -1441,19 +1228,6 @@ const unlockAndRevealNextBlock = () => {
     
     if (nextBlockIndex < visibleBlocks.value.length) {
         const nextBlock = visibleBlocks.value[nextBlockIndex]
-        
-        // Check if the next block is the KC block
-        if (nextBlock && nextBlock.type === 'knowledge_checkpoint') {
-            // Show transition for KC
-            showKCTransition.value = true
-            kcTransitionData.value = {
-                message: "Great progress! Let's check your understanding",
-                suggestedLevel: currentDifficulty.value,
-                studyProgress: 0.9,
-                actionText: 'Continue to Knowledge Milestone'
-            }
-            return
-        }
         
         // Update the active block index to move to the next block
         activeBlockIndex.value = nextBlockIndex
@@ -1605,7 +1379,7 @@ const markBlockAsCompleted = async (block) => {
         readBlocks.value = newReadBlocks
         
         // For quiz blocks, also mark as checkpoint completed
-        if (block.type === 'quiz' || block.type === 'knowledge_checkpoint') {
+        if (block.type === 'quiz') {
             const newCompletedCheckpoints = new Set(completedCheckpoints.value)
             newCompletedCheckpoints.add(block.id)
             completedCheckpoints.value = newCompletedCheckpoints
@@ -1616,24 +1390,17 @@ const markBlockAsCompleted = async (block) => {
         
         
         // Track completion for non-special blocks (exam-objectives is frontend-only)
-        if (block.id !== 'exam-objectives' && block.id !== 'knowledge-checkpoint') {
-            router.post(
-                route('learn.study-note-blocks.track-interaction', { 
+        if (block.id !== 'exam-objectives') {
+            axios.post(
+                route('api.study-note-blocks.track-interaction', {
                     product: props.product.slug,
                     blockId: block.id 
-                }),
-                {
+                  }),
+                 {
                     action: 'view',
                     completion_time: 5
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    onError: (errors) => {
-                        console.error('Failed to track block completion:', errors)
-                    }
-                }
-            )
+                  }
+              ).catch(() => {})
         }
         
         // Only auto-navigate for manual completion (not auto-completion)
@@ -1667,65 +1434,33 @@ const completeQuizBlock = async () => {
         // Don't mark is_completed on the block itself as it causes the quiz to disappear
         // We track completion state in completedCheckpoints and readBlocks sets instead
         
-        // Track the interaction with the backend via Inertia - skip KC block
-        if (props.product && currentBlock.value.id !== 'knowledge-checkpoint') {
-            router.post(
-                route('learn.study-note-blocks.track-interaction', { 
+          // Track the interaction with the backend via API
+        if (props.product) {
+            axios.post(
+                route('api.study-note-blocks.track-interaction', {
                     product: props.product.slug,
-                    blockId: currentBlock.value.id 
-                }),
-                {
+                    blockId: currentBlock.value.id
+                   }),
+                 {
                     action: 'answer',
-                    selected_options: selectedOptions.value, // Use selected_options for consistency
-                    completion_time: 10, // Track actual time
+                    selected_options: selectedOptions.value,
+                    completion_time: 10,
                     question_type: currentBlock.value.question_type_id || 1
-                    // Don't send is_correct - let backend validate
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    onSuccess: async (page) => {
-                        // Get the quiz response from flash data
-                        const quizResponse = page.props.flash?.quiz_response || page.props.quiz_response
-                        
-                        // Update only the specific block that was answered
-                        if (quizResponse?.updatedBlock) {
-                            const blockIndex = allBlocks.value.findIndex(b => b.id === quizResponse.updatedBlock.id)
-                            if (blockIndex !== -1) {
-                                allBlocks.value[blockIndex] = quizResponse.updatedBlock
-                            }
-                        }
-                        
-                        // Check the completion data to see if answer was correct
-                        const isCorrect = quizResponse?.updatedBlock?.completion_data?.is_correct
-                        
-                        // Show results after backend validation
-                        showResults.value = true
-                        
-                        if (isCorrect) {
-                            showToast('success', 'Correct! Great job!')
-                            
-                            // Unlock and reveal next block after correct answer
-                            setTimeout(() => {
-                                unlockAndRevealNextBlock()
-                            }, 1500) // 1.5 second delay to show the success message
-                        } else {
-                            showToast('error', 'Not quite right. Keep trying!')
-                        }
-                        
-                        // Check if this is a checkpoint pass that unlocks progression
-                        if (quizResponse?.checkpoint_unlocked) {
-                            await showProgressionOptions()
-                        }
-                    },
-                    onError: (errors) => {
-                        // Interaction tracking error
-                        // Continue even if tracking fails
-                    }
-                }
-            )
-        }
-        
+                   }
+               ).then(res => {
+                  const isCorrect = res.data?.is_correct
+                  showResults.value = true
+                  if (isCorrect) {
+                      showToast('success', 'Correct! Great job!')
+                      setTimeout(() => {
+                          unlockAndRevealNextBlock()
+                        }, 1500)
+                   } else {
+                      showToast('error', 'Not quite right. Keep trying!')
+                   }
+               }).catch(() => {})
+           }
+
         saveProgress()
         
         // Don't reset quiz state here - keep showing the answer review
@@ -1820,31 +1555,19 @@ const markCurrentBlockComplete = async () => {
         newReadBlocks.add(currentBlock.id)
         readBlocks.value = newReadBlocks
         
-        // Track completion via Inertia
-        router.post(
-            route('learn.study-note-blocks.track-interaction', { 
+        axios.post(
+            route('api.study-note-blocks.track-interaction', {
                 product: props.product.slug,
                 blockId: currentBlock.id 
-            }),
-            {
+              }),
+              {
                 action: 'view',
                 completion_time: Date.now() - (blockStartTimes.value[currentBlock.id] || Date.now())
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                onSuccess: () => {
-                    // Block marked as complete
-                    showToast('success', 'Topic completed!')
-                    
-                    // Force progress update
-                    nextTick(() => {
-                        // Progress updated
-                    })
-                }
-            }
-        )
-        
+              }
+          ).then(() => {
+              showToast('success', 'Topic completed!')
+              nextTick(() => {})
+          }).catch(() => {})
         saveProgress()
     }
 }
@@ -1868,23 +1591,6 @@ const saveAndExit = () => {
 }
 
 
-// Knowledge Checkpoint Methods
-const navigateToKCBlock = () => {
-    // Show KC transition
-    showKCTransition.value = true
-    kcTransitionData.value = {
-        message: "Great progress! Let's check your understanding",
-        suggestedLevel: currentDifficulty.value,
-        studyProgress: 0.9,
-        actionText: 'Continue to Knowledge Milestone'
-    }
-}
-
-const startKnowledgeCheckpoint = () => {
-    // This method is no longer used - KC is handled by the KnowledgeCheckpoint component
-    navigateToKCBlock()
-}
-
 const getBloomLevelsForDifficulty = (difficulty) => {
     const mapping = {
         'beginner': [1, 2],
@@ -1894,65 +1600,6 @@ const getBloomLevelsForDifficulty = (difficulty) => {
     return mapping[difficulty] || [1, 2]
 }
 
-// Handle KC completion
-const handleKCComplete = (data) => {
-    hasCompletedKnowledgeCheckpoint.value = true
-    
-    // Mark the KC block as completed
-    const kcBlock = visibleBlocks.value.find(block => block.type === 'knowledge_checkpoint')
-    if (kcBlock) {
-        const newCompletedCheckpoints = new Set(completedCheckpoints.value)
-        newCompletedCheckpoints.add(kcBlock.id)
-        completedCheckpoints.value = newCompletedCheckpoints
-        
-        const newReadBlocks = new Set(readBlocks.value)
-        newReadBlocks.add(kcBlock.id)
-        readBlocks.value = newReadBlocks
-    }
-    
-    // Update topic completion if passed
-    if (data.completion_data?.topic_completed) {
-        showToast('success', `Topic completed at ${data.completion_data.level_completed} level!`)
-    } else {
-        showToast('success', 'Knowledge Checkpoint completed!')
-    }
-    
-    saveProgress()
-}
-
-// Handle KC navigation actions
-const handleKCNavigation = (action, data) => {
-    if (action === 'next_topic' && props.nextNote) {
-        router.visit(route('learn.study-notes.slug', { 
-            product: props.product?.slug, 
-            topicSlug: props.nextNote.slug 
-        }))
-    } else if (action === 'review_topic') {
-        activeBlockIndex.value = 0
-        scrollToCurrentBlock()
-    }
-}
-
-// Handle KC transition continue
-const handleKCTransitionContinue = () => {
-    showKCTransition.value = false
-    // Navigate to KC block
-    const kcBlock = visibleBlocks.value.find(block => block.type === 'knowledge_checkpoint')
-    if (kcBlock) {
-        const kcIndex = visibleBlocks.value.findIndex(block => block.id === kcBlock.id)
-        if (kcIndex !== -1) {
-            activeBlockIndex.value = kcIndex
-            scrollToCurrentBlock()
-        }
-    }
-}
-
-// Handle KC transition options
-const handleKCTransitionOptions = () => {
-    showKCTransition.value = false
-}
-
-// Handle focus mode toggle from KC component
 const handleToggleFocusMode = (enabled) => {
     isFocusMode.value = enabled
 }
@@ -1976,9 +1623,6 @@ const getCompletedInteractiveCount = () => {
         if (b.type === 'quiz') {
             return completedCheckpoints.value.has(b.id)
         }
-        if (b.type === 'knowledge_checkpoint') {
-            return hasCompletedKnowledgeCheckpoint.value
-        }
         return readBlocks.value.has(b.id)
     }).length
 }
@@ -1988,68 +1632,6 @@ const getInteractiveBlockCount = () => {
     return visibleBlocks.value.length
 }
 
-// Completion helpers
-const canProgressToNextLevel = () => {
-    return currentDifficulty.value !== 'advanced'
-}
-
-const getNextLevelName = () => {
-    if (currentDifficulty.value === 'beginner') return 'Intermediate'
-    if (currentDifficulty.value === 'intermediate') return 'Advanced'
-    return ''
-}
-
-const getCompletionMessage = () => {
-    if (currentDifficulty.value === 'beginner') {
-        return "Great job! You've mastered the beginner content. Ready to level up to intermediate?"
-    } else if (currentDifficulty.value === 'intermediate') {
-        return "Excellent progress! You've completed the intermediate level. Challenge yourself with advanced content?"
-    } else {
-        return "Outstanding! You've achieved mastery of this topic at the highest level."
-    }
-}
-
-const progressToNextLevel = () => {
-    let nextLevel = ''
-    if (currentDifficulty.value === 'beginner') {
-        nextLevel = 'intermediate'
-    } else if (currentDifficulty.value === 'intermediate') {
-        nextLevel = 'advanced'
-    }
-    
-    if (nextLevel) {
-        // Update difficulty locally first
-        currentDifficulty.value = nextLevel
-        
-        // Reset to first block of new level
-        activeBlockIndex.value = 0
-        resetQuizState()
-        
-        // Don't clear progress - blocks are filtered by level anyway
-        // This preserves progress if user switches back to previous level
-        
-        showToast('success', `Welcome to ${nextLevel} level!`)
-        
-        // Save difficulty preference via Inertia
-        router.post(
-                route('learn.difficulty.update', { product: props.product?.slug }),
-                {
-                    topic_id: props.topic?.id || props.studyNote?.topic_id,
-                    lesson_id: props.topic?.lesson_id || props.studyNote?.topic?.lesson_id,
-                    domain_id: props.topic?.domain_id || props.studyNote?.topic?.domain_id,
-                    difficulty: nextLevel
-                },
-                {
-                    preserveState: true,
-                    preserveScroll: true,
-                    only: ['difficultySettings', 'blocks', 'completedBlocks'],
-                    onError: (errors) => {
-                        showToast('error', 'Failed to save preference')
-                    }
-                }
-            )
-    }
-}
 
 
 
@@ -2119,15 +1701,6 @@ const getSidebarBlockNumber = (blockId) => {
     return index >= 0 ? index + 1 : 0
 }
 
-// Check if all content blocks are completed
-const areAllContentBlocksCompleted = () => {
-    const contentBlocks = visibleBlocks.value.filter(block => 
-        block.type !== 'knowledge_checkpoint'
-    )
-    return contentBlocks.every(block => 
-        block.is_completed || readBlocks.value.has(block.id) || completedCheckpoints.value.has(block.id)
-    )
-}
 
 // Handle quiz answer from QuizBlockComponent
 // Handle quiz started event from QuizBlockComponent
@@ -2188,127 +1761,98 @@ const handleQuizAnswer = async (blockId, isCorrect, data) => {
     // Show loading state
     showToast('info', 'Checking answer...')
     
-    // Track the quiz answer using Inertia with partial reload
-    router.post(
-        route('learn.study-note-blocks.track-interaction', { 
+       axios.post(
+        route('api.study-note-blocks.track-interaction', {
             product: props.product.slug,
-            blockId: blockId 
-        }),
-        {
+            blockId: blockId
+            }),
+           {
             action: 'answer',
             selected_options: data.selected_options,
             completion_time: data.completion_time,
             question_type: data.question_type
-        },
-        {
-            preserveState: true,
-            preserveScroll: true,
-            only: ['blocks', 'completedCheckpoints', 'totalCheckpoints'], // Partial reload only these props
-            onSuccess: (page) => {
-                // The backend will return updated blocks with completion data
-                // Find the updated block
-                const updatedBlock = page.props.blocks.find(b => b.id === blockId)
-                if (updatedBlock && updatedBlock.completion_data) {
-                    const isCorrect = updatedBlock.completion_data.is_correct
-                    
-                    if (isCorrect) {
-                        // Mark block as completed in local state
-                        const newCompletedCheckpoints = new Set(completedCheckpoints.value)
-                        newCompletedCheckpoints.add(block.id)
-                        completedCheckpoints.value = newCompletedCheckpoints
-                        
-                        const newReadBlocks = new Set(readBlocks.value)
-                        newReadBlocks.add(block.id)
-                        readBlocks.value = newReadBlocks
-                        
-                        showToast('success', 'Correct! Great job!')
-                        
-                        // Scroll to next block after a delay
-                        setTimeout(() => {
-                            const blockIndex = visibleBlocks.value.findIndex(b => b.id === blockId)
-                            if (blockIndex >= 0 && blockIndex < visibleBlocks.value.length - 1) {
-                                const nextBlock = visibleBlocks.value[blockIndex + 1]
-                                const nextBlockElement = document.getElementById(`block-${nextBlock.id}`)
-                                if (nextBlockElement) {
-                                    nextBlockElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                                    setTimeout(() => window.scrollBy(0, -100), 500)
-                                }
-                            }
-                        }, 1500)
-                    } else {
-                        showToast('error', 'Incorrect. Please try again.')
-                    }
-                }
-            },
-            onError: (errors) => {
-                console.error('Error submitting quiz answer:', errors)
-                showToast('error', 'Failed to submit answer. Please try again.')
             }
-        }
-    )
-}
-
-// Handle quiz answer for a specific block (legacy method for Type1 component)
-const handleBlockQuizAnswer = async (block, answer) => {
-    // Submit the answer for this specific quiz block
-    const selectedOptions = Array.isArray(answer) ? answer : [answer]
-    
-    // Show loading state
-    showToast('info', 'Checking answer...')
-    
-    // Track the quiz answer
-    router.post(
-        route('learn.study-note-blocks.track-interaction', { 
-            product: props.product.slug,
-            blockId: block.id 
-        }),
-        {
-            action: 'answer',
-            selected_options: selectedOptions,
-            completion_time: 5,
-            question_type: block.question_type_id || 1
-        },
-        {
-            preserveState: true,
-            preserveScroll: true,
-            onSuccess: (page) => {
-                const quizResponse = page.props.flash?.quiz_response || page.props.quiz_response
-                const isCorrect = quizResponse?.updatedBlock?.completion_data?.is_correct
+        ).then(res => {
+            const isCorrect = res.data?.is_correct
+            if (isCorrect) {
+                const newCompletedCheckpoints = new Set(completedCheckpoints.value)
+                newCompletedCheckpoints.add(block.id)
+                completedCheckpoints.value = newCompletedCheckpoints
                 
-                if (isCorrect) {
-                    // Mark block as completed
-                    const newCompletedCheckpoints = new Set(completedCheckpoints.value)
-                    newCompletedCheckpoints.add(block.id)
-                    completedCheckpoints.value = newCompletedCheckpoints
-                    
-                    const newReadBlocks = new Set(readBlocks.value)
-                    newReadBlocks.add(block.id)
-                    readBlocks.value = newReadBlocks
-                    
-                    showToast('success', 'Correct! Great job!')
-                    
-                    // Scroll to next block after a delay
-                    setTimeout(() => {
-                        const blockIndex = visibleBlocks.value.findIndex(b => b.id === block.id)
-
-                        if (blockIndex >= 0 && blockIndex < visibleBlocks.value.length - 1) {
-                            const nextBlock = visibleBlocks.value[blockIndex + 1]
-                            const nextBlockElement = document.getElementById(`block-${nextBlock.id}`)
-                            if (nextBlockElement) {
-                                nextBlockElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                                setTimeout(() => window.scrollBy(0, -100), 500)
+                const newReadBlocks = new Set(readBlocks.value)
+                newReadBlocks.add(block.id)
+                readBlocks.value = newReadBlocks
+                
+                showToast('success', 'Correct! Great job!')
+                setTimeout(() => {
+                    const blockIndex = visibleBlocks.value.findIndex(b => b.id === blockId)
+                    if (blockIndex >= 0 && blockIndex < visibleBlocks.value.length - 1) {
+                        const nextBlock = visibleBlocks.value[blockIndex + 1]
+                        const nextBlockElement = document.getElementById(`block-${nextBlock.id}`)
+                        if (nextBlockElement) {
+                            nextBlockElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                            setTimeout(() => window.scrollBy(0, -100), 500)
                             }
                         }
                     }, 1500)
                 } else {
-                    showToast('error', 'Not quite right. Try again!')
+                    showToast('error', 'Incorrect. Please try again.')
                 }
-            },
-            onError: () => {
-                showToast('error', 'Failed to submit answer')
-            }
-        }
-    )
+            }).catch(() => {})
+
+}
+
+// Handle quiz answer for a specific block (legacy method for Type1 component)
+const handleBlockQuizAnswer = async (block, answer) => {
+     // Submit the answer for this specific quiz block
+    const selectedOptions = Array.isArray(answer) ? answer : [answer]
+
+     // Show loading state
+    showToast('info', 'Checking answer...')
+
+     // Track the quiz answer via API
+    axios.post(
+        route('api.study-note-blocks.track-interaction', {
+            product: props.product.slug,
+            blockId: block.id
+             }),
+            {
+            action: 'answer',
+            selected_options: selectedOptions,
+            completion_time: 5,
+            question_type: block.question_type_id || 1
+             }
+         ).then(res => {
+            const isCorrect = res.data?.is_correct
+            if (isCorrect) {
+                 // Mark block as completed
+                const newCompletedCheckpoints = new Set(completedCheckpoints.value)
+                newCompletedCheckpoints.add(block.id)
+                completedCheckpoints.value = newCompletedCheckpoints
+
+                const newReadBlocks = new Set(readBlocks.value)
+                newReadBlocks.add(block.id)
+                readBlocks.value = newReadBlocks
+
+                showToast('success', 'Correct! Great job!')
+
+                 // Scroll to next block after a delay
+                setTimeout(() => {
+                    const blockIndex = visibleBlocks.value.findIndex(b => b.id === block.id)
+
+                    if (blockIndex >= 0 && blockIndex < visibleBlocks.value.length - 1) {
+                        const nextBlock = visibleBlocks.value[blockIndex + 1]
+                        const nextBlockElement = document.getElementById(`block-${nextBlock.id}`)
+                        if (nextBlockElement) {
+                            nextBlockElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                            setTimeout(() => window.scrollBy(0, -100), 500)
+                             }
+                         }
+                     }, 1500)
+                 } else {
+                    showToast('error', 'Not quite right. Try again!')
+                 }
+             }).catch(() => {})
 }
 
 const reloadContent = () => {
@@ -2388,31 +1932,18 @@ watch(() => activeBlockIndex.value, (newIndex) => {
             newReadBlocks.add(currentBlock.id)
             readBlocks.value = newReadBlocks
             
-            // Track completion via Inertia - skip KC block
-            if (currentBlock.id !== 'knowledge-checkpoint') {
-                router.post(
-                    route('learn.study-note-blocks.track-interaction', { 
+            if (currentBlock.id) {
+                axios.post(
+                    route('api.study-note-blocks.track-interaction', {
                         product: props.product.slug,
                         blockId: currentBlock.id 
-                    }),
-                    {
+                       }),
+                      {
                         action: 'view',
                         completion_time: Date.now() - (blockStartTimes.value[currentBlock.id] || Date.now())
-                    },
-                    {
-                        preserveState: true,
-                        preserveScroll: true,
-                        onSuccess: () => {
-                            // Last block tracked
-                            // Force reactivity update for progress
-                            nextTick(() => {
-                                // Progress updated
-                            })
-                        }
-                    }
-                )
+                       }
+                   ).catch(() => {})
             }
-            
             saveProgress()
         }
     }
@@ -2452,7 +1983,7 @@ const setupBlockObserver = () => {
                 if (block) {
                     
                     // Auto-complete the block when the end marker is visible
-                    if (!readBlocks.value.has(block.id) && block.type !== 'quiz' && block.type !== 'knowledge_checkpoint') {
+                    if (!readBlocks.value.has(block.id) && block.type !== 'quiz') {
                         markBlockAsCompleted(block)
                     }
                 } else {
@@ -2511,8 +2042,6 @@ const setupScrollObserver = () => {
         const blockElement = mostVisibleEntry.target
         const blockIdStr = blockElement.id.replace('block-', '')
         
-        // Convert to proper type - check if it's a number or string
-        // Special handling for 'knowledge-checkpoint' and other string IDs
         const blockId = /^\d+$/.test(blockIdStr) ? parseInt(blockIdStr) : blockIdStr
         
         // Update activeBlockId to sync with sidebar - compare with proper type conversion
@@ -2526,7 +2055,7 @@ const setupScrollObserver = () => {
                 
                 // Mark content blocks as read when they become active
                 const block = visibleBlocks.value[index]
-                if (block && block.type !== 'quiz' && block.type !== 'knowledge_checkpoint' && !readBlocks.value.has(block.id)) {
+                if (block && block.type !== 'quiz' && !readBlocks.value.has(block.id)) {
                     // Add a small delay to ensure user actually sees the content
                     setTimeout(() => {
                         if (String(activeBlockId.value) === String(blockId)) { // Still on the same block
@@ -2707,307 +2236,743 @@ onMounted(() => {
 })
 </script>
 
+
 <style scoped>
-/* Container — elevated card on gray page shell */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap');
+
+/* === PAGE SHELL === */
+:deep(.study-layout-shell) {
+    font-family: 'DM Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* === MAIN CONTENT CARD === */
 .study-flow-container {
-    background: #ffffff;
-    border: 1px solid #e5e5ea;
-    box-shadow:
-        0 1px 4px rgba(0, 0, 0, 0.06),
-        0 0 0 0 transparent;
-    border-radius: 16px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .dark .study-flow-container {
-    background: #2c2c2e;
-    border-color: #3a3a3c;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    background: transparent;
 }
 
-/* Blocks List */
-.blocks-list {
-    max-width: 56rem;
-    margin-left: auto;
-    margin-right: auto;
+/* === TOPIC INTRODUCTION CARD === */
+.topic-introduction {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-/* Block Wrapper */
+.dark .topic-introduction {
+    background: #1f2937;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* === BLOCK CARDS === */
 .block-wrapper {
     transition: all 300ms;
+    border-top: none;
+    padding-top: 0;
+    margin-top: 12px;
 }
 
-/* Micro-label row above block content (replaces gray header stripe) */
+.block-wrapper article {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.dark .block-wrapper article {
+    background: #1f2937;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* === BLOCK LABEL (micro-section header) === */
 .block-label {
+    font-family: 'DM Sans', sans-serif;
     font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #8e8e93;
+    color: #9ca3af;
     padding: 20px 24px 4px 24px;
 }
 
 .dark .block-label {
-    color: #98989d;
+    color: #6b7280;
 }
 
-/* Block Number */
-.block-number {
-    text-transform: uppercase; letter-spacing: 0.05em;
+/* === BLOCK TITLE TYPOGRAPHY === */
+.block-title {
+    font-family: 'Source Serif 4', 'Georgia', serif;
+    font-size: 1.625rem;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+    letter-spacing: -0.01em;
 }
 
-/* Progress indicator */
-.progress-indicator-badge {
-    background-color: #f0fdf4; border: 1px solid #e5e7eb; border-color: #86efac; border-radius: 0.5rem; padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 0.375rem; padding-bottom: 0.375rem;
+.dark .block-title {
+    color: #f3f4f6;
 }
 
-.progress-dot {
-    width: 0.5rem; height: 0.5rem; background-color: #22c55e; border-radius: 9999px;
-}
-
-.progress-text {
-    font-size: 0.75rem; font-weight: 600; color: #15803d;
-}
-
-/* Action buttons */
-.action-button {
-    display: flex; align-items: center; padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 0.375rem; padding-bottom: 0.375rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500; transition: all 150ms;
-    background-color: #f3f4f6; color: #374151;
-}
-
-.action-button.active {
-    background-color: #2563eb; color: #ffffff;
-}
-
-.action-button.secondary {
-    background-color: #f3f4f6;
-}
-
-/* Primary button */
-.primary-button {
-    display: inline-flex; align-items: center; padding-left: 1rem; padding-right: 1rem; padding-top: 0.5rem; padding-bottom: 0.5rem; background-color: #2563eb; color: #ffffff; font-weight: 500; border-radius: 0.5rem;
-    transition: color, background-color, border-color;
-}
-
-/* Secondary button */
-.secondary-button {
-    display: inline-flex; align-items: center; padding-left: 1rem; padding-right: 1rem; padding-top: 0.5rem; padding-bottom: 0.5rem; background-color: #e5e7eb; color: #374151; font-weight: 500; border-radius: 0.5rem;
-    transition: color, background-color, border-color;
-}
-
-/* Large buttons */
-.primary-button.large,
-.secondary-button.large {
-    padding-left: 1.5rem; padding-right: 1.5rem; padding-top: 0.75rem; padding-bottom: 0.75rem; font-size: 1rem;
-}
-
-/* Text button */
-.text-button {
-    color: #2563eb;
-    font-weight: 500; transition: color, background-color, border-color;
-}
-
-/* Study content */
-.study-content {
-    padding: 32px;
-}
-
-.block-prose-content {
-    font-size: 16px;
-    line-height: 1.75;
-    max-width: 70ch;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.block-wrapper + .block-wrapper {
-    margin-top: 40px;
-}
-
-/* Block container */
-.current-block-container {
-}
-
-/* Block navigation */
-.block-nav-header {
-    display: flex; align-items: center; justify-content: space-between; padding-bottom: 1rem; border-color: #e5e7eb;
-}
-
-.block-nav-info {
-    display: flex; align-items: center;
-}
-
-/* Difficulty badges */
-.difficulty-badges {
-    display: flex; align-items: center; margin-left: auto;
-}
-
-.difficulty-badge {
-    padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 0.25rem; padding-bottom: 0.25rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; border-radius: 9999px; border: 1px solid #e5e7eb;
-}
-
-.difficulty-badge.beginner {
-    background-color: #bbf7d0; color: #166534; border-color: #86efac;
-}
-
-.difficulty-badge.intermediate {
-    background-color: #fef3c7; color: #92400e; border-color: #fde68a;
-}
-
-.difficulty-badge.advanced {
-    background-color: #fecaca; color: #991b1b; border-color: #fecaca;
-}
-
-/* Block status notices */
-.block-status-notice {
-    display: flex; align-items: center; padding: 0.75rem; margin-bottom: 1rem; border-radius: 0.5rem; font-size: 0.875rem;
-}
-
-.block-status-notice.locked {
-    background-color: #f9fafb; color: #1f2937; border: 1px solid #e5e7eb; border-color: #e5e7eb;
-}
-
-.block-status-notice.disabled {
-    background-color: #fffbeb; color: #92400e; border: 1px solid #e5e7eb; border-color: #fde68a;
-}
-
-/* Block navigation footer */
-.block-nav-footer {
-    display: flex; align-items: center; justify-content: space-between; margin-top: 2rem; padding-top: 1.5rem; border-color: #e5e7eb;
-}
-
-.nav-progress {
-    display: flex; align-items: center; justify-content: center;
-}
-
-.block-counter {
-    font-size: 0.875rem; font-weight: 500; color: #4b5563;
-}
-
+/* === SECTION BADGES === */
 .block-type-badge {
-    padding-left: 0.5rem; padding-right: 0.5rem; padding-top: 0.25rem; padding-bottom: 0.25rem; font-size: 0.75rem; font-weight: 500; border-radius: 9999px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: 9999px;
+    border: 1px solid;
 }
 
 .block-type-badge.content,
 .block-type-badge.text {
-    background-color: #dbeafe; color: #1e40af;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+.dark .block-type-badge.content,
+.dark .block-type-badge.text {
+    background-color: #1e3a5f;
+    color: #93c5fd;
+    border-color: #2563eb44;
 }
 
 .block-type-badge.quiz {
-    background-color: #e9d5ff; color: #7e22ce;
+    background-color: #faf5ff;
+    color: #7c3aed;
+    border-color: #ddd6fe;
+}
+
+.dark .block-type-badge.quiz {
+    background-color: #2e1065;
+    color: #c4b5fd;
+    border-color: #7c3aed44;
 }
 
 .block-type-badge.case_study {
-    background-color: #fef3c7; color: #92400e;
+    background-color: #fffbeb;
+    color: #b45309;
+    border-color: #fde68a;
 }
 
+.dark .block-type-badge.case_study {
+    background-color: #451a03;
+    color: #fcd34d;
+    border-color: #f59e0b44;
+}
+
+/* === BUTTONS === */
+.primary-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    background: #1f2937;
+    color: #ffffff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: background 150ms, transform 100ms;
+}
+
+.primary-button:hover {
+    background: #111827;
+    transform: translateY(-1px);
+}
+
+.primary-button:active {
+    transform: translateY(0);
+}
+
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    background: #ffffff;
+    color: #1f2937;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    cursor: pointer;
+    transition: background 150ms, border-color 150ms;
+}
+
+.dark .secondary-button {
+    background: #1f2937;
+    color: #f3f4f6;
+    border-color: #4b5563;
+}
+
+.secondary-button:hover {
+    background: #f9fafb;
+    border-color: #9ca3af;
+}
+
+.text-button {
+    color: #4b5563;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 150ms;
+    text-decoration: none;
+}
+
+.text-button:hover {
+    color: #1f2937;
+}
+
+.primary-button.large,
+.secondary-button.large {
+    padding: 0.75rem 1.75rem;
+    font-size: 0.9375rem;
+}
+
+/* === ACTION BUTTONS (header) === */
+.action-button {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 150ms;
+}
+
+.action-button:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.action-button.active {
+    background: #1f2937;
+    color: #ffffff;
+    border-color: #1f2937;
+}
+
+/* === PROGRESS INDICATOR (header badge) === */
+.progress-indicator-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 9999px;
+    padding: 0.25rem 0.875rem;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.dark .progress-indicator-badge {
+    background: #052e16;
+    border-color: #16653466;
+}
+
+.progress-dot {
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #22c55e66;
+}
+
+.progress-text {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #15803d;
+}
+
+.dark .progress-text {
+    color: #4ade80;
+}
+
+/* === PROGRESS BAR (overview) === */
+.progress-overview {
+    margin-top: 32px;
+    padding: 20px 24px;
+    background: #ffffff;
+    border: 1px solid #e8e5e0;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.dark .progress-overview {
+    background: #1f2937;
+    border-color: #374151;
+}
+
+.progress-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.75rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #f3f4f6;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.dark .progress-bar {
+    background: #374151;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    border-radius: 9999px;
+    transition: width 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.progress-stats {
+    margin-top: 0.625rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* === LAST BLOCK FOOTER === */
+
+.dark .completion-header h2 {
+    color: #f3f4f6;
+}
+
+/* === MASTERY COMPLETE === */
+.mastery-complete {
+    max-width: 48rem;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.mastery-complete h2 {
+    font-family: 'Source Serif 4', 'Georgia', serif;
+    color: #1f2937;
+}
+
+.dark .mastery-complete h2 {
+    color: #f3f4f6;
+}
+
+.mastery-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid #e8e5e0;
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+}
+
+.dark .stat-card {
+    background: #1f2937;
+    border-color: #374151;
+}
+
+.stat-value {
+    display: block;
+    font-family: 'Source Serif 4', 'Georgia', serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 0.25rem;
+}
+
+.dark .stat-value {
+    color: #f3f4f6;
+}
+
+.stat-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+}
+
+.mastery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+}
+
+/* === BLOCK STATUS NOTICES === */
+.block-status-notice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.8125rem;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: 8px;
+}
+
+.block-status-notice.locked {
+    background: #f9fafb;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
+}
+
+.dark .block-status-notice.locked {
+    background: #111827;
+    border-color: #374151;
+}
+
+/* === CASE STUDY BADGE === */
+.case-study-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+    border-radius: 9999px;
+}
+
+.dark .case-study-badge {
+    background: #451a03;
+    color: #fcd34d;
+    border-color: #f59e0b44;
+}
+
+/* === QUIZ BADGE === */
+.quiz-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: #faf5ff;
+    color: #7c3aed;
+    border: 1px solid #ddd6fe;
+    border-radius: 9999px;
+}
+
+.dark .quiz-badge {
+    background: #2e1065;
+    color: #c4b5fd;
+    border-color: #7c3aed44;
+}
+
+/* === QUIZ INSTRUCTIONS === */
+.quiz-instructions {
+    padding: 1rem;
+    background: #eff6ff;
+    color: #1e40af;
+    border-radius: 8px;
+    border: 1px solid #bfdbfe;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+}
+
+.dark .quiz-instructions {
+    background: #17233b;
+    color: #93c5fd;
+    border-color: #2563eb44;
+}
+
+/* === NAV BUTTONS === */
 .nav-button {
-    display: inline-flex; align-items: center; padding-left: 1rem; padding-right: 1rem; font-size: 0.875rem; font-weight: 500; border-radius: 0.5rem; transition: all 150ms;
-    background-color: #f3f4f6; color: #374151;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 150ms;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #4b5563;
+    cursor: pointer;
+}
+
+.nav-button:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
 }
 
 .nav-button.primary {
-    background-color: #2563eb; color: #ffffff;
+    background: #1f2937;
+    color: #ffffff;
+    border-color: #1f2937;
 }
 
 .nav-button.success {
-    background-color: #16a34a; color: #ffffff;
+    background: #16a34a;
+    color: #ffffff;
+    border-color: #16a34a;
 }
 
-/* Last block footer */
-.last-block-footer {
-    margin-top: 2rem; padding: 1.5rem; background-color: #f9fafb; border-radius: 0.75rem; border: 1px solid #e5e7eb; border-color: #e5e7eb;
+/* === BLOCK NAV HEADER === */
+.block-nav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f3f4f6;
 }
 
-.last-block-header {
-    display: flex; align-items: center; justify-content: center;
+.dark .block-nav-header {
+    border-color: #374151;
 }
 
-.last-block-header h3 {
-    color: #111827;
+/* === DIFFICULTY BADGES === */
+.difficulty-badge {
+    font-family: 'DM Sans', sans-serif;
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-radius: 9999px;
+    border: 1px solid;
 }
 
-.last-block-actions {
-    display: flex; flex-direction: column; align-items: center;
+.difficulty-badge.beginner {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #bbf7d0;
 }
 
-.last-block-actions .primary-button,
-.last-block-actions .secondary-button {
-    width: 100%;
+.dark .difficulty-badge.beginner {
+    background: #052e16;
+    color: #4ade80;
+    border-color: #16653466;
 }
 
-/* Knowledge Checkpoint Styles */
+.difficulty-badge.intermediate {
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+.dark .difficulty-badge.intermediate {
+    background: #451a03;
+    color: #fbbf24;
+    border-color: #f59e0b44;
+}
+
+.difficulty-badge.advanced {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+}
+
+.dark .difficulty-badge.advanced {
+    background: #450a0a;
+    color: #f87171;
+    border-color: #dc262644;
+}
+
+/* === BLOCK COUNTER === */
+.block-counter {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+/* === REVIEW MODE BADGE === */
+.review-mode-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    background: #faf5ff;
+    color: #7c3aed;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: 8px;
+    border: 1px solid #ddd6fe;
+}
+
+/* === KC OVERLAY === */
 .kc-overlay {
-    position: fixed; background-color: #000000; display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
 }
 
 .kc-container {
-    background-color: #ffffff; border-radius: 1rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); max-width: 42rem; width: 100%;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+    max-width: 42rem;
+    width: 100%;
 }
 
-.kc-header {
-    padding: 1.5rem; border-color: #e5e7eb;
+.dark .kc-container {
+    background: #1f2937;
 }
 
 .kc-title {
-    font-size: 1.5rem; font-weight: 700; color: #111827; margin-bottom: 0.5rem;
+    font-family: 'Source Serif 4', 'Georgia', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+}
+
+.dark .kc-title {
+    color: #f3f4f6;
 }
 
 .kc-subtitle {
-    font-size: 0.875rem; color: #4b5563; text-transform: uppercase; letter-spacing: 0.025em;
-}
-
-.kc-progress {
-    margin-top: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
 }
 
 .kc-progress-bar {
-    height: 0.5rem; background-color: #e5e7eb; border-radius: 9999px; overflow: hidden; margin-bottom: 0.5rem;
+    height: 4px;
+    background: #f3f4f6;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.dark .kc-progress-bar {
+    background: #374151;
 }
 
 .kc-progress-fill {
-    height: 100%; background-color: #2563eb; transition: all 300ms;
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    border-radius: 9999px;
+    transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .kc-progress-text {
-    font-size: 0.875rem; color: #4b5563;
-}
-
-.kc-question-content {
-    padding: 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8125rem;
+    color: #6b7280;
 }
 
 .kc-question-text {
-    font-size: 1.125rem; font-weight: 500; color: #111827; margin-bottom: 1.5rem;
+    font-family: 'Source Serif 4', 'Georgia', serif;
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
 }
 
-.kc-options {
-    margin-bottom: 1.5rem;
+.dark .kc-question-text {
+    color: #f3f4f6;
 }
 
 .kc-option {
-    display: flex; align-items: flex-start; padding: 1rem; border-radius: 0.5rem; border: 2px solid #e5e7eb; cursor: pointer; transition: all 150ms;
-    border-color: #e5e7eb;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 10px;
+    border: 1.5px solid #e5e7eb;
+    cursor: pointer;
+    transition: all 150ms;
+    background: #ffffff;
+}
+
+.dark .kc-option {
+    background: #111827;
+    border-color: #374151;
+}
+
+.kc-option:hover {
+    border-color: #c7d2fe;
+    background: #fafafe;
+}
+
+.dark .kc-option:hover {
+    border-color: #4b5563;
 }
 
 .kc-option.selected {
-    border-color: #3b82f6; background-color: #eff6ff;
+    border-color: #818cf8;
+    background: #eef2ff;
+}
+
+.dark .kc-option.selected {
+    border-color: #6366f1;
+    background: #1e1b4b44;
 }
 
 .kc-option.correct {
-    background-color: #f0fdf4;
+    border-color: #86efac;
+    background: #f0fdf4;
 }
 
 .kc-option.incorrect {
-    background-color: #fef2f2;
-}
-
-.kc-option-checkbox {
-    flex-shrink: 0;
+    border-color: #fca5a5;
+    background: #fef2f2;
 }
 
 .kc-radio,
 .kc-checkbox {
-    width: 1.25rem; height: 1.25rem; border: 2px solid #e5e7eb;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid #d1d5db;
+    flex-shrink: 0;
+    margin-top: 2px;
 }
 
 .kc-radio {
@@ -3015,233 +2980,260 @@ onMounted(() => {
 }
 
 .kc-checkbox {
-    border-radius: 0.25rem;
+    border-radius: 4px;
 }
 
 .kc-option.selected .kc-radio,
 .kc-option.selected .kc-checkbox {
-    border-color: #3b82f6; background-color: #3b82f6;
+    border-color: #818cf8;
+    background: #818cf8;
 }
 
 .kc-option-text {
-    flex: 1 1 0%; color: #374151;
+    flex: 1;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9375rem;
+    color: #374151;
+    line-height: 1.5;
+}
+
+.dark .kc-option-text {
+    color: #d1d5db;
 }
 
 .kc-justification {
-    display: block; margin-top: 0.5rem; font-size: 0.875rem; color: #4b5563;
-}
-
-.kc-actions {
-    display: flex; justify-content: center;
-}
-
-.kc-results {
-    padding: 2rem;
-}
-
-.kc-results-icon {
-    margin-left: auto; margin-right: auto; margin-bottom: 1rem;
-}
-
-.kc-results-icon.success {
-    color: #16a34a;
-}
-
-.kc-results-icon.fail {
-    color: #dc2626;
+    display: block;
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    color: #6b7280;
+    font-style: italic;
 }
 
 .kc-results-title {
-    font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;
+    font-family: 'Source Serif 4', 'Georgia', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
 }
 
-.kc-results-title {
-    color: #111827;
+.dark .kc-results-title {
+    color: #f3f4f6;
 }
 
 .kc-results-message {
-    color: #4b5563; margin-bottom: 1.5rem;
-}
-
-.kc-score {
-    margin-bottom: 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9375rem;
+    color: #6b7280;
+    margin-bottom: 1.5rem;
 }
 
 .kc-score-value {
-    display: block; font-size: 2.25rem; font-weight: 700; color: #111827; margin-bottom: 0.25rem;
+    display: block;
+    font-family: 'Source Serif 4', 'Georgia', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 0.25rem;
+    line-height: 1;
+}
+
+.dark .kc-score-value {
+    color: #f3f4f6;
 }
 
 .kc-score-label {
-    font-size: 0.875rem; color: #4b5563;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8125rem;
+    color: #9ca3af;
 }
 
 .kc-results-actions {
-    display: flex; flex-direction: column; align-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
 }
 
-.kc-results-actions .primary-button,
-.kc-results-actions .secondary-button {
+/* === CONTENT AREA === */
+.study-content {
+    padding: 32px 0;
 }
 
-/* Block content */
-.block-content {
+.block-prose-content {
+    font-family: 'Source Serif 4', 'Georgia', serif;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    max-width: 65ch;
+    margin: 0 auto;
 }
 
-.block-title {
-    font-size: 1.5rem; font-weight: 700; color: #111827; margin-bottom: 1rem;
+/* === TOPIC INTRODUCTION === */
+.topic-introduction {
+    background: #ffffff;
+    border: 1px solid #e8e5e0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
-/* Text block */
-.text-block {
+.dark .topic-introduction {
+    background: #1f2937;
+    border-color: #374151;
 }
 
-/* Case study block */
-.case-study-block {
+/* === MARKDOWN PROSE === */
+.sn-study-prose {
+    font-family: 'Source Serif 4', 'Georgia', serif;
 }
 
-.case-study-header {
+.sn-study-prose :deep(h1),
+.sn-study-prose :deep(h2),
+.sn-study-prose :deep(h3),
+.sn-study-prose :deep(h4) {
+    font-family: 'Source Serif 4', 'Georgia', serif;
+    font-weight: 600;
+    color: #1f2937;
 }
 
-.case-study-badge {
-    display: inline-block; padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 0.25rem; padding-bottom: 0.25rem; background-color: #fef3c7; color: #92400e;
-    font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; border-radius: 9999px;
+.dark .sn-study-prose :deep(h1),
+.dark .sn-study-prose :deep(h2),
+.dark .sn-study-prose :deep(h3),
+.dark .sn-study-prose :deep(h4) {
+    color: #f3f4f6;
 }
 
-/* Quiz block */
-.quiz-block {
+.sn-study-prose :deep(p) {
+    color: #374151;
+    margin-top: 1em;
+    margin-bottom: 1em;
 }
 
-.quiz-header {
+.dark .sn-study-prose :deep(p) {
+    color: #d1d5db;
 }
 
-.quiz-badge {
-    display: inline-block; padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 0.25rem; padding-bottom: 0.25rem; background-color: #e9d5ff; color: #7e22ce;
-    font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; border-radius: 9999px;
+.sn-study-prose :deep(ul),
+.sn-study-prose :deep(ol) {
+    color: #374151;
 }
 
-.quiz-instructions {
-    padding: 1rem; background-color: #eff6ff; color: #1e40af; border-radius: 0.5rem;
+.dark .sn-study-prose :deep(ul),
+.dark .sn-study-prose :deep(ol) {
+    color: #d1d5db;
 }
 
-/* Quiz question */
-.quiz-question {
+.sn-study-prose :deep(li) {
+    margin-top: 0.375em;
+    margin-bottom: 0.375em;
 }
 
-.question-header {
-    display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;
+.sn-study-prose :deep(strong) {
+    font-weight: 600;
+    color: #1f2937;
 }
 
-.question-number {
-    font-size: 0.875rem; font-weight: 500; color: #4b5563;
+.dark .sn-study-prose :deep(strong) {
+    color: #f9fafb;
 }
 
-/* Quiz results */
-.quiz-results {
-    padding-top: 2rem; padding-bottom: 2rem;
+.sn-study-prose :deep(code) {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    background: #f3f4f6;
+    color: #be185d;
+    padding: 0.125em 0.375em;
+    border-radius: 4px;
+    font-size: 0.875em;
 }
 
-.results-icon {
-    display: inline-block;
+.dark .sn-study-prose :deep(code) {
+    background: #374151;
+    color: #f472b6;
 }
 
-.results-icon.passed {
+.sn-study-prose :deep(pre) {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    background: #1f2937;
+    color: #f3f4f6;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.6;
 }
 
-.results-title {
-    font-size: 1.5rem; font-weight: 700; color: #111827;
+.dark .sn-study-prose :deep(pre) {
+    background: #111827;
 }
 
-.results-score {
-    font-size: 1.125rem; color: #4b5563;
+.sn-study-prose :deep(blockquote) {
+    border-left: 3px solid #c7d2fe;
+    padding-left: 1rem;
+    margin-left: 0;
+    color: #6b7280;
+    font-style: italic;
 }
 
-
-/* Progress overview */
-.progress-overview {
-    margin-top: 2rem; padding: 1rem; background-color: #f9fafb; border-radius: 0.5rem;
+.dark .sn-study-prose :deep(blockquote) {
+    border-color: #4b5563;
+    color: #9ca3af;
 }
 
-.progress-title {
-    font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem;
+.sn-study-prose :deep(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1em;
+    margin-bottom: 1em;
 }
 
-.progress-bar {
-    width: 100%; height: 0.5rem; background-color: #e5e7eb; border-radius: 9999px; overflow: hidden;
+.sn-study-prose :deep(th) {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
 }
 
-.progress-fill {
-    height: 100%; transition: all 300ms;
+.dark .sn-study-prose :deep(th) {
+    background: #374151;
+    border-color: #4b5563;
+    color: #d1d5db;
 }
 
-.progress-stats {
-    margin-top: 0.5rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: #4b5563;
+.sn-study-prose :deep(td) {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #e5e7eb;
+    font-size: 0.9375rem;
 }
 
-/* Markdown content */
-.markdown-content {
-    line-height: 1.625;
+.dark .sn-study-prose :deep(td) {
+    border-color: #4b5563;
 }
 
-/* Completion CTA */
-.completion-cta {
-    margin-top: 2rem; padding: 2rem;
-    border-radius: 1rem; border: 1px solid #e5e7eb; border-color: #86efac;
-}
-
-.completion-header h2 {
-    color: #111827;
-}
-
-.completion-actions {
-}
-
-/* Review mode badge */
-.review-mode-badge {
-    display: flex; align-items: center; padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 0.25rem; padding-bottom: 0.25rem; background-color: #e9d5ff;
-    color: #7e22ce; font-size: 0.875rem; font-weight: 500; border-radius: 0.5rem;
-}
-
-/* Mastery complete */
-.mastery-complete {
-    max-width: 42rem; margin-left: auto; margin-right: auto;
-}
-
-.mastery-complete h2 {
-    color: #111827;
-}
-
-.text-gold-500 {
-}
-
-.mastery-stats {
-    display: grid; margin-bottom: 2rem;
-}
-
-.stat-card {
-    background-color: #f3f4f6; padding: 1rem; border-radius: 0.5rem;
-}
-
-.stat-value {
-    display: block; font-size: 1.5rem; font-weight: 700; color: #111827; margin-bottom: 0.25rem;
-}
-
-.stat-label {
-    font-size: 0.875rem; color: #4b5563;
-}
-
-.mastery-actions {
-}
-
-/* Responsive */
+/* === RESPONSIVE === */
 @media (max-width: 640px) {
     .study-content {
-        padding: 1rem;
+        padding: 16px 0;
     }
-    
+
+    .block-title {
+        font-size: 1.375rem;
+    }
+
+    .mastery-stats {
+        grid-template-columns: 1fr;
+    }
+
     .block-nav-header {
-        flex-direction: column; align-items: flex-start;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
     }
-    
+
     .nav-button span {
         display: none;
     }

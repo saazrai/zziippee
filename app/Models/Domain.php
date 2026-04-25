@@ -28,6 +28,14 @@ class Domain extends BaseModel
     }
 
     /**
+     * Get the lessons for the domain.
+     */
+    public function lessons(): HasMany
+    {
+        return $this->hasMany(Lesson::class);
+    }
+
+    /**
      * Get the topics for the domain.
      */
     public function topics(): HasMany

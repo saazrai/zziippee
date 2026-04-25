@@ -102,6 +102,18 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('ai-generation', $aiGenerationLimiter);
         RateLimiter::for(User::class.'::ai-generation', $aiGenerationLimiter);
 
+        // PBQ public submit — 30/min per IP to limit automated answer-scraping.
+        RateLimiter::for('pbq-submit', function (Request $request) {
+            $key = $request->user()?->id ?: $request->ip();
+
+            return Limit::perMinute(30)->by('pbq-submit:'.$key);
+        });
+
+        // Crypto tool endpoints — 60/min per IP (compute-heavy operations like RSA key gen).
+        RateLimiter::for('crypto-tools', function (Request $request) {
+            return Limit::perMinute(60)->by('crypto-tools:'.$request->ip());
+        });
+
         Event::listen(Login::class, UpdateLastLoginAt::class);
         Event::listen(PaymentConfirmedEvent::class, CreateEnrollmentsOnPayment::class);
         Event::listen(PaymentConfirmedEvent::class, TrackPaymentAnalytics::class);

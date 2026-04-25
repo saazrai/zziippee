@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Services\FilterBuilderService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -37,13 +38,20 @@ class EnrollmentController extends InertiaController
     public function index(Request $request)
     {
         // Get filter parameters
-        $search = $request->get('search');
+        $search = (string) $request->get('search', '');
         $status = $request->get('status');
         $courseId = $request->get('course_id');
         $userId = $request->get('user_id');
         $dateFrom = $request->get('date_from');
         $dateTo = $request->get('date_to');
         $perPage = $request->get('per_page', 15);
+
+        if ($status === 'all') {
+            $status = null;
+        }
+        if ($courseId === 'all') {
+            $courseId = null;
+        }
 
         // Build the query with eager loading
         $query = Enrollment::with(['user:id,name,email', 'course:id,name,code', 'product:id,name', 'order:id,order_number'])
@@ -102,7 +110,7 @@ class EnrollmentController extends InertiaController
         $enrollment->load([
             'user:id,name,email,created_at',
             'course:id,name,code',
-            'product:id,name,prices',
+            'product:id,name',
             'order:id,order_number,status,total_amount',
             'productPrice:id,plan,duration,price',
         ]);
@@ -111,9 +119,9 @@ class EnrollmentController extends InertiaController
         $history = DB::table('model_has_roles')
             ->join('users', 'model_has_roles.model_id', '=', 'users.id')
             ->where('model_has_roles.model_id', $enrollment->user_id)
-            ->select('users.name as user_name', 'users.email', 'model_has_roles.created_at', 'roles.name as role')
+            ->select('users.name as user_name', 'users.email', 'users.created_at', 'roles.name as role')
             ->leftJoin('roles', 'model_has_roles.role_id', '=', 'roles.id')
-            ->orderBy('model_has_roles.created_at', 'desc')
+            ->orderBy('users.created_at', 'desc')
             ->limit(20)
             ->get();
 

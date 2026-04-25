@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PBQController;
 use App\Http\Controllers\Api\PBQSessionController;
 use App\Http\Controllers\Api\ProfilePreferencesController;
+use App\Http\Controllers\Learn\StudyNotesController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,18 +41,29 @@ Route::prefix('pbqs')->group(function () {
     Route::get('/', [PBQController::class, 'index'])
         ->name('api.pbqs.index');
 
+    // User's own attempt history — must be declared before /{id} wildcard to avoid shadowing
+    Route::get('/attempts', [PBQController::class, 'userAttempts'])
+        ->middleware(['auth', 'verified'])
+        ->name('api.pbqs.user-attempts');
+
     // Get single PBQ
     Route::get('/{id}', [PBQController::class, 'show'])
         ->name('api.pbqs.show');
 
     // Submit answers (guest and authenticated users)
     Route::post('/{id}/submit', [PBQController::class, 'submit'])
+        ->middleware('throttle:pbq-submit')
         ->name('api.pbqs.submit');
 
     // Get attempts for a PBQ (admin only)
     Route::get('/{id}/attempts', [PBQController::class, 'attempts'])
         ->middleware('auth')
         ->name('api.pbqs.attempts');
+
+    // Delete PBQ (admin)
+    Route::delete('/{id}', [PBQAdminController::class, 'destroy'])
+        ->middleware('admin')
+        ->name('api.pbqs.destroy');
 });
 
 // PBQ Session API Routes
@@ -71,18 +83,6 @@ Route::prefix('pbq-sessions')->middleware(['auth'])->group(function () {
     // Submit for scoring
     Route::post('/{id}/submit', [PBQSessionController::class, 'submit'])
         ->name('api.pbq-sessions.submit');
-});
-
-// Protected PBQ endpoints (auth required)
-Route::prefix('pbqs')->middleware(['auth', 'verified'])->group(function () {
-    // Get user's attempts
-    Route::get('/attempts', [PBQController::class, 'userAttempts'])
-        ->name('api.pbqs.user-attempts');
-
-    // Delete PBQ (admin)
-    Route::delete('/{id}', [PBQAdminController::class, 'destroy'])
-        ->middleware('admin')
-        ->name('api.pbqs.destroy');
 });
 
 // Admin PBQ builder endpoints
@@ -199,3 +199,9 @@ Route::prefix('vendors')->middleware(['auth', 'admin'])->group(function () {
 
 // Backend-only admin routes (not versioned, internal use)
 // Note: These routes are duplicated in routes/admin.php - keep only in one place
+
+// Study note block interaction tracking (fire-and-forget, returns plain JSON)
+Route::prefix('learn/{product}')->middleware(['web', 'auth', 'verified', 'enrolled'])->group(function () {
+    Route::post('study-notes/blocks/{block}/track-interaction', [StudyNotesController::class, 'trackInteraction'])
+         ->name('api.study-note-blocks.track-interaction');
+});

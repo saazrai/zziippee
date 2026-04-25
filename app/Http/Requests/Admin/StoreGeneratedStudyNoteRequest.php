@@ -63,4 +63,64 @@ class StoreGeneratedStudyNoteRequest extends FormRequest
             'blocks.*.difficulty_levels' => ['required', 'array', 'min:1'],
         ];
     }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            $blocks = $this->input('blocks');
+
+            if (! is_array($blocks)) {
+                return;
+            }
+
+            $blockCount = count($blocks);
+            if ($blockCount < 5 || $blockCount > 15) {
+                $validator->errors()->add('blocks', 'Study note must contain 5 to 15 blocks.');
+            }
+
+            $quizBlocks = array_values(array_filter($blocks, static fn ($block) => ($block['type'] ?? null) === 'quiz'));
+            if (count($quizBlocks) !== 1) {
+                $validator->errors()->add('blocks', 'Study note must contain exactly one quiz block.');
+                return;
+            }
+
+            $lastBlock = end($blocks);
+            if (($lastBlock['type'] ?? null) !== 'quiz') {
+                $validator->errors()->add('blocks', 'Quiz block must be the final block.');
+            }
+
+            $quizQuestions = $quizBlocks[0]['content']['questions'] ?? [];
+            if (! is_array($quizQuestions) || count($quizQuestions) < 3 || count($quizQuestions) > 5) {
+                $validator->errors()->add('blocks', 'Quiz block must contain 3 to 5 questions.');
+                return;
+            }
+
+            foreach ($quizQuestions as $index => $question) {
+                $path = 'blocks.quiz.questions.'.$index;
+                $options = $question['options'] ?? [];
+                $justifications = $question['justifications'] ?? [];
+                $correctOptions = $question['correct_options'] ?? [];
+
+                if (! is_array($options) || count($options) !== 4) {
+                    $validator->errors()->add($path, 'Each quiz question must have exactly 4 options.');
+                }
+
+                if (! is_array($justifications) || count($justifications) !== 4) {
+                    $validator->errors()->add($path, 'Each quiz question must have exactly 4 justifications.');
+                }
+
+                if (! is_array($correctOptions) || count($correctOptions) < 1) {
+                    $validator->errors()->add($path, 'Each quiz question must include at least one correct option.');
+                    continue;
+                }
+
+                foreach ($correctOptions as $correctOption) {
+                    if (! in_array($correctOption, $options, true)) {
+                        $validator->errors()->add($path, 'Correct options must match the question options.');
+                        break;
+                    }
+                }
+            }
+        });
+    }
 }

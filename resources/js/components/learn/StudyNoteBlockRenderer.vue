@@ -113,9 +113,9 @@ const dynamicEntries = computed(() => {
     </p>
 
     <section v-if="hasItems(props.content.key_points)" class="space-y-2 rounded-lg p-4"
-             :class="props.isDarkMode ? 'bg-gray-700/40 border border-gray-600/40' : 'bg-gray-50 border border-gray-200'">
+             :class="props.isDarkMode ? 'bg-white/10 border border-white/15' : 'bg-slate-50 border border-slate-200'">
       <h4 class="text-sm font-semibold uppercase tracking-wide"
-          :class="props.isDarkMode ? 'text-gray-200' : 'text-gray-800'">{{ sectionTitle(props.content.key_points_title, 'Key Points') }}</h4>
+          :class="props.isDarkMode ? 'text-gray-100' : 'text-gray-800'">{{ sectionTitle(props.content.key_points_title, 'Key Points') }}</h4>
       <ul class="list-disc space-y-1 pl-5" :class="props.isDarkMode ? 'text-gray-200' : 'text-gray-700'">
         <li
           v-for="(point, index) in props.content.key_points"
@@ -127,7 +127,7 @@ const dynamicEntries = computed(() => {
     </section>
 
     <section v-if="hasItems(props.content.exam_focus)" class="space-y-2 rounded-lg p-4"
-             :class="props.isDarkMode ? 'bg-blue-900/25 border border-blue-800/40' : 'bg-blue-50 border border-blue-100'">
+             :class="props.isDarkMode ? 'bg-blue-900/45 border border-blue-700/55' : 'bg-blue-50 border border-blue-100'">
       <h4 class="text-sm font-semibold uppercase tracking-wide"
           :class="props.isDarkMode ? 'text-blue-200' : 'text-blue-800'">{{ sectionTitle(props.content.exam_focus_title, 'Exam Focus') }}</h4>
       <ul class="list-disc space-y-1 pl-5" :class="props.isDarkMode ? 'text-blue-100' : 'text-blue-900'">
@@ -141,7 +141,7 @@ const dynamicEntries = computed(() => {
     </section>
 
     <div v-if="asText(props.content.must_know)" class="rounded-lg border px-4 py-3"
-         :class="props.isDarkMode ? 'border-amber-600/50 bg-amber-900/20 text-amber-100' : 'border-amber-300 bg-amber-50 text-amber-900'">
+         :class="props.isDarkMode ? 'border-amber-500/65 bg-amber-900/35 text-amber-100' : 'border-amber-300 bg-amber-50 text-amber-900'">
       <p class="text-sm font-semibold uppercase tracking-wide mb-1"
          :class="props.isDarkMode ? 'text-amber-300' : 'text-amber-700'">Must Know</p>
       <p class="[&_strong]:font-semibold" v-html="renderInlineMarkdown(asText(props.content.must_know))" />
@@ -243,7 +243,7 @@ const dynamicEntries = computed(() => {
     </div>
 
     <div v-if="asText(props.content.caution)" class="rounded-lg border px-4 py-3"
-         :class="props.isDarkMode ? 'border-red-700 bg-red-900/20 text-red-100' : 'border-red-200 bg-red-50 text-red-900'">
+         :class="props.isDarkMode ? 'border-red-600/65 bg-red-900/35 text-red-100' : 'border-red-200 bg-red-50 text-red-900'">
       <p>
         <strong>⚠ Caution:</strong>
         <span class="[&_strong]:font-semibold" v-html="renderInlineMarkdown(asText(props.content.caution))" />
@@ -251,7 +251,7 @@ const dynamicEntries = computed(() => {
     </div>
 
     <div v-if="asText(props.content.exam_tip)" class="rounded-lg border px-4 py-3"
-         :class="props.isDarkMode ? 'border-emerald-700 bg-emerald-900/20 text-emerald-100' : 'border-emerald-200 bg-emerald-50 text-emerald-900'">
+         :class="props.isDarkMode ? 'border-emerald-600/65 bg-emerald-900/35 text-emerald-100' : 'border-emerald-200 bg-emerald-50 text-emerald-900'">
       <p>
         <strong>Exam Tip:</strong>
         <span class="[&_strong]:font-semibold" v-html="renderInlineMarkdown(asText(props.content.exam_tip))" />

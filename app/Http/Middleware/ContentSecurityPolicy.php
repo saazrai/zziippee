@@ -105,10 +105,13 @@ class ContentSecurityPolicy
             $connectSrc[] = "wss://{$reverbHost}:{$reverbPort}";
         }
 
-        // Fallback: Always add WebSocket for zziippee.com domain
-        $host = parse_url(config('app.url'), PHP_URL_HOST);
-        if (str_contains($host, 'zziippee.com')) {
+        // Add WebSocket origins for known environments (production + UAT).
+        $host = parse_url(config('app.url'), PHP_URL_HOST) ?: '';
+        if ($host === 'zziippee.com' || str_ends_with($host, '.zziippee.com')) {
             $connectSrc[] = 'wss://zziippee.com:6001';
+        }
+        if (str_ends_with($host, '.laravel.cloud')) {
+            $connectSrc[] = "wss://{$host}:6001";
         }
 
         $cspDirectives[] = 'connect-src '.implode(' ', $connectSrc);
@@ -117,6 +120,13 @@ class ContentSecurityPolicy
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
+
+        // HSTS on production (zziippee.com) and UAT (zziippee.laravel.cloud). Not on localhost.
+        if (! $isLocal) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+        }
 
         return $response;
     }

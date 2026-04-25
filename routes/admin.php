@@ -158,7 +158,7 @@ Route::prefix('content')->name('content.')->group(function () {
         Route::middleware('throttle:ai-generation')->group(function () {
             Route::post('/generate/prompt', [StudyNoteGenerationController::class, 'generatePrompt'])->name('generate.prompt');
             Route::post('/generate', [StudyNoteGenerationController::class, 'generate'])->name('generate.run');
-            Route::get('/generate/stream', [StudyNoteGenerationController::class, 'generateStream'])->name('generate.run.stream');
+            Route::post('/generate/stream', [StudyNoteGenerationController::class, 'generateStream'])->name('generate.run.stream');
             Route::post('/save-generated', [StudyNoteGenerationController::class, 'saveGenerated'])->name('save-generated');
         });
         Route::post('/upload-image', [StudyNoteBlockController::class, 'uploadImageForPreview'])->name('upload-image');

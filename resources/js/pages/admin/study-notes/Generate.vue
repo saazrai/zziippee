@@ -1,8 +1,9 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import axios from 'axios'
+import { Loader2 } from 'lucide-vue-next'
 import StudyLayout from '@/layouts/StudyLayout.vue'
 import BlockEditor from '@/components/study-notes/BlockEditor.vue'
 
@@ -22,6 +23,60 @@ const queryParams = new URLSearchParams(window.location.search)
 const selectedCourseId = ref('')
 const loadingTree = ref(false)
 const loadingGenerate = ref(false)
+/** Heuristic % driven by SSE: streaming length, then validating / result. */
+const generationProgress = ref(0)
+/** connecting | streaming | validating | finishing */
+const generationPhase = ref('connecting')
+let streamAbortController = null
+
+const progressFromAccumulatedLength = (charCount) => {
+  const n = Math.max(0, Number(charCount) || 0)
+  // Asymptotic toward 88% while tokens arrive (typical JSON study notes ~4–40k chars).
+  const cap = 88
+  return Math.min(cap, Math.round(12 + (cap - 12) * (1 - Math.exp(-n / 14500))))
+}
+
+/**
+ * Split a buffer on SSE event boundaries (`\n\n`) and parse `event:` / `data:` blocks.
+ * @returns {{ events: Array<{ event: string, data: unknown }>, rest: string }}
+ */
+const consumeSseEvents = (buffer) => {
+  const events = []
+  let rest = buffer
+  while (true) {
+    const sep = rest.indexOf('\n\n')
+    if (sep === -1) {
+      break
+    }
+    const block = rest.slice(0, sep)
+    rest = rest.slice(sep + 2)
+    let eventName = 'message'
+    const dataLines = []
+    for (const line of block.split(/\r?\n/)) {
+      if (line.startsWith('event:')) {
+        eventName = line.slice(6).trim()
+      } else if (line.startsWith('data:')) {
+        dataLines.push(line.slice(5).trimStart())
+      }
+    }
+    if (!dataLines.length) {
+      continue
+    }
+    const rawData = dataLines.join('\n')
+    try {
+      events.push({ event: eventName, data: JSON.parse(rawData) })
+    } catch {
+      events.push({ event: eventName, data: rawData })
+    }
+  }
+  return { events, rest }
+}
+
+onUnmounted(() => {
+  streamAbortController?.abort()
+  streamAbortController = null
+})
+
 const errorMessage = ref('')
 const errorDetail = ref('')
 const lastPrompt = ref('')
@@ -82,6 +137,21 @@ const productBridge = computed(() => ({
   name: layoutCourse.value?.name || 'Course',
   slug: props.productSlug || String(layoutCourse.value?.id || ''),
 }))
+
+const showGenerationOverlay = computed(() => loadingGenerate.value)
+
+const generationProgressLabel = computed(() => {
+  if (generationPhase.value === 'finishing') {
+    return 'Finishing…'
+  }
+  if (generationPhase.value === 'validating') {
+    return 'Validating JSON, study note, and quiz structure…'
+  }
+  if (generationPhase.value === 'streaming') {
+    return 'Streaming draft from the model…'
+  }
+  return 'Connecting and starting generation…'
+})
 
 const loadTree = async () => {
   if (!selectedCourseId.value) return
@@ -176,41 +246,165 @@ const buildPrompt = async () => {
 
 const runGenerate = async () => {
   if (!topicContext.topic || !selectedCourseId.value) return
+  streamAbortController?.abort()
+  streamAbortController = new AbortController()
+  const { signal } = streamAbortController
+
   loadingGenerate.value = true
   errorMessage.value = ''
   errorDetail.value = ''
   lastRawOutput.value = ''
+  generationProgress.value = 6
+  generationPhase.value = 'connecting'
+
+  const payload = {
+    course_id: selectedCourseId.value,
+    domain: topicContext.domain?.name || '',
+    lesson: topicContext.lesson?.name || '',
+    topic: topicContext.topic?.name || '',
+    level: generateForm.level,
+    mode: generateForm.mode,
+    provider: generateForm.provider || null,
+    model: generateForm.model || null,
+    prompt: editablePrompt.value || null,
+  }
+  lastPrompt.value = editablePrompt.value
+
+  const csrfToken =
+    document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+
+  const applySseEvent = (eventName, data) => {
+    if (eventName === 'attempt') {
+      generationPhase.value = 'streaming'
+      const att = Number(data?.attempt) || 1
+      generationProgress.value = Math.max(generationProgress.value, Math.min(18, 8 + att * 2))
+      return false
+    }
+    if (eventName === 'retry') {
+      generationProgress.value = Math.min(88, Math.max(generationProgress.value, 22))
+      return false
+    }
+    if (eventName === 'streaming') {
+      generationPhase.value = 'streaming'
+      const acc = typeof data?.accumulated === 'string' ? data.accumulated.length : 0
+      const delta = typeof data?.delta === 'string' ? data.delta.length : 0
+      const len = acc > 0 ? acc : delta
+      generationProgress.value = Math.max(
+        generationProgress.value,
+        progressFromAccumulatedLength(len),
+      )
+      return false
+    }
+    if (eventName === 'validating') {
+      generationPhase.value = 'validating'
+      generationProgress.value = Math.max(generationProgress.value, 92)
+      return false
+    }
+    if (eventName === 'result') {
+      generationPhase.value = 'finishing'
+      generationProgress.value = 100
+      const meta = data?._meta
+      if (!editablePrompt.value && meta?.prompt) {
+        lastPrompt.value = meta.prompt
+        editablePrompt.value = meta.prompt
+      }
+      preview.study_note = data?.study_note ?? null
+      preview.blocks = Array.isArray(data?.blocks) ? data.blocks : []
+      if (preview.study_note && preview.blocks.length) {
+        isPromptCollapsed.value = true
+      }
+      return true
+    }
+    if (eventName === 'failed') {
+      errorMessage.value = data?.message || 'Generation failed.'
+      errorDetail.value = data?.detail || ''
+      lastPrompt.value = data?.prompt || lastPrompt.value
+      lastRawOutput.value = data?.raw_output || ''
+      return true
+    }
+    return false
+  }
 
   try {
-    const payload = {
-      course_id: selectedCourseId.value,
-      domain: topicContext.domain?.name || '',
-      lesson: topicContext.lesson?.name || '',
-      topic: topicContext.topic?.name || '',
-      level: generateForm.level,
-      mode: generateForm.mode,
-      provider: generateForm.provider || null,
-      model: generateForm.model || null,
-      prompt: editablePrompt.value || null,
+    const streamUrl = route('admin.content.study-notes.generate.run.stream')
+    const response = await fetch(streamUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+        'X-CSRF-TOKEN': csrfToken,
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify(payload),
+      signal,
+    })
+
+    if (!response.ok) {
+      let message = 'Generation failed.'
+      let detail = ''
+      let promptErr = ''
+      let rawOut = ''
+      try {
+        const errBody = await response.json()
+        message = errBody.message || message
+        detail = errBody.detail || ''
+        promptErr = errBody.prompt || ''
+        rawOut = errBody.raw_output || ''
+      } catch {
+        // non-JSON error body
+      }
+      errorMessage.value = message
+      errorDetail.value = detail
+      if (promptErr) {
+        lastPrompt.value = promptErr
+      }
+      lastRawOutput.value = rawOut
+      return
     }
-    lastPrompt.value = editablePrompt.value
-    const { data } = await axios.post(route('admin.content.study-notes.generate.run'), payload)
-    if (!editablePrompt.value) {
-      lastPrompt.value = data?._meta?.prompt || ''
-      editablePrompt.value = lastPrompt.value
+
+    const reader = response.body?.getReader()
+    if (!reader) {
+      errorMessage.value = 'Streaming is not supported in this browser.'
+      return
     }
-    preview.study_note = data.study_note
-    preview.blocks = data.blocks || []
-    if (preview.study_note && preview.blocks.length) {
-      isPromptCollapsed.value = true
+
+    const decoder = new TextDecoder()
+    let carry = ''
+    let finished = false
+
+    while (!finished) {
+      const { done, value } = await reader.read()
+      if (done) {
+        break
+      }
+      carry += decoder.decode(value, { stream: true })
+      const { events, rest } = consumeSseEvents(carry)
+      carry = rest
+      for (const { event: evName, data: evData } of events) {
+        if (applySseEvent(evName, evData)) {
+          finished = true
+          break
+        }
+      }
+    }
+
+    if (!finished && !errorMessage.value) {
+      errorMessage.value = 'Generation ended without a result. Try again.'
+    }
+
+    if (finished && !errorMessage.value) {
+      await new Promise((r) => setTimeout(r, 320))
     }
   } catch (error) {
-    errorMessage.value = error?.response?.data?.message || 'Generation failed.'
-    errorDetail.value = error?.response?.data?.detail || ''
-    lastPrompt.value = error?.response?.data?.prompt || lastPrompt.value
-    lastRawOutput.value = error?.response?.data?.raw_output || ''
+    if (error?.name === 'AbortError') {
+      return
+    }
+    errorMessage.value = error?.message || 'Generation failed.'
   } finally {
     loadingGenerate.value = false
+    generationProgress.value = 0
+    generationPhase.value = 'connecting'
   }
 }
 
@@ -283,7 +477,40 @@ onMounted(async () => {
     :back-text="backText"
     :on-topic-navigate="handleTopicSelect"
   >
-    <div class="p-6 text-gray-900 dark:text-white">
+    <div class="relative min-h-[40vh] p-6 text-gray-900 dark:text-white">
+      <Transition
+        enter-active-class="transition ease-out duration-200"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition ease-in duration-150"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="showGenerationOverlay"
+          class="absolute inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm dark:bg-gray-900/70"
+        >
+          <div class="w-full max-w-lg rounded-lg bg-white p-8 text-center shadow-xl dark:bg-gray-800">
+            <Loader2 class="mx-auto mb-6 h-16 w-16 animate-spin text-emerald-600 dark:text-emerald-400" />
+            <h3 class="mb-2 text-xl font-semibold text-gray-900 dark:text-white">Generating study note</h3>
+            <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">
+              {{ generationProgressLabel }}
+            </p>
+            <div class="mb-2 h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+              <div
+                class="relative h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all duration-300"
+                :style="{ width: `${Math.min(100, generationProgress)}%` }"
+              >
+                <div class="absolute inset-0 animate-pulse bg-white/20" />
+              </div>
+            </div>
+            <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+              {{ Math.round(Math.min(100, generationProgress)) }}% · Please keep this tab open
+            </p>
+          </div>
+        </div>
+      </Transition>
+
       <div class="flex items-center justify-between mb-4">
         <h1 class="text-2xl font-bold">Generate Study Notes</h1>
       </div>

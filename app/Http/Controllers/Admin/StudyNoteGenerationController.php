@@ -208,10 +208,10 @@ class StudyNoteGenerationController
     }
 
      /**
-      * Stream a generated study note via Server-Sent Events.
+      * Stream a generated study note via Server-Sent Events (POST JSON body).
       *
-      * Returns a SSE response that emits 'attempt', 'streaming', 'result',
-      * 'retry', and 'failed' events to the frontend.
+      * Returns a SSE response that emits 'attempt', 'streaming', 'validating',
+      * 'result', 'retry', and 'failed' events to the frontend.
       *
       * @param  GenerateStudyNoteRequest   $request  Validated generation input
       * @return \Illuminate\Http\StreamedResponse SSE stream

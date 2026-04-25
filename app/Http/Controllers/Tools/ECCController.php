@@ -224,10 +224,19 @@ class ECCController extends Controller
             ], 422);
         }
 
-        $sharedSecret = '';
-        $result = openssl_pkey_derive($privateKey, $otherPublicKey, 256);
+        // Different OpenSSL/PHP builds may vary in accepted parameter order/length behavior.
+        $sharedSecret = @openssl_pkey_derive($otherPublicKey, $privateKey);
+        if ($sharedSecret === false) {
+            $sharedSecret = @openssl_pkey_derive($otherPublicKey, $privateKey, 256);
+        }
+        if ($sharedSecret === false) {
+            $sharedSecret = @openssl_pkey_derive($privateKey, $otherPublicKey);
+        }
+        if ($sharedSecret === false) {
+            $sharedSecret = @openssl_pkey_derive($privateKey, $otherPublicKey, 256);
+        }
 
-        if ($result === false) {
+        if ($sharedSecret === false) {
             return response()->json([
                 'success' => false,
                 'message' => 'Shared secret derivation failed. Ensure both keys use the same curve.',

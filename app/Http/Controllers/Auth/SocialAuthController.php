@@ -50,11 +50,12 @@ class SocialAuthController extends Controller
         $user = User::findByEmail($socialUser->getEmail());
 
         if ($user) {
-            // Update social provider info if not already set
+            // Link the social provider to the existing account without touching email_verified_at.
+            // Changing verification state here would let anyone with a Google account for a given
+            // email bypass the email-verification gate on an existing password-auth account.
             if ($provider === 'google' && ! $user->google_id) {
                 $user->update([
                     'google_id' => $socialUser->getId(),
-                    'email_verified_at' => $user->email_verified_at ?? now(),
                     'avatar' => $socialUser->getAvatar(),
                 ]);
             }

@@ -60,7 +60,7 @@ Route::get('/tools/rsa', function () {
     return Inertia::render('tools/RSA');
 })->name('tools.rsa.index');
 
-Route::prefix('tools/rsa')->group(function () {
+Route::prefix('tools/rsa')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/generate', [RSAController::class, 'generateKeys'])
         ->name('tools.rsa.generate');
     Route::post('/encrypt', [RSAController::class, 'encrypt'])
@@ -78,7 +78,7 @@ Route::get('/tools/aes', function () {
     return Inertia::render('tools/AES');
 })->name('tools.aes.index');
 
-Route::prefix('tools/aes')->group(function () {
+Route::prefix('tools/aes')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/encrypt', [AESController::class, 'encrypt'])
         ->name('tools.aes.encrypt');
     Route::post('/decrypt', [AESController::class, 'decrypt'])
@@ -92,7 +92,7 @@ Route::get('/tools/bcrypt', function () {
     return Inertia::render('tools/Bcrypt');
 })->name('tools.bcrypt.index');
 
-Route::prefix('tools/bcrypt')->group(function () {
+Route::prefix('tools/bcrypt')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/generate', [BcryptController::class, 'generateHash'])
         ->name('tools.bcrypt.generate');
     Route::post('/verify', [BcryptController::class, 'verifyHash'])
@@ -106,7 +106,7 @@ Route::get('/tools/digital-signature', function () {
     return Inertia::render('tools/DigitalSignature');
 })->name('tools.ds.index');
 
-Route::prefix('tools/digital-signature')->group(function () {
+Route::prefix('tools/digital-signature')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/generate-keys', [DigitalSignatureController::class, 'generateKeys'])
         ->name('tools.ds.generate-keys');
     Route::post('/sign', [DigitalSignatureController::class, 'signMessage'])
@@ -120,7 +120,7 @@ Route::get('/tools/hmac', function () {
     return Inertia::render('tools/HMAC');
 })->name('tools.hmac.index');
 
-Route::prefix('tools/hmac')->group(function () {
+Route::prefix('tools/hmac')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/key', [HMACController::class, 'generateKey'])
         ->name('tools.hmac.key');
     Route::post('/generate', [HMACController::class, 'generateHmac'])
@@ -134,7 +134,7 @@ Route::get('/tools/hash', function () {
     return Inertia::render('tools/Hash');
 })->name('tools.hash.index');
 
-Route::prefix('tools/hash')->group(function () {
+Route::prefix('tools/hash')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/text', [HashController::class, 'hashText'])
         ->name('tools.hash.text');
     Route::post('/files', [HashController::class, 'hashFiles'])
@@ -148,7 +148,7 @@ Route::get('/tools/rainbow', function () {
     return Inertia::render('tools/RainbowTable');
 })->name('tools.rainbow.index');
 
-Route::prefix('tools/rainbow')->group(function () {
+Route::prefix('tools/rainbow')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/lookup', [RainbowTableController::class, 'lookupHash'])
         ->name('tools.rainbow.lookup');
     Route::get('/dataset', [RainbowTableController::class, 'getDataset'])
@@ -290,7 +290,7 @@ Route::get('/tools/jwt', function () {
     return Inertia::render('tools/JWT');
 })->name('tools.jwt.index');
 
-Route::prefix('tools/jwt')->group(function () {
+Route::prefix('tools/jwt')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/generate', [JWTController::class, 'generateToken'])
         ->name('tools.jwt.generate');
     Route::post('/decode', [JWTController::class, 'decodeToken'])
@@ -312,7 +312,7 @@ Route::get('/tools/ecc', function () {
     return Inertia::render('tools/ECC');
 })->name('tools.ecc.index');
 
-Route::prefix('tools/ecc')->group(function () {
+Route::prefix('tools/ecc')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/generate-keys', [ECCController::class, 'generateKeys'])
         ->name('tools.ecc.generate-keys');
     Route::post('/sign', [ECCController::class, 'sign'])
@@ -328,7 +328,7 @@ Route::get('/tools/pgp', function () {
     return Inertia::render('tools/PGP');
 })->name('tools.pgp.index');
 
-Route::prefix('tools/pgp')->group(function () {
+Route::prefix('tools/pgp')->middleware('throttle:crypto-tools')->group(function () {
     Route::post('/generate-key', [PGPController::class, 'generateKey'])
         ->name('tools.pgp.generate-key');
     Route::post('/encrypt', [PGPController::class, 'encrypt'])

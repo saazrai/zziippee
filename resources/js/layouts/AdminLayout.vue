@@ -170,30 +170,40 @@ const menuItems = computed(() => [
         items: [
             { title: 'Vendors', href: safeRoute('admin.catalog.vendors.index'), icon: Building2 },
             { title: 'Courses', href: safeRoute('admin.catalog.courses.index'), icon: GraduationCap },
-            { title: 'PBQs', href: safeRoute('admin.catalog.pbqs.index'), icon: Shapes },
-               { title: 'Exam Types', href: safeRoute('admin.exam-types.index'), icon: ClipboardCheck },
-               { title: 'Exam Settings', href: safeRoute('admin.exam-settings.index'), icon: ListChecks },
-        ]
-    },
-     {
-        title: 'Master Data',
-        key: 'master',
-        items: [
-             { title: 'Question Types', href: safeRoute('admin.master.question-types.index'), icon: Shapes },
-             { title: 'Question Levels', href: safeRoute('admin.master.question-levels.index'), icon: Brain },
-             { title: 'Bloom Levels', href: safeRoute('admin.master.blooms.index'), icon: Brain },
-             { title: 'Difficulty Levels', href: safeRoute('admin.master.difficulty-levels.index'), icon: Brain },
-              { title: 'Product Types', href: safeRoute('admin.master.product-types.index'), icon: Building2 },
-             { title: 'AI Providers', href: safeRoute('admin.master.ai-providers.index'), icon: Settings },
-         ]
+        ],
      },
     {
         title: 'Learn Content',
         key: 'learn-content',
-        items: [
-            { title: 'Study Notes', href: safeRoute('admin.content.study-notes.index'), icon: NotebookText },
-            { title: 'All Questions', href: safeRoute('admin.content.questions.index'), icon: Shapes },
-            { title: 'Import Questions', href: safeRoute('admin.content.questions.import'), icon: Upload },
+        subcategories: [
+            {
+                title: 'Content',
+                key: 'content',
+                items: [
+                    { title: 'Study Notes', href: safeRoute('admin.content.study-notes.index'), icon: NotebookText },
+                    { title: 'All Questions', href: safeRoute('admin.content.questions.index'), icon: Shapes },
+                    { title: 'Import Questions', href: safeRoute('admin.content.questions.import'), icon: Upload },
+                ],
+            },
+            {
+                title: 'Assessment',
+                key: 'assessment',
+                items: [
+                    { title: 'PBQs', href: safeRoute('admin.catalog.pbqs.index'), icon: Shapes },
+                    { title: 'Exam Types', href: safeRoute('admin.exam-types.index'), icon: ClipboardCheck },
+                    { title: 'Exam Settings', href: safeRoute('admin.exam-settings.index'), icon: ListChecks },
+                ],
+            },
+            {
+                title: 'Settings',
+                key: 'settings',
+                items: [
+                    { title: 'Question Types', href: safeRoute('admin.master.question-types.index'), icon: Shapes },
+                    { title: 'Question Levels', href: safeRoute('admin.master.question-levels.index'), icon: Brain },
+                    { title: 'Bloom Levels', href: safeRoute('admin.master.blooms.index'), icon: Brain },
+                    { title: 'Difficulty Levels', href: safeRoute('admin.master.difficulty-levels.index'), icon: Brain },
+                ],
+            },
         ]
     },
          {
@@ -201,6 +211,7 @@ const menuItems = computed(() => [
             key: 'products-orders',
             items: [
                 { title: 'Products', href: safeRoute('admin.products.index'), icon: Building2 },
+                { title: 'Product Types', href: safeRoute('admin.master.product-types.index'), icon: Building2 },
                 { title: 'Orders', href: safeRoute('admin.orders.index'), icon: DollarSign },
                 { title: 'Enrollments', href: safeRoute('admin.enrollments.index'), icon: Users },
                 { title: 'Transactions', href: safeRoute('admin.payment-transactions.index'), icon: Receipt },
@@ -211,12 +222,25 @@ const menuItems = computed(() => [
         title: 'System',
         key: 'system',
         items: [
+              { title: 'AI Providers', href: safeRoute('admin.master.ai-providers.index'), icon: Settings },
               { title: 'Audit Logs', href: safeRoute('admin.audits.index'), icon: Shield },
               { title: 'System Logs', href: safeRoute('admin.system.logs.index'), icon: FileText },
               // { title: 'System Settings', href: safeRoute('admin.settings.index'), icon: Cog },
           ]
          },
 ])
+
+const getGroupItems = (group) => {
+    if (Array.isArray(group.items)) {
+        return group.items
+    }
+
+    if (Array.isArray(group.subcategories)) {
+        return group.subcategories.flatMap((subcategory) => subcategory.items ?? [])
+    }
+
+    return []
+}
 
 // Enhanced active checking to support nested routes
 const isActiveItem = (href) => {
@@ -227,7 +251,7 @@ const isActiveItem = (href) => {
 // Determine which group should be open based on current URL
 const getActiveGroup = () => {
     for (const group of menuItems.value) {
-        for (const item of group.items) {
+        for (const item of getGroupItems(group)) {
             if (isActiveItem(item.href)) {
                 return group.key
             }
@@ -763,7 +787,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div :class="['min-h-screen theme-transition', isDark ? 'bg-gray-900' : 'bg-gray-200']">
+    <div :class="[
+        'min-h-screen theme-transition',
+        isDark ? 'bg-gray-900' : 'bg-gray-200'
+    ]">
         <!-- Flash Messages -->
         <FlashMessage />
           
@@ -950,30 +977,72 @@ onBeforeUnmount(() => {
                             </CollapsibleTrigger>
                             <CollapsibleContent class="mt-2">
                                 <nav class="space-y-1">
-                                    <button 
-                                        v-for="item in group.items" 
-                                        :key="`${group.key}-${item.title}`" 
-                                        @click="handleNavigation(item.href)"
-                                        :class="[
-                                            'menu-item group flex items-center px-3 py-2 text-sm font-medium rounded-md w-full text-left',
-                                            isActiveItem(item.href)
-                                                ? 'bg-primary text-primary-foreground shadow-sm'
-                                                : isDark
-                                                    ? 'text-gray-300 hover:bg-gray-700 hover:text-white hover:shadow-sm'
-                                                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 hover:shadow-sm'
-                                        ]">
-                                        <component :is="item.icon" :class="[
-                                            'h-5 w-5 mr-3 flex-shrink-0 transition-all duration-200',
-                                            isActiveItem(item.href) 
-                                                ? 'text-primary-foreground' 
-                                                : isDark
-                                                    ? 'text-gray-400 group-hover:text-gray-200'
-                                                    : 'text-gray-500 group-hover:text-gray-700'
-                                        ]" />
-                                        <span class="transition-all duration-200">{{ item.title }}</span>
-                                        <div v-if="isActiveItem(item.href)" 
-                                             class="ml-auto w-1 h-6 bg-primary-foreground rounded-full opacity-60"></div>
-                                    </button>
+                                    <template v-if="Array.isArray(group.subcategories)">
+                                        <div
+                                            v-for="subcategory in group.subcategories"
+                                            :key="`${group.key}-${subcategory.key}`"
+                                            class="mb-3 last:mb-0"
+                                        >
+                                            <p
+                                                :class="[
+                                                    'px-3 py-1 text-[10px] font-semibold uppercase tracking-wider',
+                                                    isDark ? 'text-gray-500' : 'text-gray-400'
+                                                ]"
+                                            >
+                                                {{ subcategory.title }}
+                                            </p>
+                                            <button 
+                                                v-for="item in subcategory.items" 
+                                                :key="`${group.key}-${subcategory.key}-${item.title}`" 
+                                                @click="handleNavigation(item.href)"
+                                                :class="[
+                                                    'menu-item group flex items-center px-3 py-2 text-sm font-medium rounded-md w-full text-left',
+                                                    isActiveItem(item.href)
+                                                        ? 'bg-primary text-primary-foreground shadow-sm'
+                                                        : isDark
+                                                            ? 'text-gray-300 hover:bg-gray-700 hover:text-white hover:shadow-sm'
+                                                            : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 hover:shadow-sm'
+                                                ]">
+                                                <component :is="item.icon" :class="[
+                                                    'h-5 w-5 mr-3 flex-shrink-0 transition-all duration-200',
+                                                    isActiveItem(item.href) 
+                                                        ? 'text-primary-foreground' 
+                                                        : isDark
+                                                            ? 'text-gray-400 group-hover:text-gray-200'
+                                                            : 'text-gray-500 group-hover:text-gray-700'
+                                                ]" />
+                                                <span class="transition-all duration-200">{{ item.title }}</span>
+                                                <div v-if="isActiveItem(item.href)" 
+                                                     class="ml-auto w-1 h-6 bg-primary-foreground rounded-full opacity-60"></div>
+                                            </button>
+                                        </div>
+                                    </template>
+                                    <template v-else>
+                                        <button 
+                                            v-for="item in group.items" 
+                                            :key="`${group.key}-${item.title}`" 
+                                            @click="handleNavigation(item.href)"
+                                            :class="[
+                                                'menu-item group flex items-center px-3 py-2 text-sm font-medium rounded-md w-full text-left',
+                                                isActiveItem(item.href)
+                                                    ? 'bg-primary text-primary-foreground shadow-sm'
+                                                    : isDark
+                                                        ? 'text-gray-300 hover:bg-gray-700 hover:text-white hover:shadow-sm'
+                                                        : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 hover:shadow-sm'
+                                            ]">
+                                            <component :is="item.icon" :class="[
+                                                'h-5 w-5 mr-3 flex-shrink-0 transition-all duration-200',
+                                                isActiveItem(item.href) 
+                                                    ? 'text-primary-foreground' 
+                                                    : isDark
+                                                        ? 'text-gray-400 group-hover:text-gray-200'
+                                                        : 'text-gray-500 group-hover:text-gray-700'
+                                            ]" />
+                                            <span class="transition-all duration-200">{{ item.title }}</span>
+                                            <div v-if="isActiveItem(item.href)" 
+                                                 class="ml-auto w-1 h-6 bg-primary-foreground rounded-full opacity-60"></div>
+                                        </button>
+                                    </template>
                                 </nav>
                             </CollapsibleContent>
                         </Collapsible>

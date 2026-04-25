@@ -12,8 +12,7 @@ class UpdateEnrollmentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // In a real application, you would check permissions here
-        return true;
+        return $this->user()?->can('update', $this->route('enrollment')) ?? false;
     }
 
     /**
