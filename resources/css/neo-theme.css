@@ -1,0 +1,99 @@
+/* Admin dark theme overrides (loaded after theme.css) */
+
+/* ==========================================================
+   Admin Dark Theme
+   Scope: all Inertia admin pages only, dark mode only
+   Swap these token values to recolor quickly tomorrow.
+   ========================================================== */
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] {
+--admin-dark-bg: #313b4e;
+--admin-dark-header: #3a4457;
+--admin-dark-sidebar: #2b3448;
+--admin-dark-sidebar-hover: #3a4560;
+--admin-dark-card: #8c97b3;
+--admin-dark-card-border: #7b879f;
+--admin-dark-text-primary: #2f3b4b;   /* keyboard legend tone */
+--admin-dark-text-secondary: #3b4757;
+--admin-dark-text-muted: #4b576f;
+--admin-dark-text-on-dark: #eef3ff;
+--admin-dark-text-on-dark-muted: #c9d4f0;
+--admin-dark-link: #4f628a;
+--admin-dark-link-hover: #3f5276;
+}
+
+/* Base admin shells */
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .min-h-screen {
+background-color: var(--admin-dark-bg) !important;
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] header {
+background-color: var(--admin-dark-header) !important;
+border-bottom-color: #67728a !important;
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] aside {
+background-color: var(--admin-dark-sidebar) !important;
+border-right-color: #56617c !important;
+}
+
+/* Keep existing dark utility names, override values */
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:bg-gray-900 {
+background-color: var(--admin-dark-bg) !important;
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:bg-gray-800 {
+background-color: var(--admin-dark-card) !important;
+box-shadow: 0 10px 24px rgb(24 31 48 / 18%);
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:bg-gray-700 {
+background-color: #3f4b62 !important;
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:border-gray-700 {
+border-color: var(--admin-dark-card-border) !important;
+}
+
+/* Text and icon contrast on light cards */
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:bg-gray-800 .dark\:text-white {
+color: var(--admin-dark-text-primary) !important;
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:bg-gray-800 .dark\:text-gray-300 {
+color: var(--admin-dark-text-secondary) !important;
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:bg-gray-800 .dark\:text-gray-400 {
+color: var(--admin-dark-text-muted) !important;
+}
+
+/* Keep page-level headings readable on dark background */
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:text-white {
+color: var(--admin-dark-text-on-dark);
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:text-gray-300 {
+color: var(--admin-dark-text-on-dark-muted);
+}
+
+/* Sidebar text/icon readability */
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] aside .dark\:text-gray-300 {
+color: #e1e8ff !important;
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] aside .dark\:text-gray-400 {
+color: #b9c6e8 !important;
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] aside .menu-item:not(.bg-primary):hover {
+background-color: var(--admin-dark-sidebar-hover) !important;
+}
+
+/* Links such as "View All" in cards */
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:text-blue-400 {
+color: var(--admin-dark-link) !important;
+}
+
+html[data-admin-theme="neo"].dark #app[data-page*="admin/" i] .dark\:hover\:text-blue-300:hover {
+color: var(--admin-dark-link-hover) !important;
+}

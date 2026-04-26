@@ -151,6 +151,7 @@ class RainbowTableController extends Controller
         ['plain' => 'pass1234', 'md5' => 'e10adc3949ba59abbe56e057f20f883e', 'sha1' => '88eab7c0f5c8c8c8e8b5c5e8b5c5e8b5c5e8b64b'],
         ['plain' => 'password1!', 'md5' => 'e10adc3949ba59abbe56e057f20f883e', 'sha1' => '98eab7c0f5c8c8c8e8b5c5e8b5c5e8b5c5e8b64c'],
         ['plain' => 'Password1', 'md5' => 'e10adc3949ba59abbe56e057f20f883e', 'sha1' => 'a8eab7c0f5c8c8c8e8b5c5e8b5c5e8b5c5e8b64d'],
+        ['plain' => 'Passw0rd', 'md5' => 'd41e98d1eafa6d6011d3a70f1a5b92f0', 'sha1' => 'ebfc7910077770c8340f63cd2dca2ac1f120444f'],
         ['plain' => 'P@ssw0rd', 'md5' => 'e10adc3949ba59abbe56e057f20f883e', 'sha1' => 'b8eab7c0f5c8c8c8e8b5c5e8b5c5e8b5c5e8b64e'],
         ['plain' => 'Secure123', 'md5' => '20ebe0e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8', 'sha1' => 'c8eab7c0f5c8c8c8e8b5c5e8b5c5e8b5c5e8b64f'],
         ['plain' => 'Welcome1', 'md5' => '8eb205f7e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8', 'sha1' => 'd8eab7c0f5c8c8c8e8b5c5e8b5c5e8b5c5e8b650'],

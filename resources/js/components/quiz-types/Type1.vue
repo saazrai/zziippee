@@ -274,12 +274,54 @@ export default {
 }
 
 [data-theme="dark"] :deep(h1),
-[data-theme="dark"] :deep(h2), 
-[data-theme="dark"] :deep(h3), 
-[data-theme="dark"] :deep(h4), 
-[data-theme="dark"] :deep(h5), 
+[data-theme="dark"] :deep(h2),
+[data-theme="dark"] :deep(h3),
+[data-theme="dark"] :deep(h4),
+[data-theme="dark"] :deep(h5),
 [data-theme="dark"] :deep(h6) {
     color: white;
+}
+
+[data-theme="dark"] :deep(pre) {
+    background-color: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    margin: 8px 0;
+}
+
+[data-theme="dark"] :deep(pre code) {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    color: #e5e7eb;
+    display: block;
+    font-family: monospace;
+    font-size: 0.875em;
+    white-space: pre;
+}
+
+[data-theme="dark"] :deep(table) {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 8px 0;
+    font-size: 0.875em;
+}
+
+[data-theme="dark"] :deep(th) {
+    border: 1px solid #4b5563;
+    padding: 6px 12px;
+    background-color: #374151;
+    color: #f3f4f6;
+    font-weight: 600;
+    text-align: left;
+}
+
+[data-theme="dark"] :deep(td) {
+    border: 1px solid #4b5563;
+    padding: 6px 12px;
+    color: #d1d5db;
 }
 
 /* Markdown styles - Light theme */
@@ -296,12 +338,54 @@ export default {
 }
 
 [data-theme="light"] :deep(h1),
-[data-theme="light"] :deep(h2), 
-[data-theme="light"] :deep(h3), 
-[data-theme="light"] :deep(h4), 
-[data-theme="light"] :deep(h5), 
+[data-theme="light"] :deep(h2),
+[data-theme="light"] :deep(h3),
+[data-theme="light"] :deep(h4),
+[data-theme="light"] :deep(h5),
 [data-theme="light"] :deep(h6) {
     color: #111827;
+}
+
+[data-theme="light"] :deep(pre) {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    margin: 8px 0;
+}
+
+[data-theme="light"] :deep(pre code) {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    color: #1e293b;
+    display: block;
+    font-family: monospace;
+    font-size: 0.875em;
+    white-space: pre;
+}
+
+[data-theme="light"] :deep(table) {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 8px 0;
+    font-size: 0.875em;
+}
+
+[data-theme="light"] :deep(th) {
+    border: 1px solid #d1d5db;
+    padding: 6px 12px;
+    background-color: #f1f5f9;
+    color: #111827;
+    font-weight: 600;
+    text-align: left;
+}
+
+[data-theme="light"] :deep(td) {
+    border: 1px solid #e5e7eb;
+    padding: 6px 12px;
+    color: #374151;
 }
 
 /* Card-based selection - no form inputs needed */

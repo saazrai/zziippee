@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { route } from 'ziggy-js'
 
 // ─── Types ───────────────────────────────────────────────────────────
 export interface FlashState {

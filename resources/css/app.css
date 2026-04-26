@@ -4,6 +4,8 @@
 @import './theme.css';
 @import './theme-tokens.css';
 @import './study-note-markdown.css';
+@import './tools/theme-light.css';
+@import './tools/theme-dark.css';
 
 /* Material Icons */
 .material-symbols-outlined {

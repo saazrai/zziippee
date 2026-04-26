@@ -7,464 +7,270 @@
     />
   </Head>
 
-  <div class="space-y-6">
-    <!-- Header -->
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-        Rainbow Table Simulation
-      </h1>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-        See how attackers use precomputed hash tables to reverse weak hashes like MD5 and SHA-1.
-        This is an educational simulation with a controlled dataset of 100 common passwords.
+  <div class="rt-shell">
+    <!-- Page Header -->
+    <header class="rt-header">
+      <div class="rt-badge">
+        <Icon name="shield-alert" class="w-3 h-3" />
+        <span>Educational Simulation</span>
+      </div>
+      <h1 class="rt-title">Rainbow Table Simulation</h1>
+      <p class="rt-subtitle">
+        Simulate how attackers reverse weak hashes using precomputed lookup tables.
+        Dataset: 100 common passwords.
       </p>
-    </div>
+    </header>
 
-    <!-- ─── EDUCATION ALERT ───────────────────────────────────────── -->
-    <Card
-      class="rounded-2xl bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800"
-    >
-      <CardContent class="p-4">
-        <div class="flex items-start gap-3">
-          <Icon
-            name="info"
-            class="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5"
-          />
-          <div class="space-y-1">
-            <p class="text-sm text-amber-800 dark:text-amber-300 font-medium">
-              What is a Rainbow Table?
-            </p>
-            <p class="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
-              A rainbow table is a precomputed lookup table that maps hash values back to their
-              original plaintext passwords. Instead of brute-forcing (trying every possible
-              combination), attackers look up hashes in these tables for instant results.
-              This works because many people use common passwords!
-            </p>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <!-- Two-column layout -->
+    <div class="rt-layout">
 
-    <!-- ─── SECTION 1: HASH INPUT ─────────────────────────────────── -->
-    <Card
-      class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-    >
-      <CardHeader>
-        <div class="flex items-center gap-2">
-          <Icon name="search" class="w-5 h-5 text-blue-500" />
-          <CardTitle>Hash Input</CardTitle>
-        </div>
-        <CardDescription>
-          Enter a hash to look up in the rainbow table
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-4">
-        <div class="space-y-2">
-          <label class="text-base font-medium text-gray-700 dark:text-gray-300"
-            >Hash Value</label
-          >
-          <Textarea
-            v-model="inputHash"
-            placeholder="Enter an MD5 (32 chars) or SHA-1 (40 chars) hex hash..."
-            rows="3"
-            class="font-mono text-sm"
-            @input="resetResult"
-          />
-          <p class="text-xs text-gray-500 dark:text-gray-400">
-            <Icon name="info" class="w-3 h-3 inline mr-1" />
-            MD5 = 32 hex characters | SHA-1 = 40 hex characters
-          </p>
-        </div>
+      <!-- LEFT: Input Panel -->
+      <div class="rt-input-panel">
 
-        <div class="space-y-2">
-          <label class="text-base font-medium text-gray-700 dark:text-gray-300"
-            >Hash Algorithm</label
-          >
-          <div class="flex gap-3">
-            <Button
-              :variant="algorithm === 'md5' ? 'default' : 'outline'"
-              @click="algorithm = 'md5'"
-              :class="
-                algorithm === 'md5'
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                  : ''
-              "
+        <!-- Hash Input -->
+        <div class="rt-field">
+          <div class="rt-field-header">
+            <label class="rt-label">Hash Input</label>
+            <span
+              :class="[
+                'rt-char-count',
+                inputHash.length > 0 && isValidHash(inputHash, algorithm) ? 'valid' : '',
+                inputHash.length > 0 && !isValidHash(inputHash, algorithm) ? 'invalid' : '',
+              ]"
             >
-              MD5 (Vulnerable)
-            </Button>
-            <Button
-              :variant="algorithm === 'sha1' ? 'default' : 'outline'"
-              @click="algorithm = 'sha1'"
-              :class="
-                algorithm === 'sha1'
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                  : ''
-              "
-            >
-              SHA-1 (Vulnerable)
-            </Button>
+              {{ inputHash.length }}
+              <template v-if="inputHash.length > 0">
+                / {{ algorithm === 'md5' ? 32 : 40 }}
+              </template>
+            </span>
           </div>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
-            <Icon
-              name="alert-circle"
-              class="w-3 h-3 inline mr-1"
+          <div class="rt-input-wrap">
+            <Icon name="hash" class="rt-input-icon" />
+            <input
+              v-model="inputHash"
+              type="text"
+              class="rt-input"
+              :maxlength="expectedHashLength"
+              spellcheck="false"
+              autocomplete="off"
+              @input="onHashInput"
             />
-            Both MD5 and SHA-1 are vulnerable to rainbow table attacks
+            <button v-if="inputHash" class="rt-clear" @click="inputHash = ''; resetResult()">
+              <Icon name="x" class="w-3 h-3" />
+            </button>
+          </div>
+          <p class="rt-hint">MD5 = 32 hex chars · SHA-1 = 40 hex chars</p>
+        </div>
+
+        <!-- Algorithm Segmented Control -->
+        <div class="rt-field">
+          <label class="rt-label">Hash Algorithm</label>
+          <div class="rt-segments">
+            <button
+              :class="['rt-segment', algorithm === 'md5' && 'rt-segment--active']"
+              @click="algorithm = 'md5'; resetResult()"
+            >
+              <span class="rt-seg-name">MD5 (Vulnerable)</span>
+              <span class="rt-seg-meta">32 chars</span>
+            </button>
+            <button
+              :class="['rt-segment', algorithm === 'sha1' && 'rt-segment--active']"
+              @click="algorithm = 'sha1'; resetResult()"
+            >
+              <span class="rt-seg-name">SHA-1 (Vulnerable)</span>
+              <span class="rt-seg-meta">40 chars</span>
+            </button>
+          </div>
+          <p class="rt-hint">
+            <Icon name="alert-circle" class="w-3 h-3 inline -mt-0.5 mr-1 text-amber-400" />
+            Both are vulnerable to rainbow table attacks
           </p>
         </div>
 
         <!-- Sample Hashes -->
-        <div class="space-y-2">
-          <label class="text-base font-medium text-gray-700 dark:text-gray-300"
-            >Try These Sample Hashes</label
-          >
-          <div class="flex flex-wrap gap-2">
-            <Button
-              v-for="sample in sampleHashes"
+        <div class="rt-field">
+          <label class="rt-label">Try These Sample Hashes</label>
+          <div class="rt-samples">
+            <button
+              v-for="sample in filteredSamples"
               :key="sample.label"
-              variant="outline"
-              size="sm"
+              :class="['rt-sample', inputHash === sample.value && 'rt-sample--active']"
               @click="fillSample(sample)"
-              class="text-xs"
             >
               {{ sample.label }}
-            </Button>
+            </button>
           </div>
         </div>
 
         <!-- Salt Toggle -->
-        <div class="space-y-2 pt-2">
-          <label class="flex items-center gap-3 cursor-pointer">
-            <div class="relative">
-              <input
-                type="checkbox"
-                v-model="salted"
-                class="sr-only peer"
-              />
-              <div
-                class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"
-              ></div>
+        <div class="rt-salt-row">
+          <div class="rt-salt-info">
+            <p class="rt-salt-title">
+              <Icon name="shield" class="w-3.5 h-3.5 inline mr-1 text-emerald-400" />
+              Apply Salt (Simulation)
+            </p>
+            <p class="rt-salt-desc">
+              When enabled, the hash won't match — demonstrating how salting defeats rainbow tables
+            </p>
+          </div>
+          <label class="rt-toggle" aria-label="Apply salt simulation">
+            <input type="checkbox" v-model="salted" class="sr-only" @change="resetResult" />
+            <div :class="['rt-toggle-track', salted && 'rt-toggle-track--on']">
+              <div class="rt-toggle-thumb"></div>
             </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300"
-              >Apply Salt (Simulation)</span
-            >
-            <Icon
-              name="shield"
-              class="w-4 h-4 text-green-500"
-              title="Salt prevents rainbow table attacks"
-            />
           </label>
-          <p class="text-xs text-gray-500 dark:text-gray-400 ml-14">
-            <Icon
-              name="shield"
-              class="w-3 h-3 inline mr-1"
-            />
-            When enabled, the hash will NOT match (demonstrating salt protection)
-          </p>
         </div>
 
-        <Button
-          :disabled="loading"
-          @click="lookupHash"
-          class="w-full bg-blue-600 hover:bg-blue-700 text-white"
-        >
-          <Icon
-            v-if="loading"
-            name="loader-2"
-            class="w-4 h-4 mr-2 animate-spin"
-          />
-          <Icon v-else name="search" class="w-4 h-4 mr-2" />
-          {{ loading ? 'Looking up...' : 'Lookup Hash' }}
-        </Button>
-      </CardContent>
-    </Card>
+        <!-- CTA -->
+        <div class="rt-cta">
+          <button class="rt-lookup-btn" :disabled="isLookupDisabled" @click="lookupHash">
+            <Icon v-if="loading" name="loader-2" class="w-4 h-4 animate-spin" />
+            <Icon v-else name="search" class="w-4 h-4" />
+            <span>{{ loading ? 'Searching...' : 'Lookup Hash' }}</span>
+          </button>
+        </div>
 
-    <!-- ─── SECTION 2: RESULT PANEL ──────────────────────────────── -->
-    <template v-if="result">
-      <Card
-        :class="[
-          'rounded-2xl border-2',
-          result.found
-            ? 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700'
-            : 'bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-700',
-        ]"
-      >
-        <CardHeader>
-          <div class="flex items-center gap-2">
-            <Icon
-              :name="result.found ? 'check-circle' : 'x-circle'"
-              :class="[
-                'w-5 h-5',
-                result.found
-                  ? 'text-green-600 dark:text-green-400'
-                  : 'text-gray-500 dark:text-gray-400',
-              ]"
-            />
-            <CardTitle>
-              {{ result.found ? 'Hash Found!' : 'No Match Found' }}
-            </CardTitle>
-          </div>
-          <CardDescription>
-            {{
-              result.found
-                ? `Rainbow table attack succeeded in ${result.lookupTimeMs}ms`
-                : result.salted
-                  ? 'Salt prevented the lookup - password is protected'
-                  : 'Password not in rainbow table (may be uncommon or complex)'
-            }}
-          </CardDescription>
-        </CardHeader>
-        <CardContent class="space-y-4">
-          <div class="space-y-3">
-            <div class="space-y-1">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400"
-                >Input Hash</span
-              >
-              <code
-                class="block text-sm bg-white dark:bg-gray-900 rounded px-3 py-2 border border-gray-200 dark:border-gray-700 font-mono break-all"
-              >
-                {{ result.inputHash }}
-              </code>
-            </div>
+      </div>
 
-            <template v-if="result.found">
-              <div class="space-y-1">
-                <span class="text-xs font-medium text-green-600 dark:text-green-400"
-                  >Plaintext Password</span
-                >
-                <code
-                  class="block text-lg font-bold text-green-700 dark:text-green-300 bg-green-100 dark:bg-green-900/30 rounded px-3 py-2 border border-green-300 dark:border-green-700 font-mono"
-                >
-                  {{ result.plaintext }}
-                </code>
+      <!-- RIGHT: Result + Education -->
+      <div class="rt-right">
+
+        <!-- Result Panel -->
+        <Transition name="rt-reveal">
+          <div
+            v-if="result"
+            :class="[
+              'rt-result',
+              result.found ? 'rt-result--found' : result.salted ? 'rt-result--salted' : 'rt-result--miss',
+            ]"
+          >
+            <div class="rt-result-top">
+              <div :class="['rt-result-icon', result.found ? 'danger' : 'safe']">
+                <Icon
+                  :name="result.found ? 'unlock' : result.salted ? 'shield-check' : 'lock'"
+                  class="w-5 h-5"
+                />
               </div>
-              <div class="space-y-1">
-                <span class="text-xs font-medium text-gray-500 dark:text-gray-400"
-                  >Matched Hash ({{ result.algorithm.toUpperCase() }})</span
-                >
-                <code
-                  class="block text-sm bg-green-50 dark:bg-green-900/20 rounded px-3 py-2 border border-green-200 dark:border-green-800 font-mono"
-                >
-                  {{ result.matchedHash }}
-                </code>
-              </div>
-            </template>
-
-            <template v-else>
-              <div class="space-y-1">
-                <span class="text-xs font-medium text-gray-500 dark:text-gray-400"
-                  >Status</span
-                >
-                <p
-                  class="text-sm text-gray-700 dark:text-gray-300"
-                >
-                  <Icon
-                    v-if="result.salted"
-                    name="shield"
-                    class="w-4 h-4 inline mr-1 text-green-500"
-                  />
+              <div>
+                <p class="rt-result-title">
+                  {{ result.found ? 'Hash Found!' : result.salted ? 'Salt prevents lookup' : 'No Match Found' }}
+                </p>
+                <p class="rt-result-subtitle">
                   {{
-                    result.salted
-                      ? 'Salt prevents rainbow table lookup'
+                    result.found
+                      ? `Matched in ${result.lookupTimeMs}ms via precomputed table`
+                      : result.salted
+                        ? 'Salting prevented the lookup'
                       : 'Password not in precomputed dataset'
                   }}
                 </p>
               </div>
-            </template>
-          </div>
+            </div>
 
-          <Button
-            variant="outline"
-            @click="resetResult"
-            class="w-full border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors text-blue-600"
-          >
-            <Icon name="refresh-cw" class="w-4 h-4 mr-2" />
-            Try Another Hash
-          </Button>
-        </CardContent>
-      </Card>
-    </template>
-
-    <!-- ─── SECTION 3: VISUALIZATION ─────────────────────────────── -->
-    <template v-if="result">
-      <Card
-        class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-      >
-        <CardHeader>
-          <div class="flex items-center gap-2">
-            <Icon name="git-branch" class="w-5 h-5 text-blue-500" />
-            <CardTitle>Lookup Visualization</CardTitle>
-          </div>
-          <CardDescription>
-            Follow the rainbow table attack step-by-step
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div class="flex flex-col lg:flex-row gap-6">
-            <div class="flex-1 space-y-3">
-              <h3
-                class="text-sm font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider flex items-center gap-2"
-              >
-                <Icon name="search" class="w-4 h-4" />
-                Rainbow Table Attack
-              </h3>
-              <template v-if="result.steps">
-                <div
-                  v-for="step in result.steps"
-                  :key="step.number"
-                  class="relative pl-8"
-                >
-                  <div
-                    class="absolute left-0 top-1 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center border border-blue-300 dark:border-blue-700"
-                  >
-                    {{ step.number }}
-                  </div>
-                  <div
-                    v-if="step.number < result.steps.length"
-                    class="absolute left-[11px] top-7 w-px h-6 bg-blue-200 dark:bg-blue-800"
-                  ></div>
-
-                  <div
-                    class="rounded-lg border border-blue-100 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-900/10 p-3 space-y-2"
-                  >
-                    <p class="text-sm font-semibold text-gray-800 dark:text-gray-200"
-                      >{{ step.title }}</p
-                    >
-                    <p class="text-xs text-gray-500 dark:text-gray-400"
-                      >{{ step.description }}</p
-                    >
-                    <div class="space-y-1">
-                      <span class="text-xs font-medium text-gray-500 dark:text-gray-400"
-                        >{{ step.input ? 'Input:' : 'Output:' }}</span
-                      >
-                      <code
-                        class="block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 font-mono break-all"
-                      >
-                        {{ step.output }}
-                      </code>
-                    </div>
-                  </div>
+            <div class="rt-result-fields">
+              <div class="rt-rf">
+                <span class="rt-rf-label">Input Hash</span>
+                <code class="rt-rf-value">{{ result.inputHash }}</code>
+              </div>
+              <template v-if="result.found">
+                <div class="rt-rf-divider"></div>
+                <div class="rt-rf">
+                  <span class="rt-rf-label rt-rf-label--success">Recovered Password</span>
+                  <code class="rt-rf-value rt-rf-value--recovered">{{ result.plaintext }}</code>
                 </div>
               </template>
             </div>
-          </div>
-        </CardContent>
-      </Card>
-    </template>
 
-    <!-- ─── SECTION 4: EDUCATIONAL INFO ──────────────────────────── -->
-    <Card
-      class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-    >
-      <CardHeader>
-        <div class="flex items-center gap-2">
-          <Icon name="book" class="w-5 h-5 text-blue-500" />
-          <CardTitle>Understanding Rainbow Tables</CardTitle>
-        </div>
-        <CardDescription>
-          Key concepts about rainbow table attacks
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-4">
-        <div class="space-y-3">
-          <div class="flex items-start gap-3">
-            <div
-              class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0"
-            >
-              <Icon name="database" class="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-800 dark:text-gray-200">
-                Precomputed Lookup, Not Brute Force
-              </p>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Rainbow tables store hash-to-password mappings in advance. Attackers don't
-                compute hashes during the attack - they just look them up!
-              </p>
+            <button class="rt-reset-btn" @click="resetResult">
+              <Icon name="rotate-ccw" class="w-3.5 h-3.5" />
+              Try Another Hash
+            </button>
+          </div>
+        </Transition>
+
+        <!-- Attack Steps -->
+        <Transition name="rt-reveal">
+          <div v-if="result && result.steps && result.steps.length" class="rt-steps">
+            <p class="rt-steps-label">
+              <Icon name="git-branch" class="w-3.5 h-3.5 inline -mt-0.5 mr-1.5" />
+              Attack Walkthrough
+            </p>
+            <div class="rt-steps-list">
+              <div v-for="(step, i) in result.steps" :key="step.number" class="rt-step">
+                <div class="rt-step-track">
+                  <div class="rt-step-num">{{ step.number }}</div>
+                  <div v-if="i < result.steps.length - 1" class="rt-step-line"></div>
+                </div>
+                <div class="rt-step-body">
+                  <p class="rt-step-name">{{ step.title }}</p>
+                  <p class="rt-step-desc">{{ step.description }}</p>
+                  <code class="rt-step-code">{{ step.output }}</code>
+                </div>
+              </div>
             </div>
           </div>
+        </Transition>
 
-          <div class="flex items-start gap-3">
-            <div
-              class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0"
-            >
-              <Icon name="alert-triangle" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-800 dark:text-gray-200">
-                MD5 & SHA-1 Are Vulnerable
-              </p>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                These older algorithms are fast to compute, making them easy to precompute.
-                Modern algorithms like SHA-256 are too slow for practical rainbow tables.
+        <!-- Educational Cards -->
+        <div class="rt-edu">
+          <p class="rt-edu-heading">What is a Rainbow Table?</p>
+          <div class="rt-edu-grid">
+            <div class="rt-edu-card">
+              <div class="rt-edu-icon rt-edu-icon--accent">
+                <Icon name="database" class="w-4 h-4" />
+              </div>
+              <p class="rt-edu-card-title">Precomputed, Not Brute Force</p>
+              <p class="rt-edu-card-body">
+                Hash→password mappings are stored in advance. Lookup is instant — no computing needed during the attack.
               </p>
             </div>
-          </div>
-
-          <div class="flex items-start gap-3">
-            <div
-              class="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0"
-            >
-              <Icon name="shield" class="w-4 h-4 text-green-600 dark:text-green-400" />
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-800 dark:text-gray-200">
-                Salt Breaks Rainbow Tables
-              </p>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Adding random data (salt) to passwords before hashing means each hash is
-                unique. Attackers would need a separate table for every possible salt value
-                - which is impossible!
+            <div class="rt-edu-card">
+              <div class="rt-edu-icon rt-edu-icon--warn">
+                <Icon name="zap" class="w-4 h-4" />
+              </div>
+              <p class="rt-edu-card-title">MD5 & SHA-1 Are Weak</p>
+              <p class="rt-edu-card-body">
+                Fast to compute means easy to precompute at scale. Modern bcrypt and Argon2 are intentionally slow.
               </p>
             </div>
-          </div>
-
-          <div class="flex items-start gap-3">
-            <div
-              class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0"
-            >
-              <Icon name="users" class="w-4 h-4 text-purple-600 dark:text-purple-400" />
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-800 dark:text-gray-200">
-                Common Passwords Are at Risk
+            <div class="rt-edu-card">
+              <div class="rt-edu-icon rt-edu-icon--success">
+                <Icon name="shuffle" class="w-4 h-4" />
+              </div>
+              <p class="rt-edu-card-title">Salt Breaks Tables</p>
+              <p class="rt-edu-card-body">
+                Unique per-user salt means attackers need a separate table per user — computationally impossible.
               </p>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                This simulation uses 100 common passwords. Real rainbow tables contain
-                millions of entries and can crack a huge percentage of weak passwords
-                instantly.
+            </div>
+            <div class="rt-edu-card">
+              <div class="rt-edu-icon rt-edu-icon--danger">
+                <Icon name="users" class="w-4 h-4" />
+              </div>
+              <p class="rt-edu-card-title">Common Passwords at Risk</p>
+              <p class="rt-edu-card-body">
+                Real tables hold millions of entries — most weak passwords crack in milliseconds.
               </p>
             </div>
           </div>
         </div>
-      </CardContent>
-    </Card>
+
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { Head } from '@inertiajs/vue3'
-import { route } from 'ziggy-js'
 import AppLayout from '@/layouts/AppLayout.vue'
 
 defineOptions({ layout: AppLayout })
 
-import Card from '@/components/shadcn/ui/card/Card.vue'
-import CardHeader from '@/components/shadcn/ui/card/CardHeader.vue'
-import CardContent from '@/components/shadcn/ui/card/CardContent.vue'
-import CardTitle from '@/components/shadcn/ui/card/CardTitle.vue'
-import CardDescription from '@/components/shadcn/ui/card/CardDescription.vue'
-import Button from '@/components/shadcn/ui/button/Button.vue'
-import Textarea from '@/components/shadcn/ui/textarea/Textarea.vue'
 import Icon from '@/components/Icon.vue'
 import { useFlash } from '@/composables/useFlash'
 import { post } from '@/composables/useTools'
 
-// ─── Toast ───────────────────────────────────────────────────────────
-
 const { error: showToast } = useFlash()
-
-// ─── State ───────────────────────────────────────────────────────────
 
 interface LookupResult {
   found: boolean
@@ -488,8 +294,11 @@ const algorithm = ref<'md5' | 'sha1'>('md5')
 const salted = ref(false)
 const loading = ref(false)
 const result = ref<LookupResult | null>(null)
+const expectedHashLength = computed(() => (algorithm.value === 'md5' ? 32 : 40))
+const isLookupDisabled = computed(
+  () => loading.value || !isValidHash(inputHash.value, algorithm.value),
+)
 
-// Sample hashes for common passwords (from our dataset)
 const sampleHashes = [
   { label: 'password (MD5)', value: '5f4dcc3b5aa765d61d8327deb882cf99', algo: 'md5' },
   { label: '123456 (MD5)', value: 'e10adc3949ba59abbe56e057f20f883e', algo: 'md5' },
@@ -502,10 +311,18 @@ const sampleHashes = [
   { label: 'hello (SHA-1)', value: '31eab7c0f5c8c8c8e8b5c5e8b5c5e8b5c5e8b5d6', algo: 'sha1' },
 ]
 
-// ─── Helpers ─────────────────────────────────────────────────────────
+const filteredSamples = computed(() =>
+  sampleHashes.filter((s) => s.algo === algorithm.value)
+)
 
 const resetResult = () => {
   result.value = null
+}
+
+const onHashInput = () => {
+  // Normalize input to avoid accidental spaces/case mismatches.
+  inputHash.value = inputHash.value.replace(/\s+/g, '').toLowerCase()
+  resetResult()
 }
 
 const fillSample = (sample: { label: string; value: string; algo: string }) => {
@@ -515,27 +332,38 @@ const fillSample = (sample: { label: string; value: string; algo: string }) => {
 
 const isValidHash = (hash: string, algo: 'md5' | 'sha1'): boolean => {
   const h = hash.toLowerCase().trim()
-  if (algo === 'md5') {
-    return h.length === 32 && /^[a-f0-9]+$/.test(h)
-  } else {
-    return h.length === 40 && /^[a-f0-9]+$/.test(h)
-  }
+  if (algo === 'md5') return h.length === 32 && /^[a-f0-9]+$/.test(h)
+  return h.length === 40 && /^[a-f0-9]+$/.test(h)
 }
 
-// ─── Lookup ──────────────────────────────────────────────────────────
+const getHashValidationError = (hash: string, algo: 'md5' | 'sha1'): string | null => {
+  const h = hash.toLowerCase().trim()
+  const expectedLength = algo === 'md5' ? 32 : 40
+  const algoLabel = algo === 'md5' ? 'MD5' : 'SHA-1'
+
+  if (h.length !== expectedLength) {
+    return `Invalid ${algoLabel} hash length. Expected ${expectedLength} hexadecimal characters.`
+  }
+
+  if (!/^[a-f0-9]+$/.test(h)) {
+    return `Invalid ${algoLabel} hash format. Use only hexadecimal characters (0-9, a-f).`
+  }
+
+  return null
+}
 
 const lookupHash = async () => {
   result.value = null
+  const normalizedHash = inputHash.value.replace(/\s+/g, '').toLowerCase().trim()
 
-  if (!inputHash.value.trim()) {
-    showToast('Please enter a hash to look up')
+  if (!normalizedHash) {
+    showToast('Please enter a hash')
     return
   }
 
-  if (!isValidHash(inputHash.value, algorithm.value)) {
-    showToast(
-      'Invalid hash format. MD5 must be 32 hex chars, SHA-1 must be 40 hex chars.'
-    )
+  const validationError = getHashValidationError(normalizedHash, algorithm.value)
+  if (validationError) {
+    showToast(validationError)
     return
   }
 
@@ -543,10 +371,10 @@ const lookupHash = async () => {
 
   try {
     const res = await post('tools.rainbow.lookup', {
-        hash: inputHash.value.trim(),
-        algorithm: algorithm.value,
-        salted: salted.value,
-       })
+      hash: normalizedHash,
+      algorithm: algorithm.value,
+      salted: salted.value,
+    })
 
     const data = await res.json()
 
@@ -575,21 +403,613 @@ const lookupHash = async () => {
 </script>
 
 <style scoped>
-.slide-down-enter-active,
-.slide-down-leave-active {
-  transition: all 0.25s ease;
-  overflow: hidden;
+/* ─── Shell & Layout ─────────────────────────────────────────────── */
+
+.rt-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
 }
-.slide-down-enter-from,
-.slide-down-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-  max-height: 0;
+
+.rt-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
 }
-.slide-down-enter-to,
-.slide-down-leave-from {
-  opacity: 1;
-  transform: translateY(0);
-  max-height: 500px;
+
+@media (min-width: 860px) {
+  .rt-layout {
+    grid-template-columns: 420px 1fr;
+    align-items: start;
+    gap: 2rem;
+  }
 }
+
+/* ─── Header ─────────────────────────────────────────────────────── */
+
+.rt-header { margin-bottom: 2rem; }
+
+.rt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tool-warn);
+  background: var(--tool-warn-dim);
+  border: 1px solid var(--tool-warn-border);
+  border-radius: var(--tool-r-pill);
+  padding: 0.25rem 0.625rem;
+  margin-bottom: 0.875rem;
+}
+
+.rt-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tool-text-1);
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+}
+
+.rt-subtitle {
+  font-size: 0.875rem;
+  color: var(--tool-text-2);
+  line-height: 1.6;
+  max-width: 560px;
+}
+
+/* ─── Input Panel ────────────────────────────────────────────────── */
+
+.rt-input-panel {
+  background: var(--tool-surface);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ─── Field ──────────────────────────────────────────────────────── */
+
+.rt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rt-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rt-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+}
+
+.rt-char-count {
+  font-size: 0.7rem;
+  font-family: var(--tool-font-mono);
+  color: var(--tool-text-3);
+  transition: color 0.2s;
+}
+.rt-char-count.valid   { color: var(--tool-success); }
+.rt-char-count.invalid { color: var(--tool-warn); }
+
+.rt-hint {
+  font-size: 0.7rem;
+  color: var(--tool-text-3);
+  margin: 0;
+}
+
+/* ─── Hash Input ─────────────────────────────────────────────────── */
+
+.rt-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rt-input-icon {
+  position: absolute;
+  left: 0.875rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--tool-text-3);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.rt-input {
+  width: 100%;
+  background: var(--tool-input-bg);
+  border: 1px solid var(--tool-input-border);
+  border-radius: var(--tool-r-md);
+  padding: 0.625rem 2.5rem;
+  font-family: var(--tool-font-mono);
+  font-size: 0.8rem;
+  color: var(--tool-text-1);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  caret-color: var(--tool-accent);
+}
+
+.rt-input::placeholder { color: var(--tool-text-3); font-size: 0.75rem; }
+
+.rt-input:focus {
+  border-color: var(--tool-accent-border);
+  box-shadow: var(--tool-input-focus-ring);
+}
+
+.rt-clear {
+  position: absolute;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--tool-surface-hover);
+  border: none;
+  cursor: pointer;
+  color: var(--tool-text-2);
+  transition: background 0.15s, color 0.15s;
+  padding: 0;
+}
+.rt-clear:hover { background: var(--tool-border-strong); color: var(--tool-text-1); }
+
+/* ─── Segmented Control ──────────────────────────────────────────── */
+
+.rt-segments {
+  display: flex;
+  background: var(--tool-seg-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  padding: 3px;
+  gap: 3px;
+}
+
+.rt-segment {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0.5rem 1rem;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.rt-segment--active {
+  background: var(--tool-seg-active-bg);
+  box-shadow: var(--tool-seg-shadow);
+}
+
+.rt-seg-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tool-text-2);
+  transition: color 0.15s;
+}
+.rt-segment--active .rt-seg-name { color: var(--tool-text-1); }
+
+.rt-seg-meta {
+  font-size: 0.65rem;
+  font-family: var(--tool-font-mono);
+  color: var(--tool-text-3);
+  transition: color 0.15s;
+}
+.rt-segment--active .rt-seg-meta { color: var(--tool-accent); }
+
+/* ─── Sample Pills ───────────────────────────────────────────────── */
+
+.rt-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.rt-sample {
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 0.3rem 0.625rem;
+  border-radius: var(--tool-r-sm);
+  border: 1px solid var(--tool-border);
+  background: transparent;
+  color: var(--tool-text-2);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  font-family: var(--tool-font-mono);
+}
+.rt-sample:hover {
+  border-color: var(--tool-border-strong);
+  color: var(--tool-text-1);
+  background: var(--tool-surface-hover);
+}
+.rt-sample--active {
+  border-color: var(--tool-accent-border);
+  color: var(--tool-accent);
+  background: var(--tool-accent-dim);
+}
+
+/* ─── Salt Toggle ────────────────────────────────────────────────── */
+
+.rt-salt-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--tool-success-dim);
+  border: 1px solid var(--tool-success-border);
+  border-radius: var(--tool-r-md);
+}
+
+.rt-salt-info { flex: 1; min-width: 0; }
+
+.rt-salt-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tool-text-1);
+  margin: 0 0 0.25rem;
+}
+
+.rt-salt-desc {
+  font-size: 0.7rem;
+  color: var(--tool-text-2);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.rt-toggle { cursor: pointer; flex-shrink: 0; }
+
+.rt-toggle-track {
+  width: 2.5rem;
+  height: 1.375rem;
+  border-radius: var(--tool-r-pill);
+  background: var(--tool-toggle-bg);
+  border: 1px solid var(--tool-border);
+  position: relative;
+  transition: background 0.2s, border-color 0.2s;
+}
+.rt-toggle-track--on {
+  background: var(--tool-success);
+  border-color: var(--tool-success);
+}
+
+.rt-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rt-toggle-track--on .rt-toggle-thumb { transform: translateX(17px); }
+
+/* ─── CTA ────────────────────────────────────────────────────────── */
+
+.rt-cta {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+.rt-lookup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: var(--tool-accent);
+  border: none;
+  border-radius: var(--tool-r-md);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  box-shadow: var(--tool-btn-accent-shadow);
+}
+.rt-lookup-btn:hover:not(:disabled) {
+  background: var(--tool-accent-hover);
+  box-shadow: var(--tool-btn-accent-hover-shadow);
+  transform: translateY(-1px);
+}
+.rt-lookup-btn:active:not(:disabled) { transform: translateY(0); }
+.rt-lookup-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ─── Right Panel ────────────────────────────────────────────────── */
+
+.rt-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ─── Result Card ────────────────────────────────────────────────── */
+
+.rt-result {
+  border-radius: 14px;
+  border: 1px solid var(--tool-border);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: var(--tool-surface);
+}
+.rt-result--found   { border-color: var(--tool-danger-border);  background: var(--tool-danger-dim);  }
+.rt-result--salted  { border-color: var(--tool-success-border); background: var(--tool-success-dim); }
+
+.rt-result-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.rt-result-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--tool-r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rt-result-icon.danger {
+  background: var(--tool-danger-dim);
+  color: var(--tool-danger);
+  border: 1px solid var(--tool-danger-border);
+}
+.rt-result-icon.safe {
+  background: var(--tool-success-dim);
+  color: var(--tool-success);
+  border: 1px solid var(--tool-success-border);
+}
+
+.rt-result-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--tool-text-1);
+  margin: 0 0 0.2rem;
+}
+
+.rt-result-subtitle {
+  font-size: 0.75rem;
+  color: var(--tool-text-2);
+  margin: 0;
+}
+
+.rt-result-fields { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.rt-rf { display: flex; flex-direction: column; gap: 0.3rem; }
+
+.rt-rf-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tool-text-3);
+}
+.rt-rf-label--success { color: var(--tool-success-text); }
+
+.rt-rf-value {
+  font-family: var(--tool-font-mono);
+  font-size: 0.75rem;
+  color: var(--tool-text-1);
+  background: var(--tool-code-bg);
+  border: 1px solid var(--tool-code-border);
+  border-radius: var(--tool-r-sm);
+  padding: 0.4rem 0.625rem;
+  word-break: break-all;
+  display: block;
+}
+.rt-rf-value--recovered {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--tool-success-text);
+  background: var(--tool-success-dim);
+  border-color: var(--tool-success-border);
+  letter-spacing: 0.02em;
+}
+
+.rt-rf-divider {
+  height: 1px;
+  background: var(--tool-border);
+  margin: 0.125rem 0;
+}
+
+.rt-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--tool-text-2);
+  background: none;
+  border: 1px solid var(--tool-border);
+  border-radius: 7px;
+  padding: 0.375rem 0.75rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  align-self: flex-start;
+}
+.rt-reset-btn:hover {
+  color: var(--tool-text-1);
+  border-color: var(--tool-border-strong);
+  background: var(--tool-surface-hover);
+}
+
+/* ─── Steps ──────────────────────────────────────────────────────── */
+
+.rt-steps {
+  background: var(--tool-surface);
+  border: 1px solid var(--tool-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.rt-steps-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+  margin: 0 0 1rem;
+}
+
+.rt-steps-list { display: flex; flex-direction: column; gap: 0; }
+
+.rt-step {
+  display: flex;
+  gap: 0.875rem;
+  padding-bottom: 1rem;
+}
+.rt-step:last-child { padding-bottom: 0; }
+
+.rt-step-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rt-step-num {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--tool-accent-dim);
+  border: 1px solid var(--tool-accent-border);
+  color: var(--tool-accent);
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rt-step-line {
+  width: 1px;
+  flex: 1;
+  background: var(--tool-border);
+  margin: 4px 0;
+  min-height: 0.75rem;
+}
+
+.rt-step-body { flex: 1; padding-bottom: 0.25rem; }
+
+.rt-step-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tool-text-1);
+  margin: 0 0 0.2rem;
+}
+
+.rt-step-desc {
+  font-size: 0.7rem;
+  color: var(--tool-text-2);
+  margin: 0 0 0.4rem;
+  line-height: 1.5;
+}
+
+.rt-step-code {
+  font-family: var(--tool-font-mono);
+  font-size: 0.7rem;
+  color: var(--tool-text-2);
+  background: var(--tool-code-bg);
+  border: 1px solid var(--tool-code-border);
+  border-radius: 5px;
+  padding: 0.25rem 0.5rem;
+  display: block;
+  word-break: break-all;
+}
+
+/* ─── Education ──────────────────────────────────────────────────── */
+
+.rt-edu {
+  background: var(--tool-surface);
+  border: 1px solid var(--tool-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.rt-edu-heading {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+  margin: 0 0 1rem;
+}
+
+.rt-edu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .rt-edu-grid { grid-template-columns: 1fr; }
+}
+
+.rt-edu-card {
+  padding: 0.875rem;
+  background: var(--tool-card-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.rt-edu-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+}
+.rt-edu-icon--accent  { background: var(--tool-accent-dim);  color: var(--tool-accent);  border: 1px solid var(--tool-accent-border);  }
+.rt-edu-icon--warn    { background: var(--tool-warn-dim);    color: var(--tool-warn);    border: 1px solid var(--tool-warn-border);    }
+.rt-edu-icon--success { background: var(--tool-success-dim); color: var(--tool-success); border: 1px solid var(--tool-success-border); }
+.rt-edu-icon--danger  { background: var(--tool-danger-dim);  color: var(--tool-danger);  border: 1px solid var(--tool-danger-border);  }
+
+.rt-edu-card-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tool-text-1);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.rt-edu-card-body {
+  font-size: 0.7rem;
+  color: var(--tool-text-2);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ─── Transitions ────────────────────────────────────────────────── */
+
+.rt-reveal-enter-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+.rt-reveal-leave-active { transition: opacity 0.2s ease, transform 0.2s ease; }
+.rt-reveal-enter-from   { opacity: 0; transform: translateY(-8px); }
+.rt-reveal-leave-to     { opacity: 0; transform: translateY(-4px); }
 </style>

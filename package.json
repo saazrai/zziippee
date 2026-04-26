@@ -26,7 +26,7 @@
                 "@vue/eslint-config-typescript": "^14.3.0",
                 "@vue/test-utils": "^2.4.6",
                 "autoprefixer": "^10.4.21",
-                "chromedriver": "^147.0.1",
+                "chromedriver": "^147.0.4",
                 "eslint": "^9.39.4",
                 "eslint-config-prettier": "^10.0.1",
                 "eslint-import-resolver-alias": "^1.1.2",

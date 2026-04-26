@@ -4,674 +4,652 @@
     <meta name="description" content="Learn Elliptic Curve Cryptography - ECDSA digital signatures, ECDH key exchange, and understand why ECC is more efficient than RSA." />
   </Head>
 
-  <div class="space-y-6">
+  <div class="ecc-shell">
+
     <!-- Header -->
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-        ECC (Elliptic Curve Cryptography) Learning Tool
-      </h1>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+    <header class="ecc-header">
+      <div class="ecc-badge">
+        <Icon name="cpu" class="w-3 h-3" />
+        <span>Elliptic Curve Cryptography</span>
+      </div>
+      <h1 class="ecc-title">ECC Learning Tool</h1>
+      <p class="ecc-subtitle">
         Master modern cryptography with ECDSA digital signatures and ECDH key exchange.
-        Learn why ECC provides stronger security with smaller keys than RSA.
+        A 256-bit ECC key delivers the same security as a 3072-bit RSA key.
       </p>
-    </div>
+    </header>
 
-    <!-- Educational Intro -->
-    <Card class="rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 border-indigo-200 dark:border-indigo-800">
-      <CardContent class="space-y-4">
-        <div class="flex items-start gap-3">
-          <Icon name="info" class="w-6 h-6 text-indigo-600 dark:text-indigo-400 mt-0.5" />
-          <div class="space-y-2">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">What is ECC?</h3>
-            <p class="text-sm text-gray-700 dark:text-gray-300">
-              <strong>Elliptic Curve Cryptography (ECC)</strong> is a modern approach to public-key cryptography that uses the mathematics of elliptic curves.
-              Unlike RSA which relies on factoring large numbers, ECC uses the discrete logarithm problem on elliptic curves.
-            </p>
-            <p class="text-sm text-gray-700 dark:text-gray-300">
-              <strong>Key Advantage:</strong> A 256-bit ECC key provides similar security to a 3072-bit RSA key.
-              This means faster computations, smaller certificates, and lower power consumption - perfect for mobile devices and blockchain!
-            </p>
-          </div>
+    <!-- ── Section 1: Key Generation ───────────────────────────────── -->
+    <section class="ecc-panel">
+      <div class="ecc-panel-header">
+        <div class="ecc-panel-icon ecc-panel-icon--accent">
+          <Icon name="key" class="w-4 h-4" />
         </div>
-      </CardContent>
-    </Card>
+        <div>
+          <p class="ecc-panel-title">ECC Key Generation</p>
+          <p class="ecc-panel-desc">Generate key pairs using different curves. Compare sizes and security levels.</p>
+        </div>
+      </div>
 
-    <!-- Section 1: Key Generation -->
-    <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-      <CardHeader>
-        <div class="flex items-center gap-2">
-          <Icon name="key" class="w-5 h-5 text-indigo-500" />
-          <CardTitle>ECC Key Generation</CardTitle>
+      <div class="ecc-field">
+        <label class="ecc-label">Select Curve</label>
+        <div class="ecc-segments">
+          <button
+            v-for="curve in curveOptions"
+            :key="curve.value"
+            :class="['ecc-segment', selectedCurve === curve.value && 'ecc-segment--active']"
+            @click="selectedCurve = curve.value"
+          >
+            <span class="ecc-seg-name">{{ curve.label }}</span>
+            <span class="ecc-seg-meta">{{ curve.desc }}</span>
+          </button>
         </div>
-        <CardDescription>Generate ECC key pairs using different curves. Compare key sizes and security levels.</CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-4">
-        <div class="space-y-2">
-          <label class="text-base font-medium text-gray-700 dark:text-gray-300">Select Curve</label>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-2xl">
-            <Button
-              v-for="curve in curveOptions"
-              :key="curve.value"
-              :variant="selectedCurve === curve.value ? 'default' : 'outline'"
-              :class="selectedCurve === curve.value ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : ''"
-              @click="selectedCurve = curve.value"
-            >
-              <div class="text-left">
-                <div class="font-medium">{{ curve.label }}</div>
-                <div class="text-xs opacity-80">{{ curve.desc }}</div>
+        <p class="ecc-hint">256-bit ECC ≈ 3072-bit RSA in security · secp256k1 powers Bitcoin &amp; Ethereum</p>
+      </div>
+
+      <div class="ecc-cta">
+        <button class="ecc-btn ecc-btn--accent" :disabled="loadingKeys" @click="generateKeys">
+          <Icon v-if="loadingKeys" name="loader-2" class="w-4 h-4 animate-spin" />
+          <Icon v-else name="key" class="w-4 h-4" />
+          <span>{{ loadingKeys ? 'Generating...' : 'Generate ECC Key Pair' }}</span>
+        </button>
+      </div>
+
+      <template v-if="generatedPublicKey || generatedPrivateKey">
+        <div class="ecc-divider"></div>
+        <div class="ecc-key-grid">
+
+          <!-- Public Key -->
+          <div class="ecc-key-card">
+            <div class="ecc-key-header">
+              <span class="ecc-key-label">Public Key (PEM)</span>
+              <div class="ecc-key-actions">
+                <button :class="['ecc-action-btn', flash['copy-pub-key'] && 'ecc-action-btn--done']"
+                  @click="doCopy(generatedPublicKey, 'copy-pub-key')">
+                  <Icon :name="flash['copy-pub-key'] ? 'check' : 'copy'" class="w-3 h-3" />
+                  {{ flash['copy-pub-key'] ? 'Copied!' : 'Copy' }}
+                </button>
+                <button :class="['ecc-action-btn', flash['dl-pub-key'] && 'ecc-action-btn--done']"
+                  @click="doDownload(generatedPublicKey, 'public_key.pem', 'dl-pub-key')">
+                  <Icon :name="flash['dl-pub-key'] ? 'check' : 'download'" class="w-3 h-3" />
+                  {{ flash['dl-pub-key'] ? 'Done!' : 'Download' }}
+                </button>
               </div>
-            </Button>
-          </div>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
-            <Icon name="info" class="w-3 h-3 inline mr-1" />
-            <strong>Curve Comparison:</strong> 256-bit ECC ≈ 3072-bit RSA in security. secp256k1 is used by Bitcoin & Ethereum.
-          </p>
-        </div>
-
-        <Button
-          :disabled="loadingKeys"
-          @click="generateKeys"
-          class="bg-indigo-600 hover:bg-indigo-700 text-white"
-        >
-          <Icon v-if="loadingKeys" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-          <Icon v-else name="key" class="w-4 h-4 mr-2" />
-          {{ loadingKeys ? 'Generating...' : 'Generate ECC Key Pair' }}
-        </Button>
-
-        <template v-if="generatedPublicKey || generatedPrivateKey">
-          <Separator />
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Public Key -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Public Key (PEM)</label>
-                <div class="flex gap-2">
-                  <Button variant="outline" size="sm" @click="copyText(generatedPublicKey, 'copy-pub-key')"
-                    :class="flash['copy-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                    <Icon :name="flash['copy-pub-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                    {{ flash['copy-pub-key'] ? 'Copied!' : 'Copy' }}
-                  </Button>
-                  <Button variant="outline" size="sm" @click="downloadText(generatedPublicKey, 'public_key.pem', 'dl-pub-key')"
-                    :class="flash['dl-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                    <Icon :name="flash['dl-pub-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />
-                    {{ flash['dl-pub-key'] ? 'Downloaded!' : 'Download' }}
-                  </Button>
-                </div>
-              </div>
-              <Textarea v-model="generatedPublicKey" readonly rows="6" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-              <Button variant="outline" size="sm" class="w-full border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors"
-                :class="flash['use-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-indigo-600'"
-                @click="prefillSenderPublicKey">
-                <Icon :name="flash['use-pub-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />
-                {{ flash['use-pub-key'] ? 'Sent to Sender!' : 'Use in Sender Panel' }}
-              </Button>
             </div>
+            <textarea class="ecc-textarea ecc-textarea--mono" :value="generatedPublicKey" readonly rows="5"></textarea>
+            <button :class="['ecc-use-btn', flash['use-pub-key'] && 'ecc-use-btn--done']"
+              @click="prefillReceiverPublicKey">
+              <Icon :name="flash['use-pub-key'] ? 'check' : 'arrow-down'" class="w-3 h-3" />
+              {{ flash['use-pub-key'] ? 'Sent to Receiver!' : 'Use in Receiver Panel' }}
+            </button>
+          </div>
 
-            <!-- Private Key -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Private Key (PEM)</label>
-                <div class="flex gap-2">
-                  <Button variant="outline" size="sm" @click="copyText(generatedPrivateKey, 'copy-priv-key')"
-                    :class="flash['copy-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                    <Icon :name="flash['copy-priv-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                    {{ flash['copy-priv-key'] ? 'Copied!' : 'Copy' }}
-                  </Button>
-                  <Button variant="outline" size="sm" @click="downloadText(generatedPrivateKey, 'private_key.pem', 'dl-priv-key')"
-                    :class="flash['dl-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                    <Icon :name="flash['dl-priv-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />
-                    {{ flash['dl-priv-key'] ? 'Downloaded!' : 'Download' }}
-                  </Button>
-                </div>
+          <!-- Private Key -->
+          <div class="ecc-key-card">
+            <div class="ecc-key-header">
+              <span class="ecc-key-label">Private Key (PEM)</span>
+              <div class="ecc-key-actions">
+                <button :class="['ecc-action-btn', flash['copy-priv-key'] && 'ecc-action-btn--done']"
+                  @click="doCopy(generatedPrivateKey, 'copy-priv-key')">
+                  <Icon :name="flash['copy-priv-key'] ? 'check' : 'copy'" class="w-3 h-3" />
+                  {{ flash['copy-priv-key'] ? 'Copied!' : 'Copy' }}
+                </button>
+                <button :class="['ecc-action-btn', flash['dl-priv-key'] && 'ecc-action-btn--done']"
+                  @click="doDownload(generatedPrivateKey, 'private_key.pem', 'dl-priv-key')">
+                  <Icon :name="flash['dl-priv-key'] ? 'check' : 'download'" class="w-3 h-3" />
+                  {{ flash['dl-priv-key'] ? 'Done!' : 'Download' }}
+                </button>
               </div>
-              <p class="text-xs text-amber-600 dark:text-amber-400">
-                <Icon name="alert-circle" class="w-3 h-3 inline mr-1" />
-                <strong>Never share your private key!</strong>
+            </div>
+            <div class="ecc-warn-strip">
+              <Icon name="alert-circle" class="w-3 h-3 shrink-0" />
+              <span>Never share your private key!</span>
+            </div>
+            <textarea class="ecc-textarea ecc-textarea--mono" :value="generatedPrivateKey" readonly rows="5"></textarea>
+            <button :class="['ecc-use-btn', flash['use-priv-key'] && 'ecc-use-btn--done']"
+              @click="prefillSenderPrivateKey">
+              <Icon :name="flash['use-priv-key'] ? 'check' : 'arrow-down'" class="w-3 h-3" />
+              {{ flash['use-priv-key'] ? 'Sent to Sender!' : 'Use in Sender Panel' }}
+            </button>
+          </div>
+
+        </div>
+      </template>
+    </section>
+
+    <!-- ── Section 2: ECDSA Sign & Verify ──────────────────────────── -->
+    <div class="ecc-dual-panel">
+
+      <!-- Sender: Sign -->
+      <section class="ecc-panel ecc-panel--enc">
+        <div class="ecc-panel-header">
+          <div class="ecc-panel-icon ecc-panel-icon--enc">
+            <Icon name="pen-line" class="w-4 h-4" />
+          </div>
+          <div>
+            <p class="ecc-panel-title">Sender — Sign (ECDSA)</p>
+            <p class="ecc-panel-desc">Create a digital signature using your private key.</p>
+          </div>
+        </div>
+
+        <div class="ecc-field">
+          <label class="ecc-label">Your Private Key</label>
+          <textarea class="ecc-textarea ecc-textarea--mono" v-model="senderPrivateKey"
+            placeholder="Paste your EC private key (PEM) here..." rows="5"
+            @input="signError = null"></textarea>
+        </div>
+
+        <div class="ecc-field">
+          <div class="ecc-field-header">
+            <label class="ecc-label">Message to Sign</label>
+            <span class="ecc-char-count">{{ senderMessage.length }} chars</span>
+          </div>
+          <textarea class="ecc-textarea" v-model="senderMessage"
+            placeholder="Type the message you want to sign..." rows="4"></textarea>
+        </div>
+
+        <div class="ecc-cta">
+          <button class="ecc-btn ecc-btn--enc" :disabled="loadingSign" @click="signMessage">
+            <Icon v-if="loadingSign" name="loader-2" class="w-4 h-4 animate-spin" />
+            <Icon v-else name="pen-line" class="w-4 h-4" />
+            <span>{{ loadingSign ? 'Signing...' : 'Sign Message' }}</span>
+          </button>
+        </div>
+
+        <div v-if="signError" class="ecc-error-banner">
+          <Icon name="alert-circle" class="w-4 h-4 shrink-0" />
+          <p>{{ signError }}</p>
+        </div>
+
+        <template v-if="signResult">
+          <div class="ecc-divider"></div>
+          <div class="ecc-field">
+            <div class="ecc-field-header">
+              <label class="ecc-label ecc-label--enc">Signature (Base64)</label>
+              <button :class="['ecc-action-btn', flash['copy-signature'] && 'ecc-action-btn--done']"
+                @click="doCopy(signResult.signature, 'copy-signature')">
+                <Icon :name="flash['copy-signature'] ? 'check' : 'copy'" class="w-3 h-3" />
+                {{ flash['copy-signature'] ? 'Copied!' : 'Copy' }}
+              </button>
+            </div>
+            <textarea class="ecc-textarea ecc-textarea--mono ecc-textarea--enc"
+              :value="signResult.signature" readonly rows="4"></textarea>
+          </div>
+          <div class="ecc-cta">
+            <button :class="['ecc-btn', flash['send-to-receiver'] ? 'ecc-btn--done' : 'ecc-btn--success']"
+              @click="sendToReceiver">
+              <Icon :name="flash['send-to-receiver'] ? 'check' : 'send'" class="w-4 h-4" />
+              <span>{{ flash['send-to-receiver'] ? 'Sent to Receiver!' : 'Send to Receiver →' }}</span>
+            </button>
+          </div>
+        </template>
+      </section>
+
+      <!-- Receiver: Verify -->
+      <section class="ecc-panel ecc-panel--dec">
+        <div class="ecc-panel-header">
+          <div class="ecc-panel-icon ecc-panel-icon--dec">
+            <Icon name="shield-check" class="w-4 h-4" />
+          </div>
+          <div>
+            <p class="ecc-panel-title">Receiver — Verify (ECDSA)</p>
+            <p class="ecc-panel-desc">Verify a signature using the sender's public key.</p>
+          </div>
+        </div>
+
+        <div class="ecc-field">
+          <label class="ecc-label">Sender's Public Key</label>
+          <textarea class="ecc-textarea ecc-textarea--mono" v-model="receiverPublicKey"
+            placeholder="Paste the sender's EC public key (PEM) here..." rows="5"
+            @input="verifyError = null"></textarea>
+        </div>
+
+        <div class="ecc-field">
+          <label class="ecc-label">Message</label>
+          <textarea class="ecc-textarea" v-model="receiverMessage"
+            placeholder="The message that was signed..." rows="3"></textarea>
+        </div>
+
+        <div class="ecc-field">
+          <label class="ecc-label">Signature (Base64)</label>
+          <textarea class="ecc-textarea ecc-textarea--mono" v-model="receiverSignature"
+            placeholder="Paste the signature here..." rows="3"
+            @input="verifyError = null"></textarea>
+        </div>
+
+        <div class="ecc-cta">
+          <button class="ecc-btn ecc-btn--dec" :disabled="loadingVerify" @click="verifySignature">
+            <Icon v-if="loadingVerify" name="loader-2" class="w-4 h-4 animate-spin" />
+            <Icon v-else name="shield-check" class="w-4 h-4" />
+            <span>{{ loadingVerify ? 'Verifying...' : 'Verify Signature' }}</span>
+          </button>
+        </div>
+
+        <div v-if="verifyError" class="ecc-error-banner">
+          <Icon name="alert-circle" class="w-4 h-4 shrink-0" />
+          <p>{{ verifyError }}</p>
+        </div>
+
+        <template v-if="verifyResult !== null">
+          <div class="ecc-divider"></div>
+          <div :class="['ecc-verify-result', verifyResult.valid ? 'ecc-verify-result--valid' : 'ecc-verify-result--invalid']">
+            <div :class="['ecc-verify-icon', verifyResult.valid ? 'ecc-verify-icon--valid' : 'ecc-verify-icon--invalid']">
+              <Icon :name="verifyResult.valid ? 'check' : 'x'" class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="ecc-verify-title">
+                {{ verifyResult.valid ? 'Valid Signature' : 'Invalid Signature' }}
               </p>
-              <Textarea v-model="generatedPrivateKey" readonly rows="6" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-              <Button variant="outline" size="sm" class="w-full border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors"
-                :class="flash['use-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-indigo-600'"
-                @click="prefillSenderPrivateKey">
-                <Icon :name="flash['use-priv-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />
-                {{ flash['use-priv-key'] ? 'Sent to Sender!' : 'Use in Sender Panel' }}
-              </Button>
+              <p class="ecc-verify-msg">
+                {{ verifyResult.valid
+                  ? 'Authentic. The message came from the private key holder.'
+                  : 'Verification failed. Message may be tampered or wrong key used.' }}
+              </p>
             </div>
           </div>
         </template>
-      </CardContent>
-    </Card>
+      </section>
 
-    <!-- Section 2: ECDSA Digital Signatures (LEFT/RIGHT layout) -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Sender Panel (Sign) -->
-      <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-indigo-500">
-        <CardHeader>
-          <div class="flex items-center gap-2">
-            <Icon name="signature" class="w-5 h-5 text-indigo-500" />
-            <CardTitle>Sender — Sign Message (ECDSA)</CardTitle>
-          </div>
-          <CardDescription>Create a digital signature using your private key. This proves the message came from you.</CardDescription>
-        </CardHeader>
-        <CardContent class="space-y-4">
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">Your Private Key</label>
-            <Textarea v-model="senderPrivateKey" placeholder="Paste your EC private key (PEM) here..." rows="5" class="font-mono text-xs" @input="signError = null" />
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">Message to Sign</label>
-            <Textarea v-model="senderMessage" placeholder="Type the message you want to sign..." rows="4" class="resize-none" />
-            <p class="text-xs text-gray-400">{{ senderMessage.length }} characters</p>
-          </div>
-
-          <Button
-            :disabled="loadingSign"
-            @click="signMessage"
-            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
-          >
-            <Icon v-if="loadingSign" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-            <Icon v-else name="signature" class="w-4 h-4 mr-2" />
-            {{ loadingSign ? 'Signing...' : 'Sign Message' }}
-          </Button>
-
-          <div v-if="signError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
-            <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
-            <p class="text-sm text-red-700 dark:text-red-400">{{ signError }}</p>
-          </div>
-
-          <template v-if="signResult">
-            <Separator />
-            <div class="space-y-1">
-              <div class="flex items-center justify-between">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-                  <Icon name="signature" class="w-3 h-3 inline mr-1 text-indigo-500" />
-                  Signature (Base64)
-                </label>
-                <Button variant="outline" size="sm" @click="copyText(signResult.signature, 'copy-signature')"
-                  :class="flash['copy-signature'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                  <Icon :name="flash['copy-signature'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                  {{ flash['copy-signature'] ? 'Copied!' : 'Copy' }}
-                </Button>
-              </div>
-              <Textarea :model-value="signResult.signature" readonly rows="4" class="font-mono text-xs bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800" />
-            </div>
-
-            <Button @click="sendToReceiver" class="w-full text-white transition-colors"
-              :class="flash['send-to-receiver'] ? 'bg-green-400 hover:bg-green-400' : 'bg-green-600 hover:bg-green-700'">
-              <Icon :name="flash['send-to-receiver'] ? 'check' : 'send'" class="w-4 h-4 mr-2" />
-              {{ flash['send-to-receiver'] ? 'Sent to Receiver!' : 'Send to Receiver' }}
-            </Button>
-          </template>
-        </CardContent>
-      </Card>
-
-      <!-- Receiver Panel (Verify) -->
-      <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-cyan-500">
-        <CardHeader>
-          <div class="flex items-center gap-2">
-            <Icon name="check-circle" class="w-5 h-5 text-cyan-500" />
-            <CardTitle>Receiver — Verify Signature</CardTitle>
-          </div>
-          <CardDescription>Verify that a message signature is authentic using the sender's public key.</CardDescription>
-        </CardHeader>
-        <CardContent class="space-y-4">
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">Sender's Public Key</label>
-            <Textarea v-model="receiverPublicKey" placeholder="Paste the sender's EC public key (PEM) here..." rows="5" class="font-mono text-xs" @input="verifyError = null" />
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">Message</label>
-            <Textarea v-model="receiverMessage" placeholder="The message that was signed..." rows="3" class="resize-none" />
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">Signature (Base64)</label>
-            <Textarea v-model="receiverSignature" placeholder="Paste the signature here..." rows="3" class="font-mono text-xs" @input="verifyError = null" />
-          </div>
-
-          <Button
-            :disabled="loadingVerify"
-            @click="verifySignature"
-            class="w-full bg-cyan-600 hover:bg-cyan-700 text-white"
-          >
-            <Icon v-if="loadingVerify" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-            <Icon v-else name="check-circle" class="w-4 h-4 mr-2" />
-            {{ loadingVerify ? 'Verifying...' : 'Verify Signature' }}
-          </Button>
-
-          <div v-if="verifyError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
-            <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
-            <p class="text-sm text-red-700 dark:text-red-400">{{ verifyError }}</p>
-          </div>
-
-          <template v-if="verifyResult !== null">
-            <Separator />
-            <div
-              :class="[
-                'rounded-lg border-2 p-4 text-center',
-                verifyResult.valid
-                  ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
-                  : 'border-red-400 bg-red-50 dark:bg-red-900/20',
-              ]"
-            >
-              <div :class="['text-2xl font-bold', verifyResult.valid ? 'text-green-600' : 'text-red-600']">
-                {{ verifyResult.valid ? '✓ VALID SIGNATURE' : '✗ INVALID SIGNATURE' }}
-              </div>
-              <p :class="['text-sm mt-1', verifyResult.valid ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400']">
-                {{ verifyResult.valid
-                  ? 'This signature is authentic. The message came from the private key holder.'
-                  : 'Signature verification failed. The message may have been tampered with or the wrong key was used.' }}
-              </p>
-            </div>
-          </template>
-        </CardContent>
-      </Card>
     </div>
 
-    <!-- Section 3: ECDH Key Exchange Simulation -->
-    <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-      <CardHeader>
-        <div class="flex items-center gap-2">
-          <Icon name="lock" class="w-5 h-5 text-purple-500" />
-          <CardTitle>ECDH Key Exchange Simulation</CardTitle>
+    <!-- ── Section 3: ECDH Key Exchange ────────────────────────────── -->
+    <section class="ecc-panel">
+      <div class="ecc-panel-header">
+        <div class="ecc-panel-icon ecc-panel-icon--accent">
+          <Icon name="lock" class="w-4 h-4" />
         </div>
-        <CardDescription>
-          Simulate the Diffie-Hellman key exchange using elliptic curves. Watch Alice and Bob derive the same shared secret!
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-6">
-        <!-- Alice Panel -->
-        <div class="rounded-xl border-2 border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-900/10 p-4">
-          <h3 class="text-lg font-semibold text-purple-700 dark:text-purple-300 mb-4 flex items-center gap-2">
-            <Icon name="user" class="w-5 h-5" />
-            Alice's Side
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Alice's Private Key</label>
-              <Textarea v-model="alicePrivateKey" placeholder="Alice's private key (PEM)" rows="4" class="font-mono text-xs" />
+        <div>
+          <p class="ecc-panel-title">ECDH Key Exchange</p>
+          <p class="ecc-panel-desc">Watch Alice and Bob derive the same shared secret without ever transmitting it.</p>
+        </div>
+      </div>
+
+      <div class="ecc-ecdh-grid">
+
+        <!-- Alice -->
+        <div class="ecc-person-card ecc-person-card--alice">
+          <p class="ecc-person-label">
+            <Icon name="user" class="w-3.5 h-3.5" />
+            Alice
+          </p>
+          <div class="ecc-field">
+            <label class="ecc-label">Alice's Private Key</label>
+            <textarea class="ecc-textarea ecc-textarea--mono" v-model="alicePrivateKey"
+              placeholder="Alice's private key (PEM)" rows="4"></textarea>
+          </div>
+          <div class="ecc-field">
+            <div class="ecc-field-header">
+              <label class="ecc-label">Alice's Public Key</label>
+              <button :class="['ecc-action-btn', flash['copy-alice-pub'] && 'ecc-action-btn--done']"
+                @click="doCopy(alicePublicKey, 'copy-alice-pub')">
+                <Icon :name="flash['copy-alice-pub'] ? 'check' : 'copy'" class="w-3 h-3" />
+                {{ flash['copy-alice-pub'] ? 'Copied!' : 'Copy' }}
+              </button>
             </div>
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Alice's Public Key</label>
-              <Textarea v-model="alicePublicKey" readonly rows="4" class="font-mono text-xs bg-gray-100 dark:bg-gray-800" />
-              <Button variant="outline" size="sm" @click="copyText(alicePublicKey, 'copy-alice-pub')"
-                :class="flash['copy-alice-pub'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                <Icon :name="flash['copy-alice-pub'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                {{ flash['copy-alice-pub'] ? 'Copied!' : 'Copy Public Key' }}
-              </Button>
+            <textarea class="ecc-textarea ecc-textarea--mono ecc-textarea--readonly"
+              :value="alicePublicKey" readonly rows="4"></textarea>
+          </div>
+          <div class="ecc-field">
+            <label class="ecc-label">Bob's Public Key (received)</label>
+            <textarea class="ecc-textarea ecc-textarea--mono" v-model="bobPublicKey"
+              placeholder="Paste Bob's public key here..." rows="3"></textarea>
+          </div>
+          <div class="ecc-cta">
+            <button class="ecc-btn ecc-btn--accent" :disabled="loadingSecret" @click="computeAliceSecret">
+              <Icon v-if="loadingSecret" name="loader-2" class="w-4 h-4 animate-spin" />
+              <Icon v-else name="lock" class="w-4 h-4" />
+              <span>{{ loadingSecret ? 'Computing...' : 'Compute Shared Secret' }}</span>
+            </button>
+          </div>
+          <template v-if="aliceSharedSecret">
+            <div class="ecc-field">
+              <label class="ecc-label ecc-label--success">Alice's Shared Secret</label>
+              <textarea class="ecc-textarea ecc-textarea--mono ecc-textarea--ok"
+                :value="aliceSharedSecret" readonly rows="3"></textarea>
             </div>
-          </div>
-          <div class="mt-4 space-y-2">
-            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Bob's Public Key (received over public channel)</label>
-            <Textarea v-model="bobPublicKey" placeholder="Paste Bob's public key here..." rows="3" class="font-mono text-xs" />
-          </div>
-          <Button
-            :disabled="loadingSecret"
-            @click="computeAliceSecret"
-            class="mt-3 w-full bg-purple-600 hover:bg-purple-700 text-white"
-          >
-            <Icon v-if="loadingSecret" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-            <Icon v-else name="lock" class="w-4 h-4 mr-2" />
-            {{ loadingSecret ? 'Computing...' : 'Compute Shared Secret' }}
-          </Button>
-          <div v-if="aliceSharedSecret" class="mt-3 space-y-1">
-            <label class="text-sm font-medium text-purple-700 dark:text-purple-300">Alice's Shared Secret</label>
-            <Textarea :model-value="aliceSharedSecret" readonly rows="3" class="font-mono text-xs bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700" />
-          </div>
+          </template>
         </div>
 
-        <!-- Visual Arrow -->
-        <div class="flex items-center justify-center">
-          <div class="text-center">
-            <div class="text-2xl mb-1">⬇️</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Shared secret derived</div>
+        <!-- Bob -->
+        <div class="ecc-person-card ecc-person-card--bob">
+          <p class="ecc-person-label">
+            <Icon name="user" class="w-3.5 h-3.5" />
+            Bob
+          </p>
+          <div class="ecc-field">
+            <label class="ecc-label">Bob's Private Key</label>
+            <textarea class="ecc-textarea ecc-textarea--mono" v-model="bobPrivateKey"
+              placeholder="Bob's private key (PEM)" rows="4"></textarea>
           </div>
+          <div class="ecc-field">
+            <div class="ecc-field-header">
+              <label class="ecc-label">Bob's Public Key</label>
+              <button :class="['ecc-action-btn', flash['copy-bob-pub'] && 'ecc-action-btn--done']"
+                @click="doCopy(bobPublicKeyDisplay, 'copy-bob-pub')">
+                <Icon :name="flash['copy-bob-pub'] ? 'check' : 'copy'" class="w-3 h-3" />
+                {{ flash['copy-bob-pub'] ? 'Copied!' : 'Copy' }}
+              </button>
+            </div>
+            <textarea class="ecc-textarea ecc-textarea--mono ecc-textarea--readonly"
+              :value="bobPublicKeyDisplay" readonly rows="4"></textarea>
+          </div>
+          <div class="ecc-field">
+            <label class="ecc-label">Alice's Public Key (received)</label>
+            <textarea class="ecc-textarea ecc-textarea--mono" v-model="alicePublicKeyInput"
+              placeholder="Paste Alice's public key here..." rows="3"></textarea>
+          </div>
+          <div class="ecc-cta">
+            <button class="ecc-btn ecc-btn--success" :disabled="loadingSecret" @click="computeBobSecret">
+              <Icon v-if="loadingSecret" name="loader-2" class="w-4 h-4 animate-spin" />
+              <Icon v-else name="lock" class="w-4 h-4" />
+              <span>{{ loadingSecret ? 'Computing...' : 'Compute Shared Secret' }}</span>
+            </button>
+          </div>
+          <template v-if="bobSharedSecret">
+            <div class="ecc-field">
+              <label class="ecc-label ecc-label--success">Bob's Shared Secret</label>
+              <textarea class="ecc-textarea ecc-textarea--mono ecc-textarea--ok"
+                :value="bobSharedSecret" readonly rows="3"></textarea>
+            </div>
+          </template>
         </div>
 
-        <!-- Bob Panel -->
-        <div class="rounded-xl border-2 border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/10 p-4">
-          <h3 class="text-lg font-semibold text-blue-700 dark:text-blue-300 mb-4 flex items-center gap-2">
-            <Icon name="user" class="w-5 h-5" />
-            Bob's Side
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Bob's Private Key</label>
-              <Textarea v-model="bobPrivateKey" placeholder="Bob's private key (PEM)" rows="4" class="font-mono text-xs" />
-            </div>
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Bob's Public Key</label>
-              <Textarea v-model="bobPublicKeyDisplay" readonly rows="4" class="font-mono text-xs bg-gray-100 dark:bg-gray-800" />
-              <Button variant="outline" size="sm" @click="copyText(bobPublicKeyDisplay, 'copy-bob-pub')"
-                :class="flash['copy-bob-pub'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                <Icon :name="flash['copy-bob-pub'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                {{ flash['copy-bob-pub'] ? 'Copied!' : 'Copy Public Key' }}
-              </Button>
-            </div>
-          </div>
-          <div class="mt-4 space-y-2">
-            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Alice's Public Key (received over public channel)</label>
-            <Textarea v-model="alicePublicKeyInput" placeholder="Paste Alice's public key here..." rows="3" class="font-mono text-xs" />
-          </div>
-          <Button
-            :disabled="loadingSecret"
-            @click="computeBobSecret"
-            class="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            <Icon v-if="loadingSecret" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-            <Icon v-else name="lock" class="w-4 h-4 mr-2" />
-            {{ loadingSecret ? 'Computing...' : 'Compute Shared Secret' }}
-          </Button>
-          <div v-if="bobSharedSecret" class="mt-3 space-y-1">
-            <label class="text-sm font-medium text-blue-700 dark:text-blue-300">Bob's Shared Secret</label>
-            <Textarea :model-value="bobSharedSecret" readonly rows="3" class="font-mono text-xs bg-blue-100 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700" />
-          </div>
-        </div>
+      </div>
 
-        <!-- Comparison -->
-        <div v-if="aliceSharedSecret && bobSharedSecret" class="rounded-xl border-2 p-4 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-green-300 dark:border-green-700">
-          <div class="flex items-center gap-3">
-            <Icon name="check-circle" class="w-8 h-8 text-green-600 dark:text-green-400" />
-            <div class="flex-1">
-              <h4 class="text-lg font-bold text-green-700 dark:text-green-300">✓ Shared Secrets Match!</h4>
-              <p class="text-sm text-green-600 dark:text-green-400 mt-1">
-                Alice and Bob have successfully derived the same shared secret without ever transmitting it!
-                This secret can now be used as a symmetric key for AES encryption.
-              </p>
-            </div>
+      <!-- Match result -->
+      <Transition name="ecc-reveal">
+        <div v-if="aliceSharedSecret && bobSharedSecret" class="ecc-match-result">
+          <div class="ecc-match-icon">
+            <Icon name="check-circle" class="w-5 h-5" />
           </div>
-          <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="text-xs font-mono bg-white dark:bg-gray-900 p-2 rounded border border-green-200 dark:border-green-800">
-              <strong>Alice's Secret:</strong><br />
-              {{ truncate(aliceSharedSecret, 60) }}
-            </div>
-            <div class="text-xs font-mono bg-white dark:bg-gray-900 p-2 rounded border border-green-200 dark:border-green-800">
-              <strong>Bob's Secret:</strong><br />
-              {{ truncate(bobSharedSecret, 60) }}
-            </div>
+          <div>
+            <p class="ecc-match-title">Shared Secrets Match!</p>
+            <p class="ecc-match-msg">
+              Alice and Bob derived the same secret without transmitting it.
+              This secret can now be used as an AES symmetric key.
+            </p>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </Transition>
+    </section>
 
-    <!-- Section 4: Visualization & Educational Panel -->
-    <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-      <CardHeader>
-        <div class="flex items-center gap-2">
-          <Icon name="git-branch" class="w-5 h-5 text-indigo-500" />
-          <CardTitle>How ECC Works - Step by Step</CardTitle>
+    <!-- ── Section 4: How ECC Works ────────────────────────────────── -->
+    <section class="ecc-panel">
+      <div class="ecc-panel-header">
+        <div class="ecc-panel-icon ecc-panel-icon--accent">
+          <Icon name="git-branch" class="w-4 h-4" />
         </div>
-        <CardDescription>Understand the mathematics and flow behind elliptic curve cryptography.</CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-6">
-        <!-- ECC Key Generation Flow -->
-        <div class="border-l-4 border-indigo-300 dark:border-indigo-700 pl-4 space-y-3">
-          <h3 class="text-lg font-semibold text-indigo-700 dark:text-indigo-300">Key Generation (ECDSA & ECDH)</h3>
-          <div class="space-y-2">
-            <div class="flex items-start gap-2">
-              <div class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs font-bold flex items-center justify-center flex-shrink-0">1</div>
-              <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Choose Elliptic Curve</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Select a standard curve (prime256v1, secp256k1, or secp384r1) with well-defined parameters.</p>
+        <div>
+          <p class="ecc-panel-title">How ECC Works — Step by Step</p>
+          <p class="ecc-panel-desc">Understand the mathematics and flow behind elliptic curve cryptography.</p>
+        </div>
+      </div>
+
+      <div class="ecc-edu-sections">
+
+        <div class="ecc-edu-block">
+          <p class="ecc-edu-block-title ecc-edu-block-title--accent">Key Generation (ECDSA &amp; ECDH)</p>
+          <div class="ecc-steps-list">
+            <div class="ecc-step">
+              <div class="ecc-step-num ecc-step-num--accent">1</div>
+              <div class="ecc-step-body">
+                <p class="ecc-step-name">Choose Elliptic Curve</p>
+                <p class="ecc-step-desc">Select a standard curve (prime256v1, secp256k1, secp384r1) with well-defined parameters.</p>
               </div>
             </div>
-            <div class="flex items-start gap-2">
-              <div class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs font-bold flex items-center justify-center flex-shrink-0">2</div>
-              <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Generate Random Private Key</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Pick a large random number d within the curve's valid range [1, n-1].</p>
+            <div class="ecc-step">
+              <div class="ecc-step-num ecc-step-num--accent">2</div>
+              <div class="ecc-step-body">
+                <p class="ecc-step-name">Generate Random Private Key</p>
+                <p class="ecc-step-desc">Pick a large random number d in the curve's valid range [1, n-1].</p>
               </div>
             </div>
-            <div class="flex items-start gap-2">
-              <div class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs font-bold flex items-center justify-center flex-shrink-0">3</div>
-              <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Compute Public Key</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Calculate public key Q = d × G, where G is the curve's generator point.</p>
+            <div class="ecc-step">
+              <div class="ecc-step-num ecc-step-num--accent">3</div>
+              <div class="ecc-step-body">
+                <p class="ecc-step-name">Compute Public Key</p>
+                <p class="ecc-step-desc">Calculate Q = d × G, where G is the curve's generator point. One-way operation.</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ECDSA Signature Flow -->
-        <div class="border-l-4 border-purple-300 dark:border-purple-700 pl-4 space-y-3">
-          <h3 class="text-lg font-semibold text-purple-700 dark:text-purple-300">ECDSA Digital Signature</h3>
-          <div class="space-y-2">
-            <div class="flex items-start gap-2">
-              <div class="w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 text-xs font-bold flex items-center justify-center flex-shrink-0">1</div>
-              <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Hash the Message</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Use SHA-256 to create a fixed-size digest of the message.</p>
+        <div class="ecc-edu-block">
+          <p class="ecc-edu-block-title ecc-edu-block-title--enc">ECDSA Digital Signature</p>
+          <div class="ecc-steps-list">
+            <div class="ecc-step">
+              <div class="ecc-step-num ecc-step-num--enc">1</div>
+              <div class="ecc-step-body">
+                <p class="ecc-step-name">Hash the Message</p>
+                <p class="ecc-step-desc">Use SHA-256 to create a fixed-size digest of the message content.</p>
               </div>
             </div>
-            <div class="flex items-start gap-2">
-              <div class="w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 text-xs font-bold flex items-center justify-center flex-shrink-0">2</div>
-              <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Sign with Private Key</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Use ECDSA algorithm to create signature (r, s) using private key and random nonce.</p>
+            <div class="ecc-step">
+              <div class="ecc-step-num ecc-step-num--enc">2</div>
+              <div class="ecc-step-body">
+                <p class="ecc-step-name">Sign with Private Key</p>
+                <p class="ecc-step-desc">ECDSA generates signature (r, s) using the private key and a random nonce.</p>
               </div>
             </div>
-            <div class="flex items-start gap-2">
-              <div class="w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 text-xs font-bold flex items-center justify-center flex-shrink-0">3</div>
-              <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Verify with Public Key</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Anyone can verify the signature using the public key without learning the private key.</p>
+            <div class="ecc-step">
+              <div class="ecc-step-num ecc-step-num--enc">3</div>
+              <div class="ecc-step-body">
+                <p class="ecc-step-name">Verify with Public Key</p>
+                <p class="ecc-step-desc">Anyone can verify the signature using the public key — without learning the private key.</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ECDH Key Exchange Flow -->
-        <div class="border-l-4 border-blue-300 dark:border-blue-700 pl-4 space-y-3">
-          <h3 class="text-lg font-semibold text-blue-700 dark:text-blue-300">ECDH Key Exchange</h3>
-          <div class="space-y-2">
-            <div class="flex items-start gap-2">
-              <div class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center flex-shrink-0">1</div>
-              <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Exchange Public Keys</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Alice and Bob exchange public keys over public channel (safe - can't derive private key).</p>
+        <div class="ecc-edu-block">
+          <p class="ecc-edu-block-title ecc-edu-block-title--dec">ECDH Key Exchange</p>
+          <div class="ecc-steps-list">
+            <div class="ecc-step">
+              <div class="ecc-step-num ecc-step-num--dec">1</div>
+              <div class="ecc-step-body">
+                <p class="ecc-step-name">Exchange Public Keys</p>
+                <p class="ecc-step-desc">Alice and Bob share public keys over a public channel — safe since you can't derive the private key.</p>
               </div>
             </div>
-            <div class="flex items-start gap-2">
-              <div class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center flex-shrink-0">2</div>
-              <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Compute Shared Secret</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Alice: S = d_A × Q_B | Bob: S = d_B × Q_A (both get same result!)</p>
+            <div class="ecc-step">
+              <div class="ecc-step-num ecc-step-num--dec">2</div>
+              <div class="ecc-step-body">
+                <p class="ecc-step-name">Compute Shared Secret</p>
+                <p class="ecc-step-desc">Alice: S = d_A × Q_B · Bob: S = d_B × Q_A — both arrive at the same result.</p>
               </div>
             </div>
-            <div class="flex items-start gap-2">
-              <div class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center flex-shrink-0">3</div>
-              <div>
-                <p class="text-sm font-medium text-gray-800 dark:text-gray-200">Use as Symmetric Key</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">The shared secret becomes a symmetric key for fast encryption (e.g., AES).</p>
+            <div class="ecc-step">
+              <div class="ecc-step-num ecc-step-num--dec">3</div>
+              <div class="ecc-step-body">
+                <p class="ecc-step-name">Use as Symmetric Key</p>
+                <p class="ecc-step-desc">The shared secret becomes a symmetric key for fast AES encryption.</p>
               </div>
             </div>
           </div>
         </div>
-      </CardContent>
-    </Card>
 
-    <!-- Educational Comparison Panel -->
-    <Card class="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border-amber-200 dark:border-amber-800">
-      <CardHeader>
-        <div class="flex items-center gap-2">
-          <Icon name="trending-up" class="w-5 h-5 text-amber-600 dark:text-amber-400" />
-          <CardTitle>ECC vs RSA: Why ECC is Better</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead>
-              <tr class="border-b border-amber-300 dark:border-amber-700">
-                <th class="text-left py-3 px-4 font-semibold text-amber-800 dark:text-amber-300">Property</th>
-                <th class="text-left py-3 px-4 font-semibold text-indigo-600 dark:text-indigo-400">ECC</th>
-                <th class="text-left py-3 px-4 font-semibold text-gray-600 dark:text-gray-400">RSA</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="border-b border-amber-200 dark:border-amber-800">
-                <td class="py-3 px-4 font-medium">256-bit security level</td>
-                <td class="py-3 px-4 text-indigo-600 dark:text-indigo-400">256-bit key</td>
-                <td class="py-3 px-4">3072-bit key</td>
-              </tr>
-              <tr class="border-b border-amber-200 dark:border-amber-800">
-                <td class="py-3 px-4 font-medium">Key size comparison</td>
-                <td class="py-3 px-4 text-indigo-600 dark:text-indigo-400">~10x smaller</td>
-                <td class="py-3 px-4">Much larger</td>
-              </tr>
-              <tr class="border-b border-amber-200 dark:border-amber-800">
-                <td class="py-3 px-4 font-medium">Computation speed</td>
-                <td class="py-3 px-4 text-indigo-600 dark:text-indigo-400">Faster</td>
-                <td class="py-3 px-4">Slower</td>
-              </tr>
-              <tr class="border-b border-amber-200 dark:border-amber-800">
-                <td class="py-3 px-4 font-medium">Power consumption</td>
-                <td class="py-3 px-4 text-indigo-600 dark:text-indigo-400">Lower (mobile-friendly)</td>
-                <td class="py-3 px-4">Higher</td>
-              </tr>
-              <tr>
-                <td class="py-3 px-4 font-medium">Use cases</td>
-                <td class="py-3 px-4 text-indigo-600 dark:text-indigo-400">TLS 1.3, Bitcoin, Ethereum, mobile apps</td>
-                <td class="py-3 px-4">Legacy systems, certificates</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="mt-4 space-y-2 text-sm text-amber-800 dark:text-amber-300">
-          <p><strong>🔒 Real-world examples:</strong></p>
-          <ul class="list-disc list-inside space-y-1 ml-4">
-            <li><strong>Bitcoin & Ethereum</strong> use secp256k1 curve for wallet addresses and transactions</li>
-            <li><strong>TLS 1.3</strong> prefers ECC for faster handshakes and lower latency</li>
-            <li><strong>Apple iMessage</strong> uses ECC for end-to-end encryption</li>
-            <li><strong>WhatsApp</strong> uses Curve25519 (similar to ECC) for Signal Protocol</li>
-          </ul>
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
 
-    <!-- Global error / success toasts -->
-    <Transition name="slide-down">
-      <div v-if="error" class="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 p-4">
-        <div class="flex items-start gap-3">
-          <Icon name="alert-circle" class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
-          <div class="flex-1">
-            <p class="text-sm text-red-700 dark:text-red-400">{{ error }}</p>
+    <!-- ── Section 5: ECC vs RSA ────────────────────────────────────── -->
+    <section class="ecc-panel">
+      <div class="ecc-panel-header">
+        <div class="ecc-panel-icon ecc-panel-icon--warn">
+          <Icon name="trending-up" class="w-4 h-4" />
+        </div>
+        <div>
+          <p class="ecc-panel-title">ECC vs RSA — Why ECC Wins</p>
+          <p class="ecc-panel-desc">Same security, fraction of the key size.</p>
+        </div>
+      </div>
+
+      <div class="ecc-table-wrap">
+        <table class="ecc-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th class="ecc-th--accent">ECC</th>
+              <th>RSA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>256-bit security level</td>
+              <td class="ecc-td--accent">256-bit key</td>
+              <td>3072-bit key</td>
+            </tr>
+            <tr>
+              <td>Key size</td>
+              <td class="ecc-td--accent">~10× smaller</td>
+              <td>Much larger</td>
+            </tr>
+            <tr>
+              <td>Computation speed</td>
+              <td class="ecc-td--accent">Faster</td>
+              <td>Slower</td>
+            </tr>
+            <tr>
+              <td>Power consumption</td>
+              <td class="ecc-td--accent">Lower (mobile-friendly)</td>
+              <td>Higher</td>
+            </tr>
+            <tr>
+              <td>Use cases</td>
+              <td class="ecc-td--accent">TLS 1.3, Bitcoin, Ethereum, mobile</td>
+              <td>Legacy systems, certificates</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ecc-edu-grid">
+        <div class="ecc-edu-card">
+          <div class="ecc-edu-icon ecc-edu-icon--accent">
+            <Icon name="cpu" class="w-4 h-4" />
           </div>
-          <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-red-600" @click="error = null">
-            <Icon name="x" class="w-4 h-4" />
-          </Button>
+          <p class="ecc-edu-card-title">Bitcoin &amp; Ethereum</p>
+          <p class="ecc-edu-card-body">Use secp256k1 for wallet addresses and transaction signing.</p>
         </div>
+        <div class="ecc-edu-card">
+          <div class="ecc-edu-icon ecc-edu-icon--success">
+            <Icon name="shield" class="w-4 h-4" />
+          </div>
+          <p class="ecc-edu-card-title">TLS 1.3</p>
+          <p class="ecc-edu-card-body">Prefers ECC for faster handshakes and lower latency in HTTPS connections.</p>
+        </div>
+        <div class="ecc-edu-card">
+          <div class="ecc-edu-icon ecc-edu-icon--warn">
+            <Icon name="message-circle" class="w-4 h-4" />
+          </div>
+          <p class="ecc-edu-card-title">Apple &amp; WhatsApp</p>
+          <p class="ecc-edu-card-body">iMessage and Signal Protocol use ECC variants for end-to-end encryption.</p>
+        </div>
+        <div class="ecc-edu-card">
+          <div class="ecc-edu-icon ecc-edu-icon--danger">
+            <Icon name="zap" class="w-4 h-4" />
+          </div>
+          <p class="ecc-edu-card-title">Small Keys, Big Security</p>
+          <p class="ecc-edu-card-body">The discrete log problem on elliptic curves is exponentially harder than factorization.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Toast Notifications ──────────────────────────────────────── -->
+    <Transition name="ecc-toast">
+      <div v-if="error" class="ecc-toast ecc-toast--error">
+        <Icon name="alert-circle" class="w-4 h-4 shrink-0" />
+        <p class="flex-1">{{ error }}</p>
+        <button class="ecc-toast-close" @click="error = null">
+          <Icon name="x" class="w-3.5 h-3.5" />
+        </button>
       </div>
     </Transition>
 
-    <Transition name="slide-down">
-      <div v-if="successMsg" class="rounded-lg border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 p-4">
-        <div class="flex items-start gap-3">
-          <Icon name="check-circle" class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
-          <div class="flex-1">
-            <p class="text-sm text-green-700 dark:text-green-400">{{ successMsg }}</p>
-          </div>
-          <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-green-600" @click="successMsg = null">
-            <Icon name="x" class="w-4 h-4" />
-          </Button>
-        </div>
+    <Transition name="ecc-toast">
+      <div v-if="successMsg" class="ecc-toast ecc-toast--success">
+        <Icon name="check-circle" class="w-4 h-4 shrink-0" />
+        <p class="flex-1">{{ successMsg }}</p>
+        <button class="ecc-toast-close" @click="successMsg = null">
+          <Icon name="x" class="w-3.5 h-3.5" />
+        </button>
       </div>
     </Transition>
+
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { useFlash } from '@/composables/useFlash';
-import { copyText, downloadText, isPem } from '@/composables/useTools';
+import { isPem, post } from '@/composables/useTools';
+import Icon from '@/components/Icon.vue';
 
 defineOptions({ layout: AppLayout });
 
-import Card from '@/components/shadcn/ui/card/Card.vue';
-import CardHeader from '@/components/shadcn/ui/card/CardHeader.vue';
-import CardContent from '@/components/shadcn/ui/card/CardContent.vue';
-import CardTitle from '@/components/shadcn/ui/card/CardTitle.vue';
-import CardDescription from '@/components/shadcn/ui/card/CardDescription.vue';
-import Button from '@/components/shadcn/ui/button/Button.vue';
-import Textarea from '@/components/shadcn/ui/textarea/Textarea.vue';
-import Separator from '@/components/shadcn/ui/separator/Separator.vue';
-import Icon from '@/components/Icon.vue';
-
-// ─── State ───────────────────────────────────────────────────────────────────
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 type Step = { number: number; title: string; description: string; input?: string; output: string };
 
-// Curve options
-interface CurveOption {
-  value: string;
-  label: string;
-  desc: string;
-}
+interface CurveOption { value: string; label: string; desc: string; }
+
+// ─── Constants ────────────────────────────────────────────────────────────────
 
 const curveOptions: CurveOption[] = [
-  { value: 'prime256v1', label: 'Prime256v1', desc: 'NIST P-256 (Recommended)' },
-  { value: 'secp256k1', label: 'secp256k1', desc: 'Bitcoin & Ethereum' },
-  { value: 'secp384r1', label: 'secp384r1', desc: 'NIST P-384 (Higher security)' },
+  { value: 'prime256v1', label: 'Prime256v1', desc: 'NIST P-256' },
+  { value: 'secp256k1',  label: 'secp256k1',  desc: 'Bitcoin & Ethereum' },
+  { value: 'secp384r1',  label: 'secp384r1',  desc: 'NIST P-384' },
 ];
 
-const selectedCurve = ref<string>('prime256v1');
+// ─── State ────────────────────────────────────────────────────────────────────
+
+const selectedCurve = ref('prime256v1');
 
 // Key generation
-const loadingKeys = ref(false);
-const generatedPublicKey = ref('');
+const loadingKeys      = ref(false);
+const generatedPublicKey  = ref('');
 const generatedPrivateKey = ref('');
 
-// ECDSA - Sender (Sign)
+// ECDSA — Sender
 const senderPrivateKey = ref('');
-const senderMessage = ref('');
-const loadingSign = ref(false);
-const signError = ref<string | null>(null);
-const signResult = ref<null | {
-  signature: string;
-  signature_hex: string;
-  message_hash: string;
-  curve: string;
-  steps: Step[];
+const senderPublicKey  = ref('');
+const senderMessage    = ref('');
+const loadingSign      = ref(false);
+const signError        = ref<string | null>(null);
+const signResult       = ref<null | {
+  signature: string; signature_hex: string; message_hash: string; curve: string; steps: Step[];
 }>(null);
 
-// ECDSA - Receiver (Verify)
-const receiverPublicKey = ref('');
-const receiverMessage = ref('');
-const receiverSignature = ref('');
-const loadingVerify = ref(false);
-const verifyError = ref<string | null>(null);
-const verifyResult = ref<null | {
-  valid: boolean;
-  message_hash: string;
-  curve: string;
-  steps: Step[];
+// ECDSA — Receiver
+const receiverPublicKey  = ref('');
+const receiverMessage    = ref('');
+const receiverSignature  = ref('');
+const loadingVerify      = ref(false);
+const verifyError        = ref<string | null>(null);
+const verifyResult       = ref<null | {
+  valid: boolean; message_hash: string; curve: string; steps: Step[];
 }>(null);
 
-// ECDH - Alice
-const alicePrivateKey = ref('');
-const alicePublicKey = ref('');
+// ECDH — Alice
+const alicePrivateKey    = ref('');
+const alicePublicKey     = ref('');
 const alicePublicKeyInput = ref('');
-const aliceSharedSecret = ref('');
+const aliceSharedSecret  = ref('');
 
-// ECDH - Bob
-const bobPrivateKey = ref('');
+// ECDH — Bob
+const bobPrivateKey      = ref('');
 const bobPublicKeyDisplay = ref('');
-const bobPublicKey = ref('');
-const bobSharedSecret = ref('');
-
-const loadingSecret = ref(false);
+const bobPublicKey       = ref('');
+const bobSharedSecret    = ref('');
+const loadingSecret      = ref(false);
 
 // Notifications
-const error = ref<string | null>(null);
+const error      = ref<string | null>(null);
 const successMsg = ref<string | null>(null);
 
-// Per-button flash state
+// Per-button flash
 const flash = ref<Record<string, boolean>>({});
-const flashButton = (key: string, ms = 2000) => {
+const flashBtn = (key: string, ms = 2000) => {
   flash.value = { ...flash.value, [key]: true };
   setTimeout(() => {
     const next = { ...flash.value };
@@ -680,11 +658,32 @@ const flashButton = (key: string, ms = 2000) => {
   }, ms);
 };
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
+const doCopy = async (text: string, key: string) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    flashBtn(key);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); flashBtn(key); } catch { /* ignore */ }
+    finally { document.body.removeChild(ta); }
+  }
+};
 
-const truncate = (str: string, length: number) => {
-  return str.length > length ? str.substring(0, length) + '...' : str;
+const doDownload = (content: string, filename: string, key: string) => {
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url  = URL.createObjectURL(blob);
+  const a    = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  flashBtn(key);
 };
 
 // ─── Key Generation ───────────────────────────────────────────────────────────
@@ -693,24 +692,23 @@ const generateKeys = async () => {
   loadingKeys.value = true;
   error.value = null;
   try {
-    const res = await post('tools.ecc.generate-keys', { curve: selectedCurve.value });
+    const res  = await post('tools.ecc.generate-keys', { curve: selectedCurve.value });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.message || 'Key generation failed.');
 
-    generatedPublicKey.value = data.data.public_key;
+    generatedPublicKey.value  = data.data.public_key;
     generatedPrivateKey.value = data.data.private_key;
 
-    // Pre-fill Alice and Bob with fresh keys
-    alicePrivateKey.value = data.data.private_key;
-    alicePublicKey.value = data.data.public_key;
-    bobPrivateKey.value = data.data.private_key;
+    alicePrivateKey.value    = data.data.private_key;
+    alicePublicKey.value     = data.data.public_key;
+    bobPrivateKey.value      = data.data.private_key;
     bobPublicKeyDisplay.value = data.data.public_key;
 
-    // Reset shared secrets
     aliceSharedSecret.value = '';
-    bobSharedSecret.value = '';
+    bobSharedSecret.value   = '';
 
-    successMsg.value = `ECC (${data.data.curve_name}) key pair generated successfully!`;
+    successMsg.value = `ECC (${data.data.curve_name}) key pair generated!`;
+    setTimeout(() => { successMsg.value = null; }, 3000);
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Key generation failed.';
   } finally {
@@ -718,29 +716,28 @@ const generateKeys = async () => {
   }
 };
 
-const prefillSenderPublicKey = () => {
-  senderPublicKey.value = generatedPublicKey.value;
-  flashButton('use-pub-key');
+const prefillReceiverPublicKey = () => {
+  receiverPublicKey.value = generatedPublicKey.value;
+  flashBtn('use-pub-key');
 };
 
 const prefillSenderPrivateKey = () => {
   senderPrivateKey.value = generatedPrivateKey.value;
-  flashButton('use-priv-key');
+  flashBtn('use-priv-key');
 };
 
 // ─── ECDSA Signing ────────────────────────────────────────────────────────────
 
 const signMessage = async () => {
   signError.value = null;
-  if (!senderMessage.value.trim()) { signError.value = 'Please enter a message to sign.'; return; }
-  if (!senderPrivateKey.value.trim()) { signError.value = "Please paste the sender's private key."; return; }
-  if (!isPem(senderPrivateKey.value)) { signError.value = 'Invalid private key format. Ensure it is a valid PEM-encoded EC private key.'; return; }
+  if (!senderMessage.value.trim())   { signError.value = 'Please enter a message to sign.'; return; }
+  if (!senderPrivateKey.value.trim()) { signError.value = "Please paste your private key."; return; }
+  if (!isPem(senderPrivateKey.value)) { signError.value = 'Invalid PEM-encoded EC private key.'; return; }
 
   loadingSign.value = true;
-  error.value = null;
-  signResult.value = null;
+  signResult.value  = null;
   try {
-    const res = await post('tools.ecc.sign', {
+    const res  = await post('tools.ecc.sign', {
       message: senderMessage.value,
       private_key: senderPrivateKey.value,
       curve: selectedCurve.value,
@@ -757,25 +754,24 @@ const signMessage = async () => {
 
 const sendToReceiver = () => {
   if (!signResult.value) return;
-  receiverMessage.value = senderMessage.value;
+  receiverMessage.value   = senderMessage.value;
   receiverSignature.value = signResult.value.signature;
-  flashButton('send-to-receiver');
+  flashBtn('send-to-receiver');
 };
 
 // ─── ECDSA Verification ───────────────────────────────────────────────────────
 
 const verifySignature = async () => {
   verifyError.value = null;
-  if (!receiverMessage.value.trim()) { verifyError.value = 'Please enter the message to verify.'; return; }
-  if (!receiverSignature.value.trim()) { verifyError.value = 'Please paste the signature to verify.'; return; }
+  if (!receiverMessage.value.trim())   { verifyError.value = 'Please enter the message.'; return; }
+  if (!receiverSignature.value.trim()) { verifyError.value = 'Please paste the signature.'; return; }
   if (!receiverPublicKey.value.trim()) { verifyError.value = "Please paste the sender's public key."; return; }
-  if (!isPem(receiverPublicKey.value)) { verifyError.value = 'Invalid public key format. Ensure it is a valid PEM-encoded EC public key.'; return; }
+  if (!isPem(receiverPublicKey.value)) { verifyError.value = 'Invalid PEM-encoded EC public key.'; return; }
 
   loadingVerify.value = true;
-  error.value = null;
-  verifyResult.value = null;
+  verifyResult.value  = null;
   try {
-    const res = await post('tools.ecc.verify', {
+    const res  = await post('tools.ecc.verify', {
       message: receiverMessage.value,
       signature: receiverSignature.value,
       public_key: receiverPublicKey.value,
@@ -784,38 +780,35 @@ const verifySignature = async () => {
     const data = await res.json();
     if (!res.ok || !data.success) {
       verifyResult.value = { valid: false, message_hash: '', curve: selectedCurve.value, steps: [] };
-      verifyError.value = data.message || 'Verification failed.';
+      verifyError.value  = data.message || 'Verification failed.';
       return;
     }
     verifyResult.value = data.data;
   } catch (e) {
     verifyResult.value = { valid: false, message_hash: '', curve: selectedCurve.value, steps: [] };
-    verifyError.value = e instanceof Error ? e.message : 'Verification failed.';
+    verifyError.value  = e instanceof Error ? e.message : 'Verification failed.';
   } finally {
     loadingVerify.value = false;
   }
 };
 
-// ─── ECDH Shared Secret Computation ───────────────────────────────────────────
-
+// ─── ECDH ─────────────────────────────────────────────────────────────────────
 
 const computeAliceSecret = async () => {
   if (!alicePrivateKey.value || !bobPublicKey.value) {
-    error.value = 'Please generate keys and provide Bob\'s public key.';
+    error.value = "Generate keys and provide Bob's public key first.";
     return;
   }
   loadingSecret.value = true;
   try {
-    const res = await post('tools.ecc.shared-secret', {
+    const res  = await post('tools.ecc.shared-secret', {
       private_key: alicePrivateKey.value,
       other_public_key: bobPublicKey.value,
       curve: selectedCurve.value,
     });
     const data = await res.json();
-    if (res.ok && data.success) {
-      aliceSharedSecret.value = data.data.shared_secret;
-    }
-  } catch (e) {
+    if (res.ok && data.success) aliceSharedSecret.value = data.data.shared_secret;
+  } catch {
     error.value = 'Failed to compute shared secret.';
   } finally {
     loadingSecret.value = false;
@@ -823,26 +816,20 @@ const computeAliceSecret = async () => {
 };
 
 const computeBobSecret = async () => {
-  if (!bobPrivateKey.value && !bobPublicKey.value) {
-    error.value = 'Please generate Bob\'s key pair first.';
-    return;
-  }
   if (!bobPrivateKey.value || !alicePublicKey.value) {
-    error.value = 'Please provide Alice\'s public key.';
+    error.value = "Provide Alice's public key first.";
     return;
   }
   loadingSecret.value = true;
   try {
-    const res = await post('tools.ecc.shared-secret', {
+    const res  = await post('tools.ecc.shared-secret', {
       private_key: bobPrivateKey.value,
       other_public_key: alicePublicKey.value,
       curve: selectedCurve.value,
     });
     const data = await res.json();
-    if (res.ok && data.success) {
-      bobSharedSecret.value = data.data.shared_secret;
-    }
-  } catch (e) {
+    if (res.ok && data.success) bobSharedSecret.value = data.data.shared_secret;
+  } catch {
     error.value = 'Failed to compute shared secret.';
   } finally {
     loadingSecret.value = false;
@@ -851,21 +838,789 @@ const computeBobSecret = async () => {
 </script>
 
 <style scoped>
-.slide-down-enter-active,
-.slide-down-leave-active {
-  transition: all 0.25s ease;
-  overflow: hidden;
+/* ─── Shell ──────────────────────────────────────────────────────────── */
+
+.ecc-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
-.slide-down-enter-from,
-.slide-down-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-  max-height: 0;
+
+/* ─── Header ─────────────────────────────────────────────────────────── */
+
+.ecc-header { margin-bottom: 0.5rem; }
+
+.ecc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tool-accent);
+  background: var(--tool-accent-dim);
+  border: 1px solid var(--tool-accent-border);
+  border-radius: var(--tool-r-pill);
+  padding: 0.25rem 0.625rem;
+  margin-bottom: 0.875rem;
 }
-.slide-down-enter-to,
-.slide-down-leave-from {
-  opacity: 1;
-  transform: translateY(0);
-  max-height: 500px;
+
+.ecc-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tool-text-1);
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
 }
+
+.ecc-subtitle {
+  font-size: 0.875rem;
+  color: var(--tool-text-2);
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0;
+}
+
+/* ─── Panel ──────────────────────────────────────────────────────────── */
+
+.ecc-panel {
+  background: var(--tool-surface);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ecc-panel--enc {
+  border-left: 3px solid var(--tool-enc-border);
+}
+
+.ecc-panel--dec {
+  border-left: 3px solid var(--tool-dec-border);
+}
+
+.ecc-panel-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.ecc-panel-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--tool-r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ecc-panel-icon--accent { background: var(--tool-accent-dim); color: var(--tool-accent); border: 1px solid var(--tool-accent-border); }
+.ecc-panel-icon--enc    { background: var(--tool-enc-dim);    color: var(--tool-enc);    border: 1px solid var(--tool-enc-border);    }
+.ecc-panel-icon--dec    { background: var(--tool-dec-dim);    color: var(--tool-dec);    border: 1px solid var(--tool-dec-border);    }
+.ecc-panel-icon--warn   { background: var(--tool-warn-dim);   color: var(--tool-warn);   border: 1px solid var(--tool-warn-border);   }
+
+.ecc-panel-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--tool-text-1);
+  margin: 0 0 0.2rem;
+}
+
+.ecc-panel-desc {
+  font-size: 0.775rem;
+  color: var(--tool-text-2);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── Dual-panel layout ──────────────────────────────────────────────── */
+
+.ecc-dual-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 860px) {
+  .ecc-dual-panel {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* ─── Field ──────────────────────────────────────────────────────────── */
+
+.ecc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ecc-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ecc-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+}
+.ecc-label--enc     { color: var(--tool-enc-text);     }
+.ecc-label--dec     { color: var(--tool-dec-text);     }
+.ecc-label--success { color: var(--tool-success-text); }
+
+.ecc-char-count {
+  font-size: 0.7rem;
+  font-family: var(--tool-font-mono);
+  color: var(--tool-text-3);
+}
+
+.ecc-hint {
+  font-size: 0.7rem;
+  color: var(--tool-text-3);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── Segmented Control ──────────────────────────────────────────────── */
+
+.ecc-segments {
+  display: flex;
+  background: var(--tool-seg-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  padding: 3px;
+  gap: 3px;
+}
+
+.ecc-segment {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.ecc-segment--active {
+  background: var(--tool-seg-active-bg);
+  box-shadow: var(--tool-seg-shadow);
+}
+
+.ecc-seg-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tool-text-2);
+  transition: color 0.15s;
+}
+.ecc-segment--active .ecc-seg-name { color: var(--tool-text-1); }
+
+.ecc-seg-meta {
+  font-size: 0.65rem;
+  font-family: var(--tool-font-mono);
+  color: var(--tool-text-3);
+  transition: color 0.15s;
+}
+.ecc-segment--active .ecc-seg-meta { color: var(--tool-accent); }
+
+/* ─── Textarea ───────────────────────────────────────────────────────── */
+
+.ecc-textarea {
+  width: 100%;
+  background: var(--tool-input-bg);
+  border: 1px solid var(--tool-input-border);
+  border-radius: var(--tool-r-md);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--tool-text-1);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  line-height: 1.6;
+}
+.ecc-textarea::placeholder { color: var(--tool-text-3); font-size: 0.75rem; }
+.ecc-textarea:focus {
+  border-color: var(--tool-accent-border);
+  box-shadow: var(--tool-input-focus-ring);
+}
+
+.ecc-textarea--mono { font-family: var(--tool-font-mono); font-size: 0.75rem; }
+
+.ecc-textarea--readonly {
+  background: var(--tool-code-bg);
+  border-color: var(--tool-code-border);
+  cursor: default;
+}
+
+.ecc-textarea--enc {
+  background: var(--tool-enc-dim);
+  border-color: var(--tool-enc-border);
+}
+
+.ecc-textarea--ok {
+  background: var(--tool-ok-dim);
+  border-color: var(--tool-ok-border);
+}
+
+/* ─── Buttons ────────────────────────────────────────────────────────── */
+
+.ecc-cta {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.ecc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: var(--tool-r-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+.ecc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.ecc-btn--accent {
+  background: var(--tool-accent);
+  color: #fff;
+  box-shadow: var(--tool-btn-accent-shadow);
+}
+.ecc-btn--accent:hover:not(:disabled) {
+  background: var(--tool-accent-hover);
+  box-shadow: var(--tool-btn-accent-hover-shadow);
+  transform: translateY(-1px);
+}
+.ecc-btn--accent:active:not(:disabled) { transform: translateY(0); }
+
+.ecc-btn--enc {
+  background: var(--tool-enc);
+  color: var(--tool-enc-btn-text);
+  box-shadow: var(--tool-btn-enc-shadow);
+}
+.ecc-btn--enc:hover:not(:disabled) {
+  background: var(--tool-enc-hover);
+  box-shadow: var(--tool-btn-enc-hover-shadow);
+  transform: translateY(-1px);
+}
+.ecc-btn--enc:active:not(:disabled) { transform: translateY(0); }
+
+.ecc-btn--dec {
+  background: var(--tool-dec);
+  color: var(--tool-dec-btn-text);
+  box-shadow: var(--tool-btn-dec-shadow);
+}
+.ecc-btn--dec:hover:not(:disabled) {
+  background: var(--tool-dec-hover);
+  box-shadow: var(--tool-btn-dec-hover-shadow);
+  transform: translateY(-1px);
+}
+.ecc-btn--dec:active:not(:disabled) { transform: translateY(0); }
+
+.ecc-btn--success {
+  background: var(--tool-success);
+  color: #fff;
+  box-shadow: 0 1px 3px var(--tool-success-border);
+}
+.ecc-btn--success:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.ecc-btn--done {
+  background: var(--tool-ok);
+  color: #fff;
+}
+
+/* ─── Divider ────────────────────────────────────────────────────────── */
+
+.ecc-divider {
+  height: 1px;
+  background: var(--tool-border);
+  margin: 0.25rem 0;
+}
+
+/* ─── Key Grid ───────────────────────────────────────────────────────── */
+
+.ecc-key-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .ecc-key-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.ecc-key-card {
+  background: var(--tool-card-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.ecc-key-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ecc-key-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+}
+
+.ecc-key-actions {
+  display: flex;
+  gap: 0.375rem;
+}
+
+/* ─── Action Button (small inline) ──────────────────────────────────── */
+
+.ecc-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.625rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-sm);
+  background: transparent;
+  color: var(--tool-text-2);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.ecc-action-btn:hover {
+  color: var(--tool-text-1);
+  border-color: var(--tool-border-strong);
+  background: var(--tool-surface-hover);
+}
+.ecc-action-btn--done {
+  color: var(--tool-ok-text);
+  border-color: var(--tool-ok-border);
+  background: var(--tool-ok-dim);
+}
+
+/* ─── Use Button ─────────────────────────────────────────────────────── */
+
+.ecc-use-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.4rem 0.875rem;
+  font-size: 0.775rem;
+  font-weight: 500;
+  border: 1px solid var(--tool-accent-border);
+  border-radius: var(--tool-r-sm);
+  background: var(--tool-accent-dim);
+  color: var(--tool-accent);
+  cursor: pointer;
+  width: 100%;
+  justify-content: center;
+  transition: filter 0.15s;
+}
+.ecc-use-btn:hover { filter: brightness(1.06); }
+.ecc-use-btn--done {
+  border-color: var(--tool-ok-border);
+  background: var(--tool-ok-dim);
+  color: var(--tool-ok-text);
+}
+
+/* ─── Warning Strip ──────────────────────────────────────────────────── */
+
+.ecc-warn-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  background: var(--tool-warn-dim);
+  border: 1px solid var(--tool-warn-border);
+  border-radius: var(--tool-r-sm);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--tool-warn-text);
+}
+
+/* ─── Error Banner ───────────────────────────────────────────────────── */
+
+.ecc-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  background: var(--tool-danger-dim);
+  border: 1px solid var(--tool-danger-border);
+  border-radius: var(--tool-r-md);
+  color: var(--tool-danger-text);
+  font-size: 0.8125rem;
+}
+
+/* ─── Verify Result ──────────────────────────────────────────────────── */
+
+.ecc-verify-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem;
+  border-radius: var(--tool-r-md);
+  border: 1px solid var(--tool-border);
+}
+.ecc-verify-result--valid   { background: var(--tool-ok-dim);     border-color: var(--tool-ok-border);     }
+.ecc-verify-result--invalid { background: var(--tool-danger-dim); border-color: var(--tool-danger-border); }
+
+.ecc-verify-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ecc-verify-icon--valid   { background: var(--tool-ok-dim);     color: var(--tool-ok);     border: 1px solid var(--tool-ok-border);     }
+.ecc-verify-icon--invalid { background: var(--tool-danger-dim); color: var(--tool-danger); border: 1px solid var(--tool-danger-border); }
+
+.ecc-verify-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--tool-text-1);
+  margin: 0 0 0.2rem;
+}
+
+.ecc-verify-msg {
+  font-size: 0.775rem;
+  color: var(--tool-text-2);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── ECDH Grid ──────────────────────────────────────────────────────── */
+
+.ecc-ecdh-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .ecc-ecdh-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.ecc-person-card {
+  background: var(--tool-card-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  padding: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+.ecc-person-card--alice { border-top: 3px solid var(--tool-accent-border); }
+.ecc-person-card--bob   { border-top: 3px solid var(--tool-success-border); }
+
+.ecc-person-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+  margin: 0;
+}
+.ecc-person-card--alice .ecc-person-label { color: var(--tool-accent); }
+.ecc-person-card--bob   .ecc-person-label { color: var(--tool-success); }
+
+/* ─── Match Result ───────────────────────────────────────────────────── */
+
+.ecc-match-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem;
+  background: var(--tool-ok-dim);
+  border: 1px solid var(--tool-ok-border);
+  border-radius: var(--tool-r-md);
+}
+
+.ecc-match-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--tool-r-md);
+  background: var(--tool-ok-dim);
+  border: 1px solid var(--tool-ok-border);
+  color: var(--tool-ok);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ecc-match-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--tool-ok-text);
+  margin: 0 0 0.2rem;
+}
+
+.ecc-match-msg {
+  font-size: 0.775rem;
+  color: var(--tool-text-2);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── Educational Sections ───────────────────────────────────────────── */
+
+.ecc-edu-sections {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .ecc-edu-sections { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+.ecc-edu-block {
+  background: var(--tool-card-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.ecc-edu-block-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--tool-border);
+}
+.ecc-edu-block-title--accent { color: var(--tool-accent);   }
+.ecc-edu-block-title--enc    { color: var(--tool-enc-text); }
+.ecc-edu-block-title--dec    { color: var(--tool-dec-text); }
+
+/* ─── Steps List ─────────────────────────────────────────────────────── */
+
+.ecc-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ecc-step {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+}
+
+.ecc-step-num {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.ecc-step-num--accent { background: var(--tool-accent-dim);  color: var(--tool-accent);   border: 1px solid var(--tool-accent-border); }
+.ecc-step-num--enc    { background: var(--tool-enc-dim);     color: var(--tool-enc-text); border: 1px solid var(--tool-enc-border);    }
+.ecc-step-num--dec    { background: var(--tool-dec-dim);     color: var(--tool-dec-text); border: 1px solid var(--tool-dec-border);    }
+
+.ecc-step-body { flex: 1; }
+
+.ecc-step-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tool-text-1);
+  margin: 0 0 0.2rem;
+}
+
+.ecc-step-desc {
+  font-size: 0.7rem;
+  color: var(--tool-text-2);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ─── Table ──────────────────────────────────────────────────────────── */
+
+.ecc-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+}
+
+.ecc-table {
+  width: 100%;
+  font-size: 0.8125rem;
+  border-collapse: collapse;
+}
+
+.ecc-table thead tr {
+  background: var(--tool-surface-hover);
+  border-bottom: 1px solid var(--tool-border-strong);
+}
+
+.ecc-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+}
+
+.ecc-table td {
+  padding: 0.75rem 1rem;
+  color: var(--tool-text-1);
+  border-bottom: 1px solid var(--tool-border);
+}
+
+.ecc-table tbody tr:last-child td { border-bottom: none; }
+.ecc-table tbody tr:hover { background: var(--tool-surface-hover); }
+
+.ecc-th--accent { color: var(--tool-accent) !important; }
+.ecc-td--accent { color: var(--tool-accent); font-weight: 500; }
+
+/* ─── Education Cards ────────────────────────────────────────────────── */
+
+.ecc-edu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .ecc-edu-grid { grid-template-columns: 1fr; }
+}
+
+.ecc-edu-card {
+  padding: 0.875rem;
+  background: var(--tool-card-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ecc-edu-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+}
+.ecc-edu-icon--accent  { background: var(--tool-accent-dim);  color: var(--tool-accent);  border: 1px solid var(--tool-accent-border);  }
+.ecc-edu-icon--success { background: var(--tool-success-dim); color: var(--tool-success); border: 1px solid var(--tool-success-border); }
+.ecc-edu-icon--warn    { background: var(--tool-warn-dim);    color: var(--tool-warn);    border: 1px solid var(--tool-warn-border);    }
+.ecc-edu-icon--danger  { background: var(--tool-danger-dim);  color: var(--tool-danger);  border: 1px solid var(--tool-danger-border);  }
+
+.ecc-edu-card-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tool-text-1);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.ecc-edu-card-body {
+  font-size: 0.7rem;
+  color: var(--tool-text-2);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ─── Toast ──────────────────────────────────────────────────────────── */
+
+.ecc-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--tool-r-md);
+  border: 1px solid var(--tool-border);
+  background: var(--tool-surface);
+  box-shadow: var(--tool-shadow-toast);
+  font-size: 0.875rem;
+  z-index: 50;
+  max-width: 380px;
+}
+
+.ecc-toast--error   {
+  background: var(--tool-danger-dim);
+  border-color: var(--tool-danger-border);
+  color: var(--tool-danger-text);
+}
+.ecc-toast--success {
+  background: var(--tool-ok-dim);
+  border-color: var(--tool-ok-border);
+  color: var(--tool-ok-text);
+}
+
+.ecc-toast-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.7;
+  padding: 0.125rem;
+  display: flex;
+  align-items: center;
+  transition: opacity 0.15s;
+}
+.ecc-toast-close:hover { opacity: 1; }
+
+/* ─── Transitions ────────────────────────────────────────────────────── */
+
+.ecc-reveal-enter-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+.ecc-reveal-leave-active { transition: opacity 0.2s ease, transform 0.2s ease; }
+.ecc-reveal-enter-from   { opacity: 0; transform: translateY(-8px); }
+.ecc-reveal-leave-to     { opacity: 0; transform: translateY(-4px); }
+
+.ecc-toast-enter-active  { transition: opacity 0.3s ease, transform 0.3s ease; }
+.ecc-toast-leave-active  { transition: opacity 0.25s ease, transform 0.25s ease; }
+.ecc-toast-enter-from    { opacity: 0; transform: translateY(12px); }
+.ecc-toast-leave-to      { opacity: 0; transform: translateY(12px); }
 </style>
