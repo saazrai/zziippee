@@ -1,569 +1,548 @@
 <template>
-  <Head>
-    <title>PGP File Encryption & Decryption Lab | Saaz Academy</title>
-    <meta name="description" content="Generate PGP key pairs, encrypt and decrypt files using hybrid encryption (AES + RSA), and learn real-world cryptography concepts." />
-  </Head>
+    <Head>
+        <title>PGP File Encryption &amp; Decryption Lab | Saaz Academy</title>
+        <meta
+            name="description"
+            content="Generate PGP key pairs, encrypt and decrypt files using hybrid encryption (AES + RSA), and learn real-world cryptography concepts."
+        />
+    </Head>
 
-  <div class="space-y-6">
-    <!-- Header -->
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-        PGP File Encryption & Decryption Lab
-      </h1>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-        Generate PGP key pairs, encrypt files with a recipient's public key, and decrypt with your private key.
-        Understand hybrid encryption: AES for files, RSA for key protection.
-      </p>
+    <div class="pgp-shell">
+        <!-- Page Header -->
+        <header class="pgp-header">
+            <div class="pgp-badge">
+                <Icon name="shield" class="h-3 w-3" />
+                <span>Hybrid Encryption Lab</span>
+            </div>
+            <h1 class="pgp-title">PGP File Encryption &amp; Decryption Lab</h1>
+            <p class="pgp-subtitle">
+                Generate PGP key pairs, encrypt files with a recipient's public key, and decrypt with your private key. Understand hybrid encryption:
+                AES for files, RSA for key protection.
+            </p>
+        </header>
+
+        <!-- Two-column layout -->
+        <div class="pgp-layout">
+            <!-- LEFT: Input Panels -->
+            <div class="pgp-input-panel">
+                <!-- KEY GENERATION -->
+                <div class="pgp-field">
+                    <div class="pgp-field-header">
+                        <label class="pgp-label">
+                            <Icon name="key" class="-mt-0.5 mr-1 inline h-3 w-3" />
+                            Key Pair Generation
+                        </label>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="pgp-field-sub">Name</label>
+                                <div class="pgp-input-wrap">
+                                    <Icon name="user" class="pgp-input-icon" />
+                                    <input
+                                        v-model="keyGen.name"
+                                        type="text"
+                                        class="pgp-input"
+                                        placeholder="Your name"
+                                        spellcheck="false"
+                                        autocomplete="off"
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <label class="pgp-field-sub">Email</label>
+                                <div class="pgp-input-wrap">
+                                    <Icon name="mail" class="pgp-input-icon" />
+                                    <input
+                                        v-model="keyGen.email"
+                                        type="text"
+                                        class="pgp-input"
+                                        placeholder="you@example.com"
+                                        spellcheck="false"
+                                        autocomplete="off"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="pgp-field-sub">Passphrase</label>
+                            <div class="pgp-input-wrap">
+                                <Icon name="lock" class="pgp-input-icon" />
+                                <input
+                                    v-model="keyGen.passphrase"
+                                    type="password"
+                                    class="pgp-input"
+                                    placeholder="Protect your private key"
+                                    spellcheck="false"
+                                    autocomplete="new-password"
+                                />
+                            </div>
+                            <p class="pgp-hint">
+                                <Icon name="info" class="-mt-0.5 mr-1 inline h-3 w-3" />
+                                Keep this safe — you need it to decrypt files.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="pgp-field-sub">Algorithm</label>
+                                <div class="pgp-segments">
+                                    <button
+                                        :class="['pgp-segment', keyGen.algorithm === 'RSA' && 'pgp-segment--active']"
+                                        @click="keyGen.algorithm = 'RSA'"
+                                    >
+                                        <span class="pgp-seg-name">RSA</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="pgp-field-sub">Key Size</label>
+                                <div class="pgp-segments">
+                                    <button :class="['pgp-segment', keyGen.keySize === 2048 && 'pgp-segment--active']" @click="keyGen.keySize = 2048">
+                                        <span class="pgp-seg-name">2048</span>
+                                    </button>
+                                    <button :class="['pgp-segment', keyGen.keySize === 4096 && 'pgp-segment--active']" @click="keyGen.keySize = 4096">
+                                        <span class="pgp-seg-name">4096</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button class="pgp-btn-accent" :disabled="generatingKeys" @click="generateKeyPair">
+                                <Icon v-if="generatingKeys" name="loader-2" class="h-4 w-4 animate-spin" />
+                                <Icon v-else name="key" class="h-4 w-4" />
+                                <span>{{ generatingKeys ? 'Generating...' : 'Generate Key Pair' }}</span>
+                            </button>
+                            <button class="pgp-btn-ghost" @click="resetKeyGenerator">
+                                <Icon name="rotate-ccw" class="mr-1 h-3.5 w-3.5" />
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GENERATED KEYS -->
+                <Transition name="pgp-reveal">
+                    <div v-if="generatedPublicKey || generatedPrivateKey" class="pgp-keys">
+                        <p class="pgp-keys-label">
+                            <Icon name="check-circle" class="-mt-0.5 mr-1 inline h-3.5 w-3.5 text-emerald-400" />
+                            Generated Keys
+                        </p>
+                        <div class="pgp-keys-grid">
+                            <!-- Public Key -->
+                            <div class="pgp-key-col">
+                                <div class="pgp-key-header">
+                                    <span class="pgp-key-badge pgp-key-badge--pub">Public</span>
+                                    <div class="pgp-key-actions">
+                                        <button class="pgp-key-act" @click="copyText(generatedPublicKey, 'copy-pub-key')">
+                                            <Icon :name="flash['copy-pub-key'] ? 'check' : 'copy'" class="h-3 w-3" />
+                                            <span>{{ flash['copy-pub-key'] ? 'Copied' : 'Copy' }}</span>
+                                        </button>
+                                        <button class="pgp-key-act" @click="downloadText(generatedPublicKey, 'public_key.asc', 'dl-pub-key')">
+                                            <Icon :name="flash['dl-pub-key'] ? 'check' : 'download'" class="h-3 w-3" />
+                                            <span>{{ flash['dl-pub-key'] ? 'Saved' : 'Save' }}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <textarea v-model="generatedPublicKey" readonly rows="5" class="pgp-textarea" />
+                                <button class="pgp-key-use" @click="prefillSenderPublicKey">
+                                    <Icon name="arrow-down" class="mr-1 h-3 w-3" />
+                                    Use in Sender Panel
+                                </button>
+                            </div>
+                            <!-- Private Key -->
+                            <div class="pgp-key-col">
+                                <div class="pgp-key-header">
+                                    <span class="pgp-key-badge pgp-key-badge--priv">Private</span>
+                                    <div class="pgp-key-actions">
+                                        <button class="pgp-key-act" @click="copyText(generatedPrivateKey, 'copy-priv-key')">
+                                            <Icon :name="flash['copy-priv-key'] ? 'check' : 'copy'" class="h-3 w-3" />
+                                            <span>{{ flash['copy-priv-key'] ? 'Copied' : 'Copy' }}</span>
+                                        </button>
+                                        <button class="pgp-key-act" @click="downloadText(generatedPrivateKey, 'private_key.asc', 'dl-priv-key')">
+                                            <Icon :name="flash['dl-priv-key'] ? 'check' : 'download'" class="h-3 w-3" />
+                                            <span>{{ flash['dl-priv-key'] ? 'Saved' : 'Save' }}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="pgp-warn">
+                                    <Icon name="alert-circle" class="-mt-0.5 mr-1 inline h-3 w-3" />
+                                    Never share your private key!
+                                </p>
+                                <textarea v-model="generatedPrivateKey" readonly rows="5" class="pgp-textarea" />
+                                <button class="pgp-key-use pgp-key-use--priv" @click="prefillReceiverPrivateKey">
+                                    <Icon name="arrow-down" class="mr-1 h-3 w-3" />
+                                    Use in Receiver Panel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </Transition>
+
+                <div class="pgp-divider"></div>
+
+                <!-- SENDER: ENCRYPT -->
+                <div class="pgp-field">
+                    <div class="pgp-field-header">
+                        <label class="pgp-label">
+                            <Icon name="lock" class="-mt-0.5 mr-1 inline h-3 w-3" />
+                            Sender &mdash; Encrypt
+                        </label>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="pgp-field-sub">File to Encrypt</label>
+                            <div class="pgp-file-drop" @click="$refs.encryptFileInput?.click()" @drop.prevent="onFileDrop" @dragover.prevent>
+                                <input ref="encryptFileInput" type="file" @change="onFileSelect" class="sr-only" />
+                                <Icon name="upload-cloud" class="h-5 w-5" />
+                                <span class="pgp-file-text" v-if="selectedFile"
+                                    >{{ selectedFile.name }} ({{ formatFileSize(selectedFile.size) }})</span
+                                >
+                                <span class="pgp-file-text" v-else>Click or drag a file here</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="pgp-field-sub">Recipient's Public Key</label>
+                            <textarea
+                                v-model="senderPublicKey"
+                                placeholder="Paste recipient's PGP public key here..."
+                                rows="4"
+                                class="pgp-textarea"
+                                @input="encryptError = null"
+                            />
+                        </div>
+
+                        <label class="pgp-toggle-row">
+                            <input type="checkbox" v-model="encryptWithSignature" @change="resetResult" />
+                            <div class="pgp-toggle-track">
+                                <div class="pgp-toggle-thumb"></div>
+                            </div>
+                            <span class="pgp-toggle-label">Also sign the file (digital signature)</span>
+                        </label>
+
+                        <button class="pgp-btn-enc" :disabled="loadingEncrypt || !selectedFile" @click="encryptFile">
+                            <Icon v-if="loadingEncrypt" name="loader-2" class="h-4 w-4 animate-spin" />
+                            <Icon v-else name="lock" class="h-4 w-4" />
+                            <span>{{ loadingEncrypt ? 'Encrypting...' : 'Encrypt File' }}</span>
+                        </button>
+
+                        <Transition name="pgp-reveal">
+                            <div v-if="encryptError" class="pgp-alert pgp-alert--danger">
+                                <Icon name="alert-circle" class="mt-0.5 h-4 w-4 shrink-0" />
+                                <p>{{ encryptError }}</p>
+                            </div>
+                        </Transition>
+
+                        <Transition name="pgp-reveal">
+                            <div v-if="encryptResult" class="pgp-result pgp-result--found">
+                                <div class="pgp-result-top">
+                                    <div class="pgp-result-icon success">
+                                        <Icon name="lock" class="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <p class="pgp-result-title">Encryption Complete</p>
+                                        <p class="pgp-result-subtitle">File encrypted with AES-256, session key protected with RSA.</p>
+                                    </div>
+                                </div>
+                                <div class="pgp-result-fields">
+                                    <div class="pgp-rf">
+                                        <span class="pgp-rf-label">Encrypted File</span>
+                                        <code class="pgp-rf-value">{{ encryptResult.filename }}.pgp</code>
+                                    </div>
+                                </div>
+                                <button class="pgp-btn-sm" @click="downloadPGPFile(encryptResult.filename)">
+                                    <Icon name="download" class="mr-1 h-3.5 w-3.5" />
+                                    Download .pgp File
+                                </button>
+                            </div>
+                        </Transition>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Results + Education -->
+            <div class="pgp-right">
+                <!-- RECEIVER: DECRYPT -->
+                <div class="pgp-field">
+                    <div class="pgp-field-header">
+                        <label class="pgp-label">
+                            <Icon name="unlock" class="-mt-0.5 mr-1 inline h-3 w-3" />
+                            Receiver &mdash; Decrypt
+                        </label>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="pgp-field-sub">Encrypted File (.pgp)</label>
+                            <div class="pgp-file-drop" @click="$refs.decryptFileInput?.click()" @drop.prevent="onDecryptFileDrop" @dragover.prevent>
+                                <input ref="decryptFileInput" type="file" accept=".pgp" @change="onDecryptFileSelect" class="sr-only" />
+                                <Icon name="download-cloud" class="h-5 w-5" />
+                                <span class="pgp-file-text" v-if="selectedDecryptFile"
+                                    >{{ selectedDecryptFile.name }} ({{ formatFileSize(selectedDecryptFile.size) }})</span
+                                >
+                                <span class="pgp-file-text" v-else>Click or drag a .pgp file here</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="pgp-field-sub">Your Private Key</label>
+                            <textarea
+                                v-model="receiverPrivateKey"
+                                placeholder="Paste your PGP private key here..."
+                                rows="4"
+                                class="pgp-textarea"
+                                @input="decryptError = null"
+                            />
+                        </div>
+
+                        <div>
+                            <label class="pgp-field-sub">Passphrase</label>
+                            <div class="pgp-input-wrap">
+                                <Icon name="key" class="pgp-input-icon" />
+                                <input
+                                    v-model="receiverPassphrase"
+                                    type="password"
+                                    class="pgp-input"
+                                    placeholder="Enter your passphrase"
+                                    spellcheck="false"
+                                    autocomplete="off"
+                                />
+                            </div>
+                        </div>
+
+                        <label class="pgp-toggle-row">
+                            <input type="checkbox" v-model="verifySignature" />
+                            <div class="pgp-toggle-track">
+                                <div class="pgp-toggle-thumb"></div>
+                            </div>
+                            <span class="pgp-toggle-label">Verify digital signature (if file was signed)</span>
+                        </label>
+
+                        <button class="pgp-btn-dec" :disabled="loadingDecrypt || !selectedDecryptFile || !receiverPrivateKey" @click="decryptFile">
+                            <Icon v-if="loadingDecrypt" name="loader-2" class="h-4 w-4 animate-spin" />
+                            <Icon v-else name="unlock" class="h-4 w-4" />
+                            <span>{{ loadingDecrypt ? 'Decrypting...' : 'Decrypt File' }}</span>
+                        </button>
+
+                        <Transition name="pgp-reveal">
+                            <div v-if="decryptError" class="pgp-alert pgp-alert--danger">
+                                <Icon name="alert-circle" class="mt-0.5 h-4 w-4 shrink-0" />
+                                <p>{{ decryptError }}</p>
+                            </div>
+                        </Transition>
+
+                        <Transition name="pgp-reveal">
+                            <div v-if="decryptResult" :class="['pgp-result', decryptResult.success ? 'pgp-result--found' : 'pgp-result--miss']">
+                                <div class="pgp-result-top">
+                                    <div :class="['pgp-result-icon', decryptResult.success ? 'success' : 'danger']">
+                                        <Icon :name="decryptResult.success ? 'unlock' : 'lock'" class="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <p class="pgp-result-title">
+                                            {{ decryptResult.success ? 'Decrypted!' : 'Decryption Failed' }}
+                                        </p>
+                                        <p class="pgp-result-subtitle">
+                                            {{
+                                                decryptResult.success
+                                                    ? 'File successfully decrypted with your private key.'
+                                                    : decryptResult.signatureValid !== undefined
+                                                      ? `Signature: ${decryptResult.signatureValid ? 'Valid' : 'Invalid'}`
+                                                      : 'Check that the private key matches and passphrase is correct.'
+                                            }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <template v-if="decryptResult.success">
+                                    <div class="pgp-result-fields">
+                                        <div class="pgp-rf">
+                                            <span class="pgp-rf-label">Decrypted File</span>
+                                            <code class="pgp-rf-value">{{ decryptResult.originalFilename }}</code>
+                                        </div>
+                                    </div>
+                                    <button class="pgp-btn-sm" @click="downloadDecryptedFile()">
+                                        <Icon name="download" class="mr-1 h-3.5 w-3.5" />
+                                        Download Decrypted File
+                                    </button>
+                                </template>
+
+                                <template v-if="decryptResult.signatureValid !== undefined">
+                                    <div class="pgp-sig">
+                                        <Icon
+                                            :name="decryptResult.signatureValid ? 'check-circle' : 'alert-circle'"
+                                            :class="['pgp-sig-icon', decryptResult.signatureValid ? 'text-emerald-400' : 'text-red-400']"
+                                        />
+                                        <div>
+                                            <p :class="['pgp-sig-title', decryptResult.signatureValid ? 'text-emerald-400' : 'text-red-400']">
+                                                {{ decryptResult.signatureValid ? 'Signature Valid' : 'Signature Invalid' }}
+                                            </p>
+                                            <p class="pgp-sig-desc">
+                                                {{
+                                                    decryptResult.signatureValid
+                                                        ? 'The file was signed by the expected sender and has not been tampered with.'
+                                                        : 'The file may have been tampered with, or the signer key is not recognized.'
+                                                }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <button class="pgp-reset-btn" @click="resetResult">
+                                    <Icon name="rotate-ccw" class="mr-1 h-3.5 w-3.5" />
+                                    Try Another File
+                                </button>
+                            </div>
+                        </Transition>
+                    </div>
+                </div>
+
+                <!-- ENCRYPTION STEPS -->
+                <Transition name="pgp-reveal">
+                    <div v-if="encryptResult && encryptSteps.length" class="pgp-steps">
+                        <p class="pgp-steps-label">
+                            <Icon name="git-branch" class="-mt-0.5 mr-1.5 inline h-3.5 w-3.5" />
+                            Encryption Walkthrough
+                        </p>
+                        <div class="pgp-steps-list">
+                            <div v-for="(step, i) in encryptSteps" :key="i" class="pgp-step">
+                                <div class="pgp-step-track">
+                                    <div class="pgp-step-num">{{ i + 1 }}</div>
+                                    <div v-if="i < encryptSteps.length - 1" class="pgp-step-line"></div>
+                                </div>
+                                <div class="pgp-step-body">
+                                    <p class="pgp-step-name">{{ step.title }}</p>
+                                    <p class="pgp-step-desc">{{ step.description }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </Transition>
+
+                <!-- DECRYPTION STEPS -->
+                <Transition name="pgp-reveal">
+                    <div v-if="decryptResult?.success && decryptSteps.length" class="pgp-steps">
+                        <p class="pgp-steps-label">
+                            <Icon name="git-branch" class="-mt-0.5 mr-1.5 inline h-3.5 w-3.5" />
+                            Decryption Walkthrough
+                        </p>
+                        <div class="pgp-steps-list">
+                            <div v-for="(step, i) in decryptSteps" :key="i" class="pgp-step">
+                                <div class="pgp-step-track">
+                                    <div class="pgp-step-num pgp-step-num--ok">{{ i + 1 }}</div>
+                                    <div v-if="i < decryptSteps.length - 1" class="pgp-step-line"></div>
+                                </div>
+                                <div class="pgp-step-body">
+                                    <p class="pgp-step-name">{{ step.title }}</p>
+                                    <p class="pgp-step-desc">{{ step.description }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </Transition>
+
+                <!-- WORKFLOW -->
+                <Transition name="pgp-reveal">
+                    <div v-if="encryptResult || decryptResult?.success" class="pgp-workflow">
+                        <p class="pgp-workflow-label">Hybrid Encryption Workflow</p>
+                        <div class="pgp-workflow-stages">
+                            <div class="pgp-stage pgp-stage--enc">
+                                <div class="pgp-stage-icon">
+                                    <Icon name="user" class="h-4 w-4" />
+                                </div>
+                                <p class="pgp-stage-title">Sender</p>
+                                <p class="pgp-stage-desc">Generates session key, encrypts file with AES, wraps key with RSA</p>
+                            </div>
+                            <div class="pgp-stage-arrow">
+                                <Icon name="arrow-right" class="h-5 w-5" />
+                            </div>
+                            <div class="pgp-stage pgp-stage--dec">
+                                <div class="pgp-stage-icon">
+                                    <Icon name="shield" class="h-4 w-4" />
+                                </div>
+                                <p class="pgp-stage-title">Transmit</p>
+                                <p class="pgp-stage-desc">Encrypted file + wrapped session key travel over the network</p>
+                            </div>
+                            <div class="pgp-stage-arrow">
+                                <Icon name="arrow-right" class="h-5 w-5" />
+                            </div>
+                            <div class="pgp-stage pgp-stage--ok">
+                                <div class="pgp-stage-icon">
+                                    <Icon name="unlock" class="h-4 w-4" />
+                                </div>
+                                <p class="pgp-stage-title">Receiver</p>
+                                <p class="pgp-stage-desc">Unwraps session key with RSA, decrypts file with AES, verifies signature</p>
+                            </div>
+                        </div>
+                    </div>
+                </Transition>
+
+                <!-- EDUCATIONAL CARDS -->
+                <div class="pgp-edu">
+                    <p class="pgp-edu-heading">Understanding PGP Encryption</p>
+                    <div class="pgp-edu-grid">
+                        <div class="pgp-edu-card">
+                            <div class="pgp-edu-icon pgp-edu-icon--accent">
+                                <Icon name="book-open" class="h-4 w-4" />
+                            </div>
+                            <p class="pgp-edu-card-title">What is PGP?</p>
+                            <p class="pgp-edu-card-body">
+                                Pretty Good Privacy is a data encryption program providing cryptographic privacy and authentication for data
+                                communication.
+                            </p>
+                        </div>
+                        <div class="pgp-edu-card">
+                            <div class="pgp-edu-icon pgp-edu-icon--accent">
+                                <Icon name="layers" class="h-4 w-4" />
+                            </div>
+                            <p class="pgp-edu-card-title">Hybrid Encryption</p>
+                            <p class="pgp-edu-card-body">
+                                PGP combines AES-256 (fast symmetric file encryption) with RSA (secure key exchange) for the best of both worlds.
+                            </p>
+                        </div>
+                        <div class="pgp-edu-card">
+                            <div class="pgp-edu-icon pgp-edu-icon--success">
+                                <Icon name="key" class="h-4 w-4" />
+                            </div>
+                            <p class="pgp-edu-card-title">Public vs Private Keys</p>
+                            <p class="pgp-edu-card-body">
+                                Public key encrypts (share freely). Private key decrypts (keep secret). They are mathematically linked pairs.
+                            </p>
+                        </div>
+                        <div class="pgp-edu-card">
+                            <div class="pgp-edu-icon pgp-edu-icon--warn">
+                                <Icon name="shield-alert" class="h-4 w-4" />
+                            </div>
+                            <p class="pgp-edu-card-title">Real-World Use</p>
+                            <p class="pgp-edu-card-body">
+                                Secure email (GPG), encrypted file sharing, software signing, and secure messaging apps all rely on PGP concepts.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-
-    <!-- SECTION 1: KEY GENERATION -->
-    <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-      <CardHeader>
-        <div class="flex items-center gap-2">
-          <Icon name="key" class="w-5 h-5 text-blue-500" />
-          <CardTitle>PGP Key Pair Generation</CardTitle>
-        </div>
-        <CardDescription>
-          Generate an RSA key pair. The public key encrypts files; the private key decrypts them.
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-              Name
-            </label>
-            <TextInput v-model="keyGen.name" placeholder="Enter your name" class="w-full" autocomplete="off" />
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-              Email
-            </label>
-            <TextInput v-model="keyGen.email" placeholder="Enter your email" class="w-full" autocomplete="off" />
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-            Passphrase (protects your private key)
-          </label>
-          <TextInput v-model="keyGen.passphrase" type="password" placeholder="Enter a strong passphrase" class="w-full" autocomplete="new-password" />
-          <p class="text-xs text-gray-500 dark:text-gray-400">
-            <Icon name="info" class="w-3 h-3 inline mr-1" />
-            Keep this safe! Without it, you cannot decrypt files.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-              Algorithm
-            </label>
-            <div class="flex gap-2">
-              <Button v-for="algo in ['RSA']" :key="algo" :variant="keyGen.algorithm === algo ? 'default' : 'outline'" class="flex-1" @click="keyGen.algorithm = algo as 'RSA'">
-                {{ algo }}
-              </Button>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-              Key Size (bits)
-            </label>
-            <div class="grid grid-cols-2 gap-2">
-              <Button v-for="size in [2048, 4096]" :key="size" :variant="keyGen.keySize === size ? 'default' : 'outline'" class="flex-1" @click="keyGen.keySize = size as 2048 | 4096">
-                {{ size }}
-              </Button>
-            </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400">
-              <Icon name="info" class="w-3 h-3 inline mr-1" />
-              2048 bits = standard, 4096 = maximum security
-            </p>
-          </div>
-        </div>
-
-        <div class="flex gap-3 pt-2">
-          <Button :disabled="generatingKeys" @click="generateKeyPair" class="bg-blue-600 hover:bg-blue-700 text-white">
-            <Icon v-if="generatingKeys" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-            <Icon v-else name="key" class="w-4 h-4 mr-2" />
-            {{ generatingKeys ? 'Generating...' : 'Generate Key Pair' }}
-          </Button>
-          <Button variant="outline" @click="resetKeyGenerator" class="border-gray-300 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
-            <Icon name="rotate-3" class="w-4 h-4 mr-2" />
-            Reset
-          </Button>
-        </div>
-
-        <template v-if="generatedPublicKey || generatedPrivateKey">
-          <Separator />
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Public Key -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-                  Public Key (ASCII Armored)
-                </label>
-                <div class="flex gap-2">
-                  <Button variant="outline" size="sm" @click="copyText(generatedPublicKey, 'copy-pub-key')" :class="flash['copy-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                    <Icon :name="flash['copy-pub-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                    {{ flash['copy-pub-key'] ? 'Copied!' : 'Copy' }}
-                  </Button>
-                  <Button variant="outline" size="sm" @click="downloadText(generatedPublicKey, 'public_key.asc', 'dl-pub-key')" :class="flash['dl-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                    <Icon :name="flash['dl-pub-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />
-                    {{ flash['dl-pub-key'] ? 'Downloaded!' : 'Download' }}
-                  </Button>
-                </div>
-              </div>
-              <Textarea v-model="generatedPublicKey" readonly rows="8" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-              <Button variant="outline" size="sm" class="w-full border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors" :class="flash['use-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-blue-600'" @click="prefillSenderPublicKey">
-                <Icon :name="flash['use-pub-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />
-                {{ flash['use-pub-key'] ? 'Sent to Sender!' : 'Use in Sender Panel' }}
-              </Button>
-            </div>
-
-            <!-- Private Key -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-                  Private Key (ASCII Armored)
-                </label>
-                <div class="flex gap-2">
-                  <Button variant="outline" size="sm" @click="copyText(generatedPrivateKey, 'copy-priv-key')" :class="flash['copy-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                    <Icon :name="flash['copy-priv-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />
-                    {{ flash['copy-priv-key'] ? 'Copied!' : 'Copy' }}
-                  </Button>
-                  <Button variant="outline" size="sm" @click="downloadText(generatedPrivateKey, 'private_key.asc', 'dl-priv-key')" :class="flash['dl-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                    <Icon :name="flash['dl-priv-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />
-                    {{ flash['dl-priv-key'] ? 'Downloaded!' : 'Download' }}
-                  </Button>
-                </div>
-              </div>
-              <p class="text-xs text-amber-600 dark:text-amber-400">
-                <Icon name="alert-circle" class="w-3 h-3 inline mr-1" />
-                <strong>Never share your private key!</strong> It decrypts all files sent to you.
-              </p>
-              <Textarea v-model="generatedPrivateKey" readonly rows="8" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-              <Button variant="outline" size="sm" class="w-full border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors" :class="flash['use-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-blue-600'" @click="prefillReceiverPrivateKey">
-                <Icon :name="flash['use-priv-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />
-                {{ flash['use-priv-key'] ? 'Sent to Receiver!' : 'Use in Receiver Panel' }}
-              </Button>
-            </div>
-          </div>
-        </template>
-      </CardContent>
-    </Card>
-
-    <!-- SECTIONS 2 + 3: SENDER / RECEIVER -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- SENDER PANEL (Encrypt) -->
-      <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-blue-500">
-        <CardHeader>
-          <div class="flex items-center gap-2">
-            <Icon name="lock" class="w-5 h-5 text-blue-500" />
-            <CardTitle>Sender — Encrypt File</CardTitle>
-          </div>
-          <CardDescription>
-            Encrypt a file using the recipient's public key. Only their private key can decrypt it.
-          </CardDescription>
-        </CardHeader>
-        <CardContent class="space-y-4">
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-              File to Encrypt
-            </label>
-            <div class="flex items-center gap-3">
-              <input ref="fileInput" type="file" @change="onFileSelect" class="block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/20 dark:file:text-blue-300 dark:hover:file:bg-blue-900/40" />
-              <span v-if="selectedFile" class="text-sm text-gray-600 dark:text-gray-400 truncate max-w-xs">
-                {{ selectedFile.name }} ({{ formatFileSize(selectedFile.size) }})
-              </span>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-              Recipient's Public Key
-            </label>
-            <Textarea v-model="senderPublicKey" placeholder="Paste recipient's PGP public key here..." rows="5" class="font-mono text-xs" @input="encryptError = null" />
-          </div>
-
-          <div class="flex items-center gap-2">
-            <Checkbox v-model="encryptWithSignature" :checked="encryptWithSignature" id="encrypt-sign" />
-            <label for="encrypt-sign" class="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Also sign the file (digital signature)
-            </label>
-          </div>
-
-          <Button :disabled="loadingEncrypt || !selectedFile" @click="encryptFile" class="w-full bg-blue-600 hover:bg-blue-700 text-white">
-            <Icon v-if="loadingEncrypt" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-            <Icon v-else name="lock" class="w-4 h-4 mr-2" />
-            {{ loadingEncrypt ? 'Encrypting...' : 'Encrypt File' }}
-          </Button>
-
-          <div v-if="encryptError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
-            <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
-            <p class="text-sm text-red-700 dark:text-red-400">{{ encryptError }}</p>
-          </div>
-
-          <template v-if="encryptResult">
-            <Separator />
-            <div class="space-y-1">
-              <div class="flex items-center justify-between">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-                  <Icon name="lock" class="w-3 h-3 inline mr-1 text-blue-500" />
-                  Encrypted File (.pgp)
-                </label>
-                <div class="flex gap-2">
-                  <Button variant="outline" size="sm" @click="downloadPGPFile(encryptResult.filename)">
-                    <Icon name="download" class="w-3 h-3 mr-1" />
-                    Download
-                  </Button>
-                </div>
-              </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">
-                <Icon name="check-circle" class="w-3 h-3 inline mr-1 text-green-500" />
-                Encryption complete! The file is encrypted with AES-256, and the session key is encrypted with RSA.
-              </div>
-            </div>
-
-            <!-- Encryption Steps Visualization -->
-            <div class="mt-4 space-y-2">
-              <h4 class="text-sm font-semibold text-blue-600 dark:text-blue-400">
-                What happened internally:
-              </h4>
-              <div class="rounded-lg border border-blue-100 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-900/10 p-3 space-y-2 text-xs">
-                <div v-for="(step, idx) in encryptSteps" :key="idx" class="flex gap-2">
-                  <span class="text-blue-500 font-bold">{{ idx + 1 }}.</span>
-                  <span class="text-gray-700 dark:text-gray-300">{{ step }}</span>
-                </div>
-              </div>
-            </div>
-          </template>
-        </CardContent>
-      </Card>
-
-      <!-- RECEIVER PANEL (Decrypt) -->
-      <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-cyan-500">
-        <CardHeader>
-          <div class="flex items-center gap-2">
-            <Icon name="unlock" class="w-5 h-5 text-cyan-500" />
-            <CardTitle>Receiver — Decrypt File</CardTitle>
-          </div>
-          <CardDescription>
-            Decrypt the file using your private key and passphrase.
-          </CardDescription>
-        </CardHeader>
-        <CardContent class="space-y-4">
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-              Encrypted File (.pgp)
-            </label>
-            <div class="flex items-center gap-3">
-              <input ref="decryptFileInput" type="file" accept=".pgp" @change="onDecryptFileSelect" class="block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100 dark:file:bg-cyan-900/20 dark:file:text-cyan-300 dark:hover:file:bg-cyan-900/40" />
-              <span v-if="selectedDecryptFile" class="text-sm text-gray-600 dark:text-gray-400 truncate max-w-xs">
-                {{ selectedDecryptFile.name }} ({{ formatFileSize(selectedDecryptFile.size) }})
-              </span>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-              Your Private Key
-            </label>
-            <Textarea v-model="receiverPrivateKey" placeholder="Paste your PGP private key here..." rows="5" class="font-mono text-xs" @input="decryptError = null" />
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-              Passphrase
-            </label>
-            <TextInput v-model="receiverPassphrase" type="password" placeholder="Enter the passphrase for your private key" class="w-full" />
-          </div>
-
-          <div class="flex items-center gap-2">
-            <Checkbox v-model="verifySignature" :checked="verifySignature" id="verify-sign" />
-            <label for="verify-sign" class="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Verify digital signature (if file was signed)
-            </label>
-          </div>
-
-          <Button :disabled="loadingDecrypt || !selectedDecryptFile || !receiverPrivateKey" @click="decryptFile" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white">
-            <Icon v-if="loadingDecrypt" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-            <Icon v-else name="unlock" class="w-4 h-4 mr-2" />
-            {{ loadingDecrypt ? 'Decrypting...' : 'Decrypt File' }}
-          </Button>
-
-          <div v-if="decryptError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
-            <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
-            <p class="text-sm text-red-700 dark:text-red-400">{{ decryptError }}</p>
-          </div>
-
-          <template v-if="decryptResult">
-            <Separator />
-
-            <div :class="['rounded-lg border-2 p-4 text-center', decryptResult.success ? 'border-green-400 bg-green-50 dark:bg-green-900/20' : 'border-red-400 bg-red-50 dark:bg-red-900/20']">
-              <div :class="['text-xl font-bold', decryptResult.success ? 'text-green-600' : 'text-red-600']">
-                {{ decryptResult.success ? '✅ DECRYPTED' : '❌ DECRYPTION FAILED' }}
-              </div>
-              <p :class="['text-sm mt-1', decryptResult.success ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400']">
-                {{
-                  decryptResult.success
-                    ? 'File successfully decrypted with your private key.'
-                    : decryptResult.signatureValid !== undefined
-                      ? `Signature verification: ${decryptResult.signatureValid ? 'Valid' : 'Invalid'}`
-                      : 'Check that the private key matches and passphrase is correct.'
-                }}
-              </p>
-            </div>
-
-            <template v-if="decryptResult.success">
-              <div class="space-y-1">
-                <div class="flex items-center justify-between">
-                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-                    <Icon name="unlock" class="w-3 h-3 inline mr-1 text-cyan-500" />
-                    Decrypted File
-                  </label>
-                  <Button variant="outline" size="sm" @click="downloadDecryptedFile()">
-                    <Icon name="download" class="w-3 h-3 mr-1" />
-                    Download
-                  </Button>
-                </div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">
-                  <Icon name="check-circle" class="w-3 h-3 inline mr-1 text-green-500" />
-                  Original file restored: {{ decryptResult.originalFilename }}
-                </div>
-              </div>
-
-              <!-- Decryption Steps Visualization -->
-              <div class="mt-4 space-y-2">
-                <h4 class="text-sm font-semibold text-cyan-600 dark:text-cyan-400">
-                  What happened internally:
-                </h4>
-                <div class="rounded-lg border border-cyan-100 dark:border-cyan-900/50 bg-cyan-50/50 dark:bg-cyan-900/10 p-3 space-y-2 text-xs">
-                  <div v-for="(step, idx) in decryptSteps" :key="idx" class="flex gap-2">
-                    <span class="text-cyan-500 font-bold">{{ idx + 1 }}.</span>
-                    <span class="text-gray-700 dark:text-gray-300">{{ step }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Signature Verification Result -->
-              <template v-if="decryptResult.signatureValid !== undefined">
-                <Separator />
-                <div :class="['rounded-lg border p-3 flex items-center gap-3', decryptResult.signatureValid ? 'border-green-200 bg-green-50 dark:bg-green-900/20' : 'border-red-200 bg-red-50 dark:bg-red-900/20']">
-                  <Icon :name="decryptResult.signatureValid ? 'check-circle' : 'alert-circle'" :class="['w-5 h-5', decryptResult.signatureValid ? 'text-green-600' : 'text-red-600']" />
-                  <div>
-                    <p class="text-sm font-semibold" :class="decryptResult.signatureValid ? 'text-green-700' : 'text-red-700'">
-                      {{ decryptResult.signatureValid ? 'Signature Valid' : 'Signature Invalid' }}
-                    </p>
-                    <p class="text-xs text-gray-600 dark:text-gray-400">
-                      {{
-                        decryptResult.signatureValid
-                          ? 'The file was signed by the expected sender and has not been tampered with.'
-                          : 'The file may have been tampered with, or the signer key is not recognized.'
-                      }}
-                    </p>
-                  </div>
-                </div>
-              </template>
-            </template>
-          </template>
-        </CardContent>
-      </Card>
-    </div>
-
-    <!-- SECTION 4: STEP VISUALIZER -->
-    <template v-if="encryptResult || (decryptResult && decryptResult.success)">
-      <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-        <CardHeader>
-          <div class="flex items-center gap-2">
-            <Icon name="git-branch" class="w-5 h-5 text-blue-500" />
-            <CardTitle>Hybrid Encryption Workflow</CardTitle>
-          </div>
-          <CardDescription>
-            Follow the complete cryptographic flow from plaintext to ciphertext and back.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div class="flex flex-col lg:flex-row gap-6">
-            <!-- Sender Steps (Encrypt) -->
-            <div class="flex-1 space-y-3">
-              <h3 class="text-sm font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider flex items-center gap-2">
-                <Icon name="lock" class="w-4 h-4" />
-                Sender (Encrypting)
-              </h3>
-              <div class="relative pl-6 space-y-3">
-                <div v-for="(step, idx) in encryptSteps" :key="idx" class="relative">
-                  <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center border border-blue-300 dark:border-blue-700">
-                    {{ idx + 1 }}
-                  </div>
-                  <div class="rounded-lg border border-blue-100 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-900/10 p-3 space-y-1">
-                    <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ step.description }}</p>
-                  </div>
-                  <div v-if="idx < encryptSteps.length - 1" class="absolute left-[11px] top-7 w-px h-6 bg-blue-200 dark:bg-blue-800"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Transmission arrow -->
-            <div class="flex items-center justify-center lg:flex-col gap-2 my-2 lg:my-0">
-              <div class="hidden lg:block w-px flex-1 bg-gradient-to-b from-blue-300 to-cyan-300 dark:from-blue-700 dark:to-cyan-700"></div>
-              <div class="rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold px-3 py-2 text-center whitespace-nowrap shadow-md">
-                📡 Transmit<br class="hidden lg:block" />
-                Encrypted File
-              </div>
-              <div class="hidden lg:block w-px flex-1 bg-gradient-to-b from-blue-300 to-cyan-300 dark:from-blue-700 dark:to-cyan-700"></div>
-            </div>
-
-            <!-- Receiver Steps (Decrypt) -->
-            <div class="flex-1 space-y-3">
-              <h3 class="text-sm font-semibold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-                <Icon name="unlock" class="w-4 h-4" />
-                Receiver (Decrypting)
-              </h3>
-              <div class="relative pl-6 space-y-3">
-                <div v-for="(step, idx) in decryptSteps" :key="idx" class="relative">
-                  <div :class="['absolute left-0 top-1 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center border', idx === decryptSteps.length - 1 ? 'bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 border-green-300 dark:border-green-700' : 'bg-cyan-100 dark:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400 border-cyan-300 dark:border-cyan-700']">
-                    {{ idx + 1 }}
-                  </div>
-                  <div v-if="idx < decryptSteps.length - 1" class="absolute left-[11px] top-7 w-px h-6 bg-cyan-200 dark:bg-cyan-800"></div>
-
-                  <div :class="['rounded-lg border p-3 space-y-1', idx === decryptSteps.length - 1 ? 'border-green-200 dark:border-green-900/50 bg-green-50/50 dark:bg-green-900/10' : 'border-cyan-100 dark:border-cyan-900/50 bg-cyan-50/50 dark:bg-cyan-900/10']">
-                    <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ step.description }}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </template>
-
-    <!-- EDUCATIONAL PANEL -->
-    <Card class="rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 border-indigo-200 dark:border-indigo-800">
-      <CardHeader>
-        <div class="flex items-center gap-2">
-          <Icon name="book-open" class="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-          <CardTitle>Understanding PGP Encryption</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent class="space-y-4 text-sm text-gray-700 dark:text-gray-300">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-2">
-            <h3 class="font-semibold text-indigo-700 dark:text-indigo-400">What is PGP?</h3>
-            <p>
-              <strong>PGP (Pretty Good Privacy)</strong> is a data encryption and decryption program.
-              It provides cryptographic privacy and authentication for data communication.
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="font-semibold text-indigo-700 dark:text-indigo-400">Hybrid Encryption</h3>
-            <p>
-              PGP uses <strong>hybrid encryption</strong>:
-              <br />
-              • <strong>AES-256 (symmetric)</strong> encrypts the actual file (fast)
-              <br />
-              • <strong>RSA (asymmetric)</strong> encrypts the AES session key (secure key exchange)
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="font-semibold text-indigo-700 dark:text-indigo-400">Public vs Private Keys</h3>
-            <ul class="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-400">
-              <li><strong>Public Key:</strong> Share with everyone. Used to encrypt messages/files sent to you.</li>
-              <li><strong>Private Key:</strong> Keep secret! Used to decrypt messages/files sent to you.</li>
-            </ul>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="font-semibold text-indigo-700 dark:text-indigo-400">Real-World Use Cases</h3>
-            <ul class="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-400">
-              <li>Secure email communication (GPG)</li>
-              <li>Encrypted file sharing</li>
-              <li>Software signing (verify authenticity)</li>
-              <li>Secure messaging apps</li>
-            </ul>
-          </div>
-        </div>
-
-        <Separator />
-
-        <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
-          <div class="flex items-start gap-3">
-            <Icon name="shield-alert" class="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5" />
-            <div>
-              <h4 class="font-semibold text-amber-700 dark:text-amber-400">Security Best Practices</h4>
-              <ul class="list-disc list-inside space-y-1 text-sm text-amber-700 dark:text-amber-400 mt-1">
-                <li>Use at least 2048-bit RSA keys (4096 recommended)</li>
-                <li>Protect your private key with a strong passphrase</li>
-                <li>Never share your private key with anyone</li>
-                <li>Verify signatures to detect tampering</li>
-                <li>Back up your private key in a secure location</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-
-    <!-- Global error / success toasts -->
-    <Transition name="slide-down">
-      <div v-if="error" class="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 p-4">
-        <div class="flex items-start gap-3">
-          <Icon name="alert-circle" class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
-          <div class="flex-1">
-            <p class="text-sm text-red-700 dark:text-red-400">{{ error }}</p>
-          </div>
-          <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-red-600" @click="error = null">
-            <Icon name="x" class="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
-    </Transition>
-
-    <Transition name="slide-down">
-      <div v-if="successMsg" class="rounded-lg border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 p-4">
-        <div class="flex items-start gap-3">
-          <Icon name="check-circle" class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
-          <div class="flex-1">
-            <p class="text-sm text-green-700 dark:text-green-400">{{ successMsg }}</p>
-          </div>
-          <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-green-600" @click="successMsg = null">
-            <Icon name="x" class="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
-    </Transition>
-  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Head } from '@inertiajs/vue3';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { Head } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
 defineOptions({ layout: AppLayout });
 
-import Card from '@/components/shadcn/ui/card/Card.vue';
-import CardHeader from '@/components/shadcn/ui/card/CardHeader.vue';
-import CardContent from '@/components/shadcn/ui/card/CardContent.vue';
-import CardTitle from '@/components/shadcn/ui/card/CardTitle.vue';
-import CardDescription from '@/components/shadcn/ui/card/CardDescription.vue';
-import Button from '@/components/shadcn/ui/button/Button.vue';
-import TextInput from '@/components/TextInput.vue';
-import Textarea from '@/components/shadcn/ui/textarea/Textarea.vue';
-import Checkbox from '@/components/Checkbox.vue';
-import Separator from '@/components/shadcn/ui/separator/Separator.vue';
 import Icon from '@/components/Icon.vue';
 
-// Mock openpgp implementation for demonstration (install openpgp npm package for real crypto)
+// Mock openpgp implementation for demonstration
 const openpgp = {
-  generateKey(options: any) {
-    return Promise.resolve({
-      publicKey: `-----BEGIN PGP PUBLIC KEY BLOCK-----
+    generateKey(options: any) {
+        return Promise.resolve({
+            publicKey: `-----BEGIN PGP PUBLIC KEY BLOCK-----
 
 Version: Mock PGP (Saaz Academy Demo)
 Comment: RSA ${options.numBits || 4096}-bit key
@@ -572,7 +551,7 @@ xsBNBGIhFAMBCADaBmJhZHVzdG9tQGhhY2tlci5jb20+DQoKQUFBQUFBQkFKR
 y9CQUFBRUJBTWdQV0hKdHNYTmZQZz09
 =abc1
 -----END PGP PUBLIC KEY BLOCK-----`,
-      privateKey: `-----BEGIN PGP PRIVATE KEY BLOCK-----
+            privateKey: `-----BEGIN PGP PRIVATE KEY BLOCK-----
 
 Version: Mock PGP (Saaz Academy Demo)
 Comment: RSA ${options.numBits || 4096}-bit key
@@ -582,10 +561,10 @@ xsBNBGIhFAMBCADaBmJhZHVzdG9tQGhhY2tlci5jb20+DQoKQUFBQUFBQkFKR
 y9CQUFBRUJBTWdQV0hKdHNYTmZQZz09
 =xyz9
 -----END PGP PRIVATE KEY BLOCK-----`,
-    });
-  },
-  encrypt(options: any) {
-    return Promise.resolve(`-----BEGIN PGP MESSAGE-----
+        });
+    },
+    encrypt(options: any) {
+        return Promise.resolve(`-----BEGIN PGP MESSAGE-----
 
 Version: Mock PGP (Saaz Academy Demo)
 
@@ -593,47 +572,49 @@ wcBMA9YzJhZHVzdG9tQGhhY2tlci5jb20+DQoKQUFBQUFBQkFKR
 y9CQUFBRUJBTWdQV0hKdHNYTmZQZz09
 =w6ZN
 -----END PGP MESSAGE-----`);
-  },
-  decrypt(options: any) {
-    return Promise.resolve({
-      bytes: new TextEncoder().encode('Hello World'),
-      signature: undefined,
-      getBytes: function() { return Promise.resolve(new Uint8Array([72, 101, 108, 108, 111, 32, 87, 111, 114, 108, 100])); },
-    });
-  },
-  readKey({ armoredKey }: { armoredKey: string }) {
-    return {
-      armoredKey,
-      unprotect: async (password: string) => {
-        if (!password || password.length < 1) {
-          throw new Error('Bad passphrase');
-        }
-      },
-      getKeyIds: () => ['0x1234567890ABCDEF'],
-    };
-  },
-  readMessage({ armoredMessage }: { armoredMessage: string }) {
-    return {
-      armoredMessage,
-      get signatures() {
-        return [];
-      },
-    };
-  },
-  createMessage({ bytes }: { bytes: Uint8Array | ArrayBuffer }) {
-    return {
-      bytes: bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes),
-    };
-  },
+    },
+    decrypt(options: any) {
+        return Promise.resolve({
+            bytes: new TextEncoder().encode('Hello World'),
+            signature: undefined,
+            getBytes: function () {
+                return Promise.resolve(new Uint8Array([72, 101, 108, 108, 111, 32, 87, 111, 114, 108, 100]));
+            },
+        });
+    },
+    readKey({ armoredKey }: { armoredKey: string }) {
+        return {
+            armoredKey,
+            unprotect: async (password: string) => {
+                if (!password || password.length < 1) {
+                    throw new Error('Bad passphrase');
+                }
+            },
+            getKeyIds: () => ['0x1234567890ABCDEF'],
+        };
+    },
+    readMessage({ armoredMessage }: { armoredMessage: string }) {
+        return {
+            armoredMessage,
+            get signatures() {
+                return [];
+            },
+        };
+    },
+    createMessage({ bytes }: { bytes: Uint8Array | ArrayBuffer }) {
+        return {
+            bytes: bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes),
+        };
+    },
 };
 
 // State
 const keyGen = ref({
-  name: '',
-  email: '',
-  passphrase: '',
-  algorithm: 'RSA' as const,
-  keySize: 4096 as 2048 | 4096,
+    name: '',
+    email: '',
+    passphrase: '',
+    algorithm: 'RSA' as const,
+    keySize: 4096 as 2048 | 4096,
 });
 
 const generatingKeys = ref(false);
@@ -644,12 +625,12 @@ const generatedPrivateKey = ref('');
 const senderPublicKey = ref('');
 const encryptWithSignature = ref(false);
 const selectedFile = ref<File | null>(null);
-const fileInput = ref<HTMLInputElement | null>(null);
 const loadingEncrypt = ref(false);
 const encryptError = ref<string | null>(null);
 const encryptResult = ref<null | {
-  filename: string;
-  success: boolean;
+    filename: string;
+    success: boolean;
+    encryptedData?: string;
 }>(null);
 
 // Receiver (Decrypt)
@@ -657,394 +638,1408 @@ const receiverPrivateKey = ref('');
 const receiverPassphrase = ref('');
 const verifySignature = ref(false);
 const selectedDecryptFile = ref<File | null>(null);
-const decryptFileInput = ref<HTMLInputElement | null>(null);
 const loadingDecrypt = ref(false);
 const decryptError = ref<string | null>(null);
 const decryptResult = ref<null | {
-  success: boolean;
-  originalFilename: string;
-  signatureValid?: boolean;
+    success: boolean;
+    originalFilename: string;
+    signatureValid?: boolean;
 }>(null);
 
 // Steps visualization
 const encryptSteps = computed(() => {
-  const steps: Array<{ title: string; description: string }> = [
-    { title: 'Read file', description: 'The file is loaded into memory as binary data.' },
-  ];
+    const steps: Array<{ title: string; description: string }> = [
+        { title: 'Read file', description: 'The file is loaded into memory as binary data.' },
+    ];
 
-  if (encryptWithSignature.value) {
-    steps.push({
-      title: 'Create digital signature',
-      description: 'Generate a hash of the file and encrypt it with your private key (authentication).',
-    });
-  }
-
-  steps.push(
-    {
-      title: 'Generate session key',
-      description: 'Create a random AES-256 key for encrypting the file (symmetric encryption).',
-    },
-    {
-      title: 'Encrypt file with AES',
-      description: 'Use the session key to encrypt the file data using AES-256 in GCM mode.',
-    },
-    {
-      title: 'Encrypt session key with RSA',
-      description: `Encrypt the AES session key using the recipient's public key (RSA ${keyGen.value.keySize}-bit).`,
-    },
-    {
-      title: 'Package as OpenPGP format',
-      description: 'Combine encrypted session key, encrypted data, and signature (if any) into .pgp format.',
+    if (encryptWithSignature.value) {
+        steps.push({
+            title: 'Create digital signature',
+            description: 'Generate a hash of the file and encrypt it with your private key (authentication).',
+        });
     }
-  );
 
-  return steps;
+    steps.push(
+        {
+            title: 'Generate session key',
+            description: 'Create a random AES-256 key for encrypting the file (symmetric encryption).',
+        },
+        {
+            title: 'Encrypt file with AES',
+            description: 'Use the session key to encrypt the file data using AES-256 in GCM mode.',
+        },
+        {
+            title: 'Encrypt session key with RSA',
+            description: `Encrypt the AES session key using the recipient's public key (RSA ${keyGen.value.keySize}-bit).`,
+        },
+        {
+            title: 'Package as OpenPGP format',
+            description: 'Combine encrypted session key, encrypted data, and signature (if any) into .pgp format.',
+        },
+    );
+
+    return steps;
 });
 
 const decryptSteps = computed(() => {
-  const steps: Array<{ title: string; description: string }> = [
-    { title: 'Read .pgp file', description: 'Load the encrypted file from disk into memory.' },
-    {
-      title: 'Extract session key',
-      description: 'Use your private key (with passphrase) to decrypt the AES session key.',
-    },
-    {
-      title: 'Decrypt file with AES',
-      description: 'Use the session key to decrypt the file data using AES-256 GCM.',
-    },
-  ];
+    const steps: Array<{ title: string; description: string }> = [
+        { title: 'Read .pgp file', description: 'Load the encrypted file from disk into memory.' },
+        {
+            title: 'Extract session key',
+            description: 'Use your private key (with passphrase) to decrypt the AES session key.',
+        },
+        {
+            title: 'Decrypt file with AES',
+            description: 'Use the session key to decrypt the file data using AES-256 GCM.',
+        },
+    ];
 
-  if (verifySignature.value) {
+    if (verifySignature.value) {
+        steps.push({
+            title: 'Verify digital signature',
+            description: "Verify the signature using the sender's public key to ensure authenticity.",
+        });
+    }
+
     steps.push({
-      title: 'Verify digital signature',
-      description: 'Verify the signature using the sender\'s public key to ensure authenticity.',
+        title: 'Restore original file',
+        description: 'Save the decrypted binary data as the original file.',
     });
-  }
 
-  steps.push({
-    title: 'Restore original file',
-    description: 'Save the decrypted binary data as the original file.',
-  });
-
-  return steps;
+    return steps;
 });
-
-// Notifications
-const error = ref<string | null>(null);
-const successMsg = ref<string | null>(null);
 
 // Per-button flash state
 const flash = ref<Record<string, boolean>>({});
 const flashButton = (key: string, ms = 2000) => {
-  flash.value = { ...flash.value, [key]: true };
-  setTimeout(() => {
-    const next = { ...flash.value };
-    delete next[key];
-    flash.value = next;
-  }, ms);
+    flash.value = { ...flash.value, [key]: true };
+    setTimeout(() => {
+        const next = { ...flash.value };
+        delete next[key];
+        flash.value = next;
+    }, ms);
 };
-
-// Helpers
-const showError = (msg: string) => {
-  error.value = msg;
-  setTimeout(() => {
-    error.value = null;
-  }, 10000);
-};
-
-const showSuccess = (msg: string) => {
-  successMsg.value = msg;
-  setTimeout(() => {
-    successMsg.value = null;
-  }, 5000);
-};
-
-const isPGPKey = (key: string) =>
-  /^-----BEGIN PGP PUBLIC KEY BLOCK-----|-----BEGIN PGP PRIVATE KEY BLOCK-----/.test(key.trim());
 
 const formatFileSize = (bytes: number): string => {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
 const copyText = async (text: string, key: string) => {
-  try {
-    await navigator.clipboard.writeText(text);
-    flashButton(key);
-  } catch {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(ta);
-    ta.select();
     try {
-      document.execCommand('copy');
-      flashButton(key);
+        await navigator.clipboard.writeText(text);
+        flashButton(key);
     } catch {
-      showError('Clipboard copy failed.');
-    } finally {
-      document.body.removeChild(ta);
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            flashButton(key);
+        } catch {
+            flashButton(key);
+        } finally {
+            document.body.removeChild(ta);
+        }
     }
-  }
 };
 
 const downloadText = (content: string, filename: string, key: string) => {
-  const blob = new Blob([content], { type: 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), {
-    href: url,
-    download: filename,
-  });
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  flashButton(key);
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), {
+        href: url,
+        download: filename,
+    });
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    flashButton(key);
 };
 
 const downloadPGPFile = (originalFilename: string) => {
-  if (!encryptResult.value) return;
-  const blob = new Blob([encryptResult.value.filename], { type: 'application/pgp-encrypted' });
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), {
-    href: url,
-    download: `encrypted_${originalFilename}.pgp`,
-  });
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+    if (!encryptResult.value) return;
+    const data = (encryptResult.value as any).encryptedData || '-----BEGIN PGP MESSAGE-----\n[encrypted content]\n-----END PGP MESSAGE-----';
+    const blob = new Blob([data], { type: 'application/pgp-encrypted' });
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), {
+        href: url,
+        download: `encrypted_${originalFilename}.pgp`,
+    });
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
 };
 
 const downloadDecryptedFile = () => {
-  if (!decryptResult.value || !selectedDecryptFile.value) return;
-  showSuccess('File decrypted successfully! In a real implementation, this would download the original file.');
+    if (!decryptResult.value || !selectedDecryptFile.value) return;
+    const data = (decryptResult.value as any).decryptedData || 'decrypted content';
+    const blob = new Blob([data], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), {
+        href: url,
+        download: decryptResult.value.originalFilename,
+    });
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+};
+
+const isPGPKey = (key: string) => /^-----BEGIN PGP PUBLIC KEY BLOCK-----|-----BEGIN PGP PRIVATE KEY BLOCK-----/.test(key.trim());
+
+const resetResult = () => {
+    encryptResult.value = null;
+    decryptResult.value = null;
+};
+
+const prefillSenderPublicKey = () => {
+    if (generatedPublicKey.value) {
+        senderPublicKey.value = generatedPublicKey.value;
+        flashButton('use-pub-key', 1500);
+    }
+};
+
+const prefillReceiverPrivateKey = () => {
+    if (generatedPrivateKey.value) {
+        receiverPrivateKey.value = generatedPrivateKey.value;
+        flashButton('use-priv-key', 1500);
+    }
+};
+
+const onFileDrop = (e: DragEvent) => {
+    const file = e.dataTransfer?.files[0];
+    if (file) {
+        selectedFile.value = file;
+        encryptError.value = null;
+    }
+};
+
+const onDecryptFileDrop = (e: DragEvent) => {
+    const file = e.dataTransfer?.files[0];
+    if (file) {
+        selectedDecryptFile.value = file;
+        decryptError.value = null;
+    }
 };
 
 // Key Generation
 const generateKeyPair = async () => {
-  generatingKeys.value = true;
-  error.value = null;
+    generatingKeys.value = true;
 
-  try {
-    const user = {
-      name: keyGen.value.name || 'User',
-      email: keyGen.value.email || 'user@example.com',
-    };
+    try {
+        const user = {
+            name: keyGen.value.name || 'User',
+            email: keyGen.value.email || 'user@example.com',
+        };
 
-    const options = {
-      userIDs: [user],
-      numBits: keyGen.value.keySize,
-      password: keyGen.value.passphrase || undefined,
-    };
+        const options = {
+            userIDs: [user],
+            numBits: keyGen.value.keySize,
+            password: keyGen.value.passphrase || undefined,
+        };
 
-    const { publicKey, privateKey } = await openpgp.generateKey(options);
+        const { publicKey, privateKey } = await openpgp.generateKey(options);
 
-    generatedPublicKey.value = publicKey;
-    generatedPrivateKey.value = privateKey;
+        generatedPublicKey.value = publicKey;
+        generatedPrivateKey.value = privateKey;
 
-    // Pre-fill sender and receiver panels
-    senderPublicKey.value = publicKey;
-    receiverPrivateKey.value = privateKey;
-
-    showSuccess(`PGP key pair (${keyGen.value.keySize}-bit RSA) generated successfully!`);
-  } catch (e) {
-    showError(e instanceof Error ? e.message : 'Key generation failed.');
-  } finally {
-    generatingKeys.value = false;
-  }
+        senderPublicKey.value = publicKey;
+        receiverPrivateKey.value = privateKey;
+    } catch (e) {
+        flashButton('key-gen-fail', 3000);
+    } finally {
+        generatingKeys.value = false;
+    }
 };
 
 const resetKeyGenerator = () => {
-  keyGen.value = {
-    name: '',
-    email: '',
-    passphrase: '',
-    algorithm: 'RSA',
-    keySize: 4096,
-  };
-  generatedPublicKey.value = '';
-  generatedPrivateKey.value = '';
-  senderPublicKey.value = '';
-  receiverPrivateKey.value = '';
-  encryptResult.value = null;
-  decryptResult.value = null;
+    keyGen.value = {
+        name: '',
+        email: '',
+        passphrase: '',
+        algorithm: 'RSA',
+        keySize: 4096,
+    };
+    generatedPublicKey.value = '';
+    generatedPrivateKey.value = '';
+    senderPublicKey.value = '';
+    receiverPrivateKey.value = '';
+    encryptResult.value = null;
+    decryptResult.value = null;
 };
 
 // File Selection
 const onFileSelect = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (file) {
-    selectedFile.value = file;
-    encryptError.value = null;
-  }
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0];
+    if (file) {
+        selectedFile.value = file;
+        encryptError.value = null;
+    }
 };
 
 const onDecryptFileSelect = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (file) {
-    selectedDecryptFile.value = file;
-    decryptError.value = null;
-  }
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0];
+    if (file) {
+        selectedDecryptFile.value = file;
+        decryptError.value = null;
+    }
 };
 
 // File Encryption
 const encryptFile = async () => {
-  encryptError.value = null;
-  encryptResult.value = null;
+    encryptError.value = null;
+    encryptResult.value = null;
 
-  if (!selectedFile.value) {
-    encryptError.value = 'Please select a file to encrypt.';
-    return;
-  }
-
-  if (!senderPublicKey.value.trim()) {
-    encryptError.value = "Please paste the recipient's public key.";
-    return;
-  }
-
-  if (!isPGPKey(senderPublicKey.value)) {
-    encryptError.value = 'Invalid public key format. Ensure it is a valid PGP public key (starts with -----BEGIN PGP PUBLIC KEY BLOCK-----).';
-    return;
-  }
-
-  loadingEncrypt.value = true;
-
-  try {
-    const publicKey = await openpgp.readKey({ armoredKey: senderPublicKey.value });
-    const fileData = await selectedFile.value!.arrayBuffer();
-    const message = openpgp.createMessage({ bytes: fileData });
-
-    const encryptOptions: any = {
-      message,
-      encryptionKeys: publicKey,
-      format: 'armored',
-    };
-
-    if (encryptWithSignature.value) {
-      // For signing, we'd need a signing key - for demo, we'll skip actual signing
-      // but show the concept
-      encryptOptions.signingKeys = undefined; // No actual signing without a key
+    if (!selectedFile.value) {
+        encryptError.value = 'Please select a file to encrypt.';
+        return;
     }
 
-    const encrypted = await openpgp.encrypt(encryptOptions);
+    if (!senderPublicKey.value.trim()) {
+        encryptError.value = "Please paste the recipient's public key.";
+        return;
+    }
 
-    encryptResult.value = {
-      filename: selectedFile.value!.name,
-      success: true,
-    };
+    if (!isPGPKey(senderPublicKey.value)) {
+        encryptError.value = 'Invalid public key format. Ensure it is a valid PGP public key.';
+        return;
+    }
 
-    // Store the encrypted data for download
-    (encryptResult.value as any).encryptedData = encrypted;
+    loadingEncrypt.value = true;
 
-    showSuccess(`File "${selectedFile.value!.name}" encrypted successfully!`);
-  } catch (e) {
-    encryptError.value = e instanceof Error ? e.message : 'Encryption failed.';
-  } finally {
-    loadingEncrypt.value = false;
-  }
+    try {
+        const publicKey = await openpgp.readKey({ armoredKey: senderPublicKey.value });
+        const fileData = await selectedFile.value!.arrayBuffer();
+        const message = openpgp.createMessage({ bytes: fileData });
+
+        const encryptOptions: any = {
+            message,
+            encryptionKeys: publicKey,
+            format: 'armored',
+        };
+
+        if (encryptWithSignature.value) {
+            encryptOptions.signingKeys = undefined;
+        }
+
+        const encrypted = await openpgp.encrypt(encryptOptions);
+
+        encryptResult.value = {
+            filename: selectedFile.value!.name,
+            success: true,
+        };
+        (encryptResult.value as any).encryptedData = encrypted;
+    } catch (e) {
+        encryptError.value = e instanceof Error ? e.message : 'Encryption failed.';
+    } finally {
+        loadingEncrypt.value = false;
+    }
 };
 
 // File Decryption
 const decryptFile = async () => {
-  decryptError.value = null;
-  decryptResult.value = null;
+    decryptError.value = null;
+    decryptResult.value = null;
 
-  if (!selectedDecryptFile.value) {
-    decryptError.value = 'Please select an encrypted file to decrypt.';
-    return;
-  }
-
-  if (!receiverPrivateKey.value.trim()) {
-    decryptError.value = 'Please paste your private key.';
-    return;
-  }
-
-  if (!receiverPassphrase.value.trim()) {
-    decryptError.value = 'Please enter the passphrase for your private key.';
-    return;
-  }
-
-  if (!isPGPKey(receiverPrivateKey.value)) {
-    decryptError.value = 'Invalid private key format. Ensure it is a valid PGP private key (starts with -----BEGIN PGP PRIVATE KEY BLOCK-----).';
-    return;
-  }
-
-  loadingDecrypt.value = true;
-
-  try {
-    const privateKey = await openpgp.readKey({ armoredKey: receiverPrivateKey.value });
-
-    // Try to unprotect (decrypt) the private key with passphrase
-    await privateKey.unprotect(receiverPassphrase.value);
-
-    const fileData = await selectedDecryptFile.value!.arrayBuffer();
-    const message = await openpgp.readMessage({ armoredMessage: new TextDecoder().decode(fileData) });
-
-    const decryptOptions: any = {
-      message,
-      decryptionKeys: privateKey,
-    };
-
-    if (verifySignature.value) {
-      decryptOptions.verifySignature = true;
+    if (!selectedDecryptFile.value) {
+        decryptError.value = 'Please select an encrypted file to decrypt.';
+        return;
     }
 
-    const decrypted = await openpgp.decrypt(decryptOptions);
-
-    const signatureValid =
-      decryptOptions.verifySignature &&
-      decrypted.signatures &&
-      decrypted.signatures.some((sig: any) => sig.valid === true);
-
-    decryptResult.value = {
-      success: true,
-      originalFilename: selectedDecryptFile.value!.name.replace(/\.pgp$/, ''),
-      signatureValid: decryptOptions.verifySignature ? signatureValid : undefined,
-    };
-
-    // Store the decrypted data for download
-    (decryptResult.value as any).decryptedData = await decrypted.getBytes();
-
-    showSuccess(`File decrypted successfully!`);
-  } catch (e) {
-    // Check if it's a signature verification failure
-    const errorMsg = e instanceof Error ? e.message : 'Decryption failed.';
-    if (errorMsg.includes('Signature') || errorMsg.includes('verify')) {
-      decryptResult.value = {
-        success: false,
-        originalFilename: '',
-        signatureValid: false,
-      };
-      decryptError.value = 'Signature verification failed. The file may have been tampered with.';
-    } else {
-      decryptError.value = errorMsg;
+    if (!receiverPrivateKey.value.trim()) {
+        decryptError.value = 'Please paste your private key.';
+        return;
     }
-  } finally {
-    loadingDecrypt.value = false;
-  }
+
+    if (!receiverPassphrase.value.trim()) {
+        decryptError.value = 'Please enter the passphrase for your private key.';
+        return;
+    }
+
+    if (!isPGPKey(receiverPrivateKey.value)) {
+        decryptError.value = 'Invalid private key format. Ensure it is a valid PGP private key.';
+        return;
+    }
+
+    loadingDecrypt.value = true;
+
+    try {
+        const privateKey = await openpgp.readKey({ armoredKey: receiverPrivateKey.value });
+        await privateKey.unprotect(receiverPassphrase.value);
+
+        const fileData = await selectedDecryptFile.value!.arrayBuffer();
+        const message = await openpgp.readMessage({ armoredMessage: new TextDecoder().decode(fileData) });
+
+        const decryptOptions: any = {
+            message,
+            decryptionKeys: privateKey,
+        };
+
+        const decrypted = await openpgp.decrypt(decryptOptions);
+
+        const signatureValid = verifySignature.value && decrypted.signatures && decrypted.signatures.some((sig: any) => sig.valid === true);
+
+        decryptResult.value = {
+            success: true,
+            originalFilename: selectedDecryptFile.value!.name.replace(/\.pgp$/, ''),
+            signatureValid: verifySignature.value ? signatureValid : undefined,
+        };
+        (decryptResult.value as any).decryptedData = await decrypted.getBytes();
+    } catch (e) {
+        const errorMsg = e instanceof Error ? e.message : 'Decryption failed.';
+        if (errorMsg.includes('Signature') || errorMsg.includes('verify')) {
+            decryptResult.value = {
+                success: false,
+                originalFilename: '',
+                signatureValid: false,
+            };
+            decryptError.value = 'Signature verification failed. The file may have been tampered with.';
+        } else {
+            decryptError.value = errorMsg;
+        }
+    } finally {
+        loadingDecrypt.value = false;
+    }
 };
 </script>
 
 <style scoped>
-.slide-down-enter-active,
-.slide-down-leave-active {
-  transition: all 0.25s ease;
-  overflow: hidden;
+/* ─── Shell & Layout ─────────────────────────────────────────────── */
+
+.pgp-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-bottom: 3rem;
 }
-.slide-down-enter-from,
-.slide-down-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-  max-height: 0;
+
+.pgp-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
 }
-.slide-down-enter-to,
-.slide-down-leave-from {
-  opacity: 1;
-  transform: translateY(0);
-  max-height: 500px;
+
+@media (min-width: 860px) {
+    .pgp-layout {
+        grid-template-columns: 420px 1fr;
+        align-items: start;
+        gap: 2rem;
+    }
+}
+
+/* ─── Header ─────────────────────────────────────────────────────── */
+
+.pgp-header {
+    margin-bottom: 2rem;
+}
+
+.pgp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tool-accent);
+    background: var(--tool-accent-dim);
+    border: 1px solid var(--tool-accent-border);
+    border-radius: var(--tool-r-pill);
+    padding: 0.25rem 0.625rem;
+    margin-bottom: 0.875rem;
+}
+
+.pgp-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--tool-text-1);
+    margin: 0 0 0.5rem;
+    line-height: 1.2;
+}
+
+.pgp-subtitle {
+    font-size: 0.875rem;
+    color: var(--tool-text-2);
+    line-height: 1.6;
+    max-width: 560px;
+}
+
+/* ─── Input Panel ────────────────────────────────────────────────── */
+
+.pgp-input-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* ─── Field ──────────────────────────────────────────────────────── */
+
+.pgp-field {
+    background: var(--tool-surface);
+    border: 1px solid var(--tool-border);
+    border-radius: var(--tool-r-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.pgp-field-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pgp-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tool-text-2);
+}
+
+.pgp-field-sub {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--tool-text-2);
+    margin-bottom: 0.375rem;
+}
+
+.pgp-hint {
+    font-size: 0.7rem;
+    color: var(--tool-text-3);
+    margin: 0;
+}
+
+.pgp-warn {
+    font-size: 0.7rem;
+    color: var(--tool-warn);
+    margin: 0 0 0.5rem;
+    line-height: 1.5;
+}
+
+/* ─── Input ──────────────────────────────────────────────────────── */
+
+.pgp-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.pgp-input-icon {
+    position: absolute;
+    left: 0.875rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--tool-text-3);
+    pointer-events: none;
+    flex-shrink: 0;
+}
+
+.pgp-input {
+    width: 100%;
+    background: var(--tool-input-bg);
+    border: 1px solid var(--tool-input-border);
+    border-radius: var(--tool-r-md);
+    padding: 0.625rem 0.875rem;
+    font-family: var(--tool-font-mono);
+    font-size: 0.8rem;
+    color: var(--tool-text-1);
+    outline: none;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+    caret-color: var(--tool-accent);
+}
+
+.pgp-input::placeholder {
+    color: var(--tool-text-3);
+    font-size: 0.75rem;
+}
+
+.pgp-input:focus {
+    border-color: var(--tool-accent-border);
+    box-shadow: var(--tool-input-focus-ring);
+}
+
+/* ─── Textarea ───────────────────────────────────────────────────── */
+
+.pgp-textarea {
+    width: 100%;
+    background: var(--tool-input-bg);
+    border: 1px solid var(--tool-input-border);
+    border-radius: var(--tool-r-md);
+    padding: 0.625rem 0.875rem;
+    font-family: var(--tool-font-mono);
+    font-size: 0.7rem;
+    color: var(--tool-text-1);
+    outline: none;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.pgp-textarea::placeholder {
+    color: var(--tool-text-3);
+}
+
+.pgp-textarea:focus {
+    border-color: var(--tool-accent-border);
+    box-shadow: var(--tool-input-focus-ring);
+}
+
+/* ─── Segmented Control ──────────────────────────────────────────── */
+
+.pgp-segments {
+    display: flex;
+    background: var(--tool-seg-bg);
+    border: 1px solid var(--tool-border);
+    border-radius: var(--tool-r-md);
+    padding: 3px;
+    gap: 3px;
+}
+
+.pgp-segment {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        box-shadow 0.15s;
+}
+
+.pgp-segment--active {
+    background: var(--tool-seg-active-bg);
+    box-shadow: var(--tool-seg-shadow);
+}
+
+.pgp-seg-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--tool-text-2);
+    transition: color 0.15s;
+}
+.pgp-segment--active .pgp-seg-name {
+    color: var(--tool-text-1);
+}
+
+/* ─── File Drop ──────────────────────────────────────────────────── */
+
+.pgp-file-drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: var(--tool-input-bg);
+    border: 1px dashed var(--tool-border);
+    border-radius: var(--tool-r-md);
+    cursor: pointer;
+    transition:
+        border-color 0.15s,
+        background 0.15s;
+    color: var(--tool-text-3);
+}
+
+.pgp-file-drop:hover {
+    border-color: var(--tool-accent-border);
+    background: var(--tool-accent-dim);
+    color: var(--tool-text-2);
+}
+
+.pgp-file-drop svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+}
+
+.pgp-file-text {
+    font-size: 0.8rem;
+    color: var(--tool-text-2);
+}
+
+/* ─── Toggle ─────────────────────────────────────────────────────── */
+
+.pgp-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.pgp-toggle-track {
+    width: 2.5rem;
+    height: 1.375rem;
+    border-radius: var(--tool-r-pill);
+    background: var(--tool-toggle-bg);
+    border: 1px solid var(--tool-border);
+    position: relative;
+    transition:
+        background 0.2s,
+        border-color 0.2s;
+    flex-shrink: 0;
+}
+
+.pgp-toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pgp-toggle-label {
+    font-size: 0.8rem;
+    color: var(--tool-text-2);
+    user-select: none;
+}
+
+/* ─── Buttons ────────────────────────────────────────────────────── */
+
+.pgp-btn-accent {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background: var(--tool-accent);
+    border: none;
+    border-radius: var(--tool-r-md);
+    color: var(--tool-accent-btn-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        transform 0.1s,
+        box-shadow 0.15s;
+    box-shadow: var(--tool-btn-accent-shadow);
+}
+.pgp-btn-accent:hover:not(:disabled) {
+    background: var(--tool-accent-hover);
+    box-shadow: var(--tool-btn-accent-hover-shadow);
+    transform: translateY(-1px);
+}
+.pgp-btn-accent:active:not(:disabled) {
+    transform: translateY(0);
+}
+.pgp-btn-accent:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.pgp-btn-enc {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background: var(--tool-enc);
+    border: none;
+    border-radius: var(--tool-r-md);
+    color: var(--tool-enc-btn-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        transform 0.1s,
+        box-shadow 0.15s;
+    box-shadow: var(--tool-btn-enc-shadow);
+}
+.pgp-btn-enc:hover:not(:disabled) {
+    background: var(--tool-enc-hover);
+    box-shadow: var(--tool-btn-enc-hover-shadow);
+    transform: translateY(-1px);
+}
+.pgp-btn-enc:active:not(:disabled) {
+    transform: translateY(0);
+}
+.pgp-btn-enc:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.pgp-btn-dec {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background: var(--tool-dec);
+    border: none;
+    border-radius: var(--tool-r-md);
+    color: var(--tool-dec-btn-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        transform 0.1s,
+        box-shadow 0.15s;
+    box-shadow: var(--tool-btn-dec-shadow);
+}
+.pgp-btn-dec:hover:not(:disabled) {
+    background: var(--tool-dec-hover);
+    box-shadow: var(--tool-btn-dec-hover-shadow);
+    transform: translateY(-1px);
+}
+.pgp-btn-dec:active:not(:disabled) {
+    transform: translateY(0);
+}
+.pgp-btn-dec:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.pgp-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.625rem 1rem;
+    background: transparent;
+    border: 1px solid var(--tool-border);
+    border-radius: var(--tool-r-md);
+    color: var(--tool-text-2);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        color 0.15s,
+        border-color 0.15s,
+        background 0.15s;
+}
+.pgp-btn-ghost:hover {
+    color: var(--tool-text-1);
+    border-color: var(--tool-border-strong);
+    background: var(--tool-surface-hover);
+}
+
+.pgp-btn-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--tool-text-2);
+    background: none;
+    border: 1px solid var(--tool-border);
+    border-radius: 7px;
+    padding: 0.375rem 0.75rem;
+    cursor: pointer;
+    transition:
+        color 0.15s,
+        border-color 0.15s,
+        background 0.15s;
+}
+.pgp-btn-sm:hover {
+    color: var(--tool-text-1);
+    border-color: var(--tool-border-strong);
+    background: var(--tool-surface-hover);
+}
+
+/* ─── Divider ────────────────────────────────────────────────────── */
+
+.pgp-divider {
+    height: 1px;
+    background: var(--tool-border);
+}
+
+/* ─── Generated Keys ─────────────────────────────────────────────── */
+
+.pgp-keys {
+    background: var(--tool-surface);
+    border: 1px solid var(--tool-border);
+    border-radius: var(--tool-r-lg);
+    padding: 1.25rem;
+}
+
+.pgp-keys-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--tool-text-2);
+    margin: 0 0 1rem;
+}
+
+.pgp-keys-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+@media (max-width: 600px) {
+    .pgp-keys-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.pgp-key-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.pgp-key-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.pgp-key-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--tool-r-sm);
+}
+.pgp-key-badge--pub {
+    background: var(--tool-accent-dim);
+    color: var(--tool-accent);
+    border: 1px solid var(--tool-accent-border);
+}
+.pgp-key-badge--priv {
+    background: var(--tool-danger-dim);
+    color: var(--tool-danger);
+    border: 1px solid var(--tool-danger-border);
+}
+
+.pgp-key-actions {
+    display: flex;
+    gap: 0.375rem;
+}
+
+.pgp-key-act {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: var(--tool-text-3);
+    background: transparent;
+    border: 1px solid var(--tool-border);
+    border-radius: 6px;
+    padding: 0.15rem 0.5rem;
+    cursor: pointer;
+    transition:
+        color 0.15s,
+        border-color 0.15s,
+        background 0.15s;
+}
+.pgp-key-act:hover {
+    color: var(--tool-text-1);
+    border-color: var(--tool-border-strong);
+    background: var(--tool-surface-hover);
+}
+
+.pgp-key-use {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--tool-accent);
+    background: var(--tool-accent-dim);
+    border: 1px solid var(--tool-accent-border);
+    border-radius: 7px;
+    padding: 0.3rem 0.625rem;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        color 0.15s;
+    width: 100%;
+}
+.pgp-key-use:hover {
+    background: var(--tool-accent);
+    color: var(--tool-accent-btn-text);
+}
+.pgp-key-use--priv {
+    color: var(--tool-danger);
+    background: var(--tool-danger-dim);
+    border-color: var(--tool-danger-border);
+}
+.pgp-key-use--priv:hover {
+    background: var(--tool-danger);
+    color: white;
+}
+
+/* ─── Alert ──────────────────────────────────────────────────────── */
+
+.pgp-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-radius: var(--tool-r-md);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+.pgp-alert--danger {
+    background: var(--tool-danger-dim);
+    border: 1px solid var(--tool-danger-border);
+    color: var(--tool-danger-text);
+}
+
+/* ─── Result Card ────────────────────────────────────────────────── */
+
+.pgp-result {
+    border-radius: 14px;
+    border: 1px solid var(--tool-border);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: var(--tool-surface);
+}
+.pgp-result--found {
+    border-color: var(--tool-success-border);
+    background: var(--tool-success-dim);
+}
+.pgp-result--miss {
+    border-color: var(--tool-danger-border);
+    background: var(--tool-danger-dim);
+}
+
+.pgp-result-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+}
+
+.pgp-result-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--tool-r-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.pgp-result-icon.danger {
+    background: var(--tool-danger-dim);
+    color: var(--tool-danger);
+    border: 1px solid var(--tool-danger-border);
+}
+.pgp-result-icon.success {
+    background: var(--tool-success-dim);
+    color: var(--tool-success);
+    border: 1px solid var(--tool-success-border);
+}
+
+.pgp-result-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--tool-text-1);
+    margin: 0 0 0.2rem;
+}
+
+.pgp-result-subtitle {
+    font-size: 0.75rem;
+    color: var(--tool-text-2);
+    margin: 0;
+}
+
+.pgp-result-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.pgp-rf {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.pgp-rf-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tool-text-3);
+}
+
+.pgp-rf-value {
+    font-family: var(--tool-font-mono);
+    font-size: 0.75rem;
+    color: var(--tool-text-1);
+    background: var(--tool-code-bg);
+    border: 1px solid var(--tool-code-border);
+    border-radius: var(--tool-r-sm);
+    padding: 0.4rem 0.625rem;
+    word-break: break-all;
+    display: block;
+}
+
+.pgp-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--tool-text-2);
+    background: none;
+    border: 1px solid var(--tool-border);
+    border-radius: 7px;
+    padding: 0.375rem 0.75rem;
+    cursor: pointer;
+    transition:
+        color 0.15s,
+        border-color 0.15s,
+        background 0.15s;
+    align-self: flex-start;
+}
+.pgp-reset-btn:hover {
+    color: var(--tool-text-1);
+    border-color: var(--tool-border-strong);
+    background: var(--tool-surface-hover);
+}
+
+/* ─── Signature Badge ────────────────────────────────────────────── */
+
+.pgp-sig {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem;
+    background: var(--tool-card-bg);
+    border: 1px solid var(--tool-border);
+    border-radius: var(--tool-r-md);
+}
+
+.pgp-sig-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.pgp-sig-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0 0 0.15rem;
+}
+
+.pgp-sig-desc {
+    font-size: 0.7rem;
+    color: var(--tool-text-2);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* ─── Steps ──────────────────────────────────────────────────────── */
+
+.pgp-steps {
+    background: var(--tool-surface);
+    border: 1px solid var(--tool-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+}
+
+.pgp-steps-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--tool-text-2);
+    margin: 0 0 1rem;
+}
+
+.pgp-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.pgp-step {
+    display: flex;
+    gap: 0.875rem;
+    padding-bottom: 1rem;
+}
+.pgp-step:last-child {
+    padding-bottom: 0;
+}
+
+.pgp-step-track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.pgp-step-num {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--tool-enc-dim);
+    border: 1px solid var(--tool-enc-border);
+    color: var(--tool-enc);
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pgp-step-num--ok {
+    background: var(--tool-ok-dim);
+    border-color: var(--tool-ok-border);
+    color: var(--tool-ok);
+}
+
+.pgp-step-line {
+    width: 1px;
+    flex: 1;
+    background: var(--tool-border);
+    margin: 4px 0;
+    min-height: 0.75rem;
+}
+
+.pgp-step-body {
+    flex: 1;
+    padding-bottom: 0.25rem;
+}
+
+.pgp-step-name {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--tool-text-1);
+    margin: 0 0 0.2rem;
+}
+
+.pgp-step-desc {
+    font-size: 0.7rem;
+    color: var(--tool-text-2);
+    margin: 0 0 0.4rem;
+    line-height: 1.5;
+}
+
+/* ─── Workflow ───────────────────────────────────────────────────── */
+
+.pgp-workflow {
+    background: var(--tool-surface);
+    border: 1px solid var(--tool-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+}
+
+.pgp-workflow-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--tool-text-2);
+    margin: 0 0 1rem;
+}
+
+.pgp-workflow-stages {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+    .pgp-workflow-stages {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+}
+
+.pgp-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.375rem;
+    padding: 1rem 0.75rem;
+    background: var(--tool-card-bg);
+    border: 1px solid var(--tool-border);
+    border-radius: var(--tool-r-md);
+}
+
+.pgp-stage-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pgp-stage--enc .pgp-stage-icon {
+    background: var(--tool-enc-dim);
+    color: var(--tool-enc);
+    border: 1px solid var(--tool-enc-border);
+}
+.pgp-stage--dec .pgp-stage-icon {
+    background: var(--tool-accent-dim);
+    color: var(--tool-accent);
+    border: 1px solid var(--tool-accent-border);
+}
+.pgp-stage--ok .pgp-stage-icon {
+    background: var(--tool-ok-dim);
+    color: var(--tool-ok);
+    border: 1px solid var(--tool-ok-border);
+}
+
+.pgp-stage-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--tool-text-1);
+    margin: 0;
+}
+
+.pgp-stage-desc {
+    font-size: 0.65rem;
+    color: var(--tool-text-2);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.pgp-stage-arrow {
+    color: var(--tool-text-3);
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .pgp-stage-arrow {
+        transform: rotate(90deg);
+    }
+}
+
+/* ─── Education ──────────────────────────────────────────────────── */
+
+.pgp-edu {
+    background: var(--tool-surface);
+    border: 1px solid var(--tool-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+}
+
+.pgp-edu-heading {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--tool-text-2);
+    margin: 0 0 1rem;
+}
+
+.pgp-edu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+    .pgp-edu-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.pgp-edu-card {
+    padding: 0.875rem;
+    background: var(--tool-card-bg);
+    border: 1px solid var(--tool-border);
+    border-radius: var(--tool-r-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.pgp-edu-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.25rem;
+}
+.pgp-edu-icon--accent {
+    background: var(--tool-accent-dim);
+    color: var(--tool-accent);
+    border: 1px solid var(--tool-accent-border);
+}
+.pgp-edu-icon--warn {
+    background: var(--tool-warn-dim);
+    color: var(--tool-warn);
+    border: 1px solid var(--tool-warn-border);
+}
+.pgp-edu-icon--success {
+    background: var(--tool-success-dim);
+    color: var(--tool-success);
+    border: 1px solid var(--tool-success-border);
+}
+
+.pgp-edu-card-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--tool-text-1);
+    margin: 0;
+    line-height: 1.3;
+}
+
+.pgp-edu-card-body {
+    font-size: 0.7rem;
+    color: var(--tool-text-2);
+    margin: 0;
+    line-height: 1.55;
+}
+
+/* ─── Transitions ────────────────────────────────────────────────── */
+
+.pgp-reveal-enter-active {
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+}
+.pgp-reveal-leave-active {
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+.pgp-reveal-enter-from {
+    opacity: 0;
+    transform: translateY(-8px);
+}
+.pgp-reveal-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+/* ─── Screen reader only ─────────────────────────────────────────── */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
 }
 </style>
