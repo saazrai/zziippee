@@ -5,6 +5,7 @@ namespace Tests;
 use Facebook\WebDriver\Chrome\ChromeOptions;
 use Facebook\WebDriver\Remote\DesiredCapabilities;
 use Facebook\WebDriver\Remote\RemoteWebDriver;
+use Laravel\Dusk\Browser;
 use Laravel\Dusk\TestCase as BaseTestCase;
 use PHPUnit\Framework\Attributes\BeforeClass;
 
@@ -48,7 +49,14 @@ abstract class DuskTestCase extends BaseTestCase
             '--disable-dev-shm-usage',
             '--no-sandbox',
             '--disable-gpu',
-            '--window-size=1920,1080',
+            // Keep browser headed but start in a stable "normal" window state.
+            '--window-size=1600,1000',
+            '--window-position=40,40',
+            '--disable-features=CalculateNativeWinOcclusion',
+            '--no-first-run',
+            '--no-default-browser-check',
+            '--test-type=webdriver',
+            '--incognito',
         ];
 
         $headlessValue = $_ENV['DUSK_HEADLESS'] ?? $_SERVER['DUSK_HEADLESS'] ?? env('DUSK_HEADLESS', 'false');
@@ -60,12 +68,28 @@ abstract class DuskTestCase extends BaseTestCase
 
         $options = (new ChromeOptions)->addArguments($arguments);
 
+        // Prefer a Chrome-for-Testing binary that matches our bundled ChromeDriver.
+        $testingChromeBinary = base_path('.cache/puppeteer/chrome/mac_arm-147.0.7727.57/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
+        if (is_file($testingChromeBinary) && is_executable($testingChromeBinary)) {
+            $options->setBinary($testingChromeBinary);
+        }
+
         return RemoteWebDriver::create(
             $_ENV['DUSK_DRIVER_URL'] ?? env('DUSK_DRIVER_URL', 'http://localhost:9515'),
             DesiredCapabilities::chrome()->setCapability(
                 ChromeOptions::CAPABILITY, $options
             )
         );
+    }
+
+    /**
+     * Disable fitContent on failure to avoid macOS window-state WebDriver errors.
+     */
+    protected function newBrowser($driver): Browser
+    {
+        return tap(new Browser($driver), function (Browser $browser): void {
+            $browser->disableFitOnFailure();
+        });
     }
 
     /**
