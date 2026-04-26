@@ -250,7 +250,7 @@ const clearResults = () => {
 <template>
     <Head title="Hash Generator - Saaz Academy" />
 
-    <div class="space-y-6">
+    <div class="space-y-6 hash-shell">
         <!-- Page header -->
         <div>
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Hash Generator</h1>
@@ -847,6 +847,114 @@ const clearResults = () => {
 <style scoped>
 /* Font families */
 .font-mono {
-    font-family: 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-family: var(--tool-font-mono);
+}
+
+.hash-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-bottom: 3rem;
+}
+
+.hash-shell :deep(.bg-white),
+.hash-shell :deep(.bg-gray-50),
+.hash-shell :deep(.dark\:bg-gray-800),
+.hash-shell :deep(.dark\:bg-gray-900),
+.hash-shell :deep(.dark\:bg-gray-900\/50),
+.hash-shell :deep(.dark\:bg-gray-700),
+.hash-shell :deep(.bg-\[\#0f0f0f\]),
+.hash-shell :deep(.bg-\[\#141414\]),
+.hash-shell :deep(.bg-\[\#111\]),
+.hash-shell :deep(.bg-\[\#0a0a0a\]) {
+    background: var(--tool-surface) !important;
+}
+
+.hash-shell :deep(.border),
+.hash-shell :deep(.border-gray-100),
+.hash-shell :deep(.border-gray-200),
+.hash-shell :deep(.border-gray-300),
+.hash-shell :deep(.border-gray-700),
+.hash-shell :deep(.dark\:border-gray-700),
+.hash-shell :deep(.dark\:border-gray-600),
+.hash-shell :deep(.border-green-900\/10),
+.hash-shell :deep(.border-green-900\/20),
+.hash-shell :deep(.border-green-900\/30),
+.hash-shell :deep(.border-green-900\/50),
+.hash-shell :deep(.border-red-900\/50) {
+    border-color: var(--tool-border) !important;
+}
+
+.hash-shell :deep(.text-gray-900),
+.hash-shell :deep(.dark\:text-white),
+.hash-shell :deep(.text-gray-700),
+.hash-shell :deep(.dark\:text-gray-300) {
+    color: var(--tool-text-1) !important;
+}
+
+.hash-shell :deep(.text-gray-600),
+.hash-shell :deep(.dark\:text-gray-400),
+.hash-shell :deep(.text-gray-500),
+.hash-shell :deep(.text-gray-400),
+.hash-shell :deep(.dark\:text-gray-500),
+.hash-shell :deep(.text-gray-300) {
+    color: var(--tool-text-2) !important;
+}
+
+.hash-shell :deep(.text-blue-600),
+.hash-shell :deep(.dark\:text-blue-400),
+.hash-shell :deep(.text-blue-500) {
+    color: var(--tool-accent) !important;
+}
+
+.hash-shell :deep(.bg-blue-50),
+.hash-shell :deep(.dark\:bg-blue-900\/20),
+.hash-shell :deep(.border-blue-300),
+.hash-shell :deep(.dark\:border-blue-600),
+.hash-shell :deep(.border-blue-400),
+.hash-shell :deep(.dark\:border-blue-500),
+.hash-shell :deep(.bg-blue-500),
+.hash-shell :deep(.border-blue-500) {
+    background: var(--tool-accent-dim) !important;
+    border-color: var(--tool-accent-border) !important;
+    color: var(--tool-accent-btn-text) !important;
+}
+
+.hash-shell :deep(.bg-blue-600),
+.hash-shell :deep(.hover\:bg-blue-700:hover) {
+    background: var(--tool-accent) !important;
+    color: var(--tool-accent-btn-text) !important;
+}
+
+.hash-shell :deep(.bg-green-600),
+.hash-shell :deep(.hover\:bg-green-500:hover),
+.hash-shell :deep(.text-green-500),
+.hash-shell :deep(.text-green-400),
+.hash-shell :deep(.text-green-600),
+.hash-shell :deep(.text-green-700),
+.hash-shell :deep(.text-green-700\/50),
+.hash-shell :deep(.text-green-700\/60),
+.hash-shell :deep(.text-green-500\/70),
+.hash-shell :deep(.text-green-600\/50) {
+    color: var(--tool-success) !important;
+}
+
+.hash-shell :deep(.bg-red-900\/10),
+.hash-shell :deep(.text-red-500),
+.hash-shell :deep(.text-red-400) {
+    color: var(--tool-danger-text) !important;
+    background: var(--tool-danger-dim) !important;
+}
+
+.hash-shell :deep(textarea),
+.hash-shell :deep(input) {
+    background: var(--tool-input-bg) !important;
+    border-color: var(--tool-input-border) !important;
+    color: var(--tool-text-1) !important;
+}
+
+.hash-shell :deep(textarea:focus),
+.hash-shell :deep(input:focus) {
+    border-color: var(--tool-accent-border) !important;
+    box-shadow: var(--tool-input-focus-ring) !important;
 }
 </style>

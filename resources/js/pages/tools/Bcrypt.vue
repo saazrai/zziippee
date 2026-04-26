@@ -142,7 +142,7 @@ const maskedHash = computed(() => {
 </script>
 
 <template>
-    <div class="space-y-6">
+    <div class="space-y-6 bcrypt-shell">
         <div>
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">BCrypt Tools</h1>
             <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
@@ -313,3 +313,95 @@ const maskedHash = computed(() => {
         </div>
     </div>
 </template>
+
+<style scoped>
+.bcrypt-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-bottom: 3rem;
+}
+
+.bcrypt-shell :deep(.bg-white),
+.bcrypt-shell :deep(.bg-gray-50),
+.bcrypt-shell :deep(.bg-gray-100),
+.bcrypt-shell :deep(.dark\:bg-gray-800),
+.bcrypt-shell :deep(.dark\:bg-gray-700),
+.bcrypt-shell :deep(.dark\:bg-gray-700\/50) {
+    background: var(--tool-surface) !important;
+}
+
+.bcrypt-shell :deep(.border),
+.bcrypt-shell :deep(.border-gray-200),
+.bcrypt-shell :deep(.border-gray-300),
+.bcrypt-shell :deep(.dark\:border-gray-700),
+.bcrypt-shell :deep(.dark\:border-gray-600) {
+    border-color: var(--tool-border) !important;
+}
+
+.bcrypt-shell :deep(.text-gray-900),
+.bcrypt-shell :deep(.dark\:text-white),
+.bcrypt-shell :deep(.text-gray-700),
+.bcrypt-shell :deep(.dark\:text-gray-300) {
+    color: var(--tool-text-1) !important;
+}
+
+.bcrypt-shell :deep(.text-gray-600),
+.bcrypt-shell :deep(.dark\:text-gray-400),
+.bcrypt-shell :deep(.text-gray-500) {
+    color: var(--tool-text-2) !important;
+}
+
+.bcrypt-shell :deep(input),
+.bcrypt-shell :deep(textarea) {
+    background: var(--tool-input-bg) !important;
+    border-color: var(--tool-input-border) !important;
+    color: var(--tool-text-1) !important;
+}
+
+.bcrypt-shell :deep(input::placeholder),
+.bcrypt-shell :deep(textarea::placeholder) {
+    color: var(--tool-text-3) !important;
+}
+
+.bcrypt-shell :deep(input:focus),
+.bcrypt-shell :deep(textarea:focus) {
+    border-color: var(--tool-accent-border) !important;
+    box-shadow: var(--tool-input-focus-ring) !important;
+}
+
+.bcrypt-shell :deep(.bg-blue-600),
+.bcrypt-shell :deep(.hover\:bg-blue-700:hover) {
+    background: var(--tool-accent) !important;
+    color: var(--tool-accent-btn-text) !important;
+}
+
+.bcrypt-shell :deep(.border-green-300),
+.bcrypt-shell :deep(.dark\:border-green-700),
+.bcrypt-shell :deep(.bg-green-50),
+.bcrypt-shell :deep(.dark\:bg-green-950\/30) {
+    border-color: var(--tool-success-border) !important;
+    background: var(--tool-success-dim) !important;
+}
+
+.bcrypt-shell :deep(.text-green-700),
+.bcrypt-shell :deep(.dark\:text-green-400) {
+    color: var(--tool-success-text) !important;
+}
+
+.bcrypt-shell :deep(.border-red-200),
+.bcrypt-shell :deep(.border-red-300),
+.bcrypt-shell :deep(.dark\:border-red-700),
+.bcrypt-shell :deep(.dark\:border-red-900\/40),
+.bcrypt-shell :deep(.bg-red-50),
+.bcrypt-shell :deep(.dark\:bg-red-950\/30) {
+    border-color: var(--tool-danger-border) !important;
+    background: var(--tool-danger-dim) !important;
+}
+
+.bcrypt-shell :deep(.text-red-800),
+.bcrypt-shell :deep(.dark\:text-red-200),
+.bcrypt-shell :deep(.text-red-700),
+.bcrypt-shell :deep(.dark\:text-red-400) {
+    color: var(--tool-danger-text) !important;
+}
+</style>

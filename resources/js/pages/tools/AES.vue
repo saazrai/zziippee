@@ -4,517 +4,463 @@
     <meta name="description" content="Encrypt and decrypt with AES-CBC, ECB, CTR, and GCM — 128, 192, and 256-bit keys. Follow every cryptographic step." />
   </Head>
 
-  <div class="space-y-6">
+  <div class="aes-shell">
 
-      <!-- Header -->
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-          AES Encryption Lab
-        </h1>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Generate a key and IV, encrypt on the left, decrypt on the right — CBC, ECB, CTR, and GCM with 128 / 192 / 256-bit keys.
-        </p>
+    <!-- Header -->
+    <header class="aes-header">
+      <div class="aes-badge">
+        <Icon name="lock" class="w-3 h-3" />
+        <span>Symmetric Encryption Lab</span>
       </div>
+      <h1 class="aes-title">AES Encryption Lab</h1>
+      <p class="aes-subtitle">
+        Generate a key and IV, encrypt on the left, decrypt on the right — CBC, ECB, CTR, and GCM with 128 / 192 / 256-bit keys.
+      </p>
+    </header>
 
-      <!-- ECB warning -->
-      <div v-if="encryptMode === 'ECB' || decryptMode === 'ECB'" class="rounded-lg border border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-800 p-4 flex items-start gap-3">
-        <Icon name="shield-alert" class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+    <!-- ECB Warning Banner -->
+    <Transition name="aes-warn">
+      <div v-if="encryptMode === 'ECB' || decryptMode === 'ECB'" class="aes-warning">
+        <div class="aes-warning-icon">
+          <Icon name="shield-alert" class="w-4 h-4" />
+        </div>
         <div>
-          <p class="text-sm font-semibold text-red-700 dark:text-red-400">ECB mode is insecure</p>
-          <p class="text-xs text-red-600 dark:text-red-500 mt-1">ECB repeats patterns in ciphertext. Use only for learning — prefer CBC or GCM in production.</p>
+          <p class="aes-warning-title">ECB mode is insecure</p>
+          <p class="aes-warning-body">ECB repeats patterns in ciphertext. Use only for learning — prefer CBC or GCM in production.</p>
         </div>
       </div>
+    </Transition>
 
-      <!-- ─── SECTIONS 2 + 3: ENCRYPT / DECRYPT ─────────────────────── -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Two-column Encrypt / Decrypt layout -->
+    <div class="aes-columns">
 
-        <!-- ENCRYPT PANEL -->
-        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-orange-500">
-          <CardHeader>
-            <div class="flex items-center gap-2">
-              <Icon name="lock" class="w-5 h-5 text-orange-500" />
-              <CardTitle>Encrypt</CardTitle>
+      <!-- ═══════════ ENCRYPT PANEL ═══════════ -->
+      <div class="aes-panel aes-panel--e">
+        <div class="aes-panel-head">
+          <div class="aes-panel-icon aes-panel-icon--e">
+            <Icon name="lock" class="w-4 h-4" />
+          </div>
+          <div>
+            <h2 class="aes-panel-title">Encrypt</h2>
+            <p class="aes-panel-desc">Enter plaintext, configure key / IV, then encrypt.</p>
+          </div>
+        </div>
+
+        <!-- Plaintext -->
+        <div class="aes-field">
+          <div class="aes-field-header">
+            <label class="aes-label">Plaintext</label>
+            <span class="aes-meta">{{ encryptPlaintext.length }} chars</span>
+          </div>
+          <textarea
+            v-model="encryptPlaintext"
+            class="aes-textarea"
+            placeholder="Message to encrypt…"
+            rows="4"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <!-- Cipher Mode -->
+        <div class="aes-field">
+          <label class="aes-label">Cipher Mode</label>
+          <div class="aes-segments">
+            <button
+              v-for="m in (['CBC', 'GCM', 'CTR', 'ECB'] as const)"
+              :key="m"
+              :class="['aes-segment', encryptMode === m && 'aes-segment--on aes-segment--e']"
+              @click="setEncryptMode(m)"
+            >{{ m }}</button>
+          </div>
+        </div>
+
+        <!-- Padding -->
+        <div class="aes-field">
+          <label class="aes-label">Padding</label>
+          <div class="aes-segments">
+            <button
+              v-for="p in (['PKCS7', 'NONE'] as const)"
+              :key="p"
+              :class="['aes-segment', encryptPadding === p && 'aes-segment--on aes-segment--e', (encryptMode === 'CTR' || encryptMode === 'GCM') && 'aes-segment--dim']"
+              :disabled="encryptMode === 'CTR' || encryptMode === 'GCM'"
+              @click="encryptPadding = p"
+            >{{ p }}</button>
+          </div>
+          <p v-if="encryptMode === 'CTR' || encryptMode === 'GCM'" class="aes-hint">CTR and GCM modes require NONE padding.</p>
+        </div>
+
+        <!-- Key Size -->
+        <div class="aes-field">
+          <label class="aes-label">Key Size</label>
+          <div class="aes-segments">
+            <button
+              v-for="size in ([128, 192, 256] as const)"
+              :key="size"
+              :class="['aes-segment', encryptKeySize === size && 'aes-segment--on aes-segment--e']"
+              @click="encryptKeySize = size"
+            >{{ size }}-bit</button>
+          </div>
+        </div>
+
+        <!-- Secret Key -->
+        <div class="aes-field">
+          <div class="aes-field-header">
+            <label class="aes-label">Secret Key</label>
+            <div class="aes-field-tools">
+              <button class="aes-ghost-btn" @click="fillEncryptKey">Generate</button>
+              <select v-model="encryptKeyFormat" class="aes-select">
+                <option value="hex">hex</option>
+                <option value="base64">base64</option>
+                <option value="plaintext">text</option>
+              </select>
             </div>
-            <CardDescription>Enter plaintext, configure the key/IV, then encrypt.</CardDescription>
-          </CardHeader>
-          <CardContent class="space-y-4">
+          </div>
+          <input v-model="encryptKey" type="text" class="aes-input" placeholder="Paste or generate key…" spellcheck="false" autocomplete="off" />
+        </div>
 
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Plaintext</label>
-              <Textarea v-model="encryptPlaintext" placeholder="Message to encrypt…" rows="4" class="resize-none" autocomplete="off" />
-              <p class="text-xs text-gray-400">{{ encryptPlaintext.length }} characters</p>
+        <!-- IV (hidden for ECB) -->
+        <div v-if="encryptMode !== 'ECB'" class="aes-field">
+          <div class="aes-field-header">
+            <label class="aes-label">Initialization Vector</label>
+            <div class="aes-field-tools">
+              <button class="aes-ghost-btn" @click="fillEncryptIv">Generate</button>
+              <select v-model="encryptIvFormat" class="aes-select">
+                <option value="hex">hex</option>
+                <option value="base64">base64</option>
+                <option value="plaintext">text</option>
+              </select>
             </div>
+          </div>
+          <input v-model="encryptIv" type="text" class="aes-input" placeholder="Paste or generate IV…" spellcheck="false" autocomplete="off" />
+        </div>
 
-            <!-- Mode -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Cipher Mode</label>
-              <div class="flex gap-2 flex-wrap">
-                <Button
-                  v-for="m in (['CBC', 'GCM', 'CTR', 'ECB'] as const)"
-                  :key="m"
-                  :variant="encryptMode === m ? 'default' : 'outline'"
-                  size="sm"
-                  :class="encryptMode === m ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                  @click="setEncryptMode(m)"
-                >
-                  {{ m }}
-                </Button>
+        <!-- Output Format -->
+        <div class="aes-field">
+          <label class="aes-label">Output Format</label>
+          <div class="aes-segments">
+            <button
+              v-for="fmt in (['base64', 'hex'] as const)"
+              :key="fmt"
+              :class="['aes-segment', encryptOutputFormat === fmt && 'aes-segment--on aes-segment--e']"
+              @click="encryptOutputFormat = fmt"
+            >{{ fmt }}</button>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="aes-cta">
+          <button class="aes-action-btn aes-action-btn--e" :disabled="loadingEncrypt" @click="performEncryption">
+            <Icon v-if="loadingEncrypt" name="loader-2" class="w-4 h-4 animate-spin" />
+            <Icon v-else name="lock" class="w-4 h-4" />
+            {{ loadingEncrypt ? 'Encrypting…' : 'Encrypt' }}
+          </button>
+        </div>
+
+        <!-- Encrypt Result -->
+        <Transition name="aes-reveal">
+          <div v-if="encryptResult" class="aes-result aes-result--e">
+            <div class="aes-result-row">
+              <div class="aes-result-label">
+                <Icon name="lock" class="w-3.5 h-3.5" />
+                Ciphertext <span class="aes-result-fmt">({{ encryptOutputFormat }})</span>
+              </div>
+              <button class="aes-ghost-btn" @click="copyText(encryptCiphertextDisplay, 'ct-copy')">
+                <Icon :name="flash['ct-copy'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                {{ flash['ct-copy'] ? 'Copied!' : 'Copy' }}
+              </button>
+            </div>
+            <textarea :value="encryptCiphertextDisplay" readonly class="aes-textarea aes-textarea--out aes-textarea--e" rows="3" />
+            <div class="aes-cta" style="margin-top: 0.5rem;">
+              <button class="aes-action-btn aes-action-btn--send" @click="sendToDecrypt">
+                <Icon name="send" class="w-4 h-4" />
+                Send to Decrypt
+              </button>
+            </div>
+          </div>
+        </Transition>
+      </div>
+
+      <!-- ═══════════ DECRYPT PANEL ═══════════ -->
+      <div class="aes-panel aes-panel--d">
+        <div class="aes-panel-head">
+          <div class="aes-panel-icon aes-panel-icon--d">
+            <Icon name="unlock" class="w-4 h-4" />
+          </div>
+          <div>
+            <h2 class="aes-panel-title">Decrypt</h2>
+            <p class="aes-panel-desc">Use the same key, IV, mode, and padding to recover plaintext.</p>
+          </div>
+        </div>
+
+        <!-- Ciphertext -->
+        <div class="aes-field">
+          <div class="aes-field-header">
+            <label class="aes-label">Ciphertext</label>
+            <button
+              class="aes-tamper-btn"
+              :disabled="!decryptCiphertext"
+              title="Flip one byte to simulate a tampering attack. GCM will reject it; CBC will produce garbled output."
+              @click="tamperCiphertext"
+            >
+              <Icon name="zap" class="w-3.5 h-3.5" />Tamper
+            </button>
+          </div>
+          <textarea
+            v-model="decryptCiphertext"
+            class="aes-textarea"
+            :class="isTampered && 'aes-textarea--tampered'"
+            placeholder="Ciphertext auto-fills after Send, or paste manually…"
+            rows="4"
+            spellcheck="false"
+          />
+          <Transition name="aes-reveal">
+            <div v-if="isTampered" class="aes-tamper-notice">
+              <Icon name="alert-triangle" class="w-4 h-4 shrink-0" />
+              <div>
+                <p class="aes-tamper-title">Ciphertext tampered</p>
+                <p class="aes-tamper-body">One byte was flipped. GCM will fail authentication; CBC will produce garbled output. Press Decrypt to observe.</p>
               </div>
             </div>
+          </Transition>
+        </div>
 
-            <!-- Padding -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Padding</label>
-              <div class="flex gap-2">
-                <Button
-                  v-for="p in (['PKCS7', 'NONE'] as const)"
-                  :key="p"
-                  :variant="encryptPadding === p ? 'default' : 'outline'"
-                  size="sm"
-                  :disabled="encryptMode === 'CTR' || encryptMode === 'GCM'"
-                  :class="encryptPadding === p ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                  @click="encryptPadding = p"
-                >
-                  {{ p }}
-                </Button>
+        <!-- Ciphertext Format -->
+        <div class="aes-field">
+          <label class="aes-label">Ciphertext Format</label>
+          <div class="aes-segments">
+            <button
+              v-for="fmt in (['base64', 'hex'] as const)"
+              :key="fmt"
+              :class="['aes-segment', decryptCiphertextFormat === fmt && 'aes-segment--on aes-segment--d']"
+              @click="decryptCiphertextFormat = fmt"
+            >{{ fmt }}</button>
+          </div>
+        </div>
+
+        <!-- Cipher Mode -->
+        <div class="aes-field">
+          <label class="aes-label">Cipher Mode</label>
+          <div class="aes-segments">
+            <button
+              v-for="m in (['CBC', 'GCM', 'CTR', 'ECB'] as const)"
+              :key="m"
+              :class="['aes-segment', decryptMode === m && 'aes-segment--on aes-segment--d']"
+              @click="setDecryptMode(m)"
+            >{{ m }}</button>
+          </div>
+        </div>
+
+        <!-- Padding -->
+        <div class="aes-field">
+          <label class="aes-label">Padding</label>
+          <div class="aes-segments">
+            <button
+              v-for="p in (['PKCS7', 'NONE'] as const)"
+              :key="p"
+              :class="['aes-segment', decryptPadding === p && 'aes-segment--on aes-segment--d', (decryptMode === 'CTR' || decryptMode === 'GCM') && 'aes-segment--dim']"
+              :disabled="decryptMode === 'CTR' || decryptMode === 'GCM'"
+              @click="decryptPadding = p"
+            >{{ p }}</button>
+          </div>
+        </div>
+
+        <!-- Key Size -->
+        <div class="aes-field">
+          <label class="aes-label">Key Size</label>
+          <div class="aes-segments">
+            <button
+              v-for="size in ([128, 192, 256] as const)"
+              :key="size"
+              :class="['aes-segment', decryptKeySize === size && 'aes-segment--on aes-segment--d']"
+              @click="decryptKeySize = size"
+            >{{ size }}-bit</button>
+          </div>
+        </div>
+
+        <!-- Secret Key -->
+        <div class="aes-field">
+          <div class="aes-field-header">
+            <label class="aes-label">Secret Key</label>
+            <select v-model="decryptKeyFormat" class="aes-select">
+              <option value="hex">hex</option>
+              <option value="base64">base64</option>
+              <option value="plaintext">text</option>
+            </select>
+          </div>
+          <input v-model="decryptKey" type="text" class="aes-input" placeholder="Same key as encryption…" spellcheck="false" autocomplete="off" />
+        </div>
+
+        <!-- IV (hidden for ECB) -->
+        <div v-if="decryptMode !== 'ECB'" class="aes-field">
+          <div class="aes-field-header">
+            <label class="aes-label">Initialization Vector</label>
+            <select v-model="decryptIvFormat" class="aes-select">
+              <option value="hex">hex</option>
+              <option value="base64">base64</option>
+              <option value="plaintext">text</option>
+            </select>
+          </div>
+          <input v-model="decryptIv" type="text" class="aes-input" placeholder="Same IV as encryption…" spellcheck="false" autocomplete="off" />
+        </div>
+
+        <!-- Output Format -->
+        <div class="aes-field">
+          <label class="aes-label">Output Format</label>
+          <div class="aes-segments">
+            <button
+              v-for="fmt in (['plaintext', 'base64'] as const)"
+              :key="fmt"
+              :class="['aes-segment', decryptOutputFormat === fmt && 'aes-segment--on aes-segment--d']"
+              @click="decryptOutputFormat = fmt"
+            >{{ fmt }}</button>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="aes-cta">
+          <button class="aes-action-btn aes-action-btn--d" :disabled="loadingDecrypt" @click="performDecryption">
+            <Icon v-if="loadingDecrypt" name="loader-2" class="w-4 h-4 animate-spin" />
+            <Icon v-else name="unlock" class="w-4 h-4" />
+            {{ loadingDecrypt ? 'Decrypting…' : 'Decrypt' }}
+          </button>
+        </div>
+
+        <!-- Decrypt Result -->
+        <Transition name="aes-reveal">
+          <div v-if="decryptResult !== null" :class="['aes-result', decryptResult.success ? 'aes-result--success' : 'aes-result--fail']">
+            <div class="aes-outcome">
+              <div :class="['aes-outcome-icon', decryptResult.success ? 'aes-outcome-icon--ok' : 'aes-outcome-icon--fail']">
+                <Icon :name="decryptResult.success ? 'check' : 'x'" class="w-4 h-4" />
               </div>
-              <p class="text-xs text-gray-500">CTR and GCM modes require NONE padding.</p>
-            </div>
-
-            <!-- Key size -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Key Size</label>
-              <div class="flex gap-2">
-                <Button
-                  v-for="size in ([128, 192, 256] as const)"
-                  :key="size"
-                  :variant="encryptKeySize === size ? 'default' : 'outline'"
-                  size="sm"
-                  :class="encryptKeySize === size ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                  @click="encryptKeySize = size"
-                >
-                  {{ size }}-bit
-                </Button>
-              </div>
-            </div>
-
-            <!-- Key -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Secret Key</label>
-                <div class="flex gap-1">
-                  <Button variant="ghost" size="sm" class="h-7 text-xs" @click="fillEncryptKey">Generate</Button>
-                  <select v-model="encryptKeyFormat" class="text-xs rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1">
-                    <option value="hex">hex</option>
-                    <option value="base64">base64</option>
-                    <option value="plaintext">text</option>
-                  </select>
-                </div>
-              </div>
-              <input v-model="encryptKey" placeholder="Paste or generate key…" class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono" />
-            </div>
-
-            <!-- IV -->
-            <div v-if="encryptMode !== 'ECB'" class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">IV</label>
-                <div class="flex gap-1">
-                  <Button variant="ghost" size="sm" class="h-7 text-xs" @click="fillEncryptIv">Generate</Button>
-                  <select v-model="encryptIvFormat" class="text-xs rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1">
-                    <option value="hex">hex</option>
-                    <option value="base64">base64</option>
-                    <option value="plaintext">text</option>
-                  </select>
-                </div>
-              </div>
-              <input v-model="encryptIv" placeholder="Paste or generate IV…" class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono" />
-            </div>
-
-            <!-- Output format -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Output Format</label>
-              <div class="flex gap-2">
-                <Button
-                  v-for="fmt in (['base64', 'hex'] as const)"
-                  :key="fmt"
-                  :variant="encryptOutputFormat === fmt ? 'default' : 'outline'"
-                  size="sm"
-                  :class="encryptOutputFormat === fmt ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                  @click="encryptOutputFormat = fmt"
-                >
-                  {{ fmt }}
-                </Button>
-              </div>
-            </div>
-
-            <Button :disabled="loadingEncrypt" @click="performEncryption" class="w-full bg-blue-600 hover:bg-blue-700 text-white">
-              <Icon v-if="loadingEncrypt" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-              <Icon v-else name="lock" class="w-4 h-4 mr-2" />
-              {{ loadingEncrypt ? 'Encrypting…' : 'Encrypt' }}
-            </Button>
-
-            <template v-if="encryptResult">
-              <Separator />
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    <Icon name="lock" class="w-3 h-3 inline mr-1 text-orange-500" />Ciphertext ({{ encryptOutputFormat }})
-                  </label>
-                  <Button variant="outline" size="sm" @click="copyText(encryptCiphertextDisplay, 'Ciphertext copied!')">
-                    <Icon name="copy" class="w-3 h-3 mr-1" />Copy
-                  </Button>
-                </div>
-                <Textarea :model-value="encryptCiphertextDisplay" readonly rows="4" class="font-mono text-xs bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800" />
-              </div>
-
-              <Button @click="sendToDecrypt" class="w-full bg-green-600 hover:bg-green-700 text-white">
-                <Icon name="send" class="w-4 h-4 mr-2" />
-                Send to Decryptor
-              </Button>
-            </template>
-          </CardContent>
-        </Card>
-
-        <!-- DECRYPT PANEL -->
-        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-amber-500">
-          <CardHeader>
-            <div class="flex items-center gap-2">
-              <Icon name="unlock" class="w-5 h-5 text-amber-500" />
-              <CardTitle>Decrypt</CardTitle>
-            </div>
-            <CardDescription>Use the same key, IV, mode, and padding as encryption to recover the plaintext.</CardDescription>
-          </CardHeader>
-          <CardContent class="space-y-4">
-
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Ciphertext</label>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="text-red-600 border-red-300 hover:bg-red-50 dark:hover:bg-red-900/20"
-                  :disabled="!decryptCiphertext"
-                  title="Flip one byte in the ciphertext to simulate a tampering attack. GCM will reject it outright; CBC will produce garbled output in the corrupted block."
-                  @click="tamperCiphertext"
-                >
-                  <Icon name="zap" class="w-3 h-3 mr-1" />Tamper
-                </Button>
-              </div>
-              <Textarea
-                v-model="decryptCiphertext"
-                placeholder="Ciphertext auto-fills after Send, or paste manually…"
-                rows="4"
-                class="font-mono text-xs transition-colors"
-                :class="isTampered ? 'border-2 border-red-500 bg-red-50 dark:bg-red-900/10 ring-1 ring-red-400' : ''"
-              />
-              <div v-if="isTampered" class="rounded-lg border border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-800 px-3 py-2 flex items-start gap-2">
-                <Icon name="alert-triangle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
-                <div>
-                  <p class="text-xs font-semibold text-red-700 dark:text-red-400">Ciphertext tampered</p>
-                  <p class="text-xs text-red-600 dark:text-red-500 mt-0.5">One byte was flipped mid-ciphertext. GCM will fail authentication; CBC will decrypt with garbled bytes in that block. Now press Decrypt.</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Ciphertext format -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Ciphertext Format</label>
-              <div class="flex gap-2">
-                <Button
-                  v-for="fmt in (['base64', 'hex'] as const)"
-                  :key="fmt"
-                  :variant="decryptCiphertextFormat === fmt ? 'default' : 'outline'"
-                  size="sm"
-                  :class="decryptCiphertextFormat === fmt ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                  @click="decryptCiphertextFormat = fmt"
-                >
-                  {{ fmt }}
-                </Button>
-              </div>
-            </div>
-
-            <!-- Mode -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Cipher Mode</label>
-              <div class="flex gap-2 flex-wrap">
-                <Button
-                  v-for="m in (['CBC', 'GCM', 'CTR', 'ECB'] as const)"
-                  :key="m"
-                  :variant="decryptMode === m ? 'default' : 'outline'"
-                  size="sm"
-                  :class="decryptMode === m ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                  @click="setDecryptMode(m)"
-                >
-                  {{ m }}
-                </Button>
-              </div>
-            </div>
-
-            <!-- Padding -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Padding</label>
-              <div class="flex gap-2">
-                <Button
-                  v-for="p in (['PKCS7', 'NONE'] as const)"
-                  :key="p"
-                  :variant="decryptPadding === p ? 'default' : 'outline'"
-                  size="sm"
-                  :disabled="decryptMode === 'CTR' || decryptMode === 'GCM'"
-                  :class="decryptPadding === p ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                  @click="decryptPadding = p"
-                >
-                  {{ p }}
-                </Button>
-              </div>
-            </div>
-
-            <!-- Key size -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Key Size</label>
-              <div class="flex gap-2">
-                <Button
-                  v-for="size in ([128, 192, 256] as const)"
-                  :key="size"
-                  :variant="decryptKeySize === size ? 'default' : 'outline'"
-                  size="sm"
-                  :class="decryptKeySize === size ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                  @click="decryptKeySize = size"
-                >
-                  {{ size }}-bit
-                </Button>
-              </div>
-            </div>
-
-            <!-- Key -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Secret Key</label>
-                <select v-model="decryptKeyFormat" class="text-xs rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1">
-                  <option value="hex">hex</option>
-                  <option value="base64">base64</option>
-                  <option value="plaintext">text</option>
-                </select>
-              </div>
-              <input v-model="decryptKey" placeholder="Same key as encryption…" class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono" />
-            </div>
-
-            <!-- IV -->
-            <div v-if="decryptMode !== 'ECB'" class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-sm font-medium text-gray-700 dark:text-gray-300">IV</label>
-                <select v-model="decryptIvFormat" class="text-xs rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1">
-                  <option value="hex">hex</option>
-                  <option value="base64">base64</option>
-                  <option value="plaintext">text</option>
-                </select>
-              </div>
-              <input v-model="decryptIv" placeholder="Same IV as encryption…" class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono" />
-            </div>
-
-            <!-- Output format -->
-            <div class="space-y-2">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Output Format</label>
-              <div class="flex gap-2">
-                <Button
-                  v-for="fmt in (['plaintext', 'base64'] as const)"
-                  :key="fmt"
-                  :variant="decryptOutputFormat === fmt ? 'default' : 'outline'"
-                  size="sm"
-                  :class="decryptOutputFormat === fmt ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                  @click="decryptOutputFormat = fmt"
-                >
-                  {{ fmt }}
-                </Button>
-              </div>
-            </div>
-
-            <Button :disabled="loadingDecrypt" @click="performDecryption" class="w-full bg-blue-600 hover:bg-blue-700 text-white">
-              <Icon v-if="loadingDecrypt" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-              <Icon v-else name="unlock" class="w-4 h-4 mr-2" />
-              {{ loadingDecrypt ? 'Decrypting…' : 'Decrypt' }}
-            </Button>
-
-            <template v-if="decryptResult !== null">
-              <Separator />
-
-              <div
-                :class="[
-                  'rounded-lg border-2 p-4 text-center',
-                  decryptResult.success
-                    ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
-                    : 'border-red-400 bg-red-50 dark:bg-red-900/20',
-                ]"
-              >
-                <div :class="['text-2xl font-bold', decryptResult.success ? 'text-green-600' : 'text-red-600']">
-                  {{ decryptResult.success ? '✅ DECRYPTED' : '❌ DECRYPTION FAILED' }}
-                </div>
-                <p :class="['text-sm mt-1', decryptResult.success ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400']">
+              <div>
+                <p class="aes-outcome-title">{{ decryptResult.success ? 'Decrypted Successfully' : 'Decryption Failed' }}</p>
+                <p class="aes-outcome-msg">
                   {{ decryptResult.success
                     ? 'Ciphertext decrypted successfully.'
                     : (decryptResult.message || 'Check that the key, IV, mode, and padding all match encryption.') }}
                 </p>
               </div>
-
-              <template v-if="decryptResult.success">
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between">
-                    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      <Icon name="unlock" class="w-3 h-3 inline mr-1 text-amber-500" />Decrypted Plaintext
-                    </label>
-                    <Button variant="outline" size="sm" @click="copyText(decryptPlaintextDisplay, 'Plaintext copied!')">
-                      <Icon name="copy" class="w-3 h-3 mr-1" />Copy
-                    </Button>
-                  </div>
-                  <Textarea :model-value="decryptPlaintextDisplay" readonly rows="4" class="font-mono text-sm bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800" />
+            </div>
+            <template v-if="decryptResult.success">
+              <div class="aes-result-row" style="margin-top: 0.875rem;">
+                <div class="aes-result-label">
+                  <Icon name="unlock" class="w-3.5 h-3.5" />
+                  Decrypted Plaintext
                 </div>
-              </template>
+                <button class="aes-ghost-btn" @click="copyText(decryptPlaintextDisplay, 'pt-copy')">
+                  <Icon :name="flash['pt-copy'] ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                  {{ flash['pt-copy'] ? 'Copied!' : 'Copy' }}
+                </button>
+              </div>
+              <textarea :value="decryptPlaintextDisplay" readonly class="aes-textarea aes-textarea--out aes-textarea--d" rows="3" />
             </template>
-          </CardContent>
-        </Card>
+          </div>
+        </Transition>
       </div>
+    </div>
 
-      <!-- ─── SECTION 4: STEP VISUALIZER ─────────────────────────────── -->
-      <template v-if="encryptResult || (decryptResult && decryptResult.success)">
-        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-          <CardHeader>
-            <div class="flex items-center gap-2">
-              <Icon name="git-branch" class="w-5 h-5 text-orange-500" />
-              <CardTitle>Step-by-Step Visualization</CardTitle>
+    <!-- ═══════════ STEP VISUALIZER ═══════════ -->
+    <Transition name="aes-reveal">
+      <div v-if="encryptResult || (decryptResult && decryptResult.success)" class="aes-steps-section">
+        <div class="aes-steps-header">
+          <div class="aes-steps-icon">
+            <Icon name="git-branch" class="w-4 h-4" />
+          </div>
+          <div>
+            <h2 class="aes-steps-title">Step-by-Step Visualization</h2>
+            <p class="aes-steps-desc">Follow the AES cryptographic flow from plaintext to ciphertext and back.</p>
+          </div>
+        </div>
+
+        <div class="aes-steps-layout">
+
+          <!-- Encrypt Steps -->
+          <div class="aes-steps-col">
+            <div class="aes-steps-col-head aes-steps-col-head--e">
+              <Icon name="lock" class="w-3.5 h-3.5" />Encrypting
             </div>
-            <CardDescription>Follow the AES cryptographic flow from plaintext to ciphertext and back.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div class="flex flex-col lg:flex-row gap-6">
-
-              <!-- Encrypt Steps -->
-              <div class="flex-1 space-y-3">
-                <h3 class="text-sm font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wider flex items-center gap-2">
-                  <Icon name="lock" class="w-4 h-4" />Encrypting
-                </h3>
-                <template v-if="encryptResult && encryptResult.steps">
-                  <div
-                    v-for="step in encryptResult.steps"
-                    :key="step.number"
-                    class="relative pl-8"
-                  >
-                    <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 text-xs font-bold flex items-center justify-center border border-orange-300 dark:border-orange-700">
-                      {{ step.number }}
-                    </div>
-                    <div v-if="step.number < encryptResult.steps.length" class="absolute left-[11px] top-7 w-px h-6 bg-orange-200 dark:bg-orange-800"></div>
-
-                    <div class="rounded-lg border border-orange-100 dark:border-orange-900/50 bg-orange-50/50 dark:bg-orange-900/10 p-3 space-y-2">
-                      <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
-                      <p class="text-xs text-gray-500 dark:text-gray-400">{{ step.description }}</p>
-                      <div v-if="step.input" class="space-y-1">
-                        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Input:</span>
-                        <code class="block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 truncate font-mono">{{ step.input }}</code>
-                      </div>
-                      <div class="space-y-1">
-                        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Output:</span>
-                        <code :class="['block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 font-mono text-orange-700 dark:text-orange-300', step.number === 3 ? 'break-all whitespace-pre-wrap' : 'truncate']">{{ step.output }}</code>
-                      </div>
-                    </div>
-                  </div>
-                </template>
-                <div v-else class="text-sm text-gray-400 italic">Encrypt a message to see the steps.</div>
-              </div>
-
-              <!-- Transmission arrow -->
-              <div class="flex items-center justify-center lg:flex-col gap-2 my-2 lg:my-0">
-                <div class="hidden lg:block w-px flex-1 bg-gradient-to-b from-orange-300 to-amber-300 dark:from-orange-700 dark:to-amber-700"></div>
-                <div class="rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold px-3 py-2 text-center whitespace-nowrap shadow-md">
-                  🔐 Transmit<br class="hidden lg:block">Ciphertext
+            <template v-if="encryptResult && encryptResult.steps">
+              <div v-for="(step, i) in encryptResult.steps" :key="step.number" class="aes-step">
+                <div class="aes-step-track">
+                  <div class="aes-step-num aes-step-num--e">{{ step.number }}</div>
+                  <div v-if="i < encryptResult.steps.length - 1" class="aes-step-line aes-step-line--e" />
                 </div>
-                <div class="hidden lg:block w-px flex-1 bg-gradient-to-b from-orange-300 to-amber-300 dark:from-orange-700 dark:to-amber-700"></div>
-              </div>
-
-              <!-- Decrypt Steps -->
-              <div class="flex-1 space-y-3">
-                <h3 class="text-sm font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-2">
-                  <Icon name="unlock" class="w-4 h-4" />Decrypting
-                </h3>
-                <template v-if="decryptResult && decryptResult.success && decryptResult.steps">
-                  <div
-                    v-for="step in decryptResult.steps"
-                    :key="step.number"
-                    class="relative pl-8"
-                  >
-                    <div
-                      :class="[
-                        'absolute left-0 top-1 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center border',
-                        step.number === 3
-                          ? 'bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 border-green-300 dark:border-green-700'
-                          : 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700',
-                      ]"
-                    >
-                      {{ step.number }}
-                    </div>
-                    <div v-if="step.number < decryptResult.steps.length" class="absolute left-[11px] top-7 w-px h-6 bg-amber-200 dark:bg-amber-800"></div>
-
-                    <div
-                      :class="[
-                        'rounded-lg border p-3 space-y-2',
-                        step.number === 3
-                          ? 'border-green-200 dark:border-green-900/50 bg-green-50/50 dark:bg-green-900/10'
-                          : 'border-amber-100 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-900/10',
-                      ]"
-                    >
-                      <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
-                      <p class="text-xs text-gray-500 dark:text-gray-400">{{ step.description }}</p>
-                      <div v-if="step.input" class="space-y-1">
-                        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Input:</span>
-                        <code class="block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 truncate font-mono">{{ step.input }}</code>
-                      </div>
-                      <div class="space-y-1">
-                        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Output:</span>
-                        <code
-                          :class="[
-                            'block text-xs rounded px-2 py-1 border font-mono',
-                            step.number === 3
-                              ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300'
-                              : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-amber-700 dark:text-amber-300 truncate',
-                          ]"
-                        >{{ step.output }}</code>
-                      </div>
-                    </div>
+                <div class="aes-step-card aes-step-card--e">
+                  <p class="aes-step-title">{{ step.title }}</p>
+                  <p class="aes-step-desc">{{ step.description }}</p>
+                  <div v-if="step.input" class="aes-step-io">
+                    <span class="aes-io-tag">In</span>
+                    <code class="aes-io-code aes-io-code--trunc">{{ step.input }}</code>
                   </div>
-                </template>
-                <div v-else class="text-sm text-gray-400 italic">Decrypt a message to see the steps.</div>
+                  <div class="aes-step-io">
+                    <span class="aes-io-tag">Out</span>
+                    <code :class="['aes-io-code aes-io-code--e', i === encryptResult.steps.length - 1 ? 'aes-io-code--wrap' : 'aes-io-code--trunc']">{{ step.output }}</code>
+                  </div>
+                </div>
               </div>
+            </template>
+            <p v-else class="aes-steps-empty">Encrypt a message to see the steps.</p>
+          </div>
 
+          <!-- Transmission -->
+          <div class="aes-steps-mid">
+            <div class="aes-steps-mid-line" />
+            <div class="aes-transmit-badge">
+              <Icon name="send" class="w-3.5 h-3.5" />
+              Transmit Ciphertext
             </div>
-          </CardContent>
-        </Card>
-      </template>
+            <div class="aes-steps-mid-line" />
+          </div>
 
-      <!-- Notifications -->
-      <Transition name="slide-down">
-        <div v-if="errorMsg" class="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 p-4">
-          <div class="flex items-start gap-3">
-            <Icon name="alert-circle" class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
-            <div class="flex-1">
-              <p class="text-sm text-red-700 dark:text-red-400">{{ errorMsg }}</p>
+          <!-- Decrypt Steps -->
+          <div class="aes-steps-col">
+            <div class="aes-steps-col-head aes-steps-col-head--d">
+              <Icon name="unlock" class="w-3.5 h-3.5" />Decrypting
             </div>
-            <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-red-600" @click="errorMsg = null">
-              <Icon name="x" class="w-4 h-4" />
-            </Button>
+            <template v-if="decryptResult && decryptResult.success && decryptResult.steps">
+              <div v-for="(step, i) in decryptResult.steps" :key="step.number" class="aes-step">
+                <div class="aes-step-track">
+                  <div :class="['aes-step-num', i === decryptResult.steps.length - 1 ? 'aes-step-num--ok' : 'aes-step-num--d']">{{ step.number }}</div>
+                  <div v-if="i < decryptResult.steps.length - 1" class="aes-step-line aes-step-line--d" />
+                </div>
+                <div :class="['aes-step-card', i === decryptResult.steps.length - 1 ? 'aes-step-card--ok' : 'aes-step-card--d']">
+                  <p class="aes-step-title">{{ step.title }}</p>
+                  <p class="aes-step-desc">{{ step.description }}</p>
+                  <div v-if="step.input" class="aes-step-io">
+                    <span class="aes-io-tag">In</span>
+                    <code class="aes-io-code aes-io-code--trunc">{{ step.input }}</code>
+                  </div>
+                  <div class="aes-step-io">
+                    <span class="aes-io-tag">Out</span>
+                    <code :class="['aes-io-code', i === decryptResult.steps.length - 1 ? 'aes-io-code--ok aes-io-code--wrap' : 'aes-io-code--d aes-io-code--trunc']">{{ step.output }}</code>
+                  </div>
+                </div>
+              </div>
+            </template>
+            <p v-else class="aes-steps-empty">Decrypt a message to see the steps.</p>
           </div>
         </div>
-      </Transition>
+      </div>
+    </Transition>
 
-      <Transition name="slide-down">
-        <div v-if="successMsg" class="rounded-lg border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 p-4">
-          <div class="flex items-start gap-3">
-            <Icon name="check-circle" class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
-            <div class="flex-1">
-              <p class="text-sm text-green-700 dark:text-green-400">{{ successMsg }}</p>
-            </div>
-            <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-green-600" @click="successMsg = null">
-              <Icon name="x" class="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-      </Transition>
+    <!-- Toast: Error -->
+    <Transition name="aes-toast">
+      <div v-if="errorMsg" class="aes-toast aes-toast--error">
+        <Icon name="alert-circle" class="w-4 h-4 shrink-0" />
+        <span class="flex-1">{{ errorMsg }}</span>
+        <button class="aes-toast-close" @click="errorMsg = null"><Icon name="x" class="w-3.5 h-3.5" /></button>
+      </div>
+    </Transition>
+
+    <!-- Toast: Success -->
+    <Transition name="aes-toast">
+      <div v-if="successMsg" class="aes-toast aes-toast--success">
+        <Icon name="check-circle" class="w-4 h-4 shrink-0" />
+        <span class="flex-1">{{ successMsg }}</span>
+        <button class="aes-toast-close" @click="successMsg = null"><Icon name="x" class="w-3.5 h-3.5" /></button>
+      </div>
+    </Transition>
 
   </div>
 </template>
@@ -524,21 +470,12 @@ import { ref, computed } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { useFlash } from '@/composables/useFlash';
-import { copyText, downloadText } from '@/composables/useTools';
-import Card from '@/components/shadcn/ui/card/Card.vue';
-import CardHeader from '@/components/shadcn/ui/card/CardHeader.vue';
-import CardContent from '@/components/shadcn/ui/card/CardContent.vue';
-import CardTitle from '@/components/shadcn/ui/card/CardTitle.vue';
-import CardDescription from '@/components/shadcn/ui/card/CardDescription.vue';
-import Button from '@/components/shadcn/ui/button/Button.vue';
-import Textarea from '@/components/shadcn/ui/textarea/Textarea.vue';
-import Separator from '@/components/shadcn/ui/separator/Separator.vue';
 import Icon from '@/components/Icon.vue';
 
 defineOptions({ layout: AppLayout });
 
-// Per-button flash state
+// ─── Flash state ─────────────────────────────────────────────────────────────
+
 const flash = ref<Record<string, boolean>>({});
 const flashButton = (key: string, ms = 2000) => {
   flash.value = { ...flash.value, [key]: true };
@@ -551,12 +488,12 @@ const flashButton = (key: string, ms = 2000) => {
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type AesMode    = 'CBC' | 'ECB' | 'CTR' | 'GCM';
-type PadKind    = 'PKCS7' | 'NONE';
-type MatFmt     = 'hex' | 'base64' | 'plaintext';
-type OutFmt     = 'base64' | 'hex';
-type DecOutFmt  = 'plaintext' | 'base64';
-type Step       = { number: number; title: string; description: string; input?: string; output: string };
+type AesMode   = 'CBC' | 'ECB' | 'CTR' | 'GCM';
+type PadKind   = 'PKCS7' | 'NONE';
+type MatFmt    = 'hex' | 'base64' | 'plaintext';
+type OutFmt    = 'base64' | 'hex';
+type DecOutFmt = 'plaintext' | 'base64';
+type Step      = { number: number; title: string; description: string; input?: string; output: string };
 
 // ─── Encrypt state ────────────────────────────────────────────────────────────
 
@@ -626,6 +563,7 @@ const setDecryptMode = (m: AesMode) => {
   decryptMode.value = m;
   if (m === 'CTR' || m === 'GCM') decryptPadding.value = 'NONE';
 };
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const bytesToHex = (arr: Uint8Array): string =>
@@ -663,7 +601,7 @@ const copyText = async (text: string, key: string) => {
   }
 };
 
-// ─── Key/IV Generation ────────────────────────────────────────────────────────
+// ─── Key / IV generation ──────────────────────────────────────────────────────
 
 const fillEncryptKey = () => {
   const raw = randomBytes(encryptKeySize.value / 8);
@@ -708,7 +646,7 @@ const performEncryption = async () => {
   }
 };
 
-// ─── Send to Decrypt ─────────────────────────────────────────────────────────
+// ─── Send to decrypt ──────────────────────────────────────────────────────────
 
 const sendToDecrypt = () => {
   if (!encryptResult.value) return;
@@ -778,21 +716,764 @@ const performDecryption = async () => {
 </script>
 
 <style scoped>
-.slide-down-enter-active,
-.slide-down-leave-active {
-  transition: all 0.25s ease;
-  overflow: hidden;
+/* ─── Shell ──────────────────────────────────────────────────────── */
+
+.aes-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
 }
-.slide-down-enter-from,
-.slide-down-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-  max-height: 0;
+
+/* ─── Header ─────────────────────────────────────────────────────── */
+
+.aes-header { margin-bottom: 2rem; }
+
+.aes-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tool-accent);
+  background: var(--tool-accent-dim);
+  border: 1px solid var(--tool-accent-border);
+  border-radius: var(--tool-r-pill);
+  padding: 0.25rem 0.625rem;
+  margin-bottom: 0.875rem;
 }
-.slide-down-enter-to,
-.slide-down-leave-from {
-  opacity: 1;
-  transform: translateY(0);
-  max-height: 500px;
+
+.aes-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tool-text-1);
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
 }
+
+.aes-subtitle {
+  font-size: 0.875rem;
+  color: var(--tool-text-2);
+  line-height: 1.6;
+  max-width: 600px;
+  margin: 0;
+}
+
+/* ─── ECB Warning ────────────────────────────────────────────────── */
+
+.aes-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: var(--tool-r-md);
+  border: 1px solid var(--tool-warn-border);
+  background: var(--tool-warn-dim);
+  padding: 0.875rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.aes-warning-icon {
+  color: var(--tool-enc);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.aes-warning-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tool-enc-text);
+  margin: 0 0 0.2rem;
+}
+
+.aes-warning-body {
+  font-size: 0.75rem;
+  color: var(--tool-warn-text);
+  opacity: 0.75;
+  margin: 0;
+}
+
+/* ─── Column layout ──────────────────────────────────────────────── */
+
+.aes-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .aes-columns { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+}
+
+/* ─── Panel ──────────────────────────────────────────────────────── */
+
+.aes-panel {
+  background: var(--tool-surface);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  border-left-width: 3px;
+}
+
+.aes-panel--e { border-left-color: var(--tool-enc-border); }
+.aes-panel--d { border-left-color: var(--tool-dec-border); }
+
+.aes-panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.aes-panel-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--tool-r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.aes-panel-icon--e {
+  background: var(--tool-enc-dim);
+  color: var(--tool-enc);
+  border: 1px solid var(--tool-enc-border);
+}
+
+.aes-panel-icon--d {
+  background: var(--tool-dec-dim);
+  color: var(--tool-dec);
+  border: 1px solid var(--tool-dec-border);
+}
+
+.aes-panel-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--tool-text-1);
+  margin: 0 0 0.2rem;
+}
+
+.aes-panel-desc {
+  font-size: 0.75rem;
+  color: var(--tool-text-2);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── Fields ─────────────────────────────────────────────────────── */
+
+.aes-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.aes-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.aes-field-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.aes-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+}
+
+.aes-meta {
+  font-size: 0.7rem;
+  color: var(--tool-text-3);
+  font-family: var(--tool-font-mono);
+}
+
+.aes-hint {
+  font-size: 0.7rem;
+  color: var(--tool-text-3);
+  margin: 0;
+}
+
+/* ─── Inputs ─────────────────────────────────────────────────────── */
+
+.aes-input,
+.aes-textarea {
+  width: 100%;
+  background: var(--tool-input-bg);
+  border: 1px solid var(--tool-input-border);
+  border-radius: var(--tool-r-md);
+  padding: 0.625rem 0.75rem;
+  font-family: var(--tool-font-mono);
+  font-size: 0.78rem;
+  color: var(--tool-text-1);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  caret-color: var(--tool-accent);
+  box-sizing: border-box;
+}
+
+.aes-input::placeholder,
+.aes-textarea::placeholder { color: var(--tool-text-3); font-size: 0.72rem; }
+
+.aes-input:focus,
+.aes-textarea:focus {
+  border-color: var(--tool-border-strong);
+  box-shadow: var(--tool-input-focus-ring);
+}
+
+.aes-textarea { resize: vertical; line-height: 1.5; }
+
+.aes-textarea--out {
+  resize: none;
+  cursor: default;
+  background: var(--tool-code-bg);
+  border-color: var(--tool-code-border);
+  margin-top: 0.375rem;
+}
+
+.aes-textarea--e { color: var(--tool-enc-text); }
+.aes-textarea--d { color: var(--tool-ok-text); }
+.aes-textarea--tampered {
+  border-color: var(--tool-danger-border);
+  background: var(--tool-danger-dim);
+}
+
+/* ─── Segmented controls ─────────────────────────────────────────── */
+
+.aes-segments {
+  display: flex;
+  background: var(--tool-seg-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  padding: 3px;
+  gap: 2px;
+}
+
+.aes-segment {
+  flex: 1;
+  padding: 0.375rem 0.5rem;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--tool-text-2);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.aes-segment:hover:not(:disabled):not(.aes-segment--on) {
+  color: var(--tool-text-1);
+  background: var(--tool-surface-hover);
+}
+
+.aes-segment--on {
+  box-shadow: var(--tool-seg-shadow);
+  color: var(--tool-text-1);
+}
+
+.aes-segment--on.aes-segment--e {
+  background: var(--tool-enc-dim);
+  color: var(--tool-enc-text);
+}
+
+.aes-segment--on.aes-segment--d {
+  background: var(--tool-dec-dim);
+  color: var(--tool-dec-text);
+}
+
+.aes-segment--dim { opacity: 0.4; cursor: not-allowed; }
+
+/* ─── Select ─────────────────────────────────────────────────────── */
+
+.aes-select {
+  font-size: 0.7rem;
+  background: var(--tool-input-bg);
+  border: 1px solid var(--tool-input-border);
+  border-radius: var(--tool-r-sm);
+  padding: 0.25rem 0.5rem;
+  color: var(--tool-text-2);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.aes-select:hover { border-color: var(--tool-border-strong); }
+
+/* ─── Ghost button ───────────────────────────────────────────────── */
+
+.aes-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--tool-accent);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border-radius: 5px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.aes-ghost-btn:hover { background: var(--tool-accent-dim); }
+
+/* ─── CTA ────────────────────────────────────────────────────────── */
+
+.aes-cta {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.125rem;
+}
+
+.aes-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: var(--tool-r-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+
+.aes-action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+.aes-action-btn--e {
+  background: var(--tool-enc);
+  color: var(--tool-enc-btn-text);
+  box-shadow: var(--tool-btn-enc-shadow);
+}
+.aes-action-btn--e:hover:not(:disabled) {
+  background: var(--tool-enc-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--tool-btn-enc-hover-shadow);
+}
+
+.aes-action-btn--d {
+  background: var(--tool-dec);
+  color: var(--tool-dec-btn-text);
+  box-shadow: var(--tool-btn-dec-shadow);
+}
+.aes-action-btn--d:hover:not(:disabled) {
+  background: var(--tool-dec-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--tool-btn-dec-hover-shadow);
+}
+
+.aes-action-btn--send {
+  background: var(--tool-ok-dim);
+  color: var(--tool-ok-text);
+  border: 1px solid var(--tool-ok-border);
+}
+.aes-action-btn--send:hover:not(:disabled) {
+  background: var(--tool-success-dim);
+  transform: translateY(-1px);
+}
+
+/* ─── Result cards ───────────────────────────────────────────────── */
+
+.aes-result {
+  border-radius: var(--tool-r-md);
+  border: 1px solid;
+  padding: 1rem;
+}
+
+.aes-result--e       { border-color: var(--tool-enc-border); background: var(--tool-enc-dim); }
+.aes-result--success { border-color: var(--tool-ok-border);  background: var(--tool-ok-dim); }
+.aes-result--fail    { border-color: var(--tool-danger-border); background: var(--tool-danger-dim); }
+
+.aes-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.375rem;
+}
+
+.aes-result-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--tool-text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.aes-result-fmt { color: var(--tool-text-3); font-weight: 400; text-transform: none; }
+
+/* ─── Outcome (decrypt result) ───────────────────────────────────── */
+
+.aes-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.aes-outcome-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.aes-outcome-icon--ok   { background: var(--tool-ok-dim);     color: var(--tool-ok);     border: 1px solid var(--tool-ok-border); }
+.aes-outcome-icon--fail { background: var(--tool-danger-dim); color: var(--tool-danger); border: 1px solid var(--tool-danger-border); }
+
+.aes-outcome-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--tool-text-1);
+  margin: 0 0 0.2rem;
+}
+
+.aes-result--success .aes-outcome-title { color: var(--tool-ok-text); }
+.aes-result--fail    .aes-outcome-title { color: var(--tool-danger-text); }
+
+.aes-outcome-msg {
+  font-size: 0.75rem;
+  color: var(--tool-text-2);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── Tamper ─────────────────────────────────────────────────────── */
+
+.aes-tamper-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--tool-danger);
+  background: var(--tool-danger-dim);
+  border: 1px solid var(--tool-danger-border);
+  border-radius: var(--tool-r-sm);
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.aes-tamper-btn:hover:not(:disabled) { background: var(--tool-danger-dim); filter: brightness(1.3); }
+.aes-tamper-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.aes-tamper-notice {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  border-radius: var(--tool-r-sm);
+  border: 1px solid var(--tool-danger-border);
+  background: var(--tool-danger-dim);
+  padding: 0.625rem;
+  color: var(--tool-danger-text);
+  margin-top: 0.375rem;
+}
+
+.aes-tamper-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 0 0 0.15rem;
+}
+
+.aes-tamper-body {
+  font-size: 0.7rem;
+  margin: 0;
+  opacity: 0.8;
+  line-height: 1.4;
+}
+
+/* ─── Step Visualizer ────────────────────────────────────────────── */
+
+.aes-steps-section {
+  margin-top: 1.5rem;
+  background: var(--tool-surface);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-lg);
+  padding: 1.5rem;
+}
+
+.aes-steps-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+.aes-steps-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--tool-r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--tool-accent-dim);
+  color: var(--tool-accent);
+  border: 1px solid var(--tool-accent-border);
+}
+
+.aes-steps-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--tool-text-1);
+  margin: 0 0 0.2rem;
+}
+
+.aes-steps-desc {
+  font-size: 0.75rem;
+  color: var(--tool-text-2);
+  margin: 0;
+}
+
+.aes-steps-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 960px) {
+  .aes-steps-layout {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+  }
+}
+
+.aes-steps-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.aes-steps-col-head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 0.875rem;
+}
+
+.aes-steps-col-head--e { color: var(--tool-enc); }
+.aes-steps-col-head--d { color: var(--tool-dec); }
+
+.aes-step {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.625rem;
+}
+
+.aes-step-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+}
+
+.aes-step-num {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.aes-step-num--e  { background: var(--tool-enc-dim); color: var(--tool-enc); border: 1px solid var(--tool-enc-border); }
+.aes-step-num--d  { background: var(--tool-dec-dim); color: var(--tool-dec); border: 1px solid var(--tool-dec-border); }
+.aes-step-num--ok { background: var(--tool-ok-dim);  color: var(--tool-ok);  border: 1px solid var(--tool-ok-border); }
+
+.aes-step-line {
+  width: 1px;
+  flex: 1;
+  min-height: 0.75rem;
+  margin: 3px 0;
+}
+
+.aes-step-line--e { background: var(--tool-enc-border); }
+.aes-step-line--d { background: var(--tool-dec-border); }
+
+.aes-step-card {
+  flex: 1;
+  border-radius: var(--tool-r-sm);
+  border: 1px solid;
+  padding: 0.625rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.aes-step-card--e  { border-color: var(--tool-enc-border); background: var(--tool-enc-dim); }
+.aes-step-card--d  { border-color: var(--tool-dec-border); background: var(--tool-dec-dim); }
+.aes-step-card--ok { border-color: var(--tool-ok-border);  background: var(--tool-ok-dim); }
+
+.aes-step-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--tool-text-1);
+  margin: 0;
+}
+
+.aes-step-desc {
+  font-size: 0.7rem;
+  color: var(--tool-text-2);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.aes-step-io {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+.aes-io-tag {
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tool-text-3);
+  padding-top: 0.15rem;
+  flex-shrink: 0;
+  width: 1.25rem;
+}
+
+.aes-io-code {
+  flex: 1;
+  font-family: var(--tool-font-mono);
+  font-size: 0.65rem;
+  background: var(--tool-code-bg);
+  border: 1px solid var(--tool-code-border);
+  border-radius: 4px;
+  padding: 0.2rem 0.4rem;
+  color: var(--tool-text-2);
+}
+
+.aes-io-code--e    { color: var(--tool-enc-text); }
+.aes-io-code--d    { color: var(--tool-dec-text); }
+.aes-io-code--ok   { color: var(--tool-ok-text); background: var(--tool-ok-dim); border-color: var(--tool-ok-border); }
+.aes-io-code--trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.aes-io-code--wrap  { white-space: pre-wrap; word-break: break-all; display: block; }
+
+.aes-steps-empty {
+  font-size: 0.75rem;
+  color: var(--tool-text-3);
+  font-style: italic;
+}
+
+/* ─── Transmission badge ─────────────────────────────────────────── */
+
+.aes-steps-mid {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .aes-steps-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.25rem;
+  }
+}
+
+.aes-steps-mid-line {
+  width: 1px;
+  flex: 1;
+  min-height: 2rem;
+  background: linear-gradient(to bottom, var(--tool-enc-border), var(--tool-dec-border));
+}
+
+.aes-transmit-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--tool-r-sm);
+  background: var(--tool-accent-dim);
+  border: 1px solid var(--tool-accent-border);
+  color: var(--tool-accent);
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ─── Toast notifications ────────────────────────────────────────── */
+
+.aes-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--tool-r-md);
+  border: 1px solid;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--tool-shadow-toast);
+  z-index: 50;
+  max-width: 26rem;
+  font-size: 0.8125rem;
+}
+
+.aes-toast--error   { background: var(--tool-danger-dim); border-color: var(--tool-danger-border); color: var(--tool-danger-text); }
+.aes-toast--success { background: var(--tool-ok-dim);     border-color: var(--tool-ok-border);     color: var(--tool-ok-text); }
+
+.aes-toast-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: opacity 0.15s;
+}
+.aes-toast-close:hover { opacity: 1; }
+
+/* ─── Transitions ────────────────────────────────────────────────── */
+
+.aes-reveal-enter-active { transition: all 0.25s ease; }
+.aes-reveal-leave-active { transition: all 0.18s ease; }
+.aes-reveal-enter-from,
+.aes-reveal-leave-to    { opacity: 0; transform: translateY(-6px); }
+
+.aes-warn-enter-active  { transition: all 0.25s ease; }
+.aes-warn-leave-active  { transition: all 0.2s ease; }
+.aes-warn-enter-from,
+.aes-warn-leave-to      { opacity: 0; max-height: 0; overflow: hidden; margin-bottom: 0; padding: 0; }
+.aes-warn-enter-to,
+.aes-warn-leave-from    { opacity: 1; max-height: 120px; }
+
+.aes-toast-enter-active { transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.aes-toast-leave-active { transition: all 0.2s ease; }
+.aes-toast-enter-from   { opacity: 0; transform: translateY(14px) scale(0.95); }
+.aes-toast-leave-to     { opacity: 0; transform: translateY(4px); }
 </style>

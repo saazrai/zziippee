@@ -7,7 +7,7 @@
 		/>
 	</Head>
 
-	<div class="space-y-6">
+	<div class="space-y-6 hmac-shell">
 		<!-- Header -->
 		<div>
 			<h1 class="text-2xl font-bold text-gray-900 dark:text-white">
@@ -1091,8 +1091,7 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { useFlash } from '@/composables/useFlash';
-import { copyText, downloadText, truncate, flashButton, useFlashState } from '@/composables/useTools';
+import { copyText, downloadText, truncate, useFlashState } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
 
@@ -1358,6 +1357,152 @@ const prefillReceiver = () => {
 </script>
 
 <style scoped>
+.hmac-shell {
+	max-width: 1080px;
+	margin: 0 auto;
+	padding-bottom: 3rem;
+}
+
+.hmac-shell > div:first-child h1 {
+	font-size: 1.75rem !important;
+	font-weight: 700 !important;
+	letter-spacing: -0.02em !important;
+	color: var(--tool-text-1) !important;
+	margin: 0 0 0.5rem !important;
+	line-height: 1.2 !important;
+}
+
+.hmac-shell > div:first-child p {
+	font-size: 0.875rem !important;
+	color: var(--tool-text-2) !important;
+	line-height: 1.6 !important;
+	max-width: 680px !important;
+	margin: 0 !important;
+}
+
+.hmac-shell :deep(.rounded-2xl) {
+	background: var(--tool-surface) !important;
+	border: 1px solid var(--tool-border) !important;
+	border-radius: var(--tool-r-lg) !important;
+}
+
+.hmac-shell :deep(h2),
+.hmac-shell :deep(h3),
+.hmac-shell :deep(h4),
+.hmac-shell :deep(.text-gray-800),
+.hmac-shell :deep(.dark\:text-gray-200),
+.hmac-shell :deep(.text-gray-900),
+.hmac-shell :deep(.dark\:text-white) {
+	color: var(--tool-text-1) !important;
+}
+
+.hmac-shell :deep(.text-gray-700),
+.hmac-shell :deep(.dark\:text-gray-300),
+.hmac-shell :deep(.text-gray-600),
+.hmac-shell :deep(.dark\:text-gray-400),
+.hmac-shell :deep(.text-gray-500),
+.hmac-shell :deep(.text-gray-400) {
+	color: var(--tool-text-2) !important;
+}
+
+.hmac-shell :deep(textarea) {
+	background: var(--tool-input-bg) !important;
+	border: 1px solid var(--tool-input-border) !important;
+	border-radius: var(--tool-r-md) !important;
+	color: var(--tool-text-1) !important;
+}
+
+.hmac-shell :deep(textarea::placeholder) {
+	color: var(--tool-text-3) !important;
+}
+
+.hmac-shell :deep(textarea:focus) {
+	border-color: var(--tool-accent-border) !important;
+	box-shadow: var(--tool-input-focus-ring) !important;
+}
+
+.hmac-shell :deep(button) {
+	border-radius: var(--tool-r-md) !important;
+}
+
+.hmac-shell :deep(.bg-indigo-600),
+.hmac-shell :deep(.hover\:bg-indigo-700:hover),
+.hmac-shell :deep(.text-indigo-600) {
+	background: var(--tool-enc) !important;
+	color: var(--tool-enc-btn-text) !important;
+	border-color: var(--tool-enc-border) !important;
+}
+
+.hmac-shell :deep(.bg-emerald-600),
+.hmac-shell :deep(.hover\:bg-emerald-700:hover),
+.hmac-shell :deep(.text-emerald-600) {
+	background: var(--tool-dec) !important;
+	color: var(--tool-dec-btn-text) !important;
+	border-color: var(--tool-dec-border) !important;
+}
+
+.hmac-shell :deep(.bg-green-500),
+.hmac-shell :deep(.bg-green-600),
+.hmac-shell :deep(.hover\:bg-green-700:hover),
+.hmac-shell :deep(.text-green-600) {
+	background: var(--tool-success) !important;
+	color: var(--tool-success-btn-text) !important;
+	border-color: var(--tool-success-border) !important;
+}
+
+.hmac-shell :deep(.border-red-200),
+.hmac-shell :deep(.dark\:border-red-800),
+.hmac-shell :deep(.bg-red-50),
+.hmac-shell :deep(.dark\:bg-red-900\/20) {
+	border-color: var(--tool-danger-border) !important;
+	background: var(--tool-danger-dim) !important;
+	color: var(--tool-danger-text) !important;
+}
+
+.hmac-shell :deep(.text-red-700),
+.hmac-shell :deep(.text-red-600),
+.hmac-shell :deep(.dark\:text-red-400),
+.hmac-shell :deep(.text-red-500) {
+	color: var(--tool-danger-text) !important;
+}
+
+.hmac-shell :deep(.text-amber-600),
+.hmac-shell :deep(.dark\:text-amber-400),
+.hmac-shell :deep(.text-amber-800),
+.hmac-shell :deep(.dark\:text-amber-400) {
+	color: var(--tool-warn-text) !important;
+}
+
+.hmac-shell :deep(.bg-indigo-50),
+.hmac-shell :deep(.dark\:bg-indigo-900\/20),
+.hmac-shell :deep(.border-indigo-200),
+.hmac-shell :deep(.dark\:border-indigo-800) {
+	background: var(--tool-enc-dim) !important;
+	border-color: var(--tool-enc-border) !important;
+}
+
+.hmac-shell :deep(.bg-emerald-50),
+.hmac-shell :deep(.dark\:bg-emerald-900\/20),
+.hmac-shell :deep(.border-emerald-200),
+.hmac-shell :deep(.dark\:border-emerald-800) {
+	background: var(--tool-dec-dim) !important;
+	border-color: var(--tool-dec-border) !important;
+}
+
+.hmac-shell :deep(.border-gray-200),
+.hmac-shell :deep(.dark\:border-gray-700),
+.hmac-shell :deep(.border-gray-300),
+.hmac-shell :deep(.dark\:border-gray-600) {
+	border-color: var(--tool-border) !important;
+}
+
+.hmac-shell :deep(.bg-white),
+.hmac-shell :deep(.dark\:bg-gray-800),
+.hmac-shell :deep(.bg-gray-50),
+.hmac-shell :deep(.dark\:bg-gray-900) {
+	background: var(--tool-surface) !important;
+}
+
 .slide-down-enter-active,
 .slide-down-leave-active {
 	transition:

@@ -1,0 +1,165 @@
+/* =======================================================================
+   Tool Pages — Light Theme
+   -----------------------------------------------------------------------
+   Replace this file entirely to restyle all tool pages in light mode.
+   Every visual property used by tool components is defined here.
+   No color, shadow, or radius values are hardcoded in the Vue files.
+   ======================================================================= */
+
+html.light {
+
+  /* ── Typography ────────────────────────────────────────────────── */
+  --tool-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+  --tool-text-1:          #0f172a;   /* headings, values, primary content */
+  --tool-text-2:          #475569;   /* labels, descriptions, secondary */
+  --tool-text-3:          #94a3b8;   /* hints, meta, placeholders */
+
+  /* ── Surfaces & Borders ────────────────────────────────────────── */
+  --tool-surface:         rgba(0, 0, 0, 0.03);
+  --tool-surface-hover:   rgba(0, 0, 0, 0.06);
+  --tool-border:          rgba(0, 0, 0, 0.10);
+  --tool-border-strong:   rgba(0, 0, 0, 0.20);
+
+  /* ── Brand accent (blue) ───────────────────────────────────────── */
+  --tool-accent:          #3b82f6;
+  --tool-accent-hover:    #2563eb;
+  --tool-accent-dim:      rgba(59, 130, 246, 0.10);
+  --tool-accent-border:   rgba(59, 130, 246, 0.22);
+
+  /* ── Status: success ───────────────────────────────────────────── */
+  --tool-success:         #22c55e;
+  --tool-success-dim:     rgba(34, 197, 94, 0.08);
+  --tool-success-border:  rgba(34, 197, 94, 0.22);
+  --tool-success-text:    #15803d;
+
+  /* ── Status: danger ────────────────────────────────────────────── */
+  --tool-danger:          #ef4444;
+  --tool-danger-dim:      rgba(239, 68, 68, 0.06);
+  --tool-danger-border:   rgba(239, 68, 68, 0.22);
+  --tool-danger-text:     #b91c1c;
+
+  /* ── Status: warning (amber banners, RT badge) ─────────────────── */
+  --tool-warn:            #f59e0b;
+  --tool-warn-dim:        rgba(245, 158, 11, 0.10);
+  --tool-warn-border:     rgba(245, 158, 11, 0.22);
+  --tool-warn-text:       #92400e;
+
+  /* ── AES encrypt side (amber) ──────────────────────────────────── */
+  --tool-enc:             #f59e0b;
+  --tool-enc-hover:       #d97706;
+  --tool-enc-dim:         rgba(245, 158, 11, 0.10);
+  --tool-enc-border:      rgba(245, 158, 11, 0.22);
+  --tool-enc-text:        #b45309;   /* readable on amber-tinted bg */
+  --tool-enc-btn-text:    #1a0a00;   /* text ON amber button */
+
+  /* ── AES decrypt side (violet) ─────────────────────────────────── */
+  --tool-dec:             #8b5cf6;
+  --tool-dec-hover:       #7c3aed;
+  --tool-dec-dim:         rgba(139, 92, 246, 0.10);
+  --tool-dec-border:      rgba(139, 92, 246, 0.22);
+  --tool-dec-text:        #6d28d9;   /* readable on violet-tinted bg */
+  --tool-dec-btn-text:    #ffffff;   /* text ON violet button */
+
+  /* ── AES ok / final-step state ─────────────────────────────────── */
+  --tool-ok:              #22c55e;
+  --tool-ok-dim:          rgba(34, 197, 94, 0.08);
+  --tool-ok-border:       rgba(34, 197, 94, 0.22);
+  --tool-ok-text:         #15803d;
+
+  /* ── Inputs & Textareas ────────────────────────────────────────── */
+  --tool-input-bg:        rgba(0, 0, 0, 0.04);
+  --tool-input-border:    rgba(0, 0, 0, 0.12);
+  --tool-input-focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.10);
+
+  /* ── Segmented controls ────────────────────────────────────────── */
+  --tool-seg-bg:          rgba(0, 0, 0, 0.06);
+  --tool-seg-active-bg:   #ffffff;
+  --tool-seg-shadow:      0 1px 3px rgba(0, 0, 0, 0.12),
+                          inset 0 1px 0 rgba(255, 255, 255, 0.90);
+
+  /* ── Code / mono output blocks ─────────────────────────────────── */
+  --tool-code-bg:         rgba(0, 0, 0, 0.05);
+  --tool-code-border:     rgba(0, 0, 0, 0.08);
+
+  /* ── Nested cards (edu, step cards) ───────────────────────────── */
+  --tool-card-bg:         rgba(0, 0, 0, 0.04);
+
+  /* ── Toggle switch ─────────────────────────────────────────────── */
+  --tool-toggle-bg:       rgba(0, 0, 0, 0.12);
+
+  /* ── Button shadows (vary between light/dark for visual weight) ── */
+  --tool-btn-accent-shadow:       0 1px 2px rgba(59, 130, 246, 0.25);
+  --tool-btn-accent-hover-shadow: 0 4px 12px rgba(59, 130, 246, 0.28);
+  --tool-btn-enc-shadow:          0 1px 2px rgba(245, 158, 11, 0.25);
+  --tool-btn-enc-hover-shadow:    0 4px 14px rgba(245, 158, 11, 0.32);
+  --tool-btn-dec-shadow:          0 1px 2px rgba(139, 92, 246, 0.25);
+  --tool-btn-dec-hover-shadow:    0 4px 14px rgba(139, 92, 246, 0.32);
+  --tool-accent-btn-text:         #ffffff;
+  --tool-success-btn-text:        #ffffff;
+  --tool-ok-btn-text:             #ffffff;
+
+  /* ── Toast shadow ──────────────────────────────────────────────── */
+  --tool-shadow-toast:    0 8px 32px rgba(0, 0, 0, 0.14);
+
+  /* ── Border radii ──────────────────────────────────────────────── */
+  --tool-r-sm:   6px;
+  --tool-r-md:   10px;
+  --tool-r-lg:   16px;
+  --tool-r-pill: 100px;
+}
+
+/* Digital Signature page: admin-dashboard aligned light palette */
+html.light #app[data-page*="tools/DigitalSignature" i] {
+  --tool-surface:         #ffffff;
+  --tool-surface-hover:   #f9fafb;
+  --tool-card-bg:         #ffffff;
+  --tool-border:          #e5e7eb;
+  --tool-border-strong:   #d1d5db;
+  --tool-text-1:          #111827;
+  --tool-text-2:          #4b5563;
+  --tool-text-3:          #6b7280;
+  --tool-input-bg:        #ffffff;
+  --tool-input-border:    #d1d5db;
+  --tool-code-bg:         #f9fafb;
+  --tool-code-border:     #e5e7eb;
+  --tool-accent:          #2563eb;
+  --tool-accent-hover:    #1d4ed8;
+  --tool-accent-dim:      #dbeafe;
+  --tool-accent-border:   #93c5fd;
+  --tool-enc:             #2563eb;
+  --tool-enc-hover:       #1d4ed8;
+  --tool-enc-dim:         #dbeafe;
+  --tool-enc-border:      #93c5fd;
+  --tool-enc-text:        #1d4ed8;
+  --tool-enc-btn-text:    #ffffff;
+  --tool-dec:             #059669;
+  --tool-dec-hover:       #047857;
+  --tool-dec-dim:         #d1fae5;
+  --tool-dec-border:      #6ee7b7;
+  --tool-dec-text:        #047857;
+  --tool-dec-btn-text:    #ffffff;
+  --tool-success:         #059669;
+  --tool-success-dim:     #d1fae5;
+  --tool-success-border:  #6ee7b7;
+  --tool-ok:              #16a34a;
+  --tool-ok-dim:          #dcfce7;
+  --tool-ok-border:       #86efac;
+  --tool-ok-text:         #166534;
+  --tool-danger:          #dc2626;
+  --tool-danger-dim:      #fef2f2;
+  --tool-danger-border:   #fecaca;
+  --tool-danger-text:     #b91c1c;
+  --tool-warn:            #d97706;
+  --tool-warn-dim:        #fffbeb;
+  --tool-warn-border:     #fde68a;
+  --tool-warn-text:       #b45309;
+  --tool-seg-bg:          #f3f4f6;
+  --tool-seg-active-bg:   #ffffff;
+  --tool-seg-shadow:      0 1px 2px rgba(0, 0, 0, 0.06);
+  --tool-input-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  --tool-btn-accent-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
+  --tool-btn-enc-shadow:    0 1px 3px rgba(37, 99, 235, 0.35);
+  --tool-btn-dec-shadow:    0 1px 3px rgba(5, 150, 105, 0.3);
+  --tool-shadow-toast:      0 10px 24px rgba(17, 24, 39, 0.14);
+}

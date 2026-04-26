@@ -4,7 +4,7 @@
       <meta name="description" content="Decode, validate, and verify JSON Web Tokens. Encode and sign JWTs with HS256, RS256, and other algorithms." />
    </Head>
 
-   <div>
+   <div class="jwt-shell">
 
       <!-- ── Pill Tabs ─────────────────────────────────────────── -->
       <div class="flex justify-center mb-8">
@@ -673,8 +673,6 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { useFlash } from '@/composables/useFlash';
-import { copyText } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
 
@@ -1151,6 +1149,126 @@ onUnmounted(() => { themeObserver?.disconnect(); });
 </script>
 
 <style scoped>
+.jwt-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+.jwt-shell :deep(.rounded-xl),
+.jwt-shell :deep(.rounded-lg),
+.jwt-shell :deep(.rounded-md),
+.jwt-shell :deep(.rounded-full) {
+  border-radius: var(--tool-r-md) !important;
+}
+
+.jwt-shell :deep(.border),
+.jwt-shell :deep(.border-gray-100),
+.jwt-shell :deep(.border-gray-200),
+.jwt-shell :deep(.border-gray-700),
+.jwt-shell :deep(.dark\:border-gray-700),
+.jwt-shell :deep(.dark\:border-gray-800) {
+  border-color: var(--tool-border) !important;
+}
+
+.jwt-shell :deep(.bg-white),
+.jwt-shell :deep(.dark\:bg-gray-900),
+.jwt-shell :deep(.bg-gray-50),
+.jwt-shell :deep(.dark\:bg-gray-800\/60),
+.jwt-shell :deep(.dark\:bg-gray-800),
+.jwt-shell :deep(.dark\:bg-gray-700) {
+  background: var(--tool-surface) !important;
+}
+
+.jwt-shell :deep(.text-gray-900),
+.jwt-shell :deep(.dark\:text-white),
+.jwt-shell :deep(.text-gray-800),
+.jwt-shell :deep(.dark\:text-gray-200),
+.jwt-shell :deep(.dark\:text-gray-100),
+.jwt-shell :deep(.text-gray-700),
+.jwt-shell :deep(.dark\:text-gray-300) {
+  color: var(--tool-text-1) !important;
+}
+
+.jwt-shell :deep(.text-gray-500),
+.jwt-shell :deep(.dark\:text-gray-400),
+.jwt-shell :deep(.text-gray-400),
+.jwt-shell :deep(.dark\:text-gray-500),
+.jwt-shell :deep(.text-gray-300),
+.jwt-shell :deep(.dark\:text-gray-600) {
+  color: var(--tool-text-2) !important;
+}
+
+.jwt-shell :deep(textarea),
+.jwt-shell :deep(input) {
+  background: var(--tool-input-bg) !important;
+  border-color: var(--tool-input-border) !important;
+  color: var(--tool-text-1) !important;
+}
+
+.jwt-shell :deep(textarea::placeholder),
+.jwt-shell :deep(input::placeholder) {
+  color: var(--tool-text-3) !important;
+}
+
+.jwt-shell :deep(textarea:focus),
+.jwt-shell :deep(input:focus) {
+  border-color: var(--tool-accent-border) !important;
+  box-shadow: var(--tool-input-focus-ring) !important;
+}
+
+.jwt-shell :deep(.bg-blue-600),
+.jwt-shell :deep(.border-blue-600),
+.jwt-shell :deep(.hover\:bg-blue-700:hover) {
+  background: var(--tool-accent) !important;
+  border-color: var(--tool-accent-border) !important;
+  color: var(--tool-accent-btn-text) !important;
+}
+
+.jwt-shell :deep(.text-blue-600),
+.jwt-shell :deep(.dark\:text-blue-400) {
+  color: var(--tool-accent) !important;
+}
+
+.jwt-shell :deep(.text-green-500),
+.jwt-shell :deep(.text-green-600),
+.jwt-shell :deep(.dark\:text-green-400) {
+  color: var(--tool-success) !important;
+}
+
+.jwt-shell :deep(.bg-green-50),
+.jwt-shell :deep(.dark\:bg-green-900\/20),
+.jwt-shell :deep(.border-green-200),
+.jwt-shell :deep(.dark\:border-green-800) {
+  background: var(--tool-success-dim) !important;
+  border-color: var(--tool-success-border) !important;
+}
+
+.jwt-shell :deep(.text-red-500),
+.jwt-shell :deep(.text-red-600),
+.jwt-shell :deep(.text-red-700),
+.jwt-shell :deep(.dark\:text-red-400),
+.jwt-shell :deep(.dark\:text-red-300) {
+  color: var(--tool-danger-text) !important;
+}
+
+.jwt-shell :deep(.bg-red-50),
+.jwt-shell :deep(.dark\:bg-red-900\/20),
+.jwt-shell :deep(.border-red-200),
+.jwt-shell :deep(.dark\:border-red-800) {
+  background: var(--tool-danger-dim) !important;
+  border-color: var(--tool-danger-border) !important;
+}
+
+.jwt-shell :deep(.text-amber-600),
+.jwt-shell :deep(.dark\:text-amber-400) {
+  color: var(--tool-warn-text) !important;
+}
+
+.jwt-shell :deep(button) {
+  border-radius: var(--tool-r-md) !important;
+}
+
 /* Overlay textareas: hide text (so the colored pre/div on top is visible)
    while keeping the caret. WebkitTextFillColor is used instead of color
    because WebKit ignores color:transparent for caret rendering. */

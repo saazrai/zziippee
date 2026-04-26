@@ -1,499 +1,355 @@
 <template>
   <Head>
     <title>Digital Signature Tool | Saaz Academy</title>
-    <meta name="description" content="Learn how digital signatures work — sign messages, verify authenticity, and visualize every step." />
+    <meta name="description" content="Learn how digital signatures work - sign messages, verify authenticity, and visualize every step." />
   </Head>
 
-  <div class="space-y-6">
+  <div class="ds-shell">
+    <header class="ds-header">
+      <div class="ds-badge">
+        <Icon name="pen-line" class="w-3 h-3" />
+        <span>Digital Signature</span>
+      </div>
+      <h1 class="ds-title">Digital Signature Lab</h1>
+      <p class="ds-subtitle">
+        Sign messages, verify authenticity, and understand every cryptographic step.
+      </p>
+    </header>
 
-        <!-- Header -->
+    <section class="ds-panel">
+      <div class="ds-panel-header">
+        <div class="ds-panel-icon ds-panel-icon--accent">
+          <Icon name="key" class="w-4 h-4" />
+        </div>
         <div>
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-            Digital Signature Lab
-          </h1>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Sign messages, verify authenticity, and understand every cryptographic step.
-          </p>
+          <p class="ds-panel-title">Key Generation</p>
+          <p class="ds-panel-desc">Generate an RSA key pair. The private key signs; the public key verifies.</p>
+        </div>
+      </div>
+
+      <div class="ds-field">
+        <label class="ds-label">Key Size</label>
+        <div class="ds-segments">
+          <button
+            v-for="size in [1024, 2048, 3072, 4096]"
+            :key="size"
+            :class="['ds-segment', keySize === size && 'ds-segment--active']"
+            @click="keySize = size"
+          >
+            {{ size }}
+          </button>
+        </div>
+        <p class="ds-hint">2048 bits recommended. 4096 for maximum security.</p>
+      </div>
+
+      <div class="ds-cta">
+        <button class="ds-btn ds-btn--accent" :disabled="loadingKeys" @click="generateKeys">
+          <Icon v-if="loadingKeys" name="loader-2" class="w-4 h-4 animate-spin" />
+          <Icon v-else name="key" class="w-4 h-4" />
+          <span>{{ loadingKeys ? 'Generating...' : 'Generate Key Pair' }}</span>
+        </button>
+      </div>
+
+      <template v-if="generatedPublicKey || generatedPrivateKey">
+        <div class="ds-divider"></div>
+        <div class="ds-key-grid">
+          <div class="ds-key-card">
+            <div class="ds-key-header">
+              <span class="ds-key-label">Public Key (X.509 PEM)</span>
+              <div class="ds-key-actions">
+                <button :class="['ds-action-btn', flash['copy-pub-key'] && 'ds-action-btn--done']" @click="copyText(generatedPublicKey, 'copy-pub-key')">
+                  <Icon :name="flash['copy-pub-key'] ? 'check' : 'copy'" class="w-3 h-3" />
+                  {{ flash['copy-pub-key'] ? 'Copied!' : 'Copy' }}
+                </button>
+                <button :class="['ds-action-btn', flash['dl-pub-key'] && 'ds-action-btn--done']" @click="downloadText(generatedPublicKey, 'public_key.pem', 'dl-pub-key')">
+                  <Icon :name="flash['dl-pub-key'] ? 'check' : 'download'" class="w-3 h-3" />
+                  {{ flash['dl-pub-key'] ? 'Done!' : 'Download' }}
+                </button>
+              </div>
+            </div>
+            <textarea class="ds-textarea ds-textarea--mono ds-textarea--readonly" v-model="generatedPublicKey" readonly rows="6"></textarea>
+            <button :class="['ds-use-btn', flash['use-pub-key'] && 'ds-use-btn--done']" @click="prefillPublicKey">
+              <Icon :name="flash['use-pub-key'] ? 'check' : 'arrow-down'" class="w-3 h-3" />
+              {{ flash['use-pub-key'] ? 'Sent to Receiver!' : 'Use in Receiver Panel' }}
+            </button>
+          </div>
+
+          <div class="ds-key-card">
+            <div class="ds-key-header">
+              <span class="ds-key-label">Private Key (PKCS8 PEM)</span>
+              <div class="ds-key-actions">
+                <button :class="['ds-action-btn', flash['copy-priv-key'] && 'ds-action-btn--done']" @click="copyText(generatedPrivateKey, 'copy-priv-key')">
+                  <Icon :name="flash['copy-priv-key'] ? 'check' : 'copy'" class="w-3 h-3" />
+                  {{ flash['copy-priv-key'] ? 'Copied!' : 'Copy' }}
+                </button>
+                <button :class="['ds-action-btn', flash['dl-priv-key'] && 'ds-action-btn--done']" @click="downloadText(generatedPrivateKey, 'private_key.pem', 'dl-priv-key')">
+                  <Icon :name="flash['dl-priv-key'] ? 'check' : 'download'" class="w-3 h-3" />
+                  {{ flash['dl-priv-key'] ? 'Done!' : 'Download' }}
+                </button>
+              </div>
+            </div>
+            <div class="ds-warn-strip">
+              <Icon name="alert-circle" class="w-3 h-3 shrink-0" />
+              <span>Never share your private key.</span>
+            </div>
+            <textarea class="ds-textarea ds-textarea--mono ds-textarea--readonly" v-model="generatedPrivateKey" readonly rows="6"></textarea>
+            <button :class="['ds-use-btn', flash['use-priv-key'] && 'ds-use-btn--done']" @click="prefillPrivateKey">
+              <Icon :name="flash['use-priv-key'] ? 'check' : 'arrow-down'" class="w-3 h-3" />
+              {{ flash['use-priv-key'] ? 'Sent to Sender!' : 'Use in Sender Panel' }}
+            </button>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <div class="ds-dual-panel">
+      <section class="ds-panel ds-panel--enc">
+        <div class="ds-panel-header">
+          <div class="ds-panel-icon ds-panel-icon--enc">
+            <Icon name="pen-line" class="w-4 h-4" />
+          </div>
+          <div>
+            <p class="ds-panel-title">Sender - Sign Message</p>
+            <p class="ds-panel-desc">Hash the message and sign it with your private key.</p>
+          </div>
         </div>
 
-        <!-- ─── SECTION 1: KEY GENERATION ─────────────────────────── -->
-        <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-          <CardHeader>
-            <div class="flex items-center gap-2">
-              <Icon name="key" class="w-5 h-5 text-violet-500" />
-              <CardTitle>Key Generation</CardTitle>
+        <div class="ds-field">
+          <div class="ds-field-header">
+            <label class="ds-label">Message</label>
+            <span class="ds-char-count">{{ senderMessage.length }} chars</span>
+          </div>
+          <textarea class="ds-textarea" v-model="senderMessage" rows="4" placeholder="Type the message you want to sign..."></textarea>
+        </div>
+
+        <div class="ds-field">
+          <label class="ds-label">Private Key</label>
+          <textarea class="ds-textarea ds-textarea--mono" v-model="senderPrivateKey" rows="5" placeholder="Paste PEM private key here..." @input="signError = null"></textarea>
+        </div>
+
+        <div class="ds-field">
+          <label class="ds-label">Hash Algorithm</label>
+          <div class="ds-segments">
+            <button
+              v-for="alg in ['SHA256', 'SHA384', 'SHA512']"
+              :key="alg"
+              :class="['ds-segment', senderAlgorithm === alg && 'ds-segment--active']"
+              @click="senderAlgorithm = alg"
+            >
+              {{ alg }}
+            </button>
+          </div>
+        </div>
+
+        <div class="ds-cta">
+          <button class="ds-btn ds-btn--enc" :disabled="loadingSign" @click="signMessage">
+            <Icon v-if="loadingSign" name="loader-2" class="w-4 h-4 animate-spin" />
+            <Icon v-else name="pen-line" class="w-4 h-4" />
+            <span>{{ loadingSign ? 'Signing...' : 'Sign Message' }}</span>
+          </button>
+        </div>
+
+        <div v-if="signError" class="ds-error-banner">
+          <Icon name="alert-circle" class="w-4 h-4 shrink-0" />
+          <p>{{ signError }}</p>
+        </div>
+
+        <template v-if="signResult">
+          <div class="ds-divider"></div>
+          <div class="ds-field">
+            <div class="ds-field-header">
+              <label class="ds-label ds-label--enc">Message Hash ({{ senderAlgorithm }})</label>
+              <button :class="['ds-action-btn', flash['copy-msg-hash'] && 'ds-action-btn--done']" @click="copyText(signResult.message_hash, 'copy-msg-hash')">
+                <Icon :name="flash['copy-msg-hash'] ? 'check' : 'copy'" class="w-3 h-3" />
+                {{ flash['copy-msg-hash'] ? 'Copied!' : 'Copy' }}
+              </button>
             </div>
-            <CardDescription>Generate an RSA key pair. The private key is used to sign; the public key to verify.</CardDescription>
-          </CardHeader>
-          <CardContent class="space-y-4">
-            <!-- Key size selector -->
-            <div class="space-y-2">
-              <label class="text-base font-medium text-gray-700 dark:text-gray-300">Key Size (bits)</label>
-              <div class="grid grid-cols-4 gap-3 max-w-sm">
-                <Button
-                  v-for="size in [1024, 2048, 3072, 4096]"
-                  :key="size"
-                  :variant="keySize === size ? 'default' : 'outline'"
-                  :class="keySize === size ? 'bg-violet-600 hover:bg-violet-700 text-white' : ''"
-                  @click="keySize = size"
-                >
-                  {{ size }}
-                </Button>
-              </div>
-              <p class="text-xs text-gray-500 dark:text-gray-400">
-                <Icon name="info" class="w-3 h-3 inline mr-1" />2048 bits recommended. 4096 for maximum security.
+            <textarea class="ds-textarea ds-textarea--mono ds-textarea--enc" :value="signResult.message_hash" readonly rows="2"></textarea>
+          </div>
+
+          <div class="ds-field">
+            <div class="ds-field-header">
+              <label class="ds-label ds-label--enc">Digital Signature (Base64)</label>
+              <button :class="['ds-action-btn', flash['copy-sig'] && 'ds-action-btn--done']" @click="copyText(signResult.signature, 'copy-sig')">
+                <Icon :name="flash['copy-sig'] ? 'check' : 'copy'" class="w-3 h-3" />
+                {{ flash['copy-sig'] ? 'Copied!' : 'Copy' }}
+              </button>
+            </div>
+            <textarea class="ds-textarea ds-textarea--mono ds-textarea--enc" :value="signResult.signature" readonly rows="4"></textarea>
+          </div>
+
+          <div class="ds-cta">
+            <button :class="['ds-btn', flash['send-to-receiver'] ? 'ds-btn--done' : 'ds-btn--success']" @click="sendToReceiver">
+              <Icon :name="flash['send-to-receiver'] ? 'check' : 'send'" class="w-4 h-4" />
+              <span>{{ flash['send-to-receiver'] ? 'Sent to Receiver!' : 'Send to Receiver' }}</span>
+            </button>
+          </div>
+        </template>
+      </section>
+
+      <section id="receiver-panel" class="ds-panel ds-panel--dec">
+        <div class="ds-panel-header">
+          <div class="ds-panel-icon ds-panel-icon--dec">
+            <Icon name="shield-check" class="w-4 h-4" />
+          </div>
+          <div>
+            <p class="ds-panel-title">Receiver - Verify Signature</p>
+            <p class="ds-panel-desc">Re-hash message and compare against the signature hash.</p>
+          </div>
+        </div>
+
+        <div class="ds-field">
+          <div class="ds-field-header">
+            <label class="ds-label">Received Message</label>
+            <button class="ds-action-btn" :class="flash['tamper'] && 'ds-action-btn--done'" :disabled="!receiverMessage" @click="tamperMessage">
+              <Icon :name="flash['tamper'] ? 'check' : 'zap'" class="w-3 h-3" />
+              {{ flash['tamper'] ? 'Tampered!' : 'Tamper' }}
+            </button>
+          </div>
+          <textarea class="ds-textarea" :class="isTampered ? 'ds-textarea--danger' : ''" v-model="receiverMessage" rows="4" placeholder="Message from sender..."></textarea>
+          <p v-if="isTampered" class="ds-hint ds-hint--danger">Message was slightly edited. Verify now to see signature failure.</p>
+        </div>
+
+        <div class="ds-field">
+          <label class="ds-label">Signature (Base64)</label>
+          <textarea class="ds-textarea ds-textarea--mono" v-model="receiverSignature" rows="3" placeholder="Paste signature..."></textarea>
+        </div>
+
+        <div class="ds-field">
+          <label class="ds-label">Sender's Public Key</label>
+          <textarea class="ds-textarea ds-textarea--mono" v-model="receiverPublicKey" rows="5" placeholder="Paste PEM public key here..." @input="verifyError = null"></textarea>
+        </div>
+
+        <div class="ds-field">
+          <label class="ds-label">Hash Algorithm</label>
+          <div class="ds-segments">
+            <button
+              v-for="alg in ['SHA256', 'SHA384', 'SHA512']"
+              :key="alg"
+              :class="['ds-segment', receiverAlgorithm === alg && 'ds-segment--active']"
+              @click="receiverAlgorithm = alg"
+            >
+              {{ alg }}
+            </button>
+          </div>
+        </div>
+
+        <div class="ds-cta">
+          <button class="ds-btn ds-btn--dec" :disabled="loadingVerify" @click="verifySignature">
+            <Icon v-if="loadingVerify" name="loader-2" class="w-4 h-4 animate-spin" />
+            <Icon v-else name="shield-check" class="w-4 h-4" />
+            <span>{{ loadingVerify ? 'Verifying...' : 'Verify Signature' }}</span>
+          </button>
+        </div>
+
+        <div v-if="verifyError" class="ds-error-banner">
+          <Icon name="alert-circle" class="w-4 h-4 shrink-0" />
+          <p>{{ verifyError }}</p>
+        </div>
+
+        <template v-if="verifyResult !== null">
+          <div class="ds-divider"></div>
+          <div :class="['ds-verify-result', verifyResult.is_valid ? 'ds-verify-result--valid' : 'ds-verify-result--invalid']">
+            <div :class="['ds-verify-icon', verifyResult.is_valid ? 'ds-verify-icon--valid' : 'ds-verify-icon--invalid']">
+              <Icon :name="verifyResult.is_valid ? 'check' : 'x'" class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="ds-verify-title">{{ verifyResult.is_valid ? 'Valid Signature' : 'Invalid Signature' }}</p>
+              <p class="ds-verify-msg">
+                {{ verifyResult.is_valid
+                  ? 'Message is authentic and unmodified.'
+                  : 'Message changed or signature/public key is incorrect.' }}
               </p>
             </div>
+          </div>
 
-            <Button :disabled="loadingKeys" @click="generateKeys" class="bg-violet-600 hover:bg-violet-700 text-white">
-              <Icon v-if="loadingKeys" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-              <Icon v-else name="key" class="w-4 h-4 mr-2" />
-              {{ loadingKeys ? 'Generating…' : 'Generate Key Pair' }}
-            </Button>
+          <div class="ds-field">
+            <div class="ds-field-header">
+              <label class="ds-label">Hash of Received Message</label>
+              <button :class="['ds-action-btn', flash['copy-recv-hash'] && 'ds-action-btn--done']" @click="copyText(verifyResult.received_message_hash, 'copy-recv-hash')">
+                <Icon :name="flash['copy-recv-hash'] ? 'check' : 'copy'" class="w-3 h-3" />
+                {{ flash['copy-recv-hash'] ? 'Copied!' : 'Copy' }}
+              </button>
+            </div>
+            <textarea class="ds-textarea ds-textarea--mono ds-textarea--readonly" :value="verifyResult.received_message_hash" readonly rows="2"></textarea>
+          </div>
 
-            <template v-if="generatedPublicKey || generatedPrivateKey">
-              <Separator />
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <!-- Public Key -->
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="text-base font-medium text-gray-700 dark:text-gray-300">Public Key (X.509 PEM)</label>
-                    <div class="flex gap-2">
-                      <Button variant="outline" size="sm" @click="copyText(generatedPublicKey, 'copy-pub-key')" :class="flash['copy-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                        <Icon :name="flash['copy-pub-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-pub-key'] ? 'Copied!' : 'Copy' }}
-                      </Button>
-                      <Button variant="outline" size="sm" @click="downloadText(generatedPublicKey, 'public_key.pem', 'dl-pub-key')" :class="flash['dl-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                        <Icon :name="flash['dl-pub-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />{{ flash['dl-pub-key'] ? 'Downloaded!' : 'Download' }}
-                      </Button>
-                    </div>
-                  </div>
-                  <Textarea v-model="generatedPublicKey" readonly rows="6" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-                  <Button variant="outline" size="sm" class="w-full border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors" :class="flash['use-pub-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-violet-600'" @click="prefillPublicKey">
-                    <Icon :name="flash['use-pub-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />{{ flash['use-pub-key'] ? 'Sent to Receiver!' : 'Use in Receiver Panel' }}
-                  </Button>
-                </div>
-
-                <!-- Private Key -->
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="text-base font-medium text-gray-700 dark:text-gray-300">Private Key (PKCS8 PEM)</label>
-                    <div class="flex gap-2">
-                      <Button variant="outline" size="sm" @click="copyText(generatedPrivateKey, 'copy-priv-key')" :class="flash['copy-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                        <Icon :name="flash['copy-priv-key'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-priv-key'] ? 'Copied!' : 'Copy' }}
-                      </Button>
-                      <Button variant="outline" size="sm" @click="downloadText(generatedPrivateKey, 'private_key.pem', 'dl-priv-key')" :class="flash['dl-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                        <Icon :name="flash['dl-priv-key'] ? 'check' : 'download'" class="w-3 h-3 mr-1" />{{ flash['dl-priv-key'] ? 'Downloaded!' : 'Download' }}
-                      </Button>
-                    </div>
-                  </div>
-                  <p class="text-xs text-amber-600 dark:text-amber-400">
-                    <Icon name="alert-circle" class="w-3 h-3 inline mr-1" /><strong>Never share your private key.</strong>
-                  </p>
-                  <Textarea v-model="generatedPrivateKey" readonly rows="6" class="font-mono text-xs bg-gray-50 dark:bg-gray-900" />
-                  <Button variant="outline" size="sm" class="w-full border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors" :class="flash['use-priv-key'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : 'text-violet-600'" @click="prefillPrivateKey">
-                    <Icon :name="flash['use-priv-key'] ? 'check' : 'arrow-down'" class="w-3 h-3 mr-1" />{{ flash['use-priv-key'] ? 'Sent to Sender!' : 'Use in Sender Panel' }}
-                  </Button>
-                </div>
-              </div>
-            </template>
-          </CardContent>
-        </Card>
-
-        <!-- ─── SECTIONS 2 + 3: SENDER / RECEIVER ────────────────── -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-          <!-- SENDER PANEL -->
-          <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-blue-500">
-            <CardHeader>
-              <div class="flex items-center gap-2">
-                <Icon name="send" class="w-5 h-5 text-blue-500" />
-                <CardTitle>Sender — Sign Message</CardTitle>
-              </div>
-              <CardDescription>Hash the message and encrypt that hash with your private key to produce a signature.</CardDescription>
-            </CardHeader>
-            <CardContent class="space-y-4">
-
-              <div class="space-y-2">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Message</label>
-                <Textarea
-                  v-model="senderMessage"
-                  placeholder="Type the message you want to sign…"
-                  rows="4"
-                  class="resize-none"
-                />
-                <p class="text-xs text-gray-400">{{ senderMessage.length }} / 10 000 characters</p>
-              </div>
-
-              <div class="space-y-2">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Private Key</label>
-                <Textarea v-model="senderPrivateKey" placeholder="Paste PEM private key here…" rows="5" class="font-mono text-xs" @input="signError = null" />
-              </div>
-
-              <div class="space-y-2">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Hash Algorithm</label>
-                <div class="flex gap-2">
-                  <Button
-                    v-for="alg in ['SHA256', 'SHA384', 'SHA512']"
-                    :key="alg"
-                    :variant="senderAlgorithm === alg ? 'default' : 'outline'"
-                    size="sm"
-                    :class="senderAlgorithm === alg ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''"
-                    @click="senderAlgorithm = alg"
-                  >
-                    {{ alg }}
-                  </Button>
-                </div>
-              </div>
-
-              <Button :disabled="loadingSign" @click="signMessage" class="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                <Icon v-if="loadingSign" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-                <Icon v-else name="pencil" class="w-4 h-4 mr-2" />
-                {{ loadingSign ? 'Signing…' : 'Sign Message' }}
-              </Button>
-
-              <div v-if="signError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
-                <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
-                <p class="text-sm text-red-700 dark:text-red-400">{{ signError }}</p>
-              </div>
-
-              <template v-if="signResult">
-                <Separator />
-
-                <!-- Message Hash output -->
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between">
-                    <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-                      <Icon name="hash" class="w-3 h-3 inline mr-1 text-blue-500" />Message Hash ({{ senderAlgorithm }})
-                    </label>
-                    <Button variant="outline" size="sm" @click="copyText(signResult.message_hash, 'copy-msg-hash')" :class="flash['copy-msg-hash'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                      <Icon :name="flash['copy-msg-hash'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-msg-hash'] ? 'Copied!' : 'Copy' }}
-                    </Button>
-                  </div>
-                  <Textarea :model-value="signResult.message_hash" readonly rows="2" class="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800" />
-                </div>
-
-                <!-- Signature output -->
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between">
-                    <label class="text-base font-medium text-gray-700 dark:text-gray-300">
-                      <Icon name="shield-check" class="w-3 h-3 inline mr-1 text-blue-500" />Digital Signature (Base64)
-                    </label>
-                    <Button variant="outline" size="sm" @click="copyText(signResult.signature, 'copy-sig')" :class="flash['copy-sig'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                      <Icon :name="flash['copy-sig'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-sig'] ? 'Copied!' : 'Copy' }}
-                    </Button>
-                  </div>
-                  <Textarea :model-value="signResult.signature" readonly rows="4" class="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800" />
-                </div>
-
-                <!-- Send button -->
-                <Button @click="sendToReceiver" class="w-full text-white transition-colors" :class="flash['send-to-receiver'] ? 'bg-green-400 hover:bg-green-400' : 'bg-green-600 hover:bg-green-700'">
-                  <Icon :name="flash['send-to-receiver'] ? 'check' : 'send'" class="w-4 h-4 mr-2" />
-                  {{ flash['send-to-receiver'] ? 'Sent to Receiver!' : 'Send to Receiver' }}
-                </Button>
-              </template>
-            </CardContent>
-          </Card>
-
-          <!-- RECEIVER PANEL -->
-          <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 border-l-4 border-l-emerald-500">
-            <CardHeader>
-              <div class="flex items-center gap-2">
-                <Icon name="shield-check" class="w-5 h-5 text-emerald-500" />
-                <CardTitle>Receiver — Verify Signature</CardTitle>
-              </div>
-              <CardDescription>Hash the received message and compare it against the decrypted signature.</CardDescription>
-            </CardHeader>
-            <CardContent class="space-y-4">
-
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <label class="text-base font-medium text-gray-700 dark:text-gray-300">Received Message</label>
-                  <!-- Tamper button -->
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    class="border-red-300 transition-colors"
-                    :class="flash['tamper'] ? 'bg-red-500 text-white border-red-500 hover:bg-red-500' : 'text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20'"
-                    @click="tamperMessage"
-                    :disabled="!receiverMessage"
-                    title="Flips the case of the first letter — a tiny, visible change that produces a completely different hash, causing verification to fail."
-                  >
-                    <Icon :name="flash['tamper'] ? 'check' : 'zap'" class="w-3 h-3 mr-1" />{{ flash['tamper'] ? 'Tampered!' : 'Tamper Message' }}
-                  </Button>
-                </div>
-                <Textarea
-                  v-model="receiverMessage"
-                  placeholder="Message will be auto-filled after Send, or paste manually…"
-                  rows="4"
-                  :class="isTampered ? 'border-red-400 bg-red-50 dark:bg-red-900/10' : ''"
-                />
-                <p v-if="isTampered" class="text-xs text-red-500 font-medium">
-                  <Icon name="alert-triangle" class="w-3 h-3 inline mr-1" />First letter's case was flipped — a tiny change that produces a completely different hash. Now press Verify to see the failure.
-                </p>
-              </div>
-
-              <div class="space-y-2">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Signature (Base64)</label>
-                <Textarea v-model="receiverSignature" placeholder="Paste or auto-fill signature…" rows="3" class="font-mono text-xs" />
-              </div>
-
-              <div class="space-y-2">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Sender's Public Key</label>
-                <Textarea v-model="receiverPublicKey" placeholder="Paste PEM public key here…" rows="5" class="font-mono text-xs" @input="verifyError = null" />
-              </div>
-
-              <div class="space-y-2">
-                <label class="text-base font-medium text-gray-700 dark:text-gray-300">Hash Algorithm</label>
-                <div class="flex gap-2">
-                  <Button
-                    v-for="alg in ['SHA256', 'SHA384', 'SHA512']"
-                    :key="alg"
-                    :variant="receiverAlgorithm === alg ? 'default' : 'outline'"
-                    size="sm"
-                    :class="receiverAlgorithm === alg ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : ''"
-                    @click="receiverAlgorithm = alg"
-                  >
-                    {{ alg }}
-                  </Button>
-                </div>
-              </div>
-
-              <Button :disabled="loadingVerify" @click="verifySignature" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white">
-                <Icon v-if="loadingVerify" name="loader-2" class="w-4 h-4 mr-2 animate-spin" />
-                <Icon v-else name="search" class="w-4 h-4 mr-2" />
-                {{ loadingVerify ? 'Verifying…' : 'Verify Signature' }}
-              </Button>
-
-              <div v-if="verifyError" class="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 px-3 py-2 flex items-start gap-2">
-                <Icon name="alert-circle" class="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
-                <p class="text-sm text-red-700 dark:text-red-400">{{ verifyError }}</p>
-              </div>
-
-              <!-- Verification result -->
-              <template v-if="verifyResult !== null">
-                <Separator />
-
-                <div
-                  :class="[
-                    'rounded-lg border-2 p-4 text-center',
-                    verifyResult.is_valid
-                      ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
-                      : 'border-red-400 bg-red-50 dark:bg-red-900/20',
-                  ]"
-                >
-                  <div :class="['text-2xl font-bold', verifyResult.is_valid ? 'text-green-600' : 'text-red-600']">
-                    {{ verifyResult.is_valid ? '✅ VALID SIGNATURE' : '❌ INVALID SIGNATURE' }}
-                  </div>
-                  <p :class="['text-sm mt-1', verifyResult.is_valid ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400']">
-                    {{ verifyResult.is_valid
-                      ? 'The message is authentic and has not been tampered with.'
-                      : 'The message was modified or the signature is wrong.' }}
-                  </p>
-                </div>
-
-                <!-- Hash comparison -->
-                <div class="space-y-3">
-                  <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Hash Comparison</p>
-
-                  <!-- Received message hash -->
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between">
-                      <label class="text-xs font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1">
-                        <span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
-                        Hash of received message
-                      </label>
-                      <Button variant="outline" size="sm" @click="copyText(verifyResult.received_message_hash, 'copy-recv-hash')" :class="flash['copy-recv-hash'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                        <Icon :name="flash['copy-recv-hash'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-recv-hash'] ? 'Copied!' : 'Copy' }}
-                      </Button>
-                    </div>
-                    <Textarea :model-value="verifyResult.received_message_hash" readonly rows="2" class="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800" />
-                  </div>
-
-                  <!-- Decrypted hash from signature -->
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between">
-                      <label class="text-xs font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1">
-                        <span class="inline-block w-2 h-2 rounded-full bg-violet-500"></span>
-                        Hash decrypted from signature
-                      </label>
-                      <Button variant="outline" size="sm" @click="copyText(verifyResult.decrypted_hash, 'copy-dec-hash')" :class="flash['copy-dec-hash'] ? 'bg-green-500 text-white border-green-500 hover:bg-green-500' : ''">
-                        <Icon :name="flash['copy-dec-hash'] ? 'check' : 'copy'" class="w-3 h-3 mr-1" />{{ flash['copy-dec-hash'] ? 'Copied!' : 'Copy' }}
-                      </Button>
-                    </div>
-                    <Textarea :model-value="verifyResult.decrypted_hash" readonly rows="2" class="font-mono text-xs bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-800" />
-                  </div>
-
-                  <!-- Match indicator -->
-                  <div :class="['rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2', verifyResult.is_valid ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300']">
-                    <Icon :name="verifyResult.is_valid ? 'check-circle' : 'x-circle'" class="w-4 h-4" />
-                    {{ verifyResult.is_valid ? 'Both hashes match — message is authentic' : 'Hashes differ — message has been tampered' }}
-                  </div>
-                </div>
-              </template>
-            </CardContent>
-          </Card>
-        </div>
-
-        <!-- ─── SECTION 4: STEP VISUALIZER ──────────────────────── -->
-        <template v-if="signResult || verifyResult">
-          <Card class="rounded-2xl bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-            <CardHeader>
-              <div class="flex items-center gap-2">
-                <Icon name="git-branch" class="w-5 h-5 text-purple-500" />
-                <CardTitle>Step-by-Step Visualization</CardTitle>
-              </div>
-              <CardDescription>Follow the full cryptographic flow from message to verification.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div class="flex flex-col lg:flex-row gap-6">
-
-                <!-- Sender Steps -->
-                <div class="flex-1 space-y-3">
-                  <h3 class="text-sm font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider flex items-center gap-2">
-                    <Icon name="send" class="w-4 h-4" />Sender (Signing)
-                  </h3>
-                  <template v-if="signResult">
-                    <div
-                      v-for="step in signResult.steps"
-                      :key="step.number"
-                      class="relative pl-8"
-                    >
-                      <!-- Step number bubble -->
-                      <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center border border-blue-300 dark:border-blue-700">
-                        {{ step.number }}
-                      </div>
-                      <!-- Connector line -->
-                      <div v-if="step.number < signResult.steps.length" class="absolute left-[11px] top-7 w-px h-6 bg-blue-200 dark:bg-blue-800"></div>
-
-                      <div class="rounded-lg border border-blue-100 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-900/10 p-3 space-y-2">
-                        <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ step.description }}</p>
-                        <div v-if="step.input" class="space-y-1">
-                          <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Input:</span>
-                          <code class="block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 truncate font-mono">{{ step.input }}</code>
-                        </div>
-                        <div class="space-y-1">
-                          <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Output:</span>
-                          <code :class="['block text-xs bg-white dark:bg-gray-900 rounded px-2 py-1 border border-gray-200 dark:border-gray-700 font-mono text-blue-700 dark:text-blue-300', step.number === 3 ? 'break-all whitespace-pre-wrap' : 'truncate']">{{ step.output }}</code>
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                  <div v-else class="text-sm text-gray-400 italic">Sign a message to see the steps.</div>
-                </div>
-
-                <!-- Transmission arrow -->
-                <div class="flex items-center justify-center lg:flex-col gap-2 my-2 lg:my-0">
-                  <div class="hidden lg:block w-px flex-1 bg-gradient-to-b from-blue-300 to-emerald-300 dark:from-blue-700 dark:to-emerald-700"></div>
-                  <div class="rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 text-white text-xs font-bold px-3 py-2 text-center whitespace-nowrap shadow-md">
-                    📡 Transmit<br class="hidden lg:block">Message +<br class="hidden lg:block">Signature
-                  </div>
-                  <div class="hidden lg:block w-px flex-1 bg-gradient-to-b from-blue-300 to-emerald-300 dark:from-blue-700 dark:to-emerald-700"></div>
-                </div>
-
-                <!-- Receiver Steps -->
-                <div class="flex-1 space-y-3">
-                  <h3 class="text-sm font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-                    <Icon name="shield-check" class="w-4 h-4" />Receiver (Verifying)
-                  </h3>
-                  <template v-if="verifyResult">
-                    <div
-                      v-for="step in verifyResult.steps"
-                      :key="step.number"
-                      class="relative pl-8"
-                    >
-                      <div
-                        :class="[
-                          'absolute left-0 top-1 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center border',
-                          step.number === 3
-                            ? (verifyResult.is_valid
-                                ? 'bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 border-green-300 dark:border-green-700'
-                                : 'bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 border-red-300 dark:border-red-700')
-                            : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700',
-                        ]"
-                      >
-                        {{ step.number }}
-                      </div>
-                      <div v-if="step.number < verifyResult.steps.length" class="absolute left-[11px] top-7 w-px h-6 bg-emerald-200 dark:bg-emerald-800"></div>
-
-                      <div
-                        :class="[
-                          'rounded-lg border p-3 space-y-2',
-                          step.number === 3
-                            ? (verifyResult.is_valid
-                                ? 'border-green-200 dark:border-green-900/50 bg-green-50/50 dark:bg-green-900/10'
-                                : 'border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-900/10')
-                            : 'border-emerald-100 dark:border-emerald-900/50 bg-emerald-50/50 dark:bg-emerald-900/10',
-                        ]"
-                      >
-                        <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ step.title }}</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ step.description }}</p>
-                        <div class="space-y-1">
-                          <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Output:</span>
-                          <code
-                            :class="[
-                              'block text-xs rounded px-2 py-1 border font-mono truncate',
-                              step.number === 3
-                                ? (verifyResult.is_valid
-                                    ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300'
-                                    : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300')
-                                : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-emerald-700 dark:text-emerald-300',
-                            ]"
-                          >{{ step.output }}</code>
-                        </div>
-
-                        <!-- Hash comparison block (step 3) -->
-                        <template v-if="step.number === 3">
-                          <div class="rounded border p-2 space-y-1 text-xs"
-                               :class="verifyResult.is_valid ? 'border-green-300 bg-green-50 dark:bg-green-900/20' : 'border-red-300 bg-red-50 dark:bg-red-900/20'">
-                            <p class="font-medium" :class="verifyResult.is_valid ? 'text-green-700' : 'text-red-700'">Hash Comparison</p>
-                            <p class="text-gray-500 dark:text-gray-400">Received msg hash: <span class="font-mono text-blue-600 dark:text-blue-400">{{ truncate(verifyResult.received_message_hash) }}</span></p>
-                            <p class="text-gray-500 dark:text-gray-400">Decrypted sig hash: <span class="font-mono" :class="verifyResult.is_valid ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'">{{ truncate(verifyResult.decrypted_hash) }}</span></p>
-                            <p class="font-bold mt-1" :class="verifyResult.is_valid ? 'text-green-700' : 'text-red-700'">
-                              {{ verifyResult.is_valid ? '✓ Match — Authentic!' : '✗ No Match — Tampered!' }}
-                            </p>
-                          </div>
-                        </template>
-                      </div>
-                    </div>
-                  </template>
-                  <div v-else class="text-sm text-gray-400 italic">Verify a signature to see the steps.</div>
-                </div>
-
-              </div>
-            </CardContent>
-          </Card>
+          <div class="ds-field">
+            <div class="ds-field-header">
+              <label class="ds-label">Hash Decrypted from Signature</label>
+              <button :class="['ds-action-btn', flash['copy-dec-hash'] && 'ds-action-btn--done']" @click="copyText(verifyResult.decrypted_hash, 'copy-dec-hash')">
+                <Icon :name="flash['copy-dec-hash'] ? 'check' : 'copy'" class="w-3 h-3" />
+                {{ flash['copy-dec-hash'] ? 'Copied!' : 'Copy' }}
+              </button>
+            </div>
+            <textarea class="ds-textarea ds-textarea--mono ds-textarea--readonly" :value="verifyResult.decrypted_hash" readonly rows="2"></textarea>
+          </div>
         </template>
+      </section>
+    </div>
 
-        <!-- Global error / success toasts -->
-        <Transition name="slide-down">
-          <div v-if="error" class="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800 p-4">
-            <div class="flex items-start gap-3">
-              <Icon name="alert-circle" class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
-              <div class="flex-1">
-                <p class="text-sm text-red-700 dark:text-red-400">{{ error }}</p>
+    <section v-if="signResult || verifyResult" class="ds-panel">
+      <div class="ds-panel-header">
+        <div class="ds-panel-icon ds-panel-icon--accent">
+          <Icon name="git-branch" class="w-4 h-4" />
+        </div>
+        <div>
+          <p class="ds-panel-title">Step-by-Step Visualization</p>
+          <p class="ds-panel-desc">Follow signing and verification flow in ordered steps.</p>
+        </div>
+      </div>
+      <div class="ds-steps-grid">
+        <div class="ds-step-col">
+          <p class="ds-steps-title ds-steps-title--enc">Sender (Signing)</p>
+          <template v-if="signResult">
+            <div v-for="step in signResult.steps" :key="`sign-${step.number}`" class="ds-step-card">
+              <div class="ds-step-num ds-step-num--enc">{{ step.number }}</div>
+              <div class="ds-step-body">
+                <p class="ds-step-name">{{ step.title }}</p>
+                <p class="ds-step-desc">{{ step.description }}</p>
+                <p v-if="step.input" class="ds-step-line"><span>Input:</span> {{ truncate(step.input) }}</p>
+                <p class="ds-step-line"><span>Output:</span> {{ truncate(step.output, 96) }}</p>
               </div>
-              <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-red-600" @click="error = null">
-                <Icon name="x" class="w-4 h-4" />
-              </Button>
             </div>
-          </div>
-        </Transition>
-
-        <Transition name="slide-down">
-          <div v-if="successMsg" class="rounded-lg border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 p-4">
-            <div class="flex items-start gap-3">
-              <Icon name="check-circle" class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
-              <div class="flex-1">
-                <p class="text-sm text-green-700 dark:text-green-400">{{ successMsg }}</p>
+          </template>
+          <p v-else class="ds-empty">Sign a message to see sender steps.</p>
+        </div>
+        <div class="ds-step-col">
+          <p class="ds-steps-title ds-steps-title--dec">Receiver (Verifying)</p>
+          <template v-if="verifyResult">
+            <div v-for="step in verifyResult.steps" :key="`verify-${step.number}`" class="ds-step-card">
+              <div :class="['ds-step-num', verifyResult.is_valid ? 'ds-step-num--ok' : 'ds-step-num--danger']">{{ step.number }}</div>
+              <div class="ds-step-body">
+                <p class="ds-step-name">{{ step.title }}</p>
+                <p class="ds-step-desc">{{ step.description }}</p>
+                <p class="ds-step-line"><span>Output:</span> {{ truncate(step.output, 96) }}</p>
               </div>
-              <Button variant="ghost" size="sm" class="h-8 w-8 p-0 text-green-600" @click="successMsg = null">
-                <Icon name="x" class="w-4 h-4" />
-              </Button>
             </div>
-          </div>
-        </Transition>
+          </template>
+          <p v-else class="ds-empty">Verify a signature to see receiver steps.</p>
+        </div>
+      </div>
+    </section>
 
+    <Transition name="ds-toast">
+      <div v-if="error" class="ds-toast ds-toast--error">
+        <Icon name="alert-circle" class="w-4 h-4 shrink-0" />
+        <p class="flex-1">{{ error }}</p>
+        <button class="ds-toast-close" @click="error = null">
+          <Icon name="x" class="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </Transition>
+
+    <Transition name="ds-toast">
+      <div v-if="successMsg" class="ds-toast ds-toast--success">
+        <Icon name="check-circle" class="w-4 h-4 shrink-0" />
+        <p class="flex-1">{{ successMsg }}</p>
+        <button class="ds-toast-close" @click="successMsg = null">
+          <Icon name="x" class="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -502,18 +358,9 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { useFlash } from '@/composables/useFlash';
-import { copyText, downloadText, isPem } from '@/composables/useTools';
+import { copyText } from '@/composables/useTools';
 
 defineOptions({ layout: AppLayout });
-import Card from '@/components/shadcn/ui/card/Card.vue';
-import CardHeader from '@/components/shadcn/ui/card/CardHeader.vue';
-import CardContent from '@/components/shadcn/ui/card/CardContent.vue';
-import CardTitle from '@/components/shadcn/ui/card/CardTitle.vue';
-import CardDescription from '@/components/shadcn/ui/card/CardDescription.vue';
-import Button from '@/components/shadcn/ui/button/Button.vue';
-import Textarea from '@/components/shadcn/ui/textarea/Textarea.vue';
-import Separator from '@/components/shadcn/ui/separator/Separator.vue';
 import Icon from '@/components/Icon.vue';
 
 // ─── State ───────────────────────────────────────────────────────────────────
@@ -739,21 +586,335 @@ const verifySignature = async () => {
 </script>
 
 <style scoped>
-.slide-down-enter-active,
-.slide-down-leave-active {
-  transition: all 0.25s ease;
-  overflow: hidden;
+.ds-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
-.slide-down-enter-from,
-.slide-down-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-  max-height: 0;
+
+.ds-header { margin-bottom: 0.5rem; }
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tool-accent);
+  background: var(--tool-accent-dim);
+  border: 1px solid var(--tool-accent-border);
+  border-radius: var(--tool-r-pill);
+  padding: 0.25rem 0.625rem;
+  margin-bottom: 0.875rem;
 }
-.slide-down-enter-to,
-.slide-down-leave-from {
-  opacity: 1;
-  transform: translateY(0);
-  max-height: 500px;
+.ds-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tool-text-1);
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
 }
+.ds-subtitle {
+  font-size: 0.875rem;
+  color: var(--tool-text-2);
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0;
+}
+
+.ds-panel {
+  background: var(--tool-surface);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.ds-panel--enc { border-left: 3px solid var(--tool-enc-border); }
+.ds-panel--dec { border-left: 3px solid var(--tool-dec-border); }
+.ds-panel-header { display: flex; align-items: flex-start; gap: 0.875rem; }
+.ds-panel-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--tool-r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ds-panel-icon--accent { background: var(--tool-accent-dim); color: var(--tool-accent); border: 1px solid var(--tool-accent-border); }
+.ds-panel-icon--enc { background: var(--tool-enc-dim); color: var(--tool-enc); border: 1px solid var(--tool-enc-border); }
+.ds-panel-icon--dec { background: var(--tool-dec-dim); color: var(--tool-dec); border: 1px solid var(--tool-dec-border); }
+.ds-panel-title { font-size: 0.9375rem; font-weight: 700; color: var(--tool-text-1); margin: 0 0 0.2rem; }
+.ds-panel-desc { font-size: 0.775rem; color: var(--tool-text-2); margin: 0; line-height: 1.5; }
+
+.ds-dual-panel { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 860px) { .ds-dual-panel { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+.ds-field { display: flex; flex-direction: column; gap: 0.5rem; }
+.ds-field-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.ds-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+}
+.ds-label--enc { color: var(--tool-enc-text); }
+.ds-char-count { font-size: 0.7rem; font-family: var(--tool-font-mono); color: var(--tool-text-3); }
+.ds-hint { font-size: 0.72rem; color: var(--tool-text-3); margin: 0; }
+.ds-hint--danger { color: var(--tool-danger-text); }
+
+.ds-segments {
+  display: flex;
+  background: var(--tool-seg-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  padding: 3px;
+  gap: 3px;
+}
+.ds-segment {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--tool-text-2);
+  cursor: pointer;
+  border-radius: 7px;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.ds-segment--active {
+  background: var(--tool-seg-active-bg);
+  box-shadow: var(--tool-seg-shadow);
+  color: var(--tool-text-1);
+}
+
+.ds-textarea {
+  width: 100%;
+  background: var(--tool-input-bg);
+  border: 1px solid var(--tool-input-border);
+  border-radius: var(--tool-r-md);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--tool-text-1);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  line-height: 1.6;
+}
+.ds-textarea::placeholder { color: var(--tool-text-3); font-size: 0.75rem; }
+.ds-textarea:focus {
+  border-color: var(--tool-accent-border);
+  box-shadow: var(--tool-input-focus-ring);
+}
+.ds-textarea--mono { font-family: var(--tool-font-mono); font-size: 0.75rem; }
+.ds-textarea--readonly { background: var(--tool-code-bg); border-color: var(--tool-code-border); cursor: default; }
+.ds-textarea--enc { background: var(--tool-enc-dim); border-color: var(--tool-enc-border); }
+.ds-textarea--danger { background: var(--tool-danger-dim); border-color: var(--tool-danger-border); }
+
+.ds-cta { display: flex; justify-content: flex-start; }
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: var(--tool-r-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ds-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.ds-btn--accent { background: var(--tool-accent); color: var(--tool-accent-btn-text); box-shadow: var(--tool-btn-accent-shadow); }
+.ds-btn--enc { background: var(--tool-enc); color: var(--tool-enc-btn-text); box-shadow: var(--tool-btn-enc-shadow); }
+.ds-btn--dec { background: var(--tool-dec); color: var(--tool-dec-btn-text); box-shadow: var(--tool-btn-dec-shadow); }
+.ds-btn--success { background: var(--tool-success); color: var(--tool-success-btn-text); }
+.ds-btn--done { background: var(--tool-ok); color: var(--tool-ok-btn-text); }
+
+.ds-divider { height: 1px; background: var(--tool-border); margin: 0.25rem 0; }
+.ds-key-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 720px) { .ds-key-grid { grid-template-columns: 1fr 1fr; } }
+.ds-key-card {
+  background: var(--tool-card-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.ds-key-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.ds-key-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tool-text-2);
+}
+.ds-key-actions { display: flex; gap: 0.375rem; }
+
+.ds-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.625rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-sm);
+  background: transparent;
+  color: var(--tool-text-2);
+  cursor: pointer;
+}
+.ds-action-btn:hover { color: var(--tool-text-1); border-color: var(--tool-border-strong); background: var(--tool-surface-hover); }
+.ds-action-btn--done { color: var(--tool-ok-text); border-color: var(--tool-ok-border); background: var(--tool-ok-dim); }
+
+.ds-use-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.4rem 0.875rem;
+  font-size: 0.775rem;
+  font-weight: 500;
+  border: 1px solid var(--tool-accent-border);
+  border-radius: var(--tool-r-sm);
+  background: var(--tool-accent-dim);
+  color: var(--tool-accent);
+  cursor: pointer;
+}
+.ds-use-btn--done { border-color: var(--tool-ok-border); background: var(--tool-ok-dim); color: var(--tool-ok-text); }
+
+.ds-warn-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  background: var(--tool-warn-dim);
+  border: 1px solid var(--tool-warn-border);
+  border-radius: var(--tool-r-sm);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--tool-warn-text);
+}
+
+.ds-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  background: var(--tool-danger-dim);
+  border: 1px solid var(--tool-danger-border);
+  border-radius: var(--tool-r-md);
+  color: var(--tool-danger-text);
+  font-size: 0.8125rem;
+}
+
+.ds-verify-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem;
+  border-radius: var(--tool-r-md);
+  border: 1px solid var(--tool-border);
+}
+.ds-verify-result--valid { background: var(--tool-ok-dim); border-color: var(--tool-ok-border); }
+.ds-verify-result--invalid { background: var(--tool-danger-dim); border-color: var(--tool-danger-border); }
+.ds-verify-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ds-verify-icon--valid { background: var(--tool-ok-dim); color: var(--tool-ok); border: 1px solid var(--tool-ok-border); }
+.ds-verify-icon--invalid { background: var(--tool-danger-dim); color: var(--tool-danger); border: 1px solid var(--tool-danger-border); }
+.ds-verify-title { font-size: 0.9375rem; font-weight: 700; color: var(--tool-text-1); margin: 0 0 0.2rem; }
+.ds-verify-msg { font-size: 0.775rem; color: var(--tool-text-2); margin: 0; line-height: 1.5; }
+
+.ds-steps-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 860px) { .ds-steps-grid { grid-template-columns: 1fr 1fr; } }
+.ds-step-col { display: flex; flex-direction: column; gap: 0.625rem; }
+.ds-steps-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.ds-steps-title--enc { color: var(--tool-enc-text); }
+.ds-steps-title--dec { color: var(--tool-dec-text); }
+.ds-step-card {
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-r-md);
+  background: var(--tool-card-bg);
+}
+.ds-step-num {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.ds-step-num--enc { background: var(--tool-enc-dim); color: var(--tool-enc-text); border: 1px solid var(--tool-enc-border); }
+.ds-step-num--ok { background: var(--tool-ok-dim); color: var(--tool-ok-text); border: 1px solid var(--tool-ok-border); }
+.ds-step-num--danger { background: var(--tool-danger-dim); color: var(--tool-danger-text); border: 1px solid var(--tool-danger-border); }
+.ds-step-body { flex: 1; min-width: 0; }
+.ds-step-name { font-size: 0.8rem; font-weight: 600; color: var(--tool-text-1); margin: 0 0 0.2rem; }
+.ds-step-desc { font-size: 0.7rem; color: var(--tool-text-2); margin: 0 0 0.3rem; line-height: 1.5; }
+.ds-step-line { font-size: 0.7rem; color: var(--tool-text-2); margin: 0.15rem 0 0; line-height: 1.45; word-break: break-word; font-family: var(--tool-font-mono); }
+.ds-step-line span { font-family: inherit; color: var(--tool-text-1); font-weight: 600; }
+.ds-empty { font-size: 0.78rem; color: var(--tool-text-3); margin: 0; }
+
+.ds-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--tool-r-md);
+  border: 1px solid var(--tool-border);
+  box-shadow: var(--tool-shadow-toast);
+  font-size: 0.875rem;
+  z-index: 50;
+  max-width: 380px;
+}
+.ds-toast--error { background: var(--tool-danger-dim); border-color: var(--tool-danger-border); color: var(--tool-danger-text); }
+.ds-toast--success { background: var(--tool-ok-dim); border-color: var(--tool-ok-border); color: var(--tool-ok-text); }
+.ds-toast-close {
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  padding: 0.125rem;
+  display: flex;
+  align-items: center;
+}
+.ds-toast-close:hover { opacity: 1; }
+
+.ds-toast-enter-active { transition: opacity 0.3s ease, transform 0.3s ease; }
+.ds-toast-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+.ds-toast-enter-from { opacity: 0; transform: translateY(12px); }
+.ds-toast-leave-to { opacity: 0; transform: translateY(12px); }
 </style>

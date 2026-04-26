@@ -4,7 +4,7 @@
      <meta name="description" content="Generate RSA key pairs, encrypt messages with the public key, decrypt with the private key, sign with your private key, verify with the public key, and visualize every cryptographic step." />
    </Head>
 
-   <div class="space-y-6">
+  <div class="space-y-6 rsa-shell">
 
        <!-- Header -->
        <div>
@@ -1061,6 +1061,142 @@ const verifySignature = async () => {
 </script>
 
 <style scoped>
+.rsa-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+.rsa-shell :deep(.rounded-2xl),
+.rsa-shell :deep(.rounded-xl),
+.rsa-shell :deep(.rounded-lg),
+.rsa-shell :deep(.rounded-md) {
+  border-radius: var(--tool-r-lg) !important;
+}
+
+.rsa-shell :deep(.border),
+.rsa-shell :deep(.border-gray-100),
+.rsa-shell :deep(.border-gray-200),
+.rsa-shell :deep(.border-gray-300),
+.rsa-shell :deep(.border-gray-700),
+.rsa-shell :deep(.dark\:border-gray-700),
+.rsa-shell :deep(.dark\:border-gray-800) {
+  border-color: var(--tool-border) !important;
+}
+
+.rsa-shell :deep(.bg-white),
+.rsa-shell :deep(.bg-gray-50),
+.rsa-shell :deep(.dark\:bg-gray-800),
+.rsa-shell :deep(.dark\:bg-gray-900),
+.rsa-shell :deep(.dark\:bg-gray-800\/60) {
+  background: var(--tool-surface) !important;
+}
+
+.rsa-shell :deep(.text-gray-900),
+.rsa-shell :deep(.dark\:text-white),
+.rsa-shell :deep(.text-gray-800),
+.rsa-shell :deep(.dark\:text-gray-200),
+.rsa-shell :deep(.text-gray-700),
+.rsa-shell :deep(.dark\:text-gray-300) {
+  color: var(--tool-text-1) !important;
+}
+
+.rsa-shell :deep(.text-gray-600),
+.rsa-shell :deep(.text-gray-500),
+.rsa-shell :deep(.text-gray-400),
+.rsa-shell :deep(.dark\:text-gray-400),
+.rsa-shell :deep(.dark\:text-gray-500) {
+  color: var(--tool-text-2) !important;
+}
+
+.rsa-shell :deep(textarea),
+.rsa-shell :deep(input) {
+  background: var(--tool-input-bg) !important;
+  border: 1px solid var(--tool-input-border) !important;
+  color: var(--tool-text-1) !important;
+}
+
+.rsa-shell :deep(textarea::placeholder),
+.rsa-shell :deep(input::placeholder) {
+  color: var(--tool-text-3) !important;
+}
+
+.rsa-shell :deep(textarea:focus),
+.rsa-shell :deep(input:focus) {
+  border-color: var(--tool-accent-border) !important;
+  box-shadow: var(--tool-input-focus-ring) !important;
+}
+
+.rsa-shell :deep(button) {
+  border-radius: var(--tool-r-md) !important;
+}
+
+.rsa-shell :deep(.bg-blue-600),
+.rsa-shell :deep(.hover\:bg-blue-700:hover),
+.rsa-shell :deep(.bg-cyan-600),
+.rsa-shell :deep(.hover\:bg-cyan-700:hover) {
+  background: var(--tool-enc) !important;
+  color: var(--tool-enc-btn-text) !important;
+  border-color: var(--tool-enc-border) !important;
+}
+
+.rsa-shell :deep(.bg-amber-600),
+.rsa-shell :deep(.hover\:bg-amber-700:hover),
+.rsa-shell :deep(.bg-orange-600),
+.rsa-shell :deep(.hover\:bg-orange-700:hover) {
+  background: var(--tool-dec) !important;
+  color: var(--tool-dec-btn-text) !important;
+  border-color: var(--tool-dec-border) !important;
+}
+
+.rsa-shell :deep(.text-blue-600),
+.rsa-shell :deep(.dark\:text-blue-400),
+.rsa-shell :deep(.text-cyan-600),
+.rsa-shell :deep(.dark\:text-cyan-400) {
+  color: var(--tool-enc-text) !important;
+}
+
+.rsa-shell :deep(.text-amber-600),
+.rsa-shell :deep(.dark\:text-amber-400),
+.rsa-shell :deep(.text-orange-600),
+.rsa-shell :deep(.dark\:text-orange-400) {
+  color: var(--tool-dec-text) !important;
+}
+
+.rsa-shell :deep(.bg-green-500),
+.rsa-shell :deep(.bg-green-600),
+.rsa-shell :deep(.hover\:bg-green-700:hover),
+.rsa-shell :deep(.text-green-600),
+.rsa-shell :deep(.dark\:text-green-400) {
+  background: var(--tool-success) !important;
+  color: var(--tool-success-btn-text) !important;
+  border-color: var(--tool-success-border) !important;
+}
+
+.rsa-shell :deep(.bg-green-50),
+.rsa-shell :deep(.dark\:bg-green-900\/20),
+.rsa-shell :deep(.border-green-200),
+.rsa-shell :deep(.dark\:border-green-800) {
+  background: var(--tool-success-dim) !important;
+  border-color: var(--tool-success-border) !important;
+}
+
+.rsa-shell :deep(.bg-red-50),
+.rsa-shell :deep(.dark\:bg-red-900\/20),
+.rsa-shell :deep(.border-red-200),
+.rsa-shell :deep(.dark\:border-red-800) {
+  background: var(--tool-danger-dim) !important;
+  border-color: var(--tool-danger-border) !important;
+}
+
+.rsa-shell :deep(.text-red-700),
+.rsa-shell :deep(.text-red-600),
+.rsa-shell :deep(.text-red-500),
+.rsa-shell :deep(.dark\:text-red-400),
+.rsa-shell :deep(.dark\:text-red-300) {
+  color: var(--tool-danger-text) !important;
+}
+
 .slide-down-enter-active,
 .slide-down-leave-active {
   transition: all 0.25s ease;

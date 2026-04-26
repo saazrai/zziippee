@@ -257,6 +257,16 @@ watchEffect(() => {
                                     </svg>
                                 JWT Tool
                                 </a>
+                                <a :href="route('tools.hmac.index')"
+                                 class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
+                                    :class="(route().current('tools.hmac*'))
+                                        ? (isDark ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-600')
+                                        : (isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-50')">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" />
+                                    </svg>
+                                HMAC Tool
+                                </a>
                                 <a :href="route('tools.rainbow.index')"
                                  class="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors"
                                      :class="(route().current('tools.rainbow*'))
@@ -522,6 +532,13 @@ watchEffect(() => {
                                  </svg>
                              JWT Tool
                              </a>
+                            <a :href="route('tools.hmac.index')"
+                           class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" />
+                                </svg>
+                            HMAC Tool
+                            </a>
                             <a :href="route('tools.aes.index')"
                            class="block py-1 text-sm text-gray-400 hover:text-gray-300 flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
