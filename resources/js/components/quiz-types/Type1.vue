@@ -283,7 +283,7 @@ export default {
 }
 
 [data-theme="dark"] :deep(pre) {
-    background-color: #1f2937;
+    background-color: #111;
     border: 1px solid #374151;
     border-radius: 8px;
     padding: 12px 16px;

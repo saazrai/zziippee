@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Bloom;
 use App\Models\Course;
+use App\Models\DifficultyLevel;
 use App\Models\Domain;
 use App\Models\Lesson;
 use App\Models\Question;
@@ -176,7 +178,18 @@ class QuestionController extends Controller
         return Inertia::render('admin/questions/Edit', [
             'question' => $question,
             'courses' => Course::orderBy('name')->get(),
+            'topics' => Topic::orderBy('name')->get(['id', 'name']),
             'questionTypes' => QuestionType::orderBy('name')->get(),
+            'difficultyLevels' => DifficultyLevel::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('difficulty_score')
+                ->get(['id', 'name']),
+            'blooms' => Bloom::query()
+                ->where('is_active', true)
+                ->orderBy('id')
+                ->get(['id', 'name']),
+            'selectedTopics' => $question->topics->pluck('id')->values(),
         ]);
     }
 

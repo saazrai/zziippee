@@ -51,7 +51,7 @@
                 v-model="form.content"
                 rows="4"
                 :class="[
-                  'w-full rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
+                  'w-full rounded-md border px-3 py-2 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
                   isDark 
                     ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                     : 'bg-white border-gray-300 text-gray-900'
@@ -71,11 +71,15 @@
                 ]">Question Type *</label>
                 <Select v-model="form.type_id" required>
                   <SelectTrigger :class="[
+                    'w-full rounded-md border px-3 py-2',
                     isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                   ]">
                     <SelectValue placeholder="Select question type" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent :class="[
+                    'border',
+                    isDark ? 'bg-gray-800 border-gray-700 text-gray-100' : 'bg-white border-gray-200 text-gray-900'
+                  ]">
                     <SelectItem v-for="type in questionTypes" :key="type.id" :value="type.id.toString()">
                       {{ type.name }}
                     </SelectItem>
@@ -91,11 +95,15 @@
                 ]">Difficulty Level *</label>
                 <Select v-model="form.difficulty_id" required>
                   <SelectTrigger :class="[
+                    'w-full rounded-md border px-3 py-2',
                     isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                   ]">
                     <SelectValue placeholder="Select difficulty" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent :class="[
+                    'border',
+                    isDark ? 'bg-gray-800 border-gray-700 text-gray-100' : 'bg-white border-gray-200 text-gray-900'
+                  ]">
                     <SelectItem v-for="difficulty in difficultyLevels" :key="difficulty.id" :value="difficulty.id.toString()">
                       {{ difficulty.name }}
                     </SelectItem>
@@ -111,13 +119,17 @@
                 ]">Bloom's Level *</label>
                 <Select v-model="form.bloom_id" required>
                   <SelectTrigger :class="[
+                    'w-full rounded-md border px-3 py-2',
                     isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                   ]">
                     <SelectValue placeholder="Select Bloom's level" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent :class="[
+                    'border',
+                    isDark ? 'bg-gray-800 border-gray-700 text-gray-100' : 'bg-white border-gray-200 text-gray-900'
+                  ]">
                     <SelectItem v-for="bloom in blooms" :key="bloom.id" :value="bloom.id.toString()">
-                      {{ bloom.level }}
+                      {{ bloom.name ?? bloom.level ?? `Level ${bloom.id}` }}
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -144,7 +156,7 @@
                       v-model="form.options[index]"
                       rows="2"
                       :class="[
-                        'w-full rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
+                        'w-full rounded-md border px-3 py-2 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
                         isDark 
                           ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                           : 'bg-white border-gray-300 text-gray-900'
@@ -225,7 +237,7 @@
                     v-model="form.justifications[index]"
                     rows="2"
                     :class="[
-                      'flex-1 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
+                      'flex-1 rounded-md border px-3 py-2 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
                       isDark 
                         ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                         : 'bg-white border-gray-300 text-gray-900'
@@ -283,7 +295,7 @@
                   v-model="form.explanation"
                   rows="3"
                   :class="[
-                    'w-full rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
+                    'w-full rounded-md border px-3 py-2 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
                     isDark 
                       ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                       : 'bg-white border-gray-300 text-gray-900'
@@ -302,7 +314,7 @@
                   v-model="form.hints"
                   rows="3"
                   :class="[
-                    'w-full rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
+                    'w-full rounded-md border px-3 py-2 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm',
                     isDark 
                       ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                       : 'bg-white border-gray-300 text-gray-900'
@@ -346,6 +358,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
+import { route } from 'ziggy-js'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import InlineFlashMessage from '@/components/InlineFlashMessage.vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/shadcn/ui/card'

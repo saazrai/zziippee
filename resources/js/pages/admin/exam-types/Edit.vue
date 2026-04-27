@@ -15,7 +15,7 @@
                      <input
                         v-model="form.name"
                         type="text"
-                        class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        class="w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-400 px-3 py-2"
                         required
                      />
                      <div v-if="form.errors.name" class="mt-1 text-sm text-red-600 dark:text-red-400">
@@ -31,7 +31,7 @@
                      <input
                         v-model="form.code"
                         type="text"
-                        class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        class="w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-400 px-3 py-2"
                         required
                      />
                      <div v-if="form.errors.code" class="mt-1 text-sm text-red-600 dark:text-red-400">
@@ -50,7 +50,7 @@
                      <textarea
                         v-model="form.description"
                         rows="6"
-                        class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        class="w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-400 px-3 py-2"
                         required
                      ></textarea>
                      <div v-if="form.errors.description" class="mt-1 text-sm text-red-600 dark:text-red-400">
@@ -66,7 +66,7 @@
                      <textarea
                         v-model="form.configuration"
                         rows="8"
-                        class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white font-mono text-sm"
+                        class="w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-400 px-3 py-2 font-mono text-sm"
                         placeholder='{"adaptive_questioning": false, "pre_selected_question_set": true}'
                      ></textarea>
                      <div v-if="form.errors.configuration" class="mt-1 text-sm text-red-600 dark:text-red-400">
@@ -114,6 +114,7 @@
 
  <script setup>
  import { Link, useForm } from '@inertiajs/vue3';
+ import { route } from 'ziggy-js';
  import AdminLayout from '@/layouts/AdminLayout.vue';
 
  defineOptions({
