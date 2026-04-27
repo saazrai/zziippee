@@ -116,6 +116,10 @@ const checkoutUrl = computed(() => {
     const base = route('checkout.product', props.product.slug);
     return selectedPriceId.value ? `${base}?price_id=${selectedPriceId.value}` : base;
 });
+const learnUrl = computed(() => {
+    const slug = props.userEnrollment?.product?.slug ?? props.product?.slug;
+    return slug ? route('learn.product', slug) : route('library.index');
+});
 
 const formatMoney = (amount?: number | null): string => {
     if (amount == null) return '0';
@@ -314,10 +318,7 @@ defineOptions({ layout: MainLayout });
                          </div>
                          <div v-else class="flex items-center gap-3 p-3 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
                              <span class="material-symbols-outlined text-green-500 text-xl [font-variation-settings:'FILL']">check_circle</span>
-                             <Link
-                                 :href="route('learn.product', $page.props.product->slug)"
-                                 class="flex-1"
-                             >
+                            <Link :href="learnUrl" class="flex-1">
                                  <p class="text-sm font-semibold text-gray-900 dark:text-white text-center">Start Learning</p>
                                  <p class="text-xs text-gray-500 dark:text-gray-400 text-center">Access all course materials</p>
                              </Link>
