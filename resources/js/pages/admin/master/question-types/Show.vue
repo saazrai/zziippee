@@ -65,8 +65,8 @@
                         
                         <!-- Action Button -->
                         <div class="flex-shrink-0">
-                                                            <Link
-                                    @click="showEditModal = true"
+                                <Link
+                                    :href="route('admin.master.question-types.edit', questionType.id)"
                                     class="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 shadow-lg hover:shadow-xl font-medium"
                                 >
                                     <Pencil class="h-4 w-4" />
@@ -108,22 +108,14 @@
             </div>
         </div>
 
-<!-- Edit Modal -->
-<QuestionTypeModal
-    :show="showEditModal"
-    :question-type="formattedQuestionType"
-    @close="showEditModal = false"
-    @saved="handleSaved"
-/>
     </AdminLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { ChevronRight, Pencil, ArrowLeft } from 'lucide-vue-next';
-import QuestionTypeModal from './QuestionTypeModal.vue';
 
 const props = defineProps({
     questionType: Object,
@@ -132,8 +124,6 @@ const props = defineProps({
 const mapStatus = (questionType) => {
     return questionType.is_active ? 'active' : 'inactive';
 };
-
-const showEditModal = ref(false);
 
 const formattedQuestionType = computed(() => ({
     id: props.questionType?.id || '',
@@ -154,8 +144,4 @@ const formatDate = (dateString) => {
     });
 };
 
-const handleSaved = () => {
-    showEditModal.value = false;
-    router.reload();
-};
 </script>

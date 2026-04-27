@@ -17,10 +17,6 @@
                                 class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors">
                             🔄 Adapt Plan
                         </button>
-                        <button @click="showSettings = true"
-                                class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
-                            ⚙️ Settings
-                        </button>
                     </div>
                 </div>
             </div>
@@ -374,19 +370,6 @@
             </div>
         </div>
         
-        <!-- Session Tracker Modal -->
-        <SessionTracker v-if="activeSession"
-                       :session="activeSession"
-                       :product="product"
-                       @complete="handleSessionComplete"
-                       @close="activeSession = null" />
-
-        <!-- Settings Modal -->
-        <SettingsModal v-if="showSettings"
-                      :study-plan="studyPlan"
-                      :product="product"
-                      @close="showSettings = false"
-                      @updated="handlePlanUpdated" />
     </Layout>
 </template>
 
@@ -395,8 +378,6 @@ import { ref, computed, onMounted } from 'vue'
 import { Head, Link } from '@inertiajs/vue3'
 import { router } from '@inertiajs/vue3'
 import Layout from '@/layouts/LearnLayout.vue'
-import SessionTracker from './SessionTracker.vue'
-import SettingsModal from './SettingsModal.vue'
 import { useTheme } from '@/composables/useTheme'
 
 // Use theme composable for proper dark mode support
@@ -412,8 +393,6 @@ const props = defineProps({
     adaptationAvailable: Boolean
 })
 
-const activeSession = ref(null)
-const showSettings = ref(false)
 const selectedDay = ref(null)
 const draggingTask = ref(null)
 const dragOverDate = ref(null)
@@ -426,25 +405,7 @@ const startSession = (session) => {
             product: props.product.slug, 
             lesson: firstLessonId 
         })
-    } else {
-        // Fallback to session tracker
-        activeSession.value = {
-            ...session,
-            started_at: new Date().toISOString()
-        }
     }
-}
-
-const handleSessionComplete = (sessionData) => {
-    // Send session data to backend
-    router.post(route('learn.study-plan.complete-session', { product: props.product.slug }), sessionData, {
-        preserveState: true,
-        onSuccess: () => {
-            activeSession.value = null
-            // Refresh the page to get updated data
-            router.reload({ only: ['todaySchedule', 'insights', 'weeklySchedule'] })
-        }
-    })
 }
 
 const triggerAdaptation = () => {
@@ -459,11 +420,6 @@ const triggerAdaptation = () => {
 const generateExtraSession = () => {
     // For now, navigate to practice or course exam
     router.visit(route('exams', { product: props.product.slug }))
-}
-
-const handlePlanUpdated = () => {
-    showSettings.value = false
-    router.reload()
 }
 
 // Utility functions
