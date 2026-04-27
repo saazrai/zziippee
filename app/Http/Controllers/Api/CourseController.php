@@ -157,7 +157,7 @@ class CourseController extends Controller
     }
 
     /**
-     * Member home: overview and shortcuts. Enrolled course list is {@see myCourses} at /learn.
+      * Member home: overview and shortcuts.
      */
     public function memberDashboard(): Response
     {
@@ -175,45 +175,6 @@ class CourseController extends Controller
         ]);
     }
 
-    /**
-     * Display enrolled courses for authenticated user (Learn hub)
-     */
-    public function myCourses()
-    {
-        $orderItems = OrderItem::query()
-            ->with([
-                'product:id,name,slug,course_id',
-                'product.course.vendor',
-                'product.course.domains' => function ($q) {
-                    $q->with('topics')->orderBy('number')->orderBy('name');
-                },
-                'order:id,user_id,status,created_at',
-            ])
-            ->whereHas('order', function ($query) {
-                $query->where('user_id', auth()->id())
-                    ->where('status', Order::STATUS_PAID);
-            })
-            ->orderByDesc('created_at')
-            ->get()
-            ->unique(fn ($item) => $item->product?->course_id)
-            ->values();
-
-        return Inertia::render('Library', [
-            'enrollments' => $orderItems->map(function ($item) {
-                return [
-                    'id' => $item->product->course_id,
-                    'course' => $item->product->course,
-                    'product' => [
-                        'id' => $item->product->id,
-                        'name' => $item->product->name,
-                        'slug' => $item->product->slug,
-                    ],
-                    'enrolled_at' => optional($item->order?->created_at)->toIso8601String(),
-                    'status' => 'active',
-                ];
-            }),
-        ]);
-    }
 
     /**
      * Display course progress page for enrolled users

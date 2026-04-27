@@ -23,6 +23,7 @@ const pages = {
     ...discoveredPages,
     './pages/admin/master/ai-providers/Index.vue': () => import('./pages/admin/master/ai-providers/Index.vue'),
     './pages/admin/study-notes/CourseWorkspace.vue': () => import('./pages/admin/study-notes/CourseWorkspace.vue'),
+    './pages/admin/questions/Preview.vue': () => import('./pages/admin/questions/Preview.vue'),
 };
 
 function syncZiggyFromPage(ziggy: unknown): void {

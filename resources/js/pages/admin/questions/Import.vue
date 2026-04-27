@@ -329,12 +329,11 @@ import InlineFlashMessage from '@/components/InlineFlashMessage.vue';
 import { Button } from '@/components/shadcn/ui/button';
 import { useToast } from '@/composables/useToast';
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import { AlertCircle, CheckCircle, ChevronLeft, Download, FileCheck, FileSpreadsheet, FileText, Loader2, Upload, X } from 'lucide-vue-next';
 import { computed, onUnmounted, ref } from 'vue';
 
-const page = usePage();
 const { addToast } = useToast();
 
 // Reactive state
@@ -350,11 +349,10 @@ const importId = ref('');
 const errorMessages = ref([]);
 const progressMessages = ref([]);
 const importResult = ref({ created: 0, updated: 0, skipped: 0, errors: 0, processed: 0, total: 0 });
-let importChannel = null;
+let importStream = null;
 let pollInterval = null;
 let idleTimer = null;
 let pollingStartedAt = null;
-let importChannelName = null;
 
 // Computed values for overlay control
 const showOverlay = computed(() => uploading.value || status.value === 'queued' || status.value === 'processing' || status.value === 'done');
@@ -497,11 +495,10 @@ const dismissResults = () => {
         clearInterval(pollInterval);
         pollInterval = null;
     }
-    if (importChannel) {
-        window.Echo?.leave(importChannelName || '');
-        importChannel = null;
+    if (importStream) {
+        importStream.close();
+        importStream = null;
     }
-    importChannelName = null;
 };
 
 const uploadFile = async () => {
@@ -545,7 +542,7 @@ const uploadFile = async () => {
         status.value = 'queued';
         addProgressMessage('Queued for processing...', 'info');
 
-        // Set up WebSocket listener for import progress events
+        // Set up SSE listener for import progress events
         setupEventListener();
     } catch (error) {
         console.error('Upload error:', error);
@@ -572,14 +569,11 @@ const uploadFile = async () => {
 };
 
 const setupEventListener = () => {
-    const userId = page.props.auth?.user?.id;
-
     let hasReceivedEvent = false;
-    if (importChannelName) {
-        window.Echo?.leave(importChannelName);
+    if (importStream) {
+        importStream.close();
+        importStream = null;
     }
-    importChannel = null;
-    importChannelName = null;
     clearTimeout(idleTimer);
     clearInterval(pollInterval);
     pollingStartedAt = Date.now();
@@ -615,17 +609,35 @@ const setupEventListener = () => {
         }
     }, 3000);
 
-    if (!userId || !window.Echo) {
+    if (typeof EventSource === 'undefined') {
         startPolling();
         return;
     }
 
-    importChannelName = `import.${userId}`;
-    importChannel = window.Echo.private(importChannelName).listen('ImportProgress', (event) => {
-        if (!importId.value || event.importId !== importId.value) return;
+    const streamUrl = route('admin.content.questions.import.stream', importId.value);
+    importStream = new EventSource(streamUrl, { withCredentials: true });
+
+    importStream.addEventListener('progress', (event) => {
+        let payload = {};
+        try {
+            payload = JSON.parse(event.data || '{}');
+        } catch {
+            return;
+        }
+        if (!importId.value || payload.importId !== importId.value) return;
         hasReceivedEvent = true;
         clearTimeout(idleTimer);
-        applyImportEvent(event);
+        applyImportEvent(payload);
+    });
+
+    importStream.addEventListener('error', () => {
+        if (importStream) {
+            importStream.close();
+            importStream = null;
+        }
+        if (status.value !== 'done') {
+            startPolling();
+        }
     });
 };
 
@@ -676,8 +688,9 @@ const applyImportEvent = (event) => {
 
 // Clean up WebSocket listener and polling on component destroy
 onUnmounted(() => {
-    if (importChannelName) {
-        window.Echo?.leave(importChannelName);
+    if (importStream) {
+        importStream.close();
+        importStream = null;
     }
     clearInterval(pollInterval);
     clearTimeout(idleTimer);

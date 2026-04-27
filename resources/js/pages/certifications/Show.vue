@@ -315,7 +315,7 @@ defineOptions({ layout: MainLayout });
                          <div v-else class="flex items-center gap-3 p-3 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
                              <span class="material-symbols-outlined text-green-500 text-xl [font-variation-settings:'FILL']">check_circle</span>
                              <Link
-                                 :href="route('my-courses.index')"
+                                 :href="route('learn.product', $page.props.product->slug)"
                                  class="flex-1"
                              >
                                  <p class="text-sm font-semibold text-gray-900 dark:text-white text-center">Start Learning</p>

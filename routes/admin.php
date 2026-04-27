@@ -118,7 +118,9 @@ Route::prefix('content')->name('content.')->group(function () {
         Route::post('/import', [QuestionImportController::class, 'importAsync'])
             ->middleware(['throttle:question-import'])
             ->name('import.store');
+        Route::get('/import/stream/{importId}', [QuestionImportController::class, 'stream'])->name('import.stream');
         Route::get('/import/status/{importId}', [QuestionImportController::class, 'status'])->name('import.status');
+        Route::get('/{question}/preview', [QuestionController::class, 'preview'])->name('preview');
         Route::get('/{question}', [QuestionController::class, 'show'])->name('show');
         Route::get('/{question}/edit', [QuestionController::class, 'edit'])->name('edit');
         Route::post('/domains-by-course', [QuestionController::class, 'domainsByCourse'])->name('domains-by-course');

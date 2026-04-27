@@ -15,7 +15,23 @@
             isDark ? 'text-gray-300' : 'text-gray-600'
           ]">Question ID: #{{ question.id }}</p>
         </div>
-        <div class="flex gap-4 mt-4 md:mt-0">
+        <div class="flex flex-wrap gap-2 mt-4 md:mt-0">
+          <Button
+            variant="outline"
+            :disabled="!props.previousQuestionId"
+            @click="goToQuestion(props.previousQuestionId)"
+          >
+            <ArrowLeft class="mr-2 h-4 w-4" />
+            Prev Question
+          </Button>
+          <Button
+            variant="outline"
+            :disabled="!props.nextQuestionId"
+            @click="goToQuestion(props.nextQuestionId)"
+          >
+            Next Question
+            <ArrowRight class="ml-2 h-4 w-4" />
+          </Button>
           <Button @click="navigateTo('/admin/content/questions')" variant="outline">
             <ArrowLeft class="mr-2 h-4 w-4" />
             Back to Questions
@@ -23,6 +39,10 @@
           <Button @click="navigateTo(`/admin/content/questions/${question.id}/edit`)">
             <Edit class="mr-2 h-4 w-4" />
             Edit Question
+          </Button>
+          <Button @click="navigateTo(`/admin/content/questions/${question.id}/preview`)" variant="secondary">
+            <Eye class="mr-2 h-4 w-4" />
+            Preview Question
           </Button>
         </div>
       </div>
@@ -52,7 +72,7 @@
             <div :class="[
               'p-4 rounded-lg border prose max-w-none',
               isDark ? 'bg-gray-900 border-gray-600 text-gray-300 prose-invert' : 'bg-gray-50 border-gray-200 text-gray-900'
-            ]" v-html="question.content"></div>
+            ]" v-html="renderContent(question.content)"></div>
           </div>
 
           <!-- Answer Options -->
@@ -80,7 +100,7 @@
                 ]">
                   {{ String.fromCharCode(65 + index) }}
                 </div>
-                <div class="flex-1" v-html="typeof option === 'string' ? option : option.content || option"></div>
+                <div class="flex-1" v-html="renderContent(option)"></div>
                 <CheckCircle v-if="isCorrectOption(index)" :class="[
                   'h-5 w-5',
                   isDark ? 'text-green-400' : 'text-green-600'
@@ -111,7 +131,7 @@
                   ]">
                     {{ String.fromCharCode(65 + index) }}
                   </div>
-                  <div class="flex-1" v-html="typeof justification === 'string' ? justification : justification.content || justification"></div>
+                  <div class="flex-1" v-html="renderContent(justification)"></div>
                 </div>
               </div>
             </div>
@@ -139,7 +159,7 @@
               <Badge :class="[
                 isDark ? 'bg-blue-900 text-blue-100 border-blue-700' : 'bg-blue-100 text-blue-800 border-blue-300'
               ]">
-                {{ question.type?.name || 'N/A' }}
+                {{ question.type?.code || 'N/A' }}
               </Badge>
             </div>
             <div class="flex justify-between items-center">
@@ -151,49 +171,36 @@
                 {{ question.difficulty?.name || 'N/A' }}
               </Badge>
             </div>
-            <div class="flex justify-between items-center">
-              <span :class="[
-                'font-medium',
-                isDark ? 'text-gray-300' : 'text-gray-700'
-              ]">Bloom's Level:</span>
-              <Badge :class="[
-                question.bloom?.level 
-                  ? (isDark ? 'bg-purple-900 text-purple-100 border-purple-700' : 'bg-purple-100 text-purple-800 border-purple-300')
-                  : (isDark ? 'bg-gray-600 text-gray-300 border-gray-500' : 'bg-gray-100 text-gray-600 border-gray-300')
-              ]">
-                {{ question.bloom?.level || 'Not Set' }}
-              </Badge>
-            </div>
-          </CardContent>
+           </CardContent>
         </Card>
 
-        <!-- Topics Coverage -->
+        <!-- Courses -->
         <Card :class="[
           isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
         ]">
           <CardHeader>
             <CardTitle :class="[
               isDark ? 'text-white' : 'text-gray-900'
-            ]">Topics Coverage</CardTitle>
+            ]">Courses</CardTitle>
           </CardHeader>
           <CardContent>
-            <div v-if="question.topics && question.topics.length > 0" class="flex flex-wrap gap-2">
+            <div v-if="question.courses && question.courses.length > 0" class="flex flex-wrap gap-2">
               <Badge 
-                v-for="topic in question.topics" 
-                :key="topic.id" 
+                v-for="course in question.courses"
+                :key="course.id" 
                 :class="[
                   isDark 
                     ? 'bg-gray-700 text-gray-300 border-gray-600' 
                     : 'bg-gray-100 text-gray-700 border-gray-300'
                 ]"
               >
-                {{ topic.name }}
+                {{ course.code }}
               </Badge>
             </div>
             <p v-else :class="[
               'text-sm',
               isDark ? 'text-gray-400' : 'text-gray-500'
-            ]">No topics assigned</p>
+            ]">No courses assigned</p>
           </CardContent>
         </Card>
       </div>
@@ -264,10 +271,19 @@ import InlineFlashMessage from '@/components/InlineFlashMessage.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/shadcn/ui/card'
 import { Button } from '@/components/shadcn/ui/button'
 import { Badge } from '@/components/shadcn/ui/badge'
-import { ArrowLeft, Edit, CheckCircle } from 'lucide-vue-next'
+import { renderMarkdown } from '@/utils/markdown'
+import { ArrowLeft, ArrowRight, Edit, CheckCircle, Eye } from 'lucide-vue-next'
 
 const props = defineProps({
   question: Object,
+  previousQuestionId: {
+    type: [Number, String],
+    default: null,
+  },
+  nextQuestionId: {
+    type: [Number, String],
+    default: null,
+  },
 })
 
 // Dark mode detection
@@ -278,6 +294,23 @@ const isDark = computed(() => {
 
 const navigateTo = (url) => {
   router.visit(url)
+}
+
+const goToQuestion = (questionId) => {
+  if (!questionId) return
+  navigateTo(`/admin/content/questions/${questionId}`)
+}
+
+const renderContent = (value) => {
+  if (typeof value === 'string') {
+    return renderMarkdown(value, isDark.value)
+  }
+
+  if (value && typeof value === 'object' && typeof value.content === 'string') {
+    return renderMarkdown(value.content, isDark.value)
+  }
+
+  return renderMarkdown(String(value ?? ''), isDark.value)
 }
 
 const isCorrectOption = (index) => {

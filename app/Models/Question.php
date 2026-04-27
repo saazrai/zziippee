@@ -144,6 +144,18 @@ class Question extends BaseModel implements Auditable
             ->select('domains.*');
     }
 
+    public function getCoursesAttribute()
+      {
+        return Course::join('topics', 'topics.id', '=', 'question_topic.topic_id')
+                 ->join('domains', 'domains.id', '=', 'topics.domain_id')
+                 ->join('question_topic', 'question_topic.topic_id', '=', 'topics.id')
+                 ->where('question_topic.question_id', $this->id)
+                 ->distinct()
+                 ->orderBy('courses.code')
+                 ->get();
+      }
+
+
     public function image()
     {
         return $this->morphOne(Image::class, 'imageable');

@@ -304,7 +304,9 @@ export default {
 
 [data-theme="dark"] :deep(table) {
     border-collapse: collapse;
-    width: 100%;
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
     margin: 8px 0;
     font-size: 0.875em;
 }
@@ -368,7 +370,9 @@ export default {
 
 [data-theme="light"] :deep(table) {
     border-collapse: collapse;
-    width: 100%;
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
     margin: 8px 0;
     font-size: 0.875em;
 }

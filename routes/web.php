@@ -225,7 +225,6 @@ Route::get('/library', [LibraryController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('library.index');
 
-Route::permanentRedirect('/my-courses', '/dashboard')->name('my-courses');
 
 // Static pages
 Route::get('/about', fn () => Inertia::render('About'))->name('info.about');

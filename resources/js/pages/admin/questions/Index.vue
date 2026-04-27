@@ -14,22 +14,7 @@
           <p :class="[
             isDark ? 'text-gray-300' : 'text-gray-600'
           ]">
-            Manage question bank with 
-            <Select v-model="perPage" @update:model-value="updatePerPage">
-              <SelectTrigger :class="[
-                'w-20 inline-flex ml-2',
-                isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
-              ]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="20">20</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
-              </SelectContent>
-            </Select>
-            per page
+            Manage question bank
           </p>
         </div>
         <div class="flex flex-col sm:flex-row gap-4 mt-4 md:mt-0">
@@ -260,13 +245,38 @@
       <Card :class="[
         isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
       ]">
-        <CardHeader>
-          <CardTitle :class="[
-            isDark ? 'text-white' : 'text-gray-900'
-          ]">All Questions</CardTitle>
-          <CardDescription :class="[
-            isDark ? 'text-gray-400' : 'text-gray-600'
-          ]">A list of all questions in your question bank</CardDescription>
+        <CardHeader class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div>
+            <CardTitle :class="[
+              isDark ? 'text-white' : 'text-gray-900'
+            ]">All Questions</CardTitle>
+            <CardDescription :class="[
+              isDark ? 'text-gray-400' : 'text-gray-600'
+            ]">A list of all questions in your question bank</CardDescription>
+          </div>
+          <div class="flex items-center gap-2 md:ml-auto">
+            <span :class="[
+              'text-sm',
+              isDark ? 'text-gray-300' : 'text-gray-600'
+            ]">Per page</span>
+            <Select v-model="perPage" @update:model-value="updatePerPage">
+              <SelectTrigger :class="[
+                'w-24',
+                isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
+              ]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent :class="[
+                'z-[100] backdrop-blur-none',
+                isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
+              ]">
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+                <SelectItem value="200">200</SelectItem>
+                <SelectItem value="500">500</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -286,15 +296,6 @@
                 <TableHead :class="[
                   isDark ? 'text-gray-300' : 'text-gray-700'
                 ]">Status</TableHead>
-                <TableHead :class="[
-                  isDark ? 'text-gray-300' : 'text-gray-700'
-                ]">Difficulty</TableHead>
-                <TableHead :class="[
-                  isDark ? 'text-gray-300' : 'text-gray-700'
-                ]">Bloom's Level</TableHead>
-                <TableHead :class="[
-                  isDark ? 'text-gray-300' : 'text-gray-700'
-                ]">Topics</TableHead>
                 <TableHead :class="[
                   'text-right',
                   isDark ? 'text-gray-300' : 'text-gray-700'
@@ -317,32 +318,12 @@
                 ]">{{ stripHtml(question.content) }}</TableCell>
                 <TableCell :class="[
                   isDark ? 'text-gray-300' : 'text-gray-900'
-                ]">{{ question.type?.name || 'N/A' }}</TableCell>
+                ]">{{ question.type?.code || 'N/A' }}</TableCell>
                  <TableCell>
                    <Badge :class="getStatusBadgeClass(question.status)">
                      {{ question.status ? question.status.charAt(0).toUpperCase() + question.status.slice(1) : 'N/A' }}
                    </Badge>
                  </TableCell>
-                 <TableCell>
-                    <Badge :class="getDifficultyBadgeClass(question.difficulty?.name)">
-                      {{ question.difficulty?.name || 'N/A' }}
-                    </Badge>
-                  </TableCell>
-                 <TableCell :class="[
-                  isDark ? 'text-gray-300' : 'text-gray-900'
-                 ]">{{ question.bloom?.name || 'N/A' }}</TableCell>
-                <TableCell>
-                  <div class="flex flex-wrap gap-1">
-                    <Badge v-for="topic in question.topics" :key="topic.id" :class="[
-                      'text-xs',
-                      isDark 
-                        ? 'bg-gray-700 text-gray-300 border-gray-600' 
-                        : 'bg-gray-100 text-gray-700 border-gray-300'
-                    ]">
-                      {{ topic.name }}
-                    </Badge>
-                  </div>
-                </TableCell>
                 <TableCell class="text-right" @click.stop>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -360,6 +341,12 @@
                       ]">
                         <Eye class="mr-2 h-4 w-4" />
                         View
+                      </DropdownMenuItem>
+                      <DropdownMenuItem @click="navigateTo(`/admin/content/questions/${question.id}/preview`)" :class="[
+                        isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-100'
+                      ]">
+                        <ExternalLink class="mr-2 h-4 w-4" />
+                         Preview
                       </DropdownMenuItem>
                       <DropdownMenuItem @click="navigateTo(`/admin/content/questions/${question.id}/edit`)" :class="[
                         isDark ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-100'
@@ -424,7 +411,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useTheme } from '@/composables/useTheme'
@@ -454,7 +441,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/shadcn/ui/dropdown-menu'
-import { Plus, MoreHorizontal, Eye, Edit, Trash2, Upload } from 'lucide-vue-next'
+import { Plus, MoreHorizontal, Eye, Edit, Trash2, Upload, ExternalLink } from 'lucide-vue-next'
 
 const props = defineProps({
   questions: Object,
@@ -473,7 +460,7 @@ const selectedLesson = ref(props.filters?.lesson_id || 'all')
 const selectedTopic = ref(props.filters?.topic_id || 'all')
 const selectedType = ref(props.filters?.type_id || 'all')
 const selectedStatus = ref(props.filters?.status || 'all')
-const perPage = ref('20')
+const perPage = ref(String(props.filters?.per_page || 50))
 
 // Use centralized theme system
 const { isDark } = useTheme()
@@ -496,29 +483,6 @@ const stripHtml = (html) => {
   const tmp = document.createElement('div')
   tmp.innerHTML = html
   return tmp.textContent || tmp.innerText || ''
-}
-
-const getDifficultyBadgeClass = (difficulty) => {
-  if (!difficulty) {
-    return isDark.value 
-      ? 'bg-gray-600 text-gray-300 border-gray-500' 
-      : 'bg-gray-100 text-gray-600 border-gray-300'
-  }
-  
-  const variants = {
-    'Easy': isDark.value 
-      ? 'bg-green-700 text-green-100 border-green-600' 
-      : 'bg-green-100 text-green-700 border-green-300',
-    'Medium': isDark.value 
-      ? 'bg-yellow-700 text-yellow-100 border-yellow-600' 
-      : 'bg-yellow-100 text-yellow-700 border-yellow-300',
-    'Hard': isDark.value 
-      ? 'bg-red-700 text-red-100 border-red-600' 
-      : 'bg-red-100 text-red-700 border-red-300',
-  }
-  return variants[difficulty] || (isDark.value 
-    ? 'bg-gray-600 text-gray-300 border-gray-500' 
-    : 'bg-gray-100 text-gray-600 border-gray-300')
 }
 
 const getStatusBadgeClass = (status) => {
@@ -556,6 +520,7 @@ const changePage = (page) => {
   if (selectedTopic.value && selectedTopic.value !== 'all') params.append('topic_id', selectedTopic.value)
   if (selectedType.value && selectedType.value !== 'all') params.append('type_id', selectedType.value)
   if (selectedStatus.value && selectedStatus.value !== 'all') params.append('status', selectedStatus.value)
+  if (perPage.value) params.append('per_page', perPage.value)
   params.append('page', page)
   
   router.get(`/admin/content/questions?${params.toString()}`)
@@ -574,7 +539,7 @@ const applyFilters = () => {
   if (selectedTopic.value && selectedTopic.value !== 'all') params.append('topic_id', selectedTopic.value)
   if (selectedType.value && selectedType.value !== 'all') params.append('type_id', selectedType.value)
   if (selectedStatus.value && selectedStatus.value !== 'all') params.append('status', selectedStatus.value)
-  if (perPage.value !== '20') params.append('per_page', perPage.value)
+  if (perPage.value) params.append('per_page', perPage.value)
   
   const url = params.toString() ? `/admin/content/questions?${params.toString()}` : '/admin/content/questions'
   router.get(url)

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class QuestionImportController
 {
@@ -117,15 +118,95 @@ class QuestionImportController
             'importId' => $importId,
             'status' => $run->status,
             'progress' => $run->progress,
-            'data' => [
-                'created' => $run->created_count,
-                'updated' => $run->updated_count,
-                'skipped' => $run->skipped_count,
-                'processed' => $run->processed_rows,
-                'total' => $run->total_rows,
-                'errors' => $run->error_count,
-                'errorMessages' => $run->errors->pluck('message')->all(),
-            ],
+            'data' => $this->buildImportData($run),
+        ]);
+    }
+
+    /**
+     * Stream import status updates via SSE for real-time progress.
+     */
+    public function stream(Request $request, string $importId): StreamedResponse
+    {
+        $run = QuestionImportRun::where('user_id', $request->user()->id)->find($importId);
+
+        if (! $run) {
+            return response()->stream(function (): void {
+                echo "event: error\n";
+                echo 'data: '.json_encode([
+                    'importId' => null,
+                    'status' => 'not_found',
+                    'message' => 'Import run not found.',
+                ])."\n\n";
+                flush();
+            }, 404, [
+                'Content-Type' => 'text/event-stream',
+                'Cache-Control' => 'no-cache',
+                'Connection' => 'keep-alive',
+                'X-Accel-Buffering' => 'no',
+            ]);
+        }
+
+        return response()->stream(function () use ($importId): void {
+            if (function_exists('set_time_limit')) {
+                @set_time_limit(0);
+            }
+            @ini_set('max_execution_time', '0');
+            @ini_set('zlib.output_compression', '0');
+            @ini_set('output_buffering', 'off');
+            @ini_set('implicit_flush', '1');
+            ignore_user_abort(true);
+
+            while (ob_get_level() > 0) {
+                ob_end_flush();
+            }
+            ob_implicit_flush(true);
+
+            $isTerminal = static fn (string $status): bool => in_array($status, [
+                'completed',
+                'completed_with_errors',
+                'failed',
+            ], true);
+
+            $maxTicks = 600;
+            for ($tick = 0; $tick < $maxTicks; $tick++) {
+                if (connection_aborted()) {
+                    break;
+                }
+
+                $run = QuestionImportRun::with(['errors' => fn ($query) => $query->orderBy('id')->limit(25)])->find($importId);
+                if (! $run) {
+                    break;
+                }
+
+                $payload = [
+                    'importId' => $run->id,
+                    'status' => $run->status,
+                    'progress' => $run->progress,
+                    'message' => $run->message ?? '',
+                    'data' => $this->buildImportData($run),
+                ];
+
+                echo "event: progress\n";
+                echo 'data: '.json_encode($payload)."\n\n";
+                flush();
+
+                if ($isTerminal($run->status)) {
+                    break;
+                }
+
+                if ($tick % 10 === 0) {
+                    echo "event: heartbeat\n";
+                    echo 'data: {"ok":true}'."\n\n";
+                    flush();
+                }
+
+                sleep(1);
+            }
+        }, 200, [
+            'Content-Type' => 'text/event-stream',
+            'Cache-Control' => 'no-cache, no-transform',
+            'Connection' => 'keep-alive',
+            'X-Accel-Buffering' => 'no',
         ]);
     }
 
@@ -186,5 +267,18 @@ class QuestionImportController
 
             return 0;
         }
+    }
+
+    private function buildImportData(QuestionImportRun $run): array
+    {
+        return [
+            'created' => $run->created_count,
+            'updated' => $run->updated_count,
+            'skipped' => $run->skipped_count,
+            'processed' => $run->processed_rows,
+            'total' => $run->total_rows,
+            'errors' => $run->error_count,
+            'errorMessages' => $run->errors->pluck('message')->all(),
+        ];
     }
 }

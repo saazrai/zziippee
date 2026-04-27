@@ -40,7 +40,7 @@ class QuestionController extends Controller
     {
         $query = Question::query()
             ->with(['topics.lessons', 'type', 'difficulty', 'bloom'])
-            ->orderBy('id', 'desc');
+            ->orderBy('id');
 
         // Filter by course (via domain)
         if ($request->has('course_id') && $request->get('course_id') !== 'all') {
@@ -80,13 +80,22 @@ class QuestionController extends Controller
             }
         }
 
-        $perPage = $request->get('per_page', 20);
+        $perPage = $request->get('per_page', 50);
         $questions = $query->paginate($perPage);
 
         return Inertia::render('admin/questions/Index', [
             'questions' => $questions,
             'courses' => Course::orderBy('name')->get(),
             'questionTypes' => QuestionType::orderBy('name')->get(),
+             'filters' => [
+                     'course_id' => $request->get('course_id'),
+                     'domain_id' => $request->get('domain_id'),
+                     'lesson_id' => $request->get('lesson_id'),
+                     'topic_id' => $request->get('topic_id'),
+                     'type_id' => $request->get('type_id'),
+                     'status' => $request->get('status'),
+                     'per_page' => (int) $perPage,
+                  ],
         ]);
     }
 
@@ -110,8 +119,47 @@ class QuestionController extends Controller
         $question = Question::with(['topics.lessons', 'type', 'difficulty', 'bloom'])
             ->findOrFail($id);
 
+        $previousQuestionId = Question::query()
+            ->where('id', '<', $question->id)
+            ->orderByDesc('id')
+            ->value('id');
+
+        $nextQuestionId = Question::query()
+            ->where('id', '>', $question->id)
+            ->orderBy('id')
+            ->value('id');
+
         return Inertia::render('admin/questions/Show', [
             'question' => $question,
+            'previousQuestionId' => $previousQuestionId,
+            'nextQuestionId' => $nextQuestionId,
+        ]);
+    }
+
+    /**
+     * Preview a question in learner-style interactive mode (no persistence).
+     *
+     * @return Response
+     */
+    public function preview(string|int $id)
+    {
+        $question = Question::with(['topics.lessons', 'type', 'difficulty', 'bloom'])
+            ->findOrFail($id);
+
+        $previousQuestionId = Question::query()
+            ->where('id', '<', $question->id)
+            ->orderByDesc('id')
+            ->value('id');
+
+        $nextQuestionId = Question::query()
+            ->where('id', '>', $question->id)
+            ->orderBy('id')
+            ->value('id');
+
+        return Inertia::render('admin/questions/Preview', [
+            'question' => $question,
+            'previousQuestionId' => $previousQuestionId,
+            'nextQuestionId' => $nextQuestionId,
         ]);
     }
 
