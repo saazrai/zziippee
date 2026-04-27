@@ -393,4 +393,10 @@ export default {
 }
 
 /* Card-based selection - no form inputs needed */
+
+/* Markdown images (blob images) need top/bottom margin */
+[data-theme] :deep(.rounded img) {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+}
 </style>
