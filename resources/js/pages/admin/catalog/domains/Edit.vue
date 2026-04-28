@@ -5,7 +5,7 @@
             <div class="mb-6">
                 <div class="flex items-center gap-4 mb-4">
                     <Link
-                        :href="route('admin.catalog.courses.show', domain.course_id)"
+                        :href="route('admin.catalog.courses.show', domain.course?.code ?? domain.course_id)"
                         class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 flex items-center gap-1"
                     >
                         <ArrowLeft class="h-4 w-4" />
@@ -127,7 +127,7 @@
                     <!-- Actions -->
                     <div class="mt-6 flex items-center gap-3">
                         <Link
-                            :href="route('admin.catalog.courses.show', domain.course_id)"
+                            :href="route('admin.catalog.courses.show', domain.course?.code ?? domain.course_id)"
                             :class="isDark ? 'text-gray-300 hover:text-gray-200' : 'text-gray-700 hover:text-gray-900'"
                             class="px-4 py-2 text-sm font-medium rounded-md"
                         >
@@ -232,6 +232,7 @@ interface Domain {
     course_id: number
     topics?: Topic[]
     course?: {
+        code?: string
         vendor?: {
             name: string
         }

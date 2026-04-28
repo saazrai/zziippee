@@ -25,6 +25,7 @@ return new class extends Migration
             $table->index('number', 'domains_number_index');
             $table->index(['course_id', 'number'], 'domains_course_id_number_index');
         });
+
     }
 
     public function down(): void

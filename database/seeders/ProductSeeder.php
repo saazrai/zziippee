@@ -16,16 +16,16 @@ class ProductSeeder extends Seeder
      */
     private array $pricingMap = [
         // ISC2 - Advanced
-        'CISSP' => ['tier' => 'advanced'],
-        'CCSP' => ['tier' => 'advanced'],
+        'CISSP (2024)' => ['tier' => 'advanced'],
+        'CCSP (2022)' => ['tier' => 'advanced'],
         'SSCP' => ['tier' => 'mid'],
         'CC' => ['tier' => 'entry'],
 
         // CompTIA
-        'SECPLUS' => ['tier' => 'entry'],
-        'CYSA' => ['tier' => 'mid'],
-        'CASP' => ['tier' => 'advanced'],
-        'PENTEST' => ['tier' => 'mid'],
+        'SY0-701' => ['tier' => 'entry'],
+        'CS0-003' => ['tier' => 'mid'],
+        'CAS-004' => ['tier' => 'advanced'],
+        'PT0-002' => ['tier' => 'mid'],
         'NETPLUS' => ['tier' => 'entry'],
 
         // ISACA - All advanced/management level
@@ -36,7 +36,7 @@ class ProductSeeder extends Seeder
         'CDPSE' => ['tier' => 'mid'],
 
         // EC-Council
-        'CEH' => ['tier' => 'advanced'],
+        '312-50' => ['tier' => 'advanced'],
         'CHFI' => ['tier' => 'advanced'],
 
     ];
@@ -69,7 +69,7 @@ class ProductSeeder extends Seeder
             ]);
 
             // CISSP-specific pricing: 1 month => $25, 6 months => $75, 12 months => $99
-            if ($code === 'CISSP') {
+            if ($code === 'CISSP (2024)') {
                 ProductPrice::create([
                     'product_id' => $product->id,
                     'currency_code' => 'USD',

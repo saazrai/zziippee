@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminStatsController;
 use App\Http\Controllers\Admin\AIProviderController;
 use App\Http\Controllers\Admin\Catalog\CourseController;
+use App\Http\Controllers\Admin\Catalog\CurriculumImportController;
 use App\Http\Controllers\Admin\Catalog\CourseLevelController;
 use App\Http\Controllers\Admin\Catalog\DomainController;
 use App\Http\Controllers\Admin\Catalog\PBQController;
@@ -82,6 +83,10 @@ Route::prefix('master')->name('master.')->group(function () {
 Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->group(function () {
     Route::resource('vendors', VendorController::class);
     Route::post('vendors/{vendor}/remove-logo', [VendorController::class, 'removeLogo'])->name('vendors.remove-logo');
+    Route::get('courses/{course}/import-curriculum', [CourseController::class, 'importCurriculum'])->name('courses.import-curriculum');
+    Route::post('courses/{course}/import-curriculum', [CurriculumImportController::class, 'importAsync'])->name('courses.import-curriculum.store');
+    Route::get('courses/{course}/import-curriculum/status/{importId}', [CurriculumImportController::class, 'status'])->name('courses.import-curriculum.status');
+    Route::get('courses/{course}/import-curriculum/stream/{importId}', [CurriculumImportController::class, 'stream'])->name('courses.import-curriculum.stream');
     Route::resource('courses', CourseController::class);
     Route::post('courses/{course}/toggle-status', [CourseController::class, 'toggleStatus'])->name('courses.toggle');
     Route::resource('course-levels', CourseLevelController::class);

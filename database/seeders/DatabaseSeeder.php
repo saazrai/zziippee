@@ -61,6 +61,7 @@ class DatabaseSeeder extends Seeder
          // Seed CISSP course structure (domains, lessons, topics with codes)
          $this->call([
             CISSPSeeder::class,
+            SecurityPlusSeeder::class,
          ]);
     }
 }

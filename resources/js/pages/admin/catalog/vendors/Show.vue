@@ -92,7 +92,7 @@
             >
               <div class="flex-1">
                 <Link
-                  :href="route('admin.catalog.courses.show', course.id)"
+                  :href="route('admin.catalog.courses.show', course.code)"
                   :class="[isDark ? 'text-white hover:underline' : 'text-gray-900 hover:underline']"
                   class="font-medium"
                 >
@@ -117,7 +117,7 @@
                   {{ course.is_active ? 'Active' : 'Inactive' }}
                 </span>
                 <Link
-                  :href="route('admin.catalog.courses.edit', course.id)"
+                  :href="route('admin.catalog.courses.edit', course.code)"
                   :class="[isDark ? 'text-indigo-400 hover:text-indigo-300' : 'text-indigo-600 hover:text-indigo-800']"
                   class="text-sm"
                 >

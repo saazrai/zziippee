@@ -21,6 +21,7 @@ const discoveredPages = import.meta.glob<DefineComponent>([
 
 const pages = {
     ...discoveredPages,
+    './pages/admin/catalog/courses/ImportCurriculum.vue': () => import('./pages/admin/catalog/courses/ImportCurriculum.vue'),
     './pages/admin/master/ai-providers/Index.vue': () => import('./pages/admin/master/ai-providers/Index.vue'),
     './pages/admin/master/question-levels/Index.vue': () => import('./pages/admin/master/question-levels/Index.vue'),
     './pages/admin/master/question-levels/Create.vue': () => import('./pages/admin/master/question-levels/Create.vue'),

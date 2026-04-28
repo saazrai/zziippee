@@ -36,7 +36,7 @@ class CISSPSeeder extends Seeder
     {
         $this->command->info('Seeding complete CISSP course structure...');
 
-        // 1. Course — must attach to the same row as CourseSeeder (`code` = CISSP) so products
+        // 1. Course — must attach to the same row as CourseSeeder (`code` = CISSP (2024)) so products
         //    and LibraryController::courseOutlineForProduct() see lessons/topics.
         //    Legacy installs may only have CISSP-2024 or the old (2024) name; resolve in that order.
         $courseData = [
@@ -48,7 +48,8 @@ class CISSPSeeder extends Seeder
             'course_level_id' => 5,
         ];
 
-        $courseId = DB::table('courses')->where('code', 'CISSP')->value('id')
+        $courseId = DB::table('courses')->where('code', 'CISSP (2024)')->value('id')
+            ?? DB::table('courses')->where('code', 'CISSP')->value('id')
             ?? DB::table('courses')->where('code', 'CISSP-2024')->value('id')
             ?? DB::table('courses')->where('name', $courseData['name'])->value('id');
 

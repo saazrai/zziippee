@@ -79,15 +79,15 @@ class Course extends BaseModel
     }
 
     /**
-     * Get the route key for the model (use ID, not slug).
+     * Resolve URLs using stable course code.
      */
     public function getRouteKeyName(): string
     {
-        return 'slug';
+        return 'code';
     }
 
     /**
-     * Resolve admin and API bindings when the URL segment is numeric (id) or a slug.
+     * Resolve admin and API bindings using code, with legacy id/slug fallback.
      */
     public function resolveRouteBinding($value, $field = null)
     {
@@ -101,6 +101,9 @@ class Course extends BaseModel
             return $query->where('id', $value)->firstOrFail();
         }
 
-        return $query->where('slug', $value)->firstOrFail();
+        return $query
+            ->where('code', $value)
+            ->orWhere('slug', $value)
+            ->firstOrFail();
     }
 }

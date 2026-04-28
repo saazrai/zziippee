@@ -14,17 +14,24 @@ class TopicSeeder extends Seeder
     public function run(): void
     {
         $courseCodes = [
-            'CISSP' => Course::where('code', 'CISSP')->value('id'),
-            'CCSP' => Course::where('code', 'CCSP')->value('id'),
+            'CISSP' => Course::where('code', 'CISSP (2024)')->value('id')
+                ?? Course::where('code', 'CISSP')->value('id'),
+            'CCSP' => Course::where('code', 'CCSP (2022)')->value('id')
+                ?? Course::where('code', 'CCSP')->value('id'),
             'SSCP' => Course::where('code', 'SSCP')->value('id'),
-            'SECPLUS' => Course::where('code', 'SECPLUS')->value('id'),
-            'CYSA' => Course::where('code', 'CYSA')->value('id'),
-            'CASP' => Course::where('code', 'CASP')->value('id'),
-            'PENTEST' => Course::where('code', 'PENTEST')->value('id'),
+            'SECPLUS' => Course::where('code', 'SY0-701')->value('id')
+                ?? Course::where('code', 'SECPLUS')->value('id'),
+            'CYSA' => Course::where('code', 'CS0-003')->value('id')
+                ?? Course::where('code', 'CYSA')->value('id'),
+            'CASP' => Course::where('code', 'CAS-004')->value('id')
+                ?? Course::where('code', 'CASP')->value('id'),
+            'PENTEST' => Course::where('code', 'PT0-002')->value('id')
+                ?? Course::where('code', 'PENTEST')->value('id'),
             'CISM' => Course::where('code', 'CISM')->value('id'),
             'CISA' => Course::where('code', 'CISA')->value('id'),
             'CRISC' => Course::where('code', 'CRISC')->value('id'),
-            'CEH' => Course::where('code', 'CEH')->value('id'),
+            'CEH' => Course::where('code', '312-50')->value('id')
+                ?? Course::where('code', 'CEH')->value('id'),
         ];
 
         $topics = [];

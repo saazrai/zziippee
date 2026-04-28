@@ -439,9 +439,9 @@ import { useTheme } from '@/composables/useTheme'
        })
 
     const submit = () => {
-        form.put(route('admin.catalog.courses.update', props.course.id), {
+        form.put(route('admin.catalog.courses.update', props.course.code), {
             onSuccess: () => {
-                router.visit(route('admin.catalog.courses.show', props.course.id))
+                router.visit(route('admin.catalog.courses.show', props.course.code))
              },
             onError: (errors) => {
              }
