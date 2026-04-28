@@ -28,6 +28,17 @@ const filters = ref({
 
 const searchQuery = ref('');
 const currentPage = ref(1);
+const paginationMeta = computed(() => {
+    const raw = props.transactions?.meta ?? {};
+    const fromTopLevel = props.transactions ?? {};
+    return {
+        current_page: Number(raw.current_page ?? fromTopLevel.current_page ?? 1),
+        last_page: Number(raw.last_page ?? fromTopLevel.last_page ?? 1),
+        from: raw.from ?? fromTopLevel.from ?? 0,
+        to: raw.to ?? fromTopLevel.to ?? 0,
+        total: raw.total ?? fromTopLevel.total ?? 0,
+    };
+});
 
 const getStatusClass = (status) => {
     const classes = {
@@ -348,13 +359,13 @@ const totalAmount = (transactions) => {
                      <div v-if="transactions.links && transactions.links.length > 2" class="px-6 py-4 border-t border-gray-200">
                          <nav class="flex items-center justify-between">
                              <div class="flex-1 flex justify-between sm:hidden">
-                                 <a v-if="transactions.meta.current_page > 1" href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                 <a v-if="paginationMeta.current_page > 1" href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
                                     Previous
                                  </a>
                                  <a v-else href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-300 bg-white cursor-not-allowed">
                                     Previous
                                  </a>
-                                 <a v-if="transactions.meta.current_page < transactions.meta.last_page" href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                 <a v-if="paginationMeta.current_page < paginationMeta.last_page" href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
                                     Next
                                  </a>
                                  <a v-else href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-300 bg-white cursor-not-allowed">
@@ -364,13 +375,13 @@ const totalAmount = (transactions) => {
                              <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                                  <div>
                                      <p class="text-sm text-gray-700">
-                                         Showing <span class="font-medium">{{ transactions.meta.from }}</span> to <span class="font-medium">{{ transactions.meta.to }}</span> of <span class="font-medium">{{ transactions.meta.total }}</span> results
+                                         Showing <span class="font-medium">{{ paginationMeta.from }}</span> to <span class="font-medium">{{ paginationMeta.to }}</span> of <span class="font-medium">{{ paginationMeta.total }}</span> results
                                      </p>
                                  </div>
                                  <div>
                                      <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
                                          <a
-                                            v-if="transactions.meta.current_page > 1"
+                                           v-if="paginationMeta.current_page > 1"
                                             href="#"
                                             class="relative inline-flex items-center px-2 py-2 rounded-l-md ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
                                          >
@@ -381,7 +392,7 @@ const totalAmount = (transactions) => {
                                          </span>
 
                                          <template v-for="page in 5" :key="page">
-                                             <span v-if="page === transactions.meta.current_page" class="relative z-10 inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 focus:z-20 focus-visible-outline-offset-0">
+                                             <span v-if="page === paginationMeta.current_page" class="relative z-10 inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 focus:z-20 focus-visible-outline-offset-0">
                                                  {{ page }}
                                              </span>
                                              <a v-else href="#" class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">
@@ -390,7 +401,7 @@ const totalAmount = (transactions) => {
                                          </template>
 
                                          <a
-                                            v-if="transactions.meta.current_page < transactions.meta.last_page"
+                                           v-if="paginationMeta.current_page < paginationMeta.last_page"
                                             href="#"
                                             class="relative inline-flex items-center px-2 py-2 rounded-r-md ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
                                          >
