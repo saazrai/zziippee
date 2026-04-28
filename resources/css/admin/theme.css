@@ -1,0 +1,125 @@
+:root[data-admin-theme='light'] {
+    --admin-app-bg: #f0f2f5;
+    --admin-surface: #ffffff;
+    --admin-border: #e9ecef;
+    --admin-text: #344767;
+    --admin-muted: #7b809a;
+    --admin-sidebar-bg: #ffffff;
+    --admin-sidebar-text: #67748e;
+    --admin-sidebar-title: #aaafc7;
+    --admin-nav-hover: #f8f9fa;
+    --admin-nav-active-bg: #f3f4f6;
+    --admin-nav-active-text: #111827;
+    --admin-shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+    --admin-sidebar-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+}
+
+:root[data-admin-theme='light'] body,
+:root[data-admin-theme='light'] .admin-shell {
+    background: var(--admin-app-bg) !important;
+    color: var(--admin-text);
+}
+
+/* Transparent floating header — no background, no border */
+:root[data-admin-theme='light'] .admin-topbar {
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+:root[data-admin-theme='light'] .admin-brand {
+    background: transparent;
+    color: var(--admin-text);
+}
+
+/* Floating sidebar card */
+:root[data-admin-theme='light'] .admin-sidebar {
+    background: var(--admin-sidebar-bg);
+    border: none;
+    border-radius: 1rem;
+    box-shadow: var(--admin-sidebar-shadow);
+}
+
+:root[data-admin-theme='light'] .admin-sidebar-title {
+    color: var(--admin-sidebar-title);
+}
+
+:root[data-admin-theme='light'] .admin-group-trigger {
+    color: var(--admin-sidebar-title);
+}
+
+:root[data-admin-theme='light'] .admin-group-trigger:hover {
+    color: var(--admin-text);
+}
+
+:root[data-admin-theme='light'] .admin-nav-item {
+    color: var(--admin-sidebar-text);
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+}
+
+:root[data-admin-theme='light'] .admin-nav-item:hover {
+    background: var(--admin-nav-hover);
+    color: var(--admin-text);
+}
+
+:root[data-admin-theme='light'] .admin-nav-item-active {
+    background: var(--admin-nav-active-bg);
+    color: var(--admin-nav-active-text);
+    border-color: #e5e7eb;
+    box-shadow: none;
+    font-weight: 500;
+}
+
+:root[data-admin-theme='light'] .admin-nav-icon {
+    color: #a0aec0;
+}
+
+:root[data-admin-theme='light'] .admin-nav-item:hover .admin-nav-icon {
+    color: var(--admin-text);
+}
+
+:root[data-admin-theme='light'] .admin-nav-icon-active {
+    color: #374151;
+}
+
+:root[data-admin-theme='light'] .admin-nav-active-indicator {
+    background: #ffffff;
+}
+
+:root[data-admin-theme='light'] .admin-user-name {
+    color: var(--admin-text);
+}
+
+:root[data-admin-theme='light'] .admin-user-role {
+    color: var(--admin-muted);
+}
+
+:root[data-admin-theme='light'] .admin-main {
+    background: transparent;
+}
+
+:root[data-admin-theme='light'] .admin-panel {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--admin-shadow-soft);
+}
+
+:root[data-admin-theme='light'] .admin-table-header {
+    background: #f9fafb;
+}
+
+:root[data-admin-theme='light'] .admin-muted-text {
+    color: var(--admin-muted);
+}
+
+:root[data-admin-theme='light'] .admin-brand-title {
+    color: var(--admin-text);
+}
+
+:root[data-admin-theme='light'] .admin-brand-subtitle {
+    color: var(--admin-muted);
+}

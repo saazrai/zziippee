@@ -1,0 +1,139 @@
+/* Standalone dark admin theme — matches the app's dark mode from /settings/profile.
+   Uses the slate palette from theme-tokens.css (html.dark variables).
+   No .dark class selector — data-admin-theme='dark' is the sole selector. */
+
+[data-admin-theme='dark'] {
+    --admin-app-bg: #0f172a;
+    --admin-surface: #1e293b;
+    --admin-border: rgba(148, 163, 184, 0.12);
+    --admin-text: #f8fafc;
+    --admin-muted: #94a3b8;
+    --admin-sidebar-bg: #1e293b;
+    --admin-sidebar-text: #cbd5e1;
+    --admin-sidebar-title: #64748b;
+    --admin-nav-hover: #334155;
+    --admin-nav-active-bg: rgba(55, 65, 81, 0.5);
+    --admin-nav-active-text: #ffffff;
+    --admin-shadow-soft: none;
+    --admin-sidebar-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.4);
+}
+
+[data-admin-theme='dark'] body,
+[data-admin-theme='dark'] .admin-shell {
+    background: var(--admin-app-bg) !important;
+    color: var(--admin-text);
+}
+
+[data-admin-theme='dark'] .admin-topbar {
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+}
+
+[data-admin-theme='dark'] .admin-brand {
+    background: transparent;
+    color: var(--admin-text);
+}
+
+[data-admin-theme='dark'] .admin-sidebar {
+    background: var(--admin-sidebar-bg);
+    border: none;
+    border-radius: 1rem;
+    box-shadow: var(--admin-sidebar-shadow);
+}
+
+[data-admin-theme='dark'] .admin-sidebar-title {
+    color: var(--admin-sidebar-title);
+}
+
+[data-admin-theme='dark'] .admin-group-trigger {
+    color: var(--admin-sidebar-title);
+}
+
+[data-admin-theme='dark'] .admin-group-trigger:hover {
+    color: var(--admin-text);
+}
+
+[data-admin-theme='dark'] .admin-nav-item {
+    color: var(--admin-sidebar-text);
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+}
+
+[data-admin-theme='dark'] .admin-nav-item:hover {
+    background: var(--admin-nav-hover);
+    color: var(--admin-text);
+}
+
+[data-admin-theme='dark'] .admin-nav-item-active {
+    background: var(--admin-nav-active-bg);
+    color: var(--admin-nav-active-text);
+    border-color: #4b5563;
+    box-shadow: none;
+    font-weight: 500;
+}
+
+[data-admin-theme='dark'] .admin-nav-icon {
+    color: #64748b;
+}
+
+[data-admin-theme='dark'] .admin-nav-item:hover .admin-nav-icon {
+    color: var(--admin-text);
+}
+
+[data-admin-theme='dark'] .admin-nav-icon-active {
+    color: var(--admin-nav-active-text);
+}
+
+[data-admin-theme='dark'] .admin-nav-active-indicator {
+    background: var(--admin-nav-active-text);
+}
+
+[data-admin-theme='dark'] .admin-user-name {
+    color: var(--admin-text);
+}
+
+[data-admin-theme='dark'] .admin-user-role {
+    color: var(--admin-muted);
+}
+
+[data-admin-theme='dark'] .admin-main {
+    background: transparent;
+}
+
+[data-admin-theme='dark'] .admin-panel {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--admin-shadow-soft);
+}
+
+[data-admin-theme='dark'] .admin-table-header {
+    background: #334155;
+}
+
+[data-admin-theme='dark'] .admin-muted-text {
+    color: var(--admin-muted);
+}
+
+[data-admin-theme='dark'] .admin-brand-title {
+    color: var(--admin-text);
+}
+
+[data-admin-theme='dark'] .admin-brand-subtitle {
+    color: var(--admin-muted);
+}
+
+/* ShadCN dark overrides scoped to admin dark theme */
+[data-admin-theme='dark'] .admin-shell {
+    --background: 222 47% 11%;
+    --foreground: 213 31% 91%;
+    --card: 222 47% 15%;
+    --card-foreground: 213 31% 91%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 213 31% 91%;
+    --muted: 222 47% 18%;
+    --muted-foreground: 215 20% 65%;
+    --border: 216 34% 25%;
+    --input: 216 34% 25%;
+}

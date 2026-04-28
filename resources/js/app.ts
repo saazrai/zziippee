@@ -38,11 +38,23 @@ function applyAdminThemeFromPage(page: { component?: string } | undefined): void
 
     if (!isAdminPage) {
         document.documentElement.removeAttribute('data-admin-theme');
+        document.documentElement.classList.remove('dark');
         return;
     }
 
-    // Hard-coded for now: always use neo theme on admin routes.
-    document.documentElement.setAttribute('data-admin-theme', 'neo');
+    // Read stored admin theme; fall back to legacy key, then default to 'light'.
+    const adminTheme = localStorage.getItem('adminTheme')
+        ?? (localStorage.getItem('adminDarkMode') === 'true' ? 'dark' : null)
+        ?? 'light';
+
+    document.documentElement.setAttribute('data-admin-theme', adminTheme);
+
+    // Sync .dark class early so ShadCN components don't flash on first paint.
+    if (adminTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
 }
 
 createInertiaApp({

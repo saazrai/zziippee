@@ -70,60 +70,57 @@ const sidebarRef = ref(null)
 // Theme management
 const { toggleTheme, initializeTheme } = useTheme()
 
-// Create a reactive dark mode state based on DOM
-const isDark = ref(document.documentElement.classList.contains('dark'))
+// Reactive dark state — driven by data-admin-theme, not the .dark class
+const isDark = ref(document.documentElement.getAttribute('data-admin-theme') === 'dark')
 
-// Watch for DOM changes
+// Watch for DOM changes (data-admin-theme attribute drives admin dark state)
 const observeThemeChanges = () => {
     const observer = new MutationObserver(() => {
-        isDark.value = document.documentElement.classList.contains('dark')
+        isDark.value = document.documentElement.getAttribute('data-admin-theme') === 'dark'
     })
-    
+
     observer.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['class']
+        attributeFilter: ['class', 'data-admin-theme']
     })
-    
+
     return observer
 }
 
 // Provide dark mode state to child components
 provide('isDark', isDark)
 
-// Direct theme toggle that always works
+// Toggle between light and dark admin themes
 const directThemeToggle = (event) => {
-    // Prevent default behavior and stop propagation
     if (event) {
         event.preventDefault()
         event.stopPropagation()
     }
-    
-    // Save current scroll position
+
     const scrollY = window.scrollY
-    
     const html = document.documentElement
-    const currentIsDark = html.classList.contains('dark')
-    
-    if (currentIsDark) {
-        html.classList.remove('dark')
-        html.setAttribute('data-theme', 'light')
-        localStorage.setItem('theme', 'light')
-        localStorage.setItem('adminDarkMode', 'false')
-    } else {
+    const current = html.getAttribute('data-admin-theme') || 'light'
+    const next = current === 'dark' ? 'light' : 'dark'
+
+    html.setAttribute('data-admin-theme', next)
+    localStorage.setItem('adminTheme', next)
+
+    // Sync .dark class for ShadCN components
+    if (next === 'dark') {
         html.classList.add('dark')
         html.setAttribute('data-theme', 'dark')
-        localStorage.setItem('theme', 'dark')
-        localStorage.setItem('adminDarkMode', 'true')
+    } else {
+        html.classList.remove('dark')
+        html.setAttribute('data-theme', 'light')
     }
-    
-    // Try to sync with the composable
+
+    // Sync composable state
     try {
-        toggleTheme(true) // true for admin theme
+        toggleTheme(true)
     } catch (e) {
         console.error('Theme sync failed:', e)
     }
-    
-    // Restore scroll position
+
     requestAnimationFrame(() => {
         window.scrollTo(0, scrollY)
     })
@@ -244,8 +241,13 @@ const getGroupItems = (group) => {
 
 // Enhanced active checking to support nested routes
 const isActiveItem = (href) => {
-    const currentUrl = page.url
-    return currentUrl === href || (href !== '/admin/dashboard' && currentUrl.startsWith(href))
+    if (!href || href === '#') return false
+    let hrefPath = href
+    try { hrefPath = new URL(href).pathname } catch { /* already relative */ }
+    let currentPath = page.url
+    try { currentPath = new URL(page.url).pathname } catch { /* already relative */ }
+    currentPath = currentPath.split('?')[0]
+    return currentPath === hrefPath || (hrefPath !== '/admin/dashboard' && currentPath.startsWith(hrefPath))
 }
 
 // Determine which group should be open based on current URL
@@ -787,44 +789,116 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div :class="[
-        'min-h-screen theme-transition',
-        isDark ? 'bg-gray-900' : 'bg-gray-200'
-    ]">
+    <div class="min-h-screen theme-transition admin-shell">
         <!-- Flash Messages -->
         <FlashMessage />
-          
-          <!-- Toast Notifications -->
-          <Toaster />
-           
-        <!-- Full-width navbar on top -->
-        <header :class="[
-            'w-full h-16 flex items-center fixed top-0 left-0 right-0 z-50 theme-transition',
-            isDark 
-                ? 'bg-gray-800 border-b border-gray-700' 
-                : 'bg-white border-b border-gray-200'
+
+        <!-- Toast Notifications -->
+        <Toaster />
+
+        <!-- Floating Sidebar Card -->
+        <aside :class="[
+            'admin-sidebar fixed left-3 top-3 bottom-3 w-[260px] z-50 theme-transition flex flex-col',
+            { 'opacity-95': sidebarStore.isNavigating }
         ]">
-            <!-- Left section (1/6 width) - Admin Panel info aligned with sidebar -->
-            <div :class="[
-                'w-1/6 flex items-center gap-3 px-6 theme-transition',
-                isDark ? 'border-r border-gray-700' : 'border-r border-gray-200'
-            ]">
-                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                    <GraduationCap class="h-6 w-6" />
+            <!-- Brand (pinned top) -->
+            <div class="admin-brand flex items-center gap-3 px-4 py-4 flex-shrink-0">
+                <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-white flex-shrink-0">
+                    <GraduationCap class="h-5 w-5" />
                 </div>
                 <div>
-                    <h2 :class="['text-lg font-semibold', isDark ? 'text-white' : 'text-gray-900']">Admin Panel</h2>
-                    <p :class="['text-xs', isDark ? 'text-gray-400' : 'text-gray-600']">zziippee</p>
+                    <h2 class="text-sm font-bold admin-brand-title">Admin Panel</h2>
+                    <p class="text-xs admin-brand-subtitle">zziippee</p>
                 </div>
             </div>
 
-            <!-- Right section (5/6 width) - Page title and controls -->
-            <div class="w-5/6 flex items-center justify-between px-6">
+            <div class="mx-4 flex-shrink-0 border-t border-gray-100 dark:border-gray-700/50"></div>
+
+            <!-- Scrollable menu area -->
+            <div
+                ref="sidebarRef"
+                class="flex-1 overflow-y-auto px-3 py-3 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent dark:scrollbar-thumb-gray-600"
+            >
+                <div v-for="group in menuItems" :key="group.title" class="mb-2">
+                    <Collapsible :open="isGroupOpen(group.key)" @update:open="() => handleGroupUpdate(group.key)">
+                        <CollapsibleTrigger
+                            class="collapsible-trigger admin-group-trigger flex w-full items-center justify-between px-2 py-1.5 text-[10px] font-semibold uppercase tracking-widest">
+                            <span>{{ group.title }}</span>
+                            <ChevronDown class="chevron-icon h-3 w-3" :class="{ 'rotate-180': isGroupOpen(group.key) }" />
+                        </CollapsibleTrigger>
+                        <CollapsibleContent class="mt-1">
+                            <nav class="space-y-0.5">
+                                <template v-if="Array.isArray(group.subcategories)">
+                                    <div
+                                        v-for="subcategory in group.subcategories"
+                                        :key="`${group.key}-${subcategory.key}`"
+                                        class="mb-2 last:mb-0"
+                                    >
+                                        <p class="px-2 py-1 text-[9px] font-semibold uppercase tracking-widest admin-sidebar-title">
+                                            {{ subcategory.title }}
+                                        </p>
+                                        <button
+                                            v-for="item in subcategory.items"
+                                            :key="`${group.key}-${subcategory.key}-${item.title}`"
+                                            @click="handleNavigation(item.href)"
+                                            :class="[
+                                                'menu-item group flex items-center px-3 py-2 text-sm font-medium rounded-lg w-full text-left admin-nav-item',
+                                                isActiveItem(item.href) ? 'admin-nav-item-active' : ''
+                                            ]">
+                                            <component :is="item.icon" :class="[
+                                                'h-4 w-4 mr-3 flex-shrink-0 transition-colors duration-200 admin-nav-icon',
+                                                isActiveItem(item.href) ? 'admin-nav-icon-active' : ''
+                                            ]" />
+                                            <span>{{ item.title }}</span>
+                                        </button>
+                                    </div>
+                                </template>
+                                <template v-else>
+                                    <button
+                                        v-for="item in group.items"
+                                        :key="`${group.key}-${item.title}`"
+                                        @click="handleNavigation(item.href)"
+                                        :class="[
+                                            'menu-item group flex items-center px-3 py-2 text-sm font-medium rounded-lg w-full text-left admin-nav-item',
+                                            isActiveItem(item.href) ? 'admin-nav-item-active' : ''
+                                        ]">
+                                        <component :is="item.icon" :class="[
+                                            'h-4 w-4 mr-3 flex-shrink-0 transition-colors duration-200 admin-nav-icon',
+                                            isActiveItem(item.href) ? 'admin-nav-icon-active' : ''
+                                        ]" />
+                                        <span>{{ item.title }}</span>
+                                    </button>
+                                </template>
+                            </nav>
+                        </CollapsibleContent>
+                    </Collapsible>
+                </div>
+            </div>
+
+            <!-- Sidebar footer (pinned bottom) -->
+            <div class="flex-shrink-0 px-4 py-3 border-t border-gray-100 dark:border-gray-700/50">
+                <div class="flex items-center gap-3">
+                    <Avatar class="h-8 w-8">
+                        <AvatarImage :src="`https://ui-avatars.com/api/?name=${page.props.auth.user?.name}`" />
+                        <AvatarFallback>{{ page.props.auth.user?.name?.charAt(0).toUpperCase() }}</AvatarFallback>
+                    </Avatar>
+                    <div class="flex-1 min-w-0 text-sm">
+                        <p class="font-medium truncate admin-user-name">{{ page.props.auth.user?.name }}</p>
+                        <p class="text-xs admin-user-role">Administrator</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main area (offset by sidebar width 260px + left margin 12px + gap 12px = 284px) -->
+        <div class="ml-[284px] flex flex-col min-h-screen">
+            <!-- Transparent sticky header -->
+            <header class="admin-topbar sticky top-0 z-40 h-16 flex items-center justify-between px-6 theme-transition">
+                <!-- Left: WebSocket status -->
                 <div class="flex items-center gap-4">
-                    <!-- WebSocket Status Indicator -->
                     <div :class="[
                         'flex items-center gap-2 px-3 py-1 rounded-full transition-colors duration-300',
-                        isDark ? 'bg-gray-700' : 'bg-gray-100'
+                        isDark ? 'bg-gray-700' : 'bg-white/80 shadow-sm'
                     ]">
                         <div :class="[
                             'w-2 h-2 rounded-full transition-colors',
@@ -839,12 +913,13 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
 
-                <div class="flex items-center gap-4">
+                <!-- Right: controls -->
+                <div class="flex items-center gap-2">
                     <!-- Notifications -->
                     <DropdownMenu v-model:open="showNotifications">
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" class="relative">
-                                <Bell :class="['h-5 w-5', isDark ? 'text-white' : 'text-gray-700']" />
+                            <Button variant="ghost" size="icon" class="relative rounded-full">
+                                <Bell :class="['h-5 w-5', isDark ? 'text-white' : 'text-gray-600']" />
                                 <span v-if="notifications.length > 0"
                                     class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
                                     {{ notifications.length > 9 ? '9+' : notifications.length }}
@@ -854,10 +929,7 @@ onBeforeUnmount(() => {
                         <DropdownMenuContent align="end" class="w-80">
                             <DropdownMenuLabel class="flex items-center justify-between">
                                 <span>Real-time Notifications</span>
-                                <div :class="[
-                                    'w-2 h-2 rounded-full',
-                                    isConnected ? 'bg-green-500' : 'bg-red-500'
-                                ]"></div>
+                                <div :class="['w-2 h-2 rounded-full', isConnected ? 'bg-green-500' : 'bg-red-500']"></div>
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <div v-if="notifications.length === 0" class="p-3 text-center text-sm text-muted-foreground">
@@ -875,7 +947,6 @@ onBeforeUnmount(() => {
                                     <span class="text-sm font-medium flex-1">{{ notification.title }}</span>
                                 </div>
                                 <span class="text-xs text-muted-foreground ml-4">{{ notification.message || notification.time }}</span>
-                                <span class="text-xs text-muted-foreground ml-4">{{ notification.time }}</span>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator v-if="notifications.length > 0" />
                             <DropdownMenuItem
@@ -890,28 +961,26 @@ onBeforeUnmount(() => {
                     </DropdownMenu>
 
                     <!-- Dark Mode Toggle -->
-                    <Button variant="ghost" size="icon" @click="directThemeToggle($event)">
-                        <Sun v-if="isDark" :class="['h-5 w-5', 'text-white']" />
-                        <Moon v-else :class="['h-5 w-5', 'text-gray-700']" />
+                    <Button variant="ghost" size="icon" class="rounded-full" @click="directThemeToggle($event)">
+                        <Sun v-if="isDark" class="h-5 w-5 text-white" />
+                        <Moon v-else class="h-5 w-5 text-gray-600" />
                     </Button>
 
                     <!-- Back to main site -->
-                    <Button variant="outline" size="sm" asChild>
+                    <Button variant="outline" size="sm" asChild class="rounded-full">
                         <Link href="/dashboard" :class="['flex items-center gap-2', isDark ? 'text-white' : 'text-gray-700']">
-                        <ChevronLeft :class="['h-4 w-4', isDark ? 'text-white' : 'text-gray-700']" />
-                        Back to Site
+                            <ChevronLeft class="h-4 w-4" />
+                            Back to Site
                         </Link>
                     </Button>
 
                     <!-- User menu -->
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button variant="ghost" size="icon" class="rounded-full">
                                 <Avatar class="h-8 w-8">
-                                    <AvatarImage
-                                        :src="`https://ui-avatars.com/api/?name=${page.props.auth.user?.name}`" />
-                                    <AvatarFallback>{{ page.props.auth.user?.name?.charAt(0).toUpperCase() }}
-                                    </AvatarFallback>
+                                    <AvatarImage :src="`https://ui-avatars.com/api/?name=${page.props.auth.user?.name}`" />
+                                    <AvatarFallback>{{ page.props.auth.user?.name?.charAt(0).toUpperCase() }}</AvatarFallback>
                                 </Avatar>
                             </Button>
                         </DropdownMenuTrigger>
@@ -925,151 +994,32 @@ onBeforeUnmount(() => {
                             <DropdownMenuSeparator />
                             <DropdownMenuItem asChild>
                                 <Link :href="route('settings.profile')" class="flex items-center gap-2">
-                                <User class="h-4 w-4" />
-                                Your Profile
+                                    <User class="h-4 w-4" />
+                                    Your Profile
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
-                                <Link href="/admin/settings/system" class="flex items-center gap-2">
-                                <Settings class="h-4 w-4" />
-                                Settings
+                                <Link :href="route('admin.system.logs.index')" class="flex items-center gap-2">
+                                    <Settings class="h-4 w-4" />
+                                    Settings
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem asChild>
                                 <Link :href="route('logout')" method="post" as="button"
                                     class="flex w-full items-center gap-2">
-                                <LogOut class="h-4 w-4" />
-                                Sign out
+                                    <LogOut class="h-4 w-4" />
+                                    Sign out
                                 </Link>
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
-            </div>
-        </header>
+            </header>
 
-        <!-- Main container with sidebar and content -->
-        <div class="flex pt-16">
-            <!-- Sidebar (1/6 width) -->
-            <aside ref="sidebarRef" :class="[
-                'w-1/6 h-screen overflow-y-auto fixed left-0 top-16 theme-transition scrollbar-thin',
-                isDark 
-                    ? 'bg-gray-800 border-r border-gray-700 scrollbar-thumb-gray-600 scrollbar-track-gray-800' 
-                    : 'bg-white border-r border-gray-200 scrollbar-thumb-gray-300 scrollbar-track-gray-100',
-                { 'opacity-95': sidebarStore.isNavigating }
-            ]">
-                <div class="p-4">
-                    <!-- Menu Groups with Collapsible functionality -->
-                    <div v-for="group in menuItems" :key="group.title" class="mb-4">
-                        <Collapsible :open="isGroupOpen(group.key)"
-                            @update:open="() => handleGroupUpdate(group.key)">
-                            <CollapsibleTrigger
-                                :class="[
-                                    'collapsible-trigger flex w-full items-center justify-between py-2 text-xs font-semibold uppercase tracking-wide',
-                                    isDark 
-                                        ? 'text-gray-400 hover:text-gray-200' 
-                                        : 'text-gray-500 hover:text-gray-700'
-                                ]">
-                                <span>{{ group.title }}</span>
-                                <ChevronDown class="chevron-icon h-4 w-4"
-                                    :class="{ 'rotate-180': isGroupOpen(group.key) }" />
-                            </CollapsibleTrigger>
-                            <CollapsibleContent class="mt-2">
-                                <nav class="space-y-1">
-                                    <template v-if="Array.isArray(group.subcategories)">
-                                        <div
-                                            v-for="subcategory in group.subcategories"
-                                            :key="`${group.key}-${subcategory.key}`"
-                                            class="mb-3 last:mb-0"
-                                        >
-                                            <p
-                                                :class="[
-                                                    'px-3 py-1 text-[10px] font-semibold uppercase tracking-wider',
-                                                    isDark ? 'text-gray-500' : 'text-gray-400'
-                                                ]"
-                                            >
-                                                {{ subcategory.title }}
-                                            </p>
-                                            <button 
-                                                v-for="item in subcategory.items" 
-                                                :key="`${group.key}-${subcategory.key}-${item.title}`" 
-                                                @click="handleNavigation(item.href)"
-                                                :class="[
-                                                    'menu-item group flex items-center px-3 py-2 text-sm font-medium rounded-md w-full text-left',
-                                                    isActiveItem(item.href)
-                                                        ? 'bg-primary text-primary-foreground shadow-sm'
-                                                        : isDark
-                                                            ? 'text-gray-300 hover:bg-gray-700 hover:text-white hover:shadow-sm'
-                                                            : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 hover:shadow-sm'
-                                                ]">
-                                                <component :is="item.icon" :class="[
-                                                    'h-5 w-5 mr-3 flex-shrink-0 transition-all duration-200',
-                                                    isActiveItem(item.href) 
-                                                        ? 'text-primary-foreground' 
-                                                        : isDark
-                                                            ? 'text-gray-400 group-hover:text-gray-200'
-                                                            : 'text-gray-500 group-hover:text-gray-700'
-                                                ]" />
-                                                <span class="transition-all duration-200">{{ item.title }}</span>
-                                                <div v-if="isActiveItem(item.href)" 
-                                                     class="ml-auto w-1 h-6 bg-primary-foreground rounded-full opacity-60"></div>
-                                            </button>
-                                        </div>
-                                    </template>
-                                    <template v-else>
-                                        <button 
-                                            v-for="item in group.items" 
-                                            :key="`${group.key}-${item.title}`" 
-                                            @click="handleNavigation(item.href)"
-                                            :class="[
-                                                'menu-item group flex items-center px-3 py-2 text-sm font-medium rounded-md w-full text-left',
-                                                isActiveItem(item.href)
-                                                    ? 'bg-primary text-primary-foreground shadow-sm'
-                                                    : isDark
-                                                        ? 'text-gray-300 hover:bg-gray-700 hover:text-white hover:shadow-sm'
-                                                        : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 hover:shadow-sm'
-                                            ]">
-                                            <component :is="item.icon" :class="[
-                                                'h-5 w-5 mr-3 flex-shrink-0 transition-all duration-200',
-                                                isActiveItem(item.href) 
-                                                    ? 'text-primary-foreground' 
-                                                    : isDark
-                                                        ? 'text-gray-400 group-hover:text-gray-200'
-                                                        : 'text-gray-500 group-hover:text-gray-700'
-                                            ]" />
-                                            <span class="transition-all duration-200">{{ item.title }}</span>
-                                            <div v-if="isActiveItem(item.href)" 
-                                                 class="ml-auto w-1 h-6 bg-primary-foreground rounded-full opacity-60"></div>
-                                        </button>
-                                    </template>
-                                </nav>
-                            </CollapsibleContent>
-                        </Collapsible>
-                    </div>
-                </div>
-
-                <!-- Sidebar footer -->
-                <div :class="[
-                    'p-4 mt-auto transition-colors duration-300',
-                    isDark ? 'border-t border-gray-700' : 'border-t border-gray-200'
-                ]">
-                    <div class="flex items-center gap-3">
-                        <Avatar class="h-8 w-8">
-                            <AvatarImage :src="`https://ui-avatars.com/api/?name=${page.props.auth.user?.name}`" />
-                            <AvatarFallback>{{ page.props.auth.user?.name?.charAt(0).toUpperCase() }}</AvatarFallback>
-                        </Avatar>
-                        <div class="flex-1 text-sm">
-                            <p :class="['font-medium', isDark ? 'text-white' : 'text-gray-900']">{{ page.props.auth.user?.name }}</p>
-                            <p :class="['text-xs', isDark ? 'text-gray-400' : 'text-gray-600']">Administrator</p>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-
-            <!-- Main content (5/6 width) -->
+            <!-- Page Content -->
             <main :class="[
-                'w-5/6 ml-[16.666667%] p-6',
+                'flex-1 px-6 pb-6 admin-main',
                 { 'opacity-95': sidebarStore.isNavigating }
             ]">
                 <slot />

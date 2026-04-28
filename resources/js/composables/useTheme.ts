@@ -3,10 +3,11 @@ import { usePage } from '@inertiajs/vue3'
 import axios from 'axios'
 
 export type Theme = 'light' | 'dark'
+export type AdminTheme = 'light' | 'dark' | 'neo'
 
 interface UiPreferences {
     theme: Theme
-    admin_theme: Theme
+    admin_theme: AdminTheme
     sidebar_collapsed: boolean
     font_size: 'small' | 'medium' | 'large'
     animations_enabled: boolean
@@ -14,7 +15,7 @@ interface UiPreferences {
 
 const defaultPreferences: UiPreferences = {
     theme: 'dark',
-    admin_theme: 'dark',
+    admin_theme: 'light',
     sidebar_collapsed: false,
     font_size: 'medium',
     animations_enabled: true
@@ -40,39 +41,55 @@ export const useTheme = () => {
     const isAdminDark = computed(() => uiPreferences.value.admin_theme === 'dark')
 
     const applyTheme = () => {
-        // For admin pages, use admin_theme. For regular pages, use theme.
         const currentPath = window.location.pathname
         const isAdminPage = currentPath.startsWith('/admin')
-        
-        const effectiveTheme = isAdminPage ? uiPreferences.value.admin_theme : uiPreferences.value.theme
-        
-        document.documentElement.classList.remove('dark', 'light')
 
-        if (effectiveTheme === 'dark') {
-            document.documentElement.classList.add('dark')
-            document.documentElement.setAttribute('data-theme', 'dark')
+        if (isAdminPage) {
+            const adminTheme = uiPreferences.value.admin_theme
+            document.documentElement.setAttribute('data-admin-theme', adminTheme)
+            // Sync .dark class so ShadCN components (buttons, dropdowns) render correctly
+            document.documentElement.classList.remove('dark', 'light')
+            if (adminTheme === 'dark') {
+                document.documentElement.classList.add('dark')
+                document.documentElement.setAttribute('data-theme', 'dark')
+            } else {
+                document.documentElement.classList.remove('dark')
+                document.documentElement.setAttribute('data-theme', 'light')
+            }
         } else {
-            document.documentElement.classList.add('light')
-            document.documentElement.setAttribute('data-theme', 'light')
+            const effectiveTheme = uiPreferences.value.theme
+            document.documentElement.classList.remove('dark', 'light')
+            if (effectiveTheme === 'dark') {
+                document.documentElement.classList.add('dark')
+                document.documentElement.setAttribute('data-theme', 'dark')
+            } else {
+                document.documentElement.classList.add('light')
+                document.documentElement.setAttribute('data-theme', 'light')
+            }
         }
     }
 
     const loadFromLocalStorage = () => {
         const savedTheme = localStorage.getItem('theme')
-        const adminTheme = localStorage.getItem('adminDarkMode')
-        
         if (savedTheme !== null) {
             uiPreferences.value.theme = savedTheme as Theme
         }
-        
+
+        const adminTheme = localStorage.getItem('adminTheme')
         if (adminTheme !== null) {
-            uiPreferences.value.admin_theme = adminTheme === 'true' ? 'dark' : 'light'
+            uiPreferences.value.admin_theme = adminTheme as AdminTheme
+        } else {
+            // Migrate legacy 'adminDarkMode' boolean key
+            const legacyDark = localStorage.getItem('adminDarkMode')
+            if (legacyDark !== null) {
+                uiPreferences.value.admin_theme = legacyDark === 'true' ? 'dark' : 'light'
+            }
         }
     }
 
     const saveToLocalStorage = () => {
         localStorage.setItem('theme', uiPreferences.value.theme)
-        localStorage.setItem('adminDarkMode', String(isAdminDark.value))
+        localStorage.setItem('adminTheme', uiPreferences.value.admin_theme)
     }
 
     const fetchPreferences = async () => {
@@ -149,17 +166,16 @@ export const useTheme = () => {
 
     const toggleTheme = async (isAdmin = false) => {
         try {
-            const currentTheme = isAdmin ? uiPreferences.value.admin_theme : uiPreferences.value.theme
-            const newTheme: Theme = currentTheme === 'dark' ? 'light' : 'dark'
-            
-            const updates: Partial<UiPreferences> = isAdmin 
-                ? { admin_theme: newTheme }
-                : { theme: newTheme }
-            
-            await updatePreferences(updates)
+            if (isAdmin) {
+                const current = uiPreferences.value.admin_theme
+                const next: AdminTheme = current === 'dark' ? 'light' : 'dark'
+                await updatePreferences({ admin_theme: next })
+            } else {
+                const next: Theme = uiPreferences.value.theme === 'dark' ? 'light' : 'dark'
+                await updatePreferences({ theme: next })
+            }
         } catch (error) {
             console.error('[Theme Error] Failed to toggle theme:', error)
-            // Fallback: directly update state and DOM
             const newTheme = uiPreferences.value.theme === 'dark' ? 'light' : 'dark'
             uiPreferences.value.theme = newTheme
             applyTheme()
@@ -167,8 +183,8 @@ export const useTheme = () => {
         }
     }
 
-    const setTheme = async (theme: Theme, isAdmin = false) => {
-        const updates: Partial<UiPreferences> = isAdmin 
+    const setTheme = async (theme: AdminTheme, isAdmin = false) => {
+        const updates: Partial<UiPreferences> = isAdmin
             ? { admin_theme: theme }
             : { theme }
         
@@ -178,9 +194,9 @@ export const useTheme = () => {
     const initializeTheme = async () => {
         if (isInitialized.value) return
         
-        // Immediately apply dark theme as default
+        // Apply defaults before localStorage overrides them below
         uiPreferences.value.theme = 'dark'
-        uiPreferences.value.admin_theme = 'dark'
+        uiPreferences.value.admin_theme = 'light'
         
         loadFromLocalStorage()
         applyTheme()
