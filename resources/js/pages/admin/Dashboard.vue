@@ -56,7 +56,7 @@ const getStatusBadge = (status) => {
        <Head title="Admin Dashboard" />
 
        <AdminLayout>
-           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                <div class="mb-8">
                    <h1 class="text-3xl font-semibold text-gray-900 dark:text-white">Dashboard</h1>
                    <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">Manage your courses and view sales metrics.</p>
@@ -64,7 +64,7 @@ const getStatusBadge = (status) => {
 
                <!-- Stats Grid -->
                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                   <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                   <div class="admin-panel admin-metric p-6">
                        <div class="flex items-center justify-between">
                            <div>
                                <p class="text-sm text-gray-600 dark:text-gray-400">Total Courses</p>
@@ -78,7 +78,7 @@ const getStatusBadge = (status) => {
                        </div>
                    </div>
 
-                   <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                   <div class="admin-panel admin-metric p-6">
                        <div class="flex items-center justify-between">
                            <div>
                                <p class="text-sm text-gray-600 dark:text-gray-400">Paid Courses</p>
@@ -92,7 +92,7 @@ const getStatusBadge = (status) => {
                        </div>
                    </div>
 
-                   <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                   <div class="admin-panel admin-metric p-6">
                        <div class="flex items-center justify-between">
                            <div>
                                <p class="text-sm text-gray-600 dark:text-gray-400">Free Courses</p>
@@ -106,7 +106,7 @@ const getStatusBadge = (status) => {
                        </div>
                    </div>
 
-                   <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                   <div class="admin-panel admin-metric p-6">
                        <div class="flex items-center justify-between">
                            <div>
                                <p class="text-sm text-gray-600 dark:text-gray-400">Total Revenue</p>
@@ -122,7 +122,7 @@ const getStatusBadge = (status) => {
                </div>
 
                <!-- Quick Actions -->
-               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+               <div class="admin-panel p-6 mb-8">
                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h2>
                    <div class="flex gap-4">
                        <Link
@@ -147,7 +147,7 @@ const getStatusBadge = (status) => {
                </div>
 
                <!-- Recent Orders -->
-               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+               <div class="admin-panel p-6">
                    <div class="flex justify-between items-center mb-4">
                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Recent Orders</h2>
                        <Link
