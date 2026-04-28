@@ -186,8 +186,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref, onMounted } from 'vue'
-import { useTheme } from '@/composables/useTheme'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
   import { Link, router } from '@inertiajs/vue3'
   import AdminLayout from '@/layouts/AdminLayout.vue'
   import { BookOpen, ArrowLeft, ChevronRight } from 'lucide-vue-next'
@@ -252,7 +251,7 @@ import { useTheme } from '@/composables/useTheme'
     course: Course
   }>()
 
-  const { isDark } = useTheme()
+  const isDark = ref(false)
   const groupedObjectivesByDomain = computed(() => {
     const grouped = new Map<number, { domain_id: number; domain_number: number; domain_name: string; objectives: Objective[] }>()
     for (const objective of props.course.objectives ?? []) {
@@ -288,9 +287,16 @@ import { useTheme } from '@/composables/useTheme'
     })
   })
 
-  onMounted(() => {
-    isDark.value = document.documentElement.classList.contains('dark')
-  })
+const updateDark = () => {
+  isDark.value = document.documentElement.classList.contains('dark')
+}
+let observer: MutationObserver | null = null
+onMounted(() => {
+  updateDark()
+  observer = new MutationObserver(updateDark)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+})
+onUnmounted(() => observer?.disconnect())
 
   const toggleCourseStatus = () => {
     router.visit(route('admin.catalog.courses.toggle', props.course.code), {
