@@ -822,7 +822,7 @@ onBeforeUnmount(() => {
                 <div v-for="group in menuItems" :key="group.title" class="mb-2">
                     <Collapsible :open="isGroupOpen(group.key)" @update:open="() => handleGroupUpdate(group.key)">
                         <CollapsibleTrigger
-                            class="collapsible-trigger admin-group-trigger flex w-full items-center justify-between px-2 py-1.5 text-[10px] font-semibold uppercase tracking-widest">
+                            class="collapsible-trigger admin-group-trigger flex w-full items-center justify-between px-2 py-1.5 text-xs font-semibold uppercase tracking-widest">
                             <span>{{ group.title }}</span>
                             <ChevronDown class="chevron-icon h-3 w-3" :class="{ 'rotate-180': isGroupOpen(group.key) }" />
                         </CollapsibleTrigger>
@@ -834,7 +834,7 @@ onBeforeUnmount(() => {
                                         :key="`${group.key}-${subcategory.key}`"
                                         class="mb-2 last:mb-0"
                                     >
-                                        <p class="px-2 py-1 text-[9px] font-semibold uppercase tracking-widest admin-sidebar-title">
+                                        <p class="px-2 py-1 text-xs font-semibold uppercase tracking-widest admin-sidebar-title">
                                             {{ subcategory.title }}
                                         </p>
                                         <button
