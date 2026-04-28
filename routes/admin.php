@@ -75,7 +75,7 @@ Route::prefix('master')->name('master.')->group(function () {
 });
 
 // Certification Catalog (Products)
-Route::prefix('catalog')->name('catalog.')->middleware('can:manage products')->group(function () {
+Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->group(function () {
     Route::resource('vendors', VendorController::class);
     Route::post('vendors/{vendor}/remove-logo', [VendorController::class, 'removeLogo'])->name('vendors.remove-logo');
     Route::resource('courses', CourseController::class);
