@@ -22,6 +22,10 @@ const discoveredPages = import.meta.glob<DefineComponent>([
 const pages = {
     ...discoveredPages,
     './pages/admin/master/ai-providers/Index.vue': () => import('./pages/admin/master/ai-providers/Index.vue'),
+    './pages/admin/master/question-levels/Index.vue': () => import('./pages/admin/master/question-levels/Index.vue'),
+    './pages/admin/master/question-levels/Create.vue': () => import('./pages/admin/master/question-levels/Create.vue'),
+    './pages/admin/master/question-levels/Edit.vue': () => import('./pages/admin/master/question-levels/Edit.vue'),
+    './pages/admin/master/question-levels/Show.vue': () => import('./pages/admin/master/question-levels/Show.vue'),
     './pages/admin/study-notes/CourseWorkspace.vue': () => import('./pages/admin/study-notes/CourseWorkspace.vue'),
     './pages/admin/questions/Preview.vue': () => import('./pages/admin/questions/Preview.vue'),
 };

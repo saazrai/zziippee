@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\ExamTypeController;
 use App\Http\Controllers\Admin\Master\BloomController;
 use App\Http\Controllers\Admin\Master\DifficultyLevelController;
 use App\Http\Controllers\Admin\Master\ProductTypeController;
+use App\Http\Controllers\Admin\Master\QuestionLevelController;
 use App\Http\Controllers\Admin\Master\QuestionTypeController;
 use App\Http\Controllers\Admin\PaymentGatewayController;
 use App\Http\Controllers\Admin\PaymentTransactionController;
@@ -66,6 +67,9 @@ Route::prefix('master')->name('master.')->group(function () {
     Route::resource('difficulty-levels', DifficultyLevelController::class)->except(['create', 'store']);
     Route::post('difficulty-levels/{difficultyLevel}/toggle-status', [DifficultyLevelController::class, 'toggleStatus'])->name('difficulty-levels.toggle-status');
     Route::post('difficulty-levels/update-order', [DifficultyLevelController::class, 'updateSortOrder'])->name('difficulty-levels.update-order');
+    Route::resource('question-levels', QuestionLevelController::class);
+    Route::post('question-levels/{questionLevel}/toggle-status', [QuestionLevelController::class, 'toggleStatus'])->name('question-levels.toggle-status');
+    Route::post('question-levels/update-order', [QuestionLevelController::class, 'updateSortOrder'])->name('question-levels.update-order');
     Route::resource('question-types', QuestionTypeController::class);
     Route::get('blooms', [BloomController::class, 'index'])->name('blooms.index');
     Route::put('blooms/{id}', [BloomController::class, 'update'])->name('blooms.update');
