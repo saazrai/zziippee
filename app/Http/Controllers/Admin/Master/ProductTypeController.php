@@ -25,6 +25,10 @@ class ProductTypeController extends Controller
         // Return Inertia for web requests
         return Inertia::render('admin/master/product-types/Index', [
             'productTypes' => $productTypes,
+            'filters' => [
+                'search' => $request->input('search'),
+                'status' => $request->input('status', 'all'),
+            ],
         ]);
     }
 
