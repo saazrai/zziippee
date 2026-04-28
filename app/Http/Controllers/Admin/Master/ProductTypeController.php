@@ -46,7 +46,7 @@ class ProductTypeController extends Controller
     public function show(ProductType $productType)
     {
         return Inertia::render('admin/master/product-types/Show', [
-            'productType' => $productType->loadCount('products'),
+            'productType' => ProductType::withCount('products')->find($productType->id),
         ]);
     }
 
@@ -105,7 +105,7 @@ class ProductTypeController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'Product type updated successfully');
+        return redirect()->route('admin.master.product-types.show', $productType->id)->with('success', 'Product type updated successfully');
     }
 
     /**

@@ -133,6 +133,11 @@ const destroyProductType = (productType: typeof props.productTypes[0]) => {
         onError: () => {},
     });
 };
+
+const canDelete = (productType: typeof props.productTypes[0]) => {
+    const count = productType.products_count ?? 0;
+    return typeof count === 'number' ? count === 0 : true;
+};
 </script>
 
 <template>
@@ -157,7 +162,7 @@ const destroyProductType = (productType: typeof props.productTypes[0]) => {
             </div>
 
             <!-- Filters -->
-            <div class="mt-6 bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6">
+            <div class="mt-6 admin-panel p-6">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <!-- Search -->
                     <div>
@@ -200,10 +205,10 @@ const destroyProductType = (productType: typeof props.productTypes[0]) => {
             </div>
 
             <!-- Table -->
-            <div class="mt-6 bg-white dark:bg-gray-800 shadow-sm rounded-lg overflow-hidden">
+            <div class="mt-6 admin-panel overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                        <thead class="bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
+                        <thead class="admin-table-header border-b border-gray-200 dark:border-gray-600">
                             <tr>
                                 <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">
                                     Name
@@ -225,7 +230,7 @@ const destroyProductType = (productType: typeof props.productTypes[0]) => {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-900">
                             <tr
                                 v-for="productType in productTypes"
                                 :key="productType.id"
@@ -267,6 +272,12 @@ const destroyProductType = (productType: typeof props.productTypes[0]) => {
                                 </td>
                                 <td class="px-4 py-4 text-sm whitespace-nowrap text-right">
                                     <div class="flex items-center justify-end gap-3">
+                                         <Link
+                                             :href="route('admin.master.product-types.show', productType.id)"
+                                            class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                                           >
+                                            View
+                                           </Link>
                                         <Link
                                             :href="route('admin.master.product-types.edit', productType.id)"
                                             class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
@@ -275,7 +286,7 @@ const destroyProductType = (productType: typeof props.productTypes[0]) => {
                                         </Link>
                                         <button
                                             @click="destroyProductType(productType)"
-                                            :disabled="productType.products_count > 0"
+                                             :disabled="!canDelete(productType)"
                                             class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             Delete

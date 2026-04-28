@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { ChevronRight, AlertCircle } from 'lucide-vue-next';
 import { Input } from '@/components/shadcn/ui/input';
