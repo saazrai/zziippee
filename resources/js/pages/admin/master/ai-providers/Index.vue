@@ -10,7 +10,8 @@ const props = defineProps({
   taskKeys: { type: Array, default: () => [] },
 })
 
-const { isDark } = useTheme()
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 const rows = reactive(props.settings.map((row) => ({
   ...row,
   modelsText: (row.models || []).join(', '),

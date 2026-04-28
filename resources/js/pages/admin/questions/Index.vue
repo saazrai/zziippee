@@ -462,8 +462,9 @@ const selectedType = ref(props.filters?.type_id || 'all')
 const selectedStatus = ref(props.filters?.status || 'all')
 const perPage = ref(String(props.filters?.per_page || 50))
 
-// Use centralized theme system
-const { isDark } = useTheme()
+// Admin pages must use admin_theme state, not global site theme.
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 
 // Reactive data for cascading dropdowns
 const domains = ref(props.domains || [])

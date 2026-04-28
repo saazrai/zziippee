@@ -87,7 +87,8 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const { isDark } = useTheme()
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 
 // Filter state
 const searchQuery = ref(props.filters.search || '')

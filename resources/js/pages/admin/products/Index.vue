@@ -52,7 +52,8 @@ const props = defineProps<{
     filters: { search?: string; status?: string }
 }>()
 
-const { isDark } = useTheme()
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 
 const search = ref(props.filters.search ?? '')
 const statusFilter = ref(props.filters.status ?? '')

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { Button } from '@/components/shadcn/ui/button'
 import { Input } from '@/components/shadcn/ui/input'
@@ -94,7 +94,8 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const { isDark } = useTheme()
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 
 const statusOptions = {
     active: 'Active',
