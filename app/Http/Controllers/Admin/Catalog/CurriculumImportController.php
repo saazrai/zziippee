@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Http\Controllers\Admin\Catalog;
+
+use App\Http\Controllers\Controller;
+use App\Jobs\ImportCurriculumJob;
+use App\Models\Course;
+use App\Models\CurriculumImportRun;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class CurriculumImportController extends Controller
+{
+    public function importAsync(Request $request, Course $course): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'file' => ['required', 'file', 'mimes:xls,xlsx', 'max:10240'],
+            'delete_missing' => ['nullable', 'boolean'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $importId = (string) Str::uuid();
+        $file = $request->file('file');
+        $ext = strtolower($file->getClientOriginalExtension());
+        $storedFilename = sprintf('%s.%s', $importId, $ext);
+        $filePath = 'imports/curriculum/'.$storedFilename;
+        $file->storeAs('imports/curriculum', $storedFilename);
+
+        CurriculumImportRun::create([
+            'id' => $importId,
+            'user_id' => $request->user()->id,
+            'course_id' => $course->id,
+            'delete_missing' => $request->boolean('delete_missing', false),
+            'status' => 'queued',
+            'progress' => 0,
+            'total_rows' => 400,
+            'original_filename' => $file->getClientOriginalName(),
+            'stored_path' => $filePath,
+            'file_extension' => $ext,
+            'message' => 'Import queued.',
+        ]);
+
+        ImportCurriculumJob::dispatch($importId);
+
+        return response()->json([
+            'importId' => $importId,
+            'message' => 'Curriculum import queued.',
+        ]);
+    }
+
+    public function status(Request $request, Course $course, string $importId): JsonResponse
+    {
+        $run = CurriculumImportRun::with(['errors' => fn ($query) => $query->orderBy('id')->limit(25)])
+            ->where('user_id', $request->user()->id)
+            ->where('course_id', $course->id)
+            ->find($importId);
+
+        if (! $run) {
+            return response()->json(['status' => 'not_found'], 404);
+        }
+
+        return response()->json([
+            'importId' => $run->id,
+            'status' => $run->status,
+            'progress' => $run->progress,
+            'message' => $run->message,
+            'data' => [
+                'created' => $run->created_count,
+                'updated' => $run->updated_count,
+                'deleted' => $run->deleted_count,
+                'processed' => $run->processed_rows,
+                'total' => $run->total_rows,
+                'errors' => $run->error_count,
+                'errorMessages' => $run->errors->pluck('message')->all(),
+            ],
+        ]);
+    }
+
+    public function stream(Request $request, Course $course, string $importId): StreamedResponse
+    {
+        return response()->stream(function () use ($request, $course, $importId): void {
+            if (function_exists('set_time_limit')) {
+                @set_time_limit(0);
+            }
+            @ini_set('output_buffering', 'off');
+            @ini_set('zlib.output_compression', '0');
+            while (ob_get_level() > 0) {
+                ob_end_flush();
+            }
+            ob_implicit_flush(true);
+
+            for ($i = 0; $i < 600; $i++) {
+                $run = CurriculumImportRun::with(['errors' => fn ($q) => $q->orderBy('id')->limit(25)])
+                    ->where('user_id', $request->user()->id)
+                    ->where('course_id', $course->id)
+                    ->find($importId);
+
+                if (! $run) {
+                    break;
+                }
+
+                echo "event: progress\n";
+                echo 'data: '.json_encode([
+                    'importId' => $run->id,
+                    'status' => $run->status,
+                    'progress' => $run->progress,
+                    'message' => $run->message,
+                    'data' => [
+                        'created' => $run->created_count,
+                        'updated' => $run->updated_count,
+                        'deleted' => $run->deleted_count,
+                        'processed' => $run->processed_rows,
+                        'total' => $run->total_rows,
+                        'errors' => $run->error_count,
+                        'errorMessages' => $run->errors->pluck('message')->all(),
+                    ],
+                ])."\n\n";
+                flush();
+
+                if (in_array($run->status, ['completed', 'failed'], true)) {
+                    break;
+                }
+                sleep(1);
+            }
+        }, 200, [
+            'Content-Type' => 'text/event-stream',
+            'Cache-Control' => 'no-cache, no-transform',
+            'Connection' => 'keep-alive',
+            'X-Accel-Buffering' => 'no',
+        ]);
+    }
+}

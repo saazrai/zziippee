@@ -1,0 +1,11 @@
+
+   ERROR  Command "permission-" is not defined. Did you mean one of these?  
+
+  ⇂ permission:assign-role  
+  ⇂ permission:cache-reset  
+  ⇂ permission:create-permission  
+  ⇂ permission:create-role  
+  ⇂ permission:setup-teams  
+  ⇂ permission:show  
+  ⇂ permissions:add-system-logs  
+
