@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Lesson extends BaseModel
 {
@@ -28,8 +28,10 @@ class Lesson extends BaseModel
         return $this->belongsTo(Course::class);
     }
 
-    public function topics(): HasMany
+    public function topics(): BelongsToMany
     {
-        return $this->hasMany(Topic::class, 'lesson_id');
+        return $this->belongsToMany(Topic::class, 'lesson_topic')
+            ->withPivot('order', 'is_core')
+            ->withTimestamps();
     }
 }

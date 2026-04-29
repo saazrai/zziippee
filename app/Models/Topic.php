@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Topic extends BaseModel
 {
@@ -52,15 +51,16 @@ class Topic extends BaseModel
         return $this->belongsTo(Objective::class);
     }
 
-    public function lessons(): HasMany
+    public function lessons(): BelongsToMany
     {
-        return $this->hasMany(Lesson::class);
+        return $this->belongsToMany(Lesson::class, 'lesson_topic')
+            ->withPivot('order', 'is_core')
+            ->withTimestamps();
     }
 
     public function questions(): BelongsToMany
     {
         return $this->belongsToMany(Question::class, 'question_topic')
-            ->withPivot('sort_order', 'is_core')
             ->withTimestamps();
     }
 

@@ -346,10 +346,13 @@ class CurriculumImportService
                 $resolvedDomainId = $this->resolveDomainId($domainRef, $domainMaps);
             }
 
-            if (is_numeric($lessonRef)) {
+            if (preg_match('/^\d+$/', $lessonRef) === 1) {
                 $lesson = $lessonQuery->where('number', (int) $lessonRef)->first();
             } else {
                 $lesson = $lessonQuery->where('code', $lessonRef)->first();
+            }
+            if (! $lesson && preg_match('/^\d+\.(\d+)$/', $lessonRef, $lessonRefMatch) === 1) {
+                $lesson = $lessonQuery->where('number', (int) $lessonRefMatch[1])->first();
             }
             if (! $lesson) {
                 continue;
@@ -375,7 +378,21 @@ class CurriculumImportService
             $objectiveCode = null;
             $objectiveId = null;
             if ($objectiveRef !== '') {
-                $objectiveQuery = DB::table('objectives')->whereIn('domain_id', array_values($domainMaps['byNumber']));
+                if (
+                    ! $resolvedDomainId
+                    && preg_match('/^(\d+)\.\d+$/', $objectiveRef, $objectiveDomainMatch) === 1
+                    && isset($domainMaps['byNumber'][(int) $objectiveDomainMatch[1]])
+                ) {
+                    $resolvedDomainId = $domainMaps['byNumber'][(int) $objectiveDomainMatch[1]];
+                    $domainId = (int) $resolvedDomainId;
+                }
+
+                $objectiveQuery = DB::table('objectives');
+                if ($resolvedDomainId) {
+                    $objectiveQuery->where('domain_id', (int) $resolvedDomainId);
+                } else {
+                    $objectiveQuery->whereIn('domain_id', array_values($domainMaps['byNumber']));
+                }
                 if (preg_match('/^\d+\.\d+$/', $objectiveRef) === 1) {
                     $objective = $objectiveQuery
                         ->where(function ($query) use ($objectiveRef) {

@@ -53,7 +53,7 @@ class VendorSeeder extends Seeder
             [
                 'name' => 'EC-Council',
                 'slug' => 'ec-council',
-                'code' => 'ECCOUN',
+                'code' => 'EC-COUNCIL',
                 'description' => 'Global leader in cybersecurity certification',
                 'website' => 'https://www.eccouncil.org',
                 'logo_url' => null,

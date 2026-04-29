@@ -559,6 +559,7 @@ class CourseController extends Controller
         $topicIdMap = [];
         $headerMap = $this->headerMap($rows);
         $defaultOrderByLesson = [];
+        $objectiveCache = [];
         $courseId = $this->resolveCourseIdFromDomainMaps($domainMaps);
         if (! $courseId) {
             return ['created' => 0, 'updated' => 0, 'topicIdMap' => []];
@@ -596,10 +597,13 @@ class CourseController extends Controller
             if ($domainRef !== '') {
                 $resolvedDomainId = $this->resolveDomainId($domainRef, $domainMaps);
             }
-            if (is_numeric($lessonRef)) {
+            if (preg_match('/^\d+$/', $lessonRef) === 1) {
                 $lesson = $lessonQuery->where('number', (int) $lessonRef)->first();
             } else {
                 $lesson = $lessonQuery->where('code', $lessonRef)->first();
+            }
+            if (! $lesson && preg_match('/^\d+\.(\d+)$/', $lessonRef, $lessonRefMatch) === 1) {
+                $lesson = $lessonQuery->where('number', (int) $lessonRefMatch[1])->first();
             }
             if (! $lesson) {
                 continue;
@@ -629,10 +633,27 @@ class CourseController extends Controller
             $objectiveCode = null;
             $objectiveId = null;
             if ($objectiveRef !== '') {
-                $objectiveQuery = DB::table('objectives')->whereIn('domain_id', array_values($domainMaps['byNumber']));
+                if (
+                    ! $resolvedDomainId
+                    && preg_match('/^(\d+)\.\d+$/', $objectiveRef, $objectiveDomainMatch) === 1
+                    && isset($domainMaps['byNumber'][(int) $objectiveDomainMatch[1]])
+                ) {
+                    $resolvedDomainId = $domainMaps['byNumber'][(int) $objectiveDomainMatch[1]];
+                    $domainId = (int) $resolvedDomainId;
+                }
+
+                $objectiveQuery = DB::table('objectives');
+                if ($resolvedDomainId) {
+                    $objectiveQuery->where('domain_id', (int) $resolvedDomainId);
+                } else {
+                    $objectiveQuery->whereIn('domain_id', array_values($domainMaps['byNumber']));
+                }
                 if (preg_match('/^\d+\.\d+$/', $objectiveRef) === 1) {
                     $objective = $objectiveQuery
-                        ->where('number', $objectiveRef)
+                        ->where(function ($query) use ($objectiveRef) {
+                            $query->where('number', $objectiveRef)
+                                ->orWhere('code', $objectiveRef);
+                        })
                         ->select('id', 'code', 'domain_id')
                         ->first();
                 } elseif (ctype_digit($objectiveRef)) {
@@ -652,8 +673,28 @@ class CourseController extends Controller
                         ->select('id', 'code', 'domain_id')
                         ->first();
                 }
-                $objectiveId = $objective?->id ? (int) $objective->id : null;
-                $objectiveCode = $objective?->code ?: $objectiveRef;
+                if ($objective) {
+                    $objectiveId = (int) $objective->id;
+                    $objectiveCode = $objective->code;
+                } else {
+                    $cacheKey = $domainId.':'.$objectiveRef;
+                    if (isset($objectiveCache[$cacheKey])) {
+                        $objectiveId = $objectiveCache[$cacheKey];
+                    } else {
+                        $objectiveId = (int) DB::table('objectives')->insertGetId([
+                            'domain_id' => $domainId,
+                            'code' => $objectiveRef,
+                            'number' => $objectiveRef,
+                            'name' => $objectiveRef,
+                            'order' => 0,
+                            'is_active' => true,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                        $objectiveCache[$cacheKey] = $objectiveId;
+                    }
+                    $objectiveCode = $objectiveRef;
+                }
                 if ($objective?->domain_id) {
                     $domainId = (int) $objective->domain_id;
                 }
@@ -977,9 +1018,8 @@ class CourseController extends Controller
             ->leftJoin('topics', 'topics.id', '=', 'lesson_topic.topic_id')
             ->leftJoin('domains', 'domains.id', '=', 'topics.domain_id')
             ->where('lessons.course_id', $course->id)
-            ->orderBy('domains.number')
-            ->orderBy('lessons.order')
             ->orderBy('lessons.number')
+            ->orderBy('lessons.order')
             ->orderBy('lessons.name')
             ->orderBy('lesson_topic.order')
             ->select([

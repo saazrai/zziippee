@@ -158,7 +158,7 @@
               <div v-for="lesson in course.lessons" :key="lesson.id" class="py-3">
                 <div class="flex items-center gap-2">
                   <span :class="['font-mono text-xs', isDark ? 'text-gray-500' : 'text-gray-400']">
-                    {{ lesson.domain_number }}.{{ lesson.number ?? '-' }}
+                    {{ lesson.number ?? '-' }}
                   </span>
                   <span :class="[isDark ? 'text-gray-200' : 'text-gray-800']" class="text-sm font-medium">
                     {{ lesson.name }}

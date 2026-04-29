@@ -28,8 +28,8 @@ class CourseOutlineService
      {
          return Cache::remember("course_outline:{$course->id}", 300, function () use ($course, $activeOnly) {
               $domains = $this->loadDomains($course);
-              $lessonsByDomain = $this->loadLessons($domains);
-              $topicsByLesson = $this->loadTopics($domains);
+              $lessonsByDomain = $this->loadLessons($course, $domains);
+              $topicsByLesson = $this->loadTopics($domains, $lessonsByDomain);
               $notesByTopic = $this->loadStudyNotes($topicsByLesson, $activeOnly);
 
              return [
@@ -53,27 +53,49 @@ class CourseOutlineService
              ->get(['id', 'name', 'number', 'slug']);
      }
 
-     /** Load active lessons for the given domains, keyed by domain_id. */
-    private function loadLessons(Collection $domains): Collection
+    /** Load active lessons for the course, grouped by domain number. */
+    private function loadLessons(Course $course, Collection $domains): Collection
      {
-        return DB::table('lessons')
-             ->whereIn('domain_id', $domains->pluck('id'))
+        $lessons = DB::table('lessons')
+             ->where('course_id', $course->id)
              ->where('is_active', true)
              ->orderBy('number')
              ->orderBy('name')
-             ->get(['id', 'domain_id', 'name', 'code', 'number', 'slug'])
-             ->groupBy('domain_id');
+             ->get(['id', 'name', 'code', 'number', 'slug', 'description']);
+
+        return $lessons->groupBy(function ($lesson) use ($domains) {
+            foreach ($domains as $domain) {
+                if ((int) $lesson->number <= (int) $domain->number) {
+                    return $domain->id;
+                }
+            }
+
+            return $domains->last()?->id;
+        });
      }
 
-     /** Load active topics for the given domains, keyed by lesson_id. */
-    private function loadTopics(Collection $domains): Collection
+     /** Load active topics for the lessons, keyed by lesson_id. */
+    private function loadTopics(Collection $domains, Collection $lessonsByDomain): Collection
      {
-        return DB::table('topics')
-             ->whereIn('domain_id', $domains->pluck('id'))
+        $lessonIds = $lessonsByDomain->flatten()->pluck('id')->unique()->values()->all();
+        if (empty($lessonIds)) {
+            return collect();
+        }
+
+        return DB::table('lesson_topic')
+             ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+             ->whereIn('lesson_topic.lesson_id', $lessonIds)
+             ->whereIn('topics.domain_id', $domains->pluck('id'))
              ->where('is_active', true)
-             ->orderBy('order')
-             ->orderBy('name')
-             ->get(['id', 'domain_id', 'lesson_id', 'name', 'code', 'slug'])
+             ->orderBy('lesson_topic.order')
+             ->orderBy('topics.name')
+             ->get([
+                 'topics.id',
+                 'topics.domain_id',
+                 'lesson_topic.lesson_id',
+                 'topics.name',
+                 'topics.slug',
+             ])
              ->groupBy('lesson_id');
      }
 
@@ -128,7 +150,7 @@ class CourseOutlineService
                             return [
                                  'id' => $topic->id,
                                  'name' => $topic->name,
-                                 'code' => $topic->code,
+                                 'code' => $topic->slug,
                                  'slug' => $topic->slug,
                                  'study_notes' => $latest ? [[
                                      'study_note_id' => $latest->study_note_id,
@@ -160,23 +182,24 @@ class CourseOutlineService
               ->orderBy('name')
               ->get(['id', 'name', 'number']);
 
-          $lessonIds = [];
           $domainIds = $domains->pluck('id')->all();
-        if (!empty($domainIds)) {
+        if (! empty($domainIds)) {
               $lessons = DB::table('lessons')
-                  ->whereIn('domain_id', $domainIds)
+                  ->where('course_id', $courseId)
                   ->where('is_active', true)
                   ->orderBy('number')
                   ->orderBy('name')
-                  ->get(['id', 'domain_id', 'name', 'code', 'number']);
+                  ->get(['id', 'name', 'code', 'number']);
               $lessonIds = $lessons->pluck('id')->all();
 
-              $topics = DB::table('topics')
-                  ->whereIn('domain_id', $domainIds)
+              $topics = DB::table('lesson_topic')
+                  ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+                  ->whereIn('lesson_topic.lesson_id', $lessonIds)
+                  ->whereIn('topics.domain_id', $domainIds)
                   ->where('is_active', true)
-                  ->orderBy('order')
-                  ->orderBy('name')
-                  ->get(['id', 'domain_id', 'lesson_id', 'name', 'code', 'slug']);
+                  ->orderBy('lesson_topic.order')
+                  ->orderBy('topics.name')
+                  ->get(['topics.id', 'topics.domain_id', 'lesson_topic.lesson_id', 'topics.name', 'topics.slug']);
 
               $latestNotesByTopic = DB::table('study_notes')
                   ->whereIn('topic_id', $topics->pluck('id')->all())
@@ -186,7 +209,15 @@ class CourseOutlineService
                   ->keyBy('topic_id');
 
               $topicsByLesson = $topics->groupBy('lesson_id');
-              $lessonsByDomain = $lessons->groupBy('domain_id');
+              $lessonsByDomain = $lessons->groupBy(function ($lesson) use ($domains) {
+                  foreach ($domains as $domain) {
+                      if ((int) $lesson->number <= (int) $domain->number) {
+                          return $domain->id;
+                      }
+                  }
+
+                  return $domains->last()?->id;
+              });
 
              return $domains->map(function ($domain) use ($lessonsByDomain, $topicsByLesson, $latestNotesByTopic) {
                  return [
@@ -205,7 +236,7 @@ class CourseOutlineService
                                   return [
                                        'id' => $topic->id,
                                        'name' => $topic->name,
-                                       'code' => $topic->code,
+                                       'code' => $topic->slug,
                                        'slug' => $topic->slug,
                                        'has_study_note' => (bool) $latest,
                                        'latest_study_note_id' => $latest?->study_note_id,

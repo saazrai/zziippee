@@ -14,13 +14,11 @@ return new class extends Migration
         Schema::create('question_topic', function (Blueprint $table) {
             $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
             $table->foreignId('topic_id')->constrained('topics')->cascadeOnDelete();
-            $table->tinyInteger('sort_order')->default(0)->comment('Order of question within topic');
-            $table->boolean('is_core')->default(false)->comment('Is this a core question for the topic?');
             $table->timestamps();
 
             $table->unique(['question_id', 'topic_id']);
-            $table->index(['topic_id', 'is_core']);
-            $table->index(['question_id', 'sort_order']);
+            $table->index('topic_id');
+            $table->index('question_id');
         });
     }
 
