@@ -7,6 +7,8 @@ use App\Models\Bloom;
 use App\Models\Question;
 use App\Models\QuestionType;
 use App\Models\Topic;
+use App\Models\Usage;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -30,9 +32,13 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
     private array $topicIdByCode = [];
 
+    private array $topicIdByCourseAndNumber = [];
+
     private array $typeIdByCode = [];
 
     private array $bloomIdByCode = [];
+
+    private array $usageIdByName = [];
 
     private array $lessonTopicIdsByCode = [];
 
@@ -40,14 +46,34 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
     private array $ambiguousLessonCodes = [];
 
+    private bool $supportsLessonTopicLookup = false;
+
     public function __construct(
         private readonly ?\Closure $progressCallback = null
     ) {
-        $this->topicIdByCode = Topic::query()
-            ->select(['id', 'code'])
-            ->get()
-            ->mapWithKeys(fn (Topic $topic): array => [strtoupper(trim($topic->code)) => $topic->id])
-            ->all();
+        if (Schema::hasColumn('topics', 'code')) {
+            $this->topicIdByCode = Topic::query()
+                ->select(['id', 'code'])
+                ->whereNotNull('code')
+                ->get()
+                ->mapWithKeys(fn (Topic $topic): array => [strtoupper(trim((string) $topic->code)) => $topic->id])
+                ->all();
+        }
+
+        $topicRows = Topic::query()
+            ->select(['topics.id', 'topics.order', 'courses.code as course_code'])
+            ->join('domains', 'domains.id', '=', 'topics.domain_id')
+            ->join('courses', 'courses.id', '=', 'domains.course_id')
+            ->get();
+
+        foreach ($topicRows as $topicRow) {
+            $courseCode = strtoupper(trim((string) $topicRow->course_code));
+            $topicNumber = trim((string) $topicRow->order);
+            if ($courseCode === '' || $topicNumber === '') {
+                continue;
+            }
+            $this->topicIdByCourseAndNumber[$courseCode.'|'.$topicNumber] = (int) $topicRow->id;
+        }
 
         $this->typeIdByCode = QuestionType::query()
             ->select(['id', 'code'])
@@ -61,22 +87,30 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             ->mapWithKeys(fn (Bloom $bloom): array => [strtoupper(trim((string) $bloom->code)) => $bloom->id])
             ->all();
 
-        $lessons = Lesson::query()
-            ->select(['lessons.id', 'lessons.code', 'courses.code as course_code'])
-            ->join('domains', 'domains.id', '=', 'lessons.domain_id')
-            ->join('courses', 'courses.id', '=', 'domains.course_id')
-            ->with(['topics:id,lesson_id'])
-            ->get();
+        $this->usageIdByName = Usage::query()
+            ->select(['id', 'name'])
+            ->get()
+            ->mapWithKeys(fn (Usage $usage): array => [strtolower(trim((string) $usage->name)) => $usage->id])
+            ->all();
 
-        foreach ($lessons as $lesson) {
-            $lessonCode = strtoupper(trim((string) $lesson->code));
-            $courseCode = strtoupper(trim((string) $lesson->course_code));
-            $topicIds = $lesson->topics->pluck('id')->map(fn ($id) => (int) $id)->all();
-            if (isset($this->lessonTopicIdsByCode[$lessonCode])) {
-                $this->ambiguousLessonCodes[$lessonCode] = true;
+        $this->supportsLessonTopicLookup = Schema::hasTable('lesson_topic');
+        if ($this->supportsLessonTopicLookup) {
+            $lessons = Lesson::query()
+                ->select(['lessons.id', 'lessons.code', 'courses.code as course_code'])
+                ->join('courses', 'courses.id', '=', 'lessons.course_id')
+                ->with(['topics:id'])
+                ->get();
+
+            foreach ($lessons as $lesson) {
+                $lessonCode = strtoupper(trim((string) $lesson->code));
+                $courseCode = strtoupper(trim((string) $lesson->course_code));
+                $topicIds = $lesson->topics->pluck('id')->map(fn ($id) => (int) $id)->all();
+                if (isset($this->lessonTopicIdsByCode[$lessonCode])) {
+                    $this->ambiguousLessonCodes[$lessonCode] = true;
+                }
+                $this->lessonTopicIdsByCode[$lessonCode] = $topicIds;
+                $this->lessonTopicIdsByCourseAndCode[$courseCode.'|'.$lessonCode] = $topicIds;
             }
-            $this->lessonTopicIdsByCode[$lessonCode] = $topicIds;
-            $this->lessonTopicIdsByCourseAndCode[$courseCode.'|'.$lessonCode] = $topicIds;
         }
     }
 
@@ -132,6 +166,9 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                 $question = $existingByHash[$preparedRow['hash']] ?? null;
 
                 if ($question) {
+                    if (! empty($preparedRow['usage_ids'])) {
+                        $question->usages()->syncWithoutDetaching($preparedRow['usage_ids']);
+                    }
                     $this->skippedCount++;
                     continue;
                 }
@@ -165,6 +202,9 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
                 if (! empty($preparedRow['topic_ids'])) {
                     $question->topics()->sync($preparedRow['topic_ids']);
+                }
+                if (! empty($preparedRow['usage_ids'])) {
+                    $question->usages()->syncWithoutDetaching($preparedRow['usage_ids']);
                 }
                 $existingByHash[$preparedRow['hash']] = $question;
                 $latestByUid[$questionUid] = $question;
@@ -297,6 +337,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         }
 
         $topicIds = $this->resolveTopicIds($row, $rowIndex);
+        $usageIds = $this->resolveUsageIds($row, $rowIndex);
         $justifications = self::decodeField($row['justifications'] ?? '');
         $settings = $this->decodeSettings($row['settings'] ?? []);
         $bloomId = isset($row['bloom_id']) && $row['bloom_id'] !== '' ? (int) $row['bloom_id'] : null;
@@ -324,6 +365,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             'settings' => $settings,
             'status' => $status,
             'topic_ids' => $topicIds,
+            'usage_ids' => $usageIds,
         ];
     }
 
@@ -331,6 +373,9 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
     {
         $resolvedTopicIds = [];
         $fileTopicCodes = array_filter(array_map('trim', explode(',', (string) ($row['topics'] ?? ''))));
+        if (! empty($fileTopicCodes) && empty($this->topicIdByCode)) {
+            $this->addError($rowIndex, 'topics column is unavailable in this environment. Use topic_number with course_code.');
+        }
         foreach ($fileTopicCodes as $topicCode) {
             $normalizedTopicCode = strtoupper($topicCode);
             if (! isset($this->topicIdByCode[$normalizedTopicCode])) {
@@ -340,9 +385,36 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             $resolvedTopicIds[] = $this->topicIdByCode[$normalizedTopicCode];
         }
 
-        $lessonCode = strtoupper(trim((string) ($row['lesson_code'] ?? '')));
         $courseCode = strtoupper(trim((string) ($row['course_code'] ?? '')));
+        $topicNumberValue = $row['topic_number'] ?? $row['topic_order'] ?? $row['topic_no'] ?? null;
+        $topicNumbers = self::decodeField($topicNumberValue);
+        foreach ($topicNumbers as $topicNumber) {
+            $normalizedTopicNumber = trim((string) $topicNumber);
+            if ($normalizedTopicNumber === '') {
+                continue;
+            }
+            if ($courseCode === '') {
+                $this->addError($rowIndex, "course_code is required when topic_number '{$normalizedTopicNumber}' is provided.");
+                continue;
+            }
+            $lookupKey = $courseCode.'|'.$normalizedTopicNumber;
+            if (! isset($this->topicIdByCourseAndNumber[$lookupKey])) {
+                $this->addError($rowIndex, "Topic number '{$normalizedTopicNumber}' was not found for course '{$courseCode}'.");
+                continue;
+            }
+            $resolvedTopicIds[] = $this->topicIdByCourseAndNumber[$lookupKey];
+        }
+
+        $lessonCode = strtoupper(trim((string) ($row['lesson_code'] ?? '')));
         if ($lessonCode !== '') {
+            if (! $this->supportsLessonTopicLookup) {
+                $this->addError($rowIndex, 'lesson_code lookup is unavailable in this environment. Use topic_number with course_code.');
+
+                $resolvedTopicIds = array_values(array_unique(array_map('intval', $resolvedTopicIds)));
+                sort($resolvedTopicIds);
+
+                return $resolvedTopicIds;
+            }
             $lessonTopics = [];
             if ($courseCode !== '') {
                 $lessonTopics = $this->lessonTopicIdsByCourseAndCode[$courseCode.'|'.$lessonCode] ?? null;
@@ -366,6 +438,46 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         sort($resolvedTopicIds);
 
         return $resolvedTopicIds;
+    }
+
+    private function resolveUsageIds(mixed $row, int $rowIndex): array
+    {
+        $rawUsage = $row['usage'] ?? $row['usages'] ?? null;
+        if (($rawUsage === null || $rawUsage === '') && is_array($row)) {
+            foreach ($row as $key => $value) {
+                $normalizedKey = strtolower((string) preg_replace('/[^a-z0-9]/i', '', (string) $key));
+                if (in_array($normalizedKey, ['usage', 'usages', 'questionusage', 'questionusages'], true)) {
+                    $rawUsage = $value;
+                    break;
+                }
+            }
+        }
+        if (empty($rawUsage)) {
+            return [];
+        }
+
+        $usageTokens = self::decodeField($rawUsage);
+        if (count($usageTokens) === 1) {
+            $usageTokens = preg_split('/[,;]+/', (string) $usageTokens[0]) ?: $usageTokens;
+        }
+
+        $resolvedUsageIds = [];
+        foreach ($usageTokens as $usageToken) {
+            $normalizedUsage = strtolower(trim((string) $usageToken));
+            if ($normalizedUsage === '') {
+                continue;
+            }
+            if (! isset($this->usageIdByName[$normalizedUsage])) {
+                $this->addError($rowIndex, "Usage '{$usageToken}' was not found.");
+                continue;
+            }
+            $resolvedUsageIds[] = (int) $this->usageIdByName[$normalizedUsage];
+        }
+
+        $resolvedUsageIds = array_values(array_unique($resolvedUsageIds));
+        sort($resolvedUsageIds);
+
+        return $resolvedUsageIds;
     }
 
     private function decodeSettings(mixed $value): array

@@ -108,7 +108,6 @@ class Question extends BaseModel implements Auditable
     public function topics()
     {
         return $this->belongsToMany(Topic::class, 'question_topic')
-            ->withPivot('sort_order', 'is_core')
             ->withTimestamps();
     }
 

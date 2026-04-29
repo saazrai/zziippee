@@ -307,6 +307,13 @@
                             <li class="flex items-start">
                                 <span class="mr-2 text-gray-400">•</span>
                                 <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">topic_number</code> - Topic
+                                    number within the provided <code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">course_code</code></span
+                                >
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2 text-gray-400">•</span>
+                                <span
                                     ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">lesson_code</code> - Associated
                                     lesson</span
                                 >
@@ -699,14 +706,14 @@ onUnmounted(() => {
 
 // Download template
 const downloadTemplate = () => {
-    const csvContent = `uuid,content,type_code,difficulty,bloom_code,options,correct_options,justifications,settings,topics,lesson_code,course_code
+const csvContent = `uuid,content,type_code,difficulty,bloom_code,options,correct_options,justifications,settings,topics,topic_number,lesson_code,course_code
 "","What is the primary goal of information security?","MC","2","L2","A) To eliminate all risks
 B) To protect the confidentiality, integrity, and availability of information
 C) To prevent all cyber attacks
-D) To ensure 100% uptime","B) To protect the confidentiality, integrity, and availability of information","The CIA triad (Confidentiality, Integrity, Availability) is the fundamental model of information security.","{}","CISSP-D1-T1,SECURITY-BASICS","L1.1","CISSP-2024"
-"","Which of the following are components of the CIA triad? (Select all that apply)","MC","2","L2","[""Confidentiality"",""Integrity"",""Authentication"",""Availability"",""Authorization""]","[""Confidentiality"",""Integrity"",""Availability""]","The CIA triad consists of Confidentiality, Integrity, and Availability. Authentication and Authorization are security controls but not part of the triad.","{}","CISSP-D1-T1","L1.1","CISSP-2024"
+D) To ensure 100% uptime","B) To protect the confidentiality, integrity, and availability of information","The CIA triad (Confidentiality, Integrity, Availability) is the fundamental model of information security.","{}","CISSP-D1-T1,SECURITY-BASICS","18","L1.1","CISSP-2024"
+"","Which of the following are components of the CIA triad? (Select all that apply)","MC","2","L2","[""Confidentiality"",""Integrity"",""Authentication"",""Availability"",""Authorization""]","[""Confidentiality"",""Integrity"",""Availability""]","The CIA triad consists of Confidentiality, Integrity, and Availability. Authentication and Authorization are security controls but not part of the triad.","{}","CISSP-D1-T1","","L1.1","CISSP-2024"
 "","True or False: Encryption is primarily used to ensure data integrity.","TF","2","L3","True
-False","False","Encryption is primarily used to ensure confidentiality. While some encryption methods can help detect tampering, integrity is typically ensured through hashing and digital signatures.","{}","CISSP-D1-T2,CRYPTO-BASICS","L1.2","CISSP-2024"`;
+False","False","Encryption is primarily used to ensure confidentiality. While some encryption methods can help detect tampering, integrity is typically ensured through hashing and digital signatures.","{}","CISSP-D1-T2,CRYPTO-BASICS","","L1.2","CISSP-2024"`;
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
