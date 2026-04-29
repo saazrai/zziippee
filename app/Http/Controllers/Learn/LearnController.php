@@ -23,7 +23,7 @@ class LearnController extends Controller
         $domainIds = $course->domains->pluck('id');
 
         $totalLessons = Schema::hasTable('lessons')
-             ? DB::table('lessons')->whereIn('domain_id', $domainIds)->count()
+             ? DB::table('lessons')->where('course_id', $course->id)->count()
              : 0;
 
         $totalStudyNotes = Schema::hasTable('study_notes')
@@ -90,14 +90,32 @@ class LearnController extends Controller
             ->orderBy('name')
             ->get();
 
-        $lessons = Lesson::whereIn('domain_id', $domains->pluck('id'))
+        $lessons = Lesson::where('course_id', $course->id)
             ->orderBy('number')
             ->orderBy('code')
-            ->get()
-            ->groupBy('domain_id');
+            ->get();
 
-        $topics = Topic::whereIn('domain_id', $domains->pluck('id'))
-            ->orderBy('order')
+        $lessonIdsByDomain = DB::table('lesson_topic')
+            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->whereIn('topics.domain_id', $domains->pluck('id'))
+            ->select('topics.domain_id', 'lesson_topic.lesson_id')
+            ->distinct()
+            ->get()
+            ->groupBy('domain_id')
+            ->map(fn ($rows) => $rows->pluck('lesson_id')->values()->all());
+
+        $lessonsById = $lessons->keyBy('id');
+
+        $topics = DB::table('lesson_topic')
+            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->whereIn('topics.domain_id', $domains->pluck('id'))
+            ->orderBy('lesson_topic.order')
+            ->select(
+                'lesson_topic.lesson_id',
+                'topics.id',
+                'topics.name',
+                'topics.slug'
+            )
             ->get()
             ->groupBy('lesson_id');
 
@@ -117,32 +135,37 @@ class LearnController extends Controller
             'id' => $course->id,
             'name' => $course->name,
             'code' => $course->code,
-            'domains' => $domains->map(function ($domain) use ($lessons, $topics, $studyNotesByTopic) {
-                $domainLessons = ($lessons[$domain->id] ?? collect())->map(function ($lesson) use ($topics, $studyNotesByTopic) {
-                    $lessonTopics = ($topics[$lesson->id] ?? collect())->map(function ($topic) use ($studyNotesByTopic) {
-                        $notes = $studyNotesByTopic->get($topic->id, collect());
+            'domains' => $domains->map(function ($domain) use ($lessonIdsByDomain, $lessonsById, $topics, $studyNotesByTopic) {
+                $domainLessonIds = $lessonIdsByDomain->get($domain->id, []);
+                $domainLessons = collect($domainLessonIds)
+                    ->map(fn ($lessonId) => $lessonsById->get($lessonId))
+                    ->filter()
+                    ->values()
+                    ->map(function ($lesson) use ($topics, $studyNotesByTopic) {
+                        $lessonTopics = ($topics[$lesson->id] ?? collect())->map(function ($topic) use ($studyNotesByTopic) {
+                            $notes = $studyNotesByTopic->get($topic->id, collect());
+
+                            return [
+                                'id' => $topic->id,
+                                'name' => $topic->name,
+                                'code' => null,
+                                'slug' => $topic->slug,
+                                'study_notes' => $notes->map(fn ($n) => [
+                                    'study_note_id' => $n->study_note_id,
+                                    'title' => $n->title,
+                                ])->values()->all(),
+                            ];
+                        })->values()->all();
 
                         return [
-                            'id' => $topic->id,
-                            'name' => $topic->name,
-                            'code' => $topic->code,
-                            'slug' => $topic->slug,
-                            'study_notes' => $notes->map(fn ($n) => [
-                                'study_note_id' => $n->study_note_id,
-                                'title' => $n->title,
-                            ])->values()->all(),
+                            'id' => $lesson->id,
+                            'number' => $lesson->number ?? 0,
+                            'code' => $lesson->code,
+                            'name' => $lesson->name,
+                            'slug' => $lesson->slug,
+                            'topics' => $lessonTopics,
                         ];
                     })->values()->all();
-
-                    return [
-                        'id' => $lesson->id,
-                        'number' => $lesson->number ?? 0,
-                        'code' => $lesson->code,
-                        'name' => $lesson->name,
-                        'slug' => $lesson->slug,
-                        'topics' => $lessonTopics,
-                    ];
-                })->values()->all();
 
                 return [
                     'id' => $domain->id,

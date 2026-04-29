@@ -89,7 +89,7 @@
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                                 </svg>
-                                {{ examSettings.canTakeExam ? 'Start New Exam' : 'Exam Unavailable' }}
+                                {{ examSettings.canTakeExam ? 'Start Exam' : 'Exam Unavailable' }}
                             </button>
                         </div>
                         
@@ -180,7 +180,7 @@
                                 </div>
                                 
                                 <Link v-if="exam.status === 'completed'" 
-                                      :href="route('learn.exams.results', [product.slug, exam.id])"
+                                      :href="examResultsUrl(exam.id)"
                                       :class="isDarkMode ? 'inline-flex items-center px-4 py-2 border border-gray-600 text-sm font-medium rounded-md text-gray-300 bg-gray-800 hover:bg-gray-700' : 'inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50'">
                                     View Results
                                 </Link>
@@ -208,6 +208,7 @@
 import { Head, Link } from '@inertiajs/vue3'
 import LearnLayout from '@/layouts/LearnLayout.vue'
 import { useTheme } from '@/composables/useTheme'
+import { route } from 'ziggy-js'
 
 export default {
     components: {
@@ -248,6 +249,9 @@ export default {
         }
     },
     methods: {
+        examResultsUrl(examId) {
+            return route('learn.exams.results', [this.product.slug, examId]);
+        },
         startExam() {
             if (!this.canTakeExam) return;
             this.$inertia.post(route('learn.exams.start', [this.product.slug, this.examSettings.id]));

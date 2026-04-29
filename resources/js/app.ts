@@ -29,6 +29,9 @@ const pages = {
     './pages/admin/master/question-levels/Show.vue': () => import('./pages/admin/master/question-levels/Show.vue'),
     './pages/admin/study-notes/CourseWorkspace.vue': () => import('./pages/admin/study-notes/CourseWorkspace.vue'),
     './pages/admin/questions/Preview.vue': () => import('./pages/admin/questions/Preview.vue'),
+    './pages/learn/exams/Exam.vue': () => import('./pages/learn/exams/Exam.vue'),
+    './pages/learn/exams/Report.vue': () => import('./pages/learn/exams/Report.vue'),
+    './pages/learn/exams/Review.vue': () => import('./pages/learn/exams/Review.vue'),
 };
 
 function syncZiggyFromPage(ziggy: unknown): void {

@@ -12,7 +12,6 @@ import {
     BeakerIcon,
     RectangleGroupIcon,
     SparklesIcon,
-    ArrowRightIcon,
 } from '@heroicons/vue/24/outline';
 
 interface ProductType {
@@ -195,7 +194,7 @@ const completionPct = computed(() => {
                         isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200',
                     ]"
                 >
-                    <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-start gap-4">
                         <div class="min-w-0">
                             <p :class="['text-xs font-semibold uppercase tracking-wide mb-1', isDarkMode ? 'text-indigo-400' : 'text-indigo-500']">
                                 {{ course.code }}
@@ -207,13 +206,6 @@ const completionPct = computed(() => {
                                 {{ product.short_description || product.description }}
                             </p>
                         </div>
-                        <Link
-                            :href="route('learn.lessons.index', product.slug)"
-                            class="shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors"
-                        >
-                            Start learning
-                            <ArrowRightIcon class="w-4 h-4" />
-                        </Link>
                     </div>
 
                     <!-- Progress bar -->
