@@ -4,10 +4,16 @@ namespace App\Services;
 
 use App\Models\Course;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class CurriculumImportService
 {
+    private ?bool $objectivesHasNumber = null;
+    private ?string $objectivesNumberColumnType = null;
+    private ?bool $topicsHasObjectiveCode = null;
+    private ?bool $topicsHasObjectiveId = null;
+
     /**
      * @param  callable(array<string,mixed>):void  $progress
      */
@@ -41,7 +47,7 @@ class CurriculumImportService
 
             $topicStats = $topicsSheet
                 ? $this->importTopicsSheet($domainMaps, $topicsSheet->toArray(null, true, true, true), $progress)
-                : ['created' => 0, 'updated' => 0, 'processed' => 0, 'topicCodeMap' => []];
+                : ['created' => 0, 'updated' => 0, 'processed' => 0, 'topicIdMap' => []];
 
             $deleted = ['domains' => 0, 'objectives' => 0, 'lessons' => 0, 'topics' => 0];
             if ($deleteMissing) {
@@ -50,7 +56,7 @@ class CurriculumImportService
                     array_values($domainMaps['byNumber']),
                     $objectiveCodeMap,
                     $lessonCodeMap,
-                    $topicStats['topicCodeMap'],
+                    $topicStats['topicIdMap'],
                     $availableSheets
                 );
             }
@@ -131,16 +137,35 @@ class CurriculumImportService
         $orderByDomain = [];
         $headerMap = $this->headerMap($rows);
 
+        $hasObjectiveNumber = $this->objectivesHasNumber ??= Schema::hasColumn('objectives', 'number');
+        $objectiveNumberColumnType = $this->objectivesNumberColumnType ??= ($hasObjectiveNumber ? Schema::getColumnType('objectives', 'number') : '');
+
         foreach ($rows as $index => $row) {
             if ($this->isHeaderRow($row)) {
                 continue;
             }
-            $domainRef = strtoupper(trim((string) ($this->pickCell($row, $headerMap, ['domain_id', 'domain', 'domain_ref'], 'A') ?? '')));
+            $domainRef = strtoupper(trim((string) ($this->pickCell($row, $headerMap, ['domain_number', 'domain_id', 'domain', 'domain_ref'], 'A') ?? '')));
             $code = trim((string) ($this->pickCell($row, $headerMap, ['code', 'objective_code', 'id', 'objective_id'], 'D')));
             if ($code === '') {
                 $code = trim((string) ($this->pickCell($row, $headerMap, ['id', 'objective_id', 'code'], 'B')));
             }
             $name = trim((string) ($this->pickCell($row, $headerMap, ['name', 'objective_name', 'title'], 'C')));
+            $numberValue = $this->pickCell($row, $headerMap, ['number', 'objective_number', 'order', 'sort_order'], 'B');
+            $objectiveNumberRaw = trim((string) ($numberValue ?? ''));
+            if ($objectiveNumberRaw === '') {
+                $objectiveNumberRaw = trim((string) ($this->pickCell($row, $headerMap, ['exam_ref', 'exam_reference', 'ref'], 'E') ?? ''));
+            }
+            if ($objectiveNumberRaw === '' && preg_match('/^(\d+(?:\.\d+)+)/', $code, $matches) === 1) {
+                $objectiveNumberRaw = $matches[1];
+            }
+            $objectiveNumber = null;
+            if ($objectiveNumberRaw !== '') {
+                if (in_array($objectiveNumberColumnType, ['smallint', 'integer', 'bigint'], true)) {
+                    $objectiveNumber = (int) floor((float) $objectiveNumberRaw);
+                } else {
+                    $objectiveNumber = $objectiveNumberRaw;
+                }
+            }
             if ($domainRef === '' || $code === '' || $name === '') {
                 continue;
             }
@@ -152,20 +177,33 @@ class CurriculumImportService
             $codeMap[$domainId] = $codeMap[$domainId] ?? [];
             $codeMap[$domainId][] = $code;
             $orderByDomain[$domainId] = ($orderByDomain[$domainId] ?? 0) + 1;
-            $order = $orderByDomain[$domainId];
+            $order = ctype_digit($objectiveNumberRaw) ? (int) $objectiveNumberRaw : $orderByDomain[$domainId];
             $existing = DB::table('objectives')->where('domain_id', $domainId)->where('code', $code)->first();
             if ($existing) {
-                DB::table('objectives')->where('id', $existing->id)->update(['name' => $name, 'order' => $order, 'updated_at' => now()]);
+                $updatePayload = [
+                    'name' => $name,
+                    'order' => $order,
+                    'updated_at' => now(),
+                ];
+                if ($hasObjectiveNumber) {
+                    $updatePayload['number'] = $objectiveNumber;
+                }
+                DB::table('objectives')->where('id', $existing->id)->update($updatePayload);
                 $updated++;
             } else {
-                DB::table('objectives')->insert([
+                $insertPayload = [
                     'domain_id' => $domainId,
                     'code' => $code,
                     'name' => $name,
                     'order' => $order,
+                    'is_active' => true,
                     'created_at' => now(),
                     'updated_at' => now(),
-                ]);
+                ];
+                if ($hasObjectiveNumber) {
+                    $insertPayload['number'] = $objectiveNumber;
+                }
+                DB::table('objectives')->insert($insertPayload);
                 $created++;
             }
             $progress(['message' => "Processed Objectives row {$index}", 'processed' => 1]);
@@ -185,43 +223,64 @@ class CurriculumImportService
         $created = $updated = $processed = 0;
         $lessonMap = [];
         $headerMap = $this->headerMap($rows);
-        $defaultOrderByDomain = [];
+        $defaultOrderByCourse = [];
+        $courseId = $this->resolveCourseIdFromDomainMaps($domainMaps);
+        if (! $courseId) {
+            return [['created' => 0, 'updated' => 0, 'processed' => 0], []];
+        }
         foreach ($rows as $index => $row) {
             if ($this->isHeaderRow($row)) {
                 continue;
             }
-            $domainRef = strtoupper(trim((string) ($this->pickCell($row, $headerMap, ['domain_id', 'domain', 'domain_ref'], 'A') ?? '')));
-            $lessonCode = trim((string) ($this->pickCell($row, $headerMap, ['lesson_code', 'code', 'lesson_id', 'id'], 'D')));
+            $domainRef = strtoupper(trim((string) ($this->pickCell($row, $headerMap, ['domain_number', 'domain_id', 'domain', 'domain_ref'], 'E') ?? '')));
+            $lessonCode = trim((string) ($this->pickCell($row, $headerMap, ['lesson_code', 'code', 'lesson_id', 'id'], 'C')));
             if ($lessonCode === '') {
-                $lessonCode = trim((string) ($this->pickCell($row, $headerMap, ['lesson_id', 'id', 'lesson_code'], 'B')));
+                $lessonCode = trim((string) ($this->pickCell($row, $headerMap, ['lesson_id', 'id', 'lesson_code'], 'C')));
             }
-            $lessonName = trim((string) ($this->pickCell($row, $headerMap, ['lesson_name', 'name', 'title'], 'C')));
+            $lessonName = trim((string) ($this->pickCell($row, $headerMap, ['lesson_name', 'name', 'title'], 'B')));
             if ($lessonName === '') {
                 $lessonName = $lessonCode;
             }
-            if ($domainRef === '' || $lessonCode === '' || $lessonName === '') {
+            $lessonDescription = trim((string) ($this->pickCell($row, $headerMap, ['description', 'lesson_description'], 'D')));
+            if ($lessonCode === '' || $lessonName === '') {
                 continue;
             }
-            $domainId = $this->resolveDomainId($domainRef, $domainMaps);
-            if (! $domainId) {
-                continue;
+
+            if ($domainRef === '' && preg_match('/^(\d+)/', $lessonCode, $matches) === 1) {
+                $domainRef = $matches[1];
             }
+
+            $existing = null;
+            $existing = DB::table('lessons')
+                ->where('course_id', $courseId)
+                ->where(function ($query) use ($lessonCode, $lessonName) {
+                    $query->where('code', $lessonCode)
+                        ->orWhere('name', $lessonName);
+                })
+                ->first();
             $processed++;
-            $numberValue = $this->pickCell($row, $headerMap, ['lesson_number', 'number', 'order', 'sort_order'], 'E');
+            $numberValue = $this->pickCell($row, $headerMap, ['lesson_number', 'number', 'order', 'sort_order'], 'A');
             $number = is_numeric($numberValue) ? (int) $numberValue : null;
-            $defaultOrderByDomain[$domainId] = ($defaultOrderByDomain[$domainId] ?? 0) + 1;
-            $order = $number ?? $defaultOrderByDomain[$domainId];
-            $existing = DB::table('lessons')->where('domain_id', $domainId)->where('code', $lessonCode)->first();
-            $payload = ['name' => $lessonName, 'slug' => str()->slug($lessonCode), 'number' => $order, 'order' => $order, 'updated_at' => now()];
+            $defaultOrderByCourse[$courseId] = ($defaultOrderByCourse[$courseId] ?? 0) + 1;
+            $order = $number ?? $defaultOrderByCourse[$courseId];
+            $payload = [
+                'name' => $lessonName,
+                'slug' => str()->slug($lessonCode),
+                'description' => $lessonDescription !== '' ? $lessonDescription : null,
+                'number' => $order,
+                'order' => $order,
+                'updated_at' => now(),
+            ];
             if ($existing) {
                 DB::table('lessons')->where('id', $existing->id)->update($payload);
                 $updated++;
             } else {
                 DB::table('lessons')->insert([
-                    'domain_id' => $domainId,
+                    'course_id' => $courseId,
                     'code' => $lessonCode,
                     'name' => $lessonName,
                     'slug' => str()->slug($lessonCode),
+                    'description' => $lessonDescription !== '' ? $lessonDescription : null,
                     'number' => $order,
                     'order' => $order,
                     'is_active' => true,
@@ -230,8 +289,10 @@ class CurriculumImportService
                 ]);
                 $created++;
             }
-            $lessonMap[$domainId] = $lessonMap[$domainId] ?? [];
-            $lessonMap[$domainId][] = $lessonCode;
+            foreach ($domainMaps['byNumber'] as $mappedDomainId) {
+                $lessonMap[$mappedDomainId] = $lessonMap[$mappedDomainId] ?? [];
+                $lessonMap[$mappedDomainId][] = $lessonCode;
+            }
             $progress(['message' => "Processed Lessons row {$index}", 'processed' => 1]);
         }
         return [['created' => $created, 'updated' => $updated, 'processed' => $processed], $lessonMap];
@@ -241,70 +302,185 @@ class CurriculumImportService
      * @param  array{byNumber: array<int,int>, byName: array<string,int>}  $domainMaps
      * @param  array<int,array<string,mixed>>  $rows
      * @param  callable(array<string,mixed>):void  $progress
-     * @return array{created:int,updated:int,processed:int,topicCodeMap: array<int,array<int,string>>}
+     * @return array{created:int,updated:int,processed:int,topicIdMap: array<int,array<int,int>>}
      */
     private function importTopicsSheet(array $domainMaps, array $rows, callable $progress): array
     {
         $created = $updated = $processed = 0;
-        $topicCodeMap = [];
+        $topicIdMap = [];
         $headerMap = $this->headerMap($rows);
         $defaultOrderByLesson = [];
+        $objectiveCache = []; // "domainId:code" => objective_id, prevents duplicate inserts
+        $courseId = $this->resolveCourseIdFromDomainMaps($domainMaps);
+        if (! $courseId) {
+            return ['created' => 0, 'updated' => 0, 'processed' => 0, 'topicIdMap' => []];
+        }
+        $hasTopicObjectiveCode = $this->topicsHasObjectiveCode ??= Schema::hasColumn('topics', 'objective_code');
+        $hasTopicObjectiveId = $this->topicsHasObjectiveId ??= Schema::hasColumn('topics', 'objective_id');
         foreach ($rows as $index => $row) {
             if ($this->isHeaderRow($row)) {
                 continue;
             }
-            $domainRef = strtoupper(trim((string) ($this->pickCell($row, $headerMap, ['domain_id', 'domain', 'domain_ref'], 'A') ?? '')));
-            $lessonCode = trim((string) ($this->pickCell($row, $headerMap, ['lesson_code', 'lesson', 'lesson_id'], 'B')));
-            $topicCode = trim((string) ($this->pickCell($row, $headerMap, ['topic_code', 'code', 'topic_id', 'id'], 'E')));
-            if ($topicCode === '') {
-                $topicCode = trim((string) ($this->pickCell($row, $headerMap, ['topic_id', 'id', 'topic_code'], 'C')));
-            }
-            $topicName = trim((string) ($this->pickCell($row, $headerMap, ['topic_name', 'name', 'title'], 'D')));
+            $domainRef = strtoupper(trim((string) ($this->pickCell($row, $headerMap, ['domain_number', 'domain_id', 'domain', 'domain_ref'], 'G') ?? '')));
+            $lessonRef = trim((string) ($this->pickCell($row, $headerMap, ['lesson_number', 'lesson_id', 'lesson_code', 'lesson', 'id'], 'D')));
+            $topicName = trim((string) ($this->pickCell($row, $headerMap, ['topic_name', 'name', 'title'], 'B')));
             if ($topicName === '') {
-                $topicName = $topicCode;
+                $topicName = trim((string) ($this->pickCell($row, $headerMap, ['name', 'topic'], 'B')));
             }
-            if ($domainRef === '' || $lessonCode === '' || $topicCode === '' || $topicName === '') {
+            $topicSlug = trim((string) ($this->pickCell($row, $headerMap, ['slug', 'topic_slug', 'code', 'topic_code'], 'C')));
+            $objectiveRef = trim((string) ($this->pickCell($row, $headerMap, ['objective_number', 'objective_code', 'objective', 'objective_id'], 'E')));
+            $description = trim((string) ($this->pickCell($row, $headerMap, ['description', 'topic_description'], 'F')));
+            if (
+                $this->normalizeHeader($topicName) === 'name'
+                && $this->normalizeHeader($topicSlug) === 'slug'
+            ) {
                 continue;
             }
-            $domainId = $this->resolveDomainId($domainRef, $domainMaps);
-            if (! $domainId) {
+            if ($lessonRef === '' || $topicName === '') {
                 continue;
             }
-            $lesson = DB::table('lessons')->where('domain_id', $domainId)->where('code', $lessonCode)->first();
+
+            $lessonQuery = DB::table('lessons')->where('course_id', $courseId);
+            $resolvedDomainId = null;
+            if ($domainRef !== '') {
+                $resolvedDomainId = $this->resolveDomainId($domainRef, $domainMaps);
+            }
+
+            if (is_numeric($lessonRef)) {
+                $lesson = $lessonQuery->where('number', (int) $lessonRef)->first();
+            } else {
+                $lesson = $lessonQuery->where('code', $lessonRef)->first();
+            }
             if (! $lesson) {
                 continue;
             }
+            $domainId = $resolvedDomainId ?: DB::table('topics')
+                ->join('lesson_topic', 'lesson_topic.topic_id', '=', 'topics.id')
+                ->where('lesson_topic.lesson_id', (int) $lesson->id)
+                ->value('topics.domain_id');
+            if (! $domainId) {
+                $domainId = array_values($domainMaps['byNumber'])[0] ?? null;
+            }
+            if (! $domainId) {
+                continue;
+            }
+            $domainId = (int) $domainId;
             $processed++;
-            $orderValue = $this->pickCell($row, $headerMap, ['topic_order', 'order', 'sort_order', 'number'], 'F');
+            $orderValue = $this->pickCell($row, $headerMap, ['topic_order', 'order', 'sort_order', 'number'], 'A');
             $defaultOrderByLesson[(int) $lesson->id] = ($defaultOrderByLesson[(int) $lesson->id] ?? 0) + 1;
             $order = is_numeric($orderValue) ? (int) $orderValue : $defaultOrderByLesson[(int) $lesson->id];
-            $existing = DB::table('topics')->where('lesson_id', $lesson->id)->where('code', $topicCode)->first();
-            $slug = str()->slug($topicCode);
+            $slug = $topicSlug !== '' ? str()->slug($topicSlug) : str()->slug($topicName);
+            $existing = DB::table('topics')->where('domain_id', $domainId)->where('slug', $slug)->first();
+
+            $objectiveCode = null;
+            $objectiveId = null;
+            if ($objectiveRef !== '') {
+                $objectiveQuery = DB::table('objectives')->whereIn('domain_id', array_values($domainMaps['byNumber']));
+                if (preg_match('/^\d+\.\d+$/', $objectiveRef) === 1) {
+                    $objective = $objectiveQuery
+                        ->where(function ($query) use ($objectiveRef) {
+                            $query->where('number', $objectiveRef)
+                                ->orWhere('code', $objectiveRef);
+                        })
+                        ->select('id', 'code', 'domain_id')
+                        ->first();
+                } elseif (ctype_digit($objectiveRef)) {
+                    $objective = $objectiveQuery
+                        ->where(function ($query) use ($objectiveRef) {
+                            $query->where('id', (int) $objectiveRef)
+                                ->orWhere('number', $objectiveRef);
+                        })
+                        ->select('id', 'code', 'domain_id')
+                        ->first();
+                } else {
+                    $objective = $objectiveQuery
+                        ->where(function ($query) use ($objectiveRef) {
+                            $query->where('code', $objectiveRef)
+                                ->orWhere('number', $objectiveRef);
+                        })
+                        ->select('id', 'code', 'domain_id')
+                        ->first();
+                }
+                if ($objective) {
+                    $objectiveId = (int) $objective->id;
+                    $objectiveCode = $objective->code;
+                    if ($objective->domain_id) {
+                        $domainId = (int) $objective->domain_id;
+                    }
+                } else {
+                    $cacheKey = $domainId.':'.$objectiveRef;
+                    if (isset($objectiveCache[$cacheKey])) {
+                        $objectiveId = $objectiveCache[$cacheKey];
+                    } else {
+                        $objectiveId = (int) DB::table('objectives')->insertGetId([
+                            'domain_id' => $domainId,
+                            'code' => $objectiveRef,
+                            'number' => $objectiveRef,
+                            'name' => $objectiveRef,
+                            'order' => 0,
+                            'is_active' => true,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                        $objectiveCache[$cacheKey] = $objectiveId;
+                    }
+                    $objectiveCode = $objectiveRef;
+                }
+            }
             $payload = [
                 'domain_id' => $domainId,
-                'lesson_id' => $lesson->id,
                 'name' => $topicName,
-                'code' => $topicCode,
                 'slug' => $slug,
+                'description' => $description !== '' ? $description : null,
                 'order' => $order,
                 'updated_at' => now(),
             ];
+            if ($hasTopicObjectiveCode) {
+                $payload['objective_code'] = $objectiveCode ?: null;
+            }
+            if ($hasTopicObjectiveId) {
+                $payload['objective_id'] = $objectiveId ?: null;
+            }
             if ($existing) {
                 DB::table('topics')->where('id', $existing->id)->update($payload);
+                $topicId = (int) $existing->id;
                 $updated++;
             } else {
-                DB::table('topics')->insert([...$payload, 'is_active' => true, 'created_at' => now()]);
+                $topicId = (int) DB::table('topics')->insertGetId([...$payload, 'is_active' => true, 'deleted_at' => null, 'created_at' => now()]);
                 $created++;
             }
-            $topicCodeMap[(int) $lesson->id] = $topicCodeMap[(int) $lesson->id] ?? [];
-            $topicCodeMap[(int) $lesson->id][] = $topicCode;
+
+            $existingPivot = DB::table('lesson_topic')
+                ->where('lesson_id', (int) $lesson->id)
+                ->where('topic_id', $topicId)
+                ->first();
+
+            if ($existingPivot) {
+                DB::table('lesson_topic')->where('id', $existingPivot->id)->update([
+                    'order' => $order,
+                    'is_core' => true,
+                    'updated_at' => now(),
+                ]);
+            } else {
+                DB::table('lesson_topic')->insert([
+                    'lesson_id' => (int) $lesson->id,
+                    'topic_id' => $topicId,
+                    'order' => $order,
+                    'is_core' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            $topicIdMap[(int) $lesson->id] = $topicIdMap[(int) $lesson->id] ?? [];
+            $topicIdMap[(int) $lesson->id][] = $topicId;
             $progress(['message' => "Processed Topics row {$index}", 'processed' => 1]);
         }
-        return ['created' => $created, 'updated' => $updated, 'processed' => $processed, 'topicCodeMap' => $topicCodeMap];
+        return ['created' => $created, 'updated' => $updated, 'processed' => $processed, 'topicIdMap' => $topicIdMap];
     }
 
-    /** @param array<int,int> $importedDomainIds @param array<int,array<int,string>> $objectiveCodeMap @param array<int,array<int,string>> $lessonCodeMap @param array<int,array<int,string>> $topicCodeMap @param array{objectives:bool,lessons:bool,topics:bool} $availableSheets */
-    private function deleteMissingCurriculumRecords(Course $course, array $importedDomainIds, array $objectiveCodeMap, array $lessonCodeMap, array $topicCodeMap, array $availableSheets): array
+    /** @param array<int,int> $importedDomainIds @param array<int,array<int,string>> $objectiveCodeMap @param array<int,array<int,string>> $lessonCodeMap @param array<int,array<int,int>> $topicIdMap @param array{objectives:bool,lessons:bool,topics:bool} $availableSheets */
+    private function deleteMissingCurriculumRecords(Course $course, array $importedDomainIds, array $objectiveCodeMap, array $lessonCodeMap, array $topicIdMap, array $availableSheets): array
     {
         $deletedObjectives = $deletedLessons = $deletedTopics = 0;
         if ($availableSheets['objectives']) {
@@ -318,27 +494,34 @@ class CurriculumImportService
             }
         }
         if ($availableSheets['lessons']) {
-            foreach ($importedDomainIds as $domainId) {
-                $lessonCodes = array_values(array_unique($lessonCodeMap[$domainId] ?? []));
-                $lessonDeleteQuery = DB::table('lessons')->where('domain_id', $domainId);
-                if (! empty($lessonCodes)) {
-                    $lessonDeleteQuery->whereNotIn('code', $lessonCodes);
-                }
-                $deletedLessons += $lessonDeleteQuery->delete();
+            $courseLessonCodes = array_values(array_unique(array_merge(...array_values($lessonCodeMap ?: [[]]))));
+            $lessonDeleteQuery = DB::table('lessons')->where('course_id', $course->id);
+            if (! empty($courseLessonCodes)) {
+                $lessonDeleteQuery->whereNotIn('code', $courseLessonCodes);
+            }
+            $deletedLessons += $lessonDeleteQuery->delete();
 
-                if (! $availableSheets['topics']) {
-                    continue;
-                }
-
-                $lessons = DB::table('lessons')->select('id')->where('domain_id', $domainId)->get();
+            if ($availableSheets['topics']) {
+                $lessons = DB::table('lessons')->select('id')->where('course_id', $course->id)->get();
                 foreach ($lessons as $lesson) {
-                    $topicCodes = array_values(array_unique($topicCodeMap[(int) $lesson->id] ?? []));
-                    $topicDeleteQuery = DB::table('topics')->where('lesson_id', $lesson->id);
-                    if (! empty($topicCodes)) {
-                        $topicDeleteQuery->whereNotIn('code', $topicCodes);
+                    $topicIds = array_values(array_unique($topicIdMap[(int) $lesson->id] ?? []));
+                    $topicPivotDeleteQuery = DB::table('lesson_topic')->where('lesson_id', $lesson->id);
+                    if (! empty($topicIds)) {
+                        $topicPivotDeleteQuery->whereNotIn('topic_id', $topicIds);
                     }
-                    $deletedTopics += $topicDeleteQuery->delete();
+                    $deletedTopics += $topicPivotDeleteQuery->delete();
                 }
+            }
+
+            foreach ($importedDomainIds as $domainId) {
+                $deletedTopics += DB::table('topics')
+                    ->where('domain_id', $domainId)
+                    ->whereNotExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('lesson_topic')
+                            ->whereColumn('lesson_topic.topic_id', 'topics.id');
+                    })
+                    ->delete();
             }
         }
         $domainDeleteQuery = DB::table('domains')->where('course_id', $course->id);
@@ -388,8 +571,28 @@ class CurriculumImportService
     /** @param array<string,mixed> $row */
     private function isHeaderRow(array $row): bool
     {
-        $first = strtolower(trim((string) ($row['A'] ?? '')));
-        return in_array($first, ['domain', 'domain_id', 'domain ref', 'domain_ref'], true);
+        $values = [];
+        foreach (['A', 'B', 'C', 'D', 'E', 'F'] as $col) {
+            $raw = trim((string) ($row[$col] ?? ''));
+            if ($raw !== '') {
+                $values[] = $this->normalizeHeader($raw);
+            }
+        }
+
+        if (empty($values)) {
+            return false;
+        }
+
+        $headerTokens = [
+            'domain', 'domain_id', 'domain_ref', 'domain_number',
+            'number', 'name', 'code', 'slug', 'description',
+            'lesson_id', 'lesson_number', 'objective_id', 'objective_number',
+            'objective_code', 'exam_ref',
+        ];
+
+        $matches = array_intersect($values, $headerTokens);
+
+        return count($matches) >= 2;
     }
 
     /** @param array{byNumber: array<int,int>, byName: array<string,int>} $domainMaps */
@@ -401,5 +604,18 @@ class CurriculumImportService
         }
         $byName = mb_strtolower(trim($domainRef));
         return $domainMaps['byName'][$byName] ?? null;
+    }
+
+    /** @param array{byNumber: array<int,int>, byName: array<string,int>} $domainMaps */
+    private function resolveCourseIdFromDomainMaps(array $domainMaps): ?int
+    {
+        $firstDomainId = array_values($domainMaps['byNumber'])[0] ?? null;
+        if (! $firstDomainId) {
+            return null;
+        }
+
+        $courseId = DB::table('domains')->where('id', $firstDomainId)->value('course_id');
+
+        return $courseId ? (int) $courseId : null;
     }
 }

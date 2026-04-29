@@ -195,6 +195,8 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
     id: number
     name: string
     code?: string | null
+    objective_id?: number | null
+    objective_code?: string | null
     objectives?: string | null
     sort_order: number
     is_active: boolean
@@ -275,8 +277,11 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
       const objectives = group.objectives.map((objective) => ({
         ...objective,
         topics: domainTopics.filter((topic) => {
-          const refs = (topic.objectives ?? '').toLowerCase()
-          return refs.includes(objective.code.toLowerCase())
+          if (topic.objective_id != null) {
+            return topic.objective_id === objective.id
+          }
+          const mappedCode = (topic.objective_code ?? '').trim().toLowerCase()
+          return mappedCode !== '' && mappedCode === objective.code.trim().toLowerCase()
         }),
       }))
 

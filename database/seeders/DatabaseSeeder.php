@@ -47,7 +47,6 @@ class DatabaseSeeder extends Seeder
             ProductTypeLinksSeeder::class,   // Links products to product types
             DomainSeeder::class,           // Creates domains (depends on courses)
             TopicSeeder::class,            // Creates topics (depends on domains)
-            Courses\CompTIA\Pentest\PentestSeeder::class,       // Creates PenTest+ course content (D1-D5)
          ]);
 
          // Seed PBQ assessments from public/data/pbq*.json files
@@ -58,10 +57,5 @@ class DatabaseSeeder extends Seeder
             AIProviderSettingsSeeder::class, // Seeds default AI providers/models (Ollama/OpenAI/Anthropic)
          ]);
 
-         // Seed CISSP course structure (domains, lessons, topics with codes)
-         $this->call([
-            CISSPSeeder::class,
-            SecurityPlusSeeder::class,
-         ]);
     }
 }

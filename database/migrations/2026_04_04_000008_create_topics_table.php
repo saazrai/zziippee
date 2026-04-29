@@ -10,16 +10,17 @@ return new class extends Migration
     {
         Schema::create('topics', function (Blueprint $table) {
             $table->id();
-             $table->foreignId('domain_id')->cascadeOnDelete()->index();
-            $table->foreignId('lesson_id')->nullable()->after('domain_id')->cascadeOnDelete()->index();
+            $table->foreignId('domain_id')->constrained()->cascadeOnDelete()->index();
+            $table->unsignedBigInteger('objective_id')->nullable();
+            $table->foreign('objective_id', 'topics_objective_id_foreign')
+                ->references('id')
+                ->on('objectives')
+                ->nullOnDelete();
+            $table->index('objective_id');
             $table->string('name')->index();
-            $table->string('code')->nullable();
-            $table->string('slug')->unique();
+            $table->string('slug');
             $table->text('description')->nullable();
-            $table->text('instructional_guidance')->nullable();
-            $table->text('exam_refs')->nullable();
-            $table->text('objectives')->nullable();
-            $table->unsignedTinyInteger('order')->default(0);
+            $table->unsignedSmallInteger('order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();

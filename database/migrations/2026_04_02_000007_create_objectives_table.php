@@ -11,12 +11,19 @@ return new class extends Migration
         Schema::create('objectives', function (Blueprint $table) {
             $table->id();
             $table->foreignId('domain_id')->constrained()->cascadeOnDelete();
+            $table->string('number', 20)->nullable();
             $table->string('code');
             $table->string('name');
             $table->unsignedTinyInteger('order')->default(0);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
+            $table->softDeletes();
 
             $table->unique(['domain_id', 'code']);
+            $table->index(['domain_id', 'number']);
+            $table->index('is_active');
+            $table->index(['is_active', 'deleted_at']);
+            $table->index('deleted_at');
         });
     }
 

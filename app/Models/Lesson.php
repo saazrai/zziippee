@@ -10,11 +10,12 @@ class Lesson extends BaseModel
     protected $table = 'lessons';
 
     protected $fillable = [
-        'domain_id',
+        'course_id',
         'number',
         'name',
         'code',
         'slug',
+        'description',
         'is_active',
     ];
 
@@ -22,9 +23,9 @@ class Lesson extends BaseModel
         'is_active' => 'boolean',
     ];
 
-    public function domain(): BelongsTo
+    public function course(): BelongsTo
     {
-        return $this->belongsTo(Domain::class);
+        return $this->belongsTo(Course::class);
     }
 
     public function topics(): HasMany

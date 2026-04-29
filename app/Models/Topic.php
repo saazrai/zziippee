@@ -12,6 +12,7 @@ class Topic extends BaseModel
 
     protected $fillable = [
         'domain_id',
+        'objective_id',
         'name',
         'code',
         'slug',
@@ -44,6 +45,11 @@ class Topic extends BaseModel
     public function domain(): BelongsTo
     {
         return $this->belongsTo(Domain::class);
+    }
+
+    public function objective(): BelongsTo
+    {
+        return $this->belongsTo(Objective::class);
     }
 
     public function lessons(): HasMany

@@ -13,21 +13,22 @@ return new class extends Migration
     {
         Schema::create('lessons', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('domain_id')->constrained()->onDelete('cascade');
+            $table->foreignId('course_id')->constrained()->cascadeOnDelete();
             $table->unsignedTinyInteger('number')->nullable();
-            $table->unsignedTinyInteger('order')->default(0);
             $table->string('name');
             $table->string('code')->index();
             $table->string('slug')->index();
+            $table->text('description')->nullable();
+            $table->unsignedTinyInteger('order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
 
             // Performance indexes
-            $table->index('domain_id'); // Foreign key index
-            $table->index(['domain_id', 'number']); // Domain lesson ordering
+            $table->index('course_id'); // Foreign key index
+            $table->index(['course_id', 'number']); // Course lesson ordering
             $table->index('is_active'); // Filter active lessons
-            $table->index(['domain_id', 'is_active']); // Active lessons by domain
+            $table->index(['course_id', 'is_active']); // Active lessons by course
             $table->index('deleted_at'); // Soft delete queries
         });
     }
