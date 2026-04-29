@@ -296,6 +296,10 @@
                 <TableHead :class="[
                   isDark ? 'text-gray-300' : 'text-gray-700'
                 ]">Status</TableHead>
+                  <TableHead :class="[
+                    'text-center',
+                  isDark ? 'text-gray-300' : 'text-gray-700'
+                  ]">Usage</TableHead>
                 <TableHead :class="[
                   'text-right',
                   isDark ? 'text-gray-300' : 'text-gray-700'
@@ -324,6 +328,11 @@
                      {{ question.status ? question.status.charAt(0).toUpperCase() + question.status.slice(1) : 'N/A' }}
                    </Badge>
                  </TableCell>
+                   <TableCell class="text-center">
+                      <Badge v-for="usage in question.usages" :key="usage.id" variant="outline" class="mr-1">
+                        {{ usage.name }}
+                      </Badge>
+                    </TableCell>
                 <TableCell class="text-right" @click.stop>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>

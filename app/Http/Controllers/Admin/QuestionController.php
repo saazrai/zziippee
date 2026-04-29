@@ -41,13 +41,13 @@ class QuestionController extends Controller
     public function index(Request $request)
     {
         $query = Question::query()
-            ->with(['topics.lessons', 'type', 'difficulty', 'bloom'])
+            ->with(['topics.lessons', 'type', 'difficulty', 'bloom', 'usages'])
             ->orderBy('id');
 
         // Filter by course (via domain)
         if ($request->has('course_id') && $request->get('course_id') !== 'all') {
             $query->whereHas('topics.lessons', function ($q) use ($request) {
-                $q->where('domain_id', $request->course_id);
+                $q->where('lessons.course_id', $request->course_id);
             });
         }
 
@@ -218,7 +218,15 @@ class QuestionController extends Controller
      */
     public function lessonsByDomain(Request $request)
      {
-         $lessons = Lesson::where('domain_id', $request->domain_id)
+         $courseId = $request->integer('course_id');
+         if (! $courseId && $request->filled('domain_id')) {
+             $courseId = Domain::query()
+                 ->whereKey($request->integer('domain_id'))
+                 ->value('course_id');
+         }
+
+         $lessons = Lesson::query()
+             ->when($courseId, fn ($q) => $q->where('course_id', $courseId))
              ->orderBy('number')
              ->get(['id', 'number', 'name']);
 
@@ -234,8 +242,11 @@ class QuestionController extends Controller
      */
     public function topicsByLesson(Request $request)
     {
-        $topics = Topic::where('lesson_id', $request->lesson_id)
+        $topics = Topic::query()
+            ->join('lesson_topic', 'lesson_topic.topic_id', '=', 'topics.id')
+            ->where('lesson_topic.lesson_id', $request->lesson_id)
             ->orderBy('name')
+            ->select('topics.*')
             ->get();
 
         return response()->json($topics);
