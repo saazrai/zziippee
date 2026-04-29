@@ -172,7 +172,9 @@ const activeComponent = computed(() => {
 const hasSelection = computed(() => normalizeToValues(selectedOptions.value, props.question.options).length > 0)
 const isMultiSelectQuestion = computed(() => {
   const settings = props.question.settings as { isMultiSelect?: boolean } | undefined
-  return settings?.isMultiSelect === true
+  if (settings?.isMultiSelect === true) return true
+
+  return Array.isArray(props.question.correct_options) && props.question.correct_options.length > 1
 })
 
 function selected(options: unknown[] | unknown) {
