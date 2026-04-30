@@ -79,15 +79,15 @@ class Course extends BaseModel
     }
 
     /**
-     * Resolve URLs using stable course code.
+      * Resolve URLs using the SEO-friendly slug, with code/id fallback for legacy URLs.
      */
     public function getRouteKeyName(): string
     {
-        return 'code';
+        return 'slug';
     }
 
     /**
-     * Resolve admin and API bindings using code, with legacy id/slug fallback.
+      * Resolve route bindings by slug, with code/id fallback for legacy URLs.
      */
     public function resolveRouteBinding($value, $field = null)
     {
@@ -102,8 +102,8 @@ class Course extends BaseModel
         }
 
         return $query
-            ->where('code', $value)
-            ->orWhere('slug', $value)
+            ->where('slug', $value)
+            ->orWhere('code', $value)
             ->firstOrFail();
     }
 }

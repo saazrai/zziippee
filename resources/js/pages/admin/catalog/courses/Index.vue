@@ -107,7 +107,7 @@
                 <td class="px-6 py-4">
                   <div>
                     <Link
-                      :href="route('admin.catalog.courses.show', course.code)"
+                      :href="route('admin.catalog.courses.show', course)"
                       :class="[isDark ? 'text-white' : 'text-gray-900']"
                       class="font-medium"
                     >
@@ -156,14 +156,14 @@
                 <td class="px-6 py-4 text-right">
                   <div class="flex items-center justify-end gap-2">
                     <Link
-                      :href="route('admin.catalog.courses.show', course.code)"
+                      :href="route('admin.catalog.courses.show', course)"
                       :class="[isDark ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200']"
                       class="text-xs px-3 py-1.5 rounded font-medium"
                     >
                       View
                     </Link>
                     <Link
-                      :href="route('admin.catalog.courses.edit', course.code)"
+                      :href="route('admin.catalog.courses.edit', course)"
                       :class="[isDark ? 'bg-indigo-900/30 text-indigo-400 hover:bg-indigo-900/50' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100']"
                       class="text-xs px-3 py-1.5 rounded font-medium"
                     >
@@ -268,7 +268,7 @@
    }
 
   const toggleCourseStatus = (course: Course) => {
-    router.visit(route('admin.catalog.courses.toggle', course.code), {
+    router.visit(route('admin.catalog.courses.toggle', course), {
       method: 'post',
       preserveState: true,
       preserveScroll: true,

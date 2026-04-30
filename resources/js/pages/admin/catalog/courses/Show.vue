@@ -17,13 +17,13 @@
           </div>
           <div class="flex items-center gap-4">
             <Link
-              :href="route('admin.catalog.courses.edit', course.code)"
+              :href="route('admin.catalog.courses.edit', course)"
               class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm font-medium"
             >
               Edit Course
             </Link>
             <Link
-              :href="route('admin.catalog.courses.import-curriculum', course.code)"
+              :href="route('admin.catalog.courses.import-curriculum', course)"
               class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-medium"
             >
               Import Curriculum
@@ -304,7 +304,7 @@ onMounted(() => {
 onUnmounted(() => observer?.disconnect())
 
   const toggleCourseStatus = () => {
-    router.visit(route('admin.catalog.courses.toggle', props.course.code), {
+    router.visit(route('admin.catalog.courses.toggle', props.course), {
       method: 'post',
       preserveScroll: true,
       onSuccess: () => {

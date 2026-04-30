@@ -5,7 +5,7 @@
         <div class="mb-6">
           <div class="flex items-center gap-4 mb-4">
             <Link
-              :href="route('admin.catalog.courses.show', course.code)"
+              :href="route('admin.catalog.courses.show', course)"
               class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 flex items-center gap-1"
              >
               <ArrowLeft class="h-4 w-4" />
@@ -107,7 +107,7 @@
                   Save Changes
                  </button>
                  <Link
-                   :href="route('admin.catalog.courses.show', course.code)"
+                   :href="route('admin.catalog.courses.show', course)"
                    class="[
                     isDark
                        ? 'bg-gray-700 hover:bg-gray-600 text-white'
@@ -167,7 +167,7 @@
     const updateTopic = () => {
       router.put(route('admin.catalog.topics.update', props.topic.id), formData.value, {
         onSuccess: () => {
-          router.get(route('admin.catalog.courses.show', props.course.code))
+          router.get(route('admin.catalog.courses.show', props.course))
          },
         onError: (errors) => {
           alert(errors.name || 'Failed to update topic')

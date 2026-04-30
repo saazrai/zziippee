@@ -2,7 +2,7 @@
   <AdminLayout pageTitle="Import Curriculum">
     <div class="container mx-auto px-4 py-8 max-w-4xl">
       <div class="mb-6">
-        <Link :href="route('admin.catalog.courses.show', course.code)" class="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+        <Link :href="route('admin.catalog.courses.show', course)" class="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
           <ChevronLeft class="h-4 w-4" />
           Back to Course
         </Link>
@@ -39,7 +39,7 @@
               </div>
 
               <div v-if="status === 'done'" class="mt-2 flex items-center justify-center gap-3">
-                <Link :href="route('admin.catalog.courses.show', course.code)" class="inline-flex items-center rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                <Link :href="route('admin.catalog.courses.show', course)" class="inline-flex items-center rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
                   <ChevronLeft class="mr-1 h-4 w-4" />
                   Back to Course
                 </Link>
@@ -51,7 +51,7 @@
           </div>
         </Transition>
 
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Import Curriculum for {{ course.code }}</h1>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Import Curriculum for {{ course.slug }}</h1>
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Upload an Excel file with <code>Domains</code>, <code>Objectives</code>, <code>Lessons</code>, and <code>Topics</code> sheets.</p>
 
         <form class="mt-6 space-y-4" @submit.prevent="uploadFile">
@@ -99,7 +99,7 @@ const statusTitle = computed(() => status.value === 'queued' ? 'Queued For Proce
 const resultsMessage = computed(() => `Created: ${importResult.value.created} · Updated: ${importResult.value.updated} · Deleted: ${importResult.value.deleted} · Errors: ${importResult.value.errors}`)
 const detailLines = computed(() => {
   const lines: string[] = []
-  lines.push(`Course: ${props.course.code}`)
+  lines.push(`Course: ${props.course.slug}`)
   lines.push(`Delete missing: ${deleteMissing.value ? 'Yes' : 'No'}`)
   lines.push(`Progress: ${importResult.value.processed}/${importResult.value.total || 0}`)
   lines.push(`Created: ${importResult.value.created}`)
@@ -183,7 +183,7 @@ const setupEventListener = () => {
     importStream.close()
     importStream = null
   }
-  const streamUrl = route('admin.catalog.courses.import-curriculum.stream', [props.course.code, importId.value])
+  const streamUrl = route('admin.catalog.courses.import-curriculum.stream', [props.course.slug, importId.value])
   importStream = new EventSource(streamUrl, { withCredentials: true })
   importStream.addEventListener('progress', (event: MessageEvent) => {
     const payload = JSON.parse(event.data || '{}')
@@ -198,7 +198,7 @@ const setupEventListener = () => {
     if (!pollInterval) {
       pollInterval = setInterval(async () => {
         if (!importId.value) return
-        const res = await axios.get(route('admin.catalog.courses.import-curriculum.status', [props.course.code, importId.value]))
+        const res = await axios.get(route('admin.catalog.courses.import-curriculum.status', [props.course.slug, importId.value]))
         applyImportEvent(res.data)
       }, 2000)
     }
@@ -215,7 +215,7 @@ const uploadFile = async () => {
   formData.append('file', selectedFile.value)
   formData.append('delete_missing', deleteMissing.value ? '1' : '0')
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-  const response = await axios.post(route('admin.catalog.courses.import-curriculum.store', props.course.code), formData, {
+  const response = await axios.post(route('admin.catalog.courses.import-curriculum.store', props.course), formData, {
     headers: { 'X-CSRF-TOKEN': csrfToken },
   })
   importId.value = response.data?.importId || ''
