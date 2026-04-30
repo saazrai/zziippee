@@ -13,7 +13,6 @@ return new class extends Migration
             $table->foreignId('course_id')->constrained('courses')->cascadeOnDelete();
             $table->unsignedSmallInteger('number')->default(0);
             $table->string('name');
-            $table->string('code')->nullable()->unique();
             $table->string('slug');
             $table->text('description')->nullable();
             $table->unsignedTinyInteger('weight_percentage')->default(0);

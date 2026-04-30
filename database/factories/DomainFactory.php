@@ -22,7 +22,6 @@ class DomainFactory extends Factory
             'course_id' => Course::factory(),
             'number' => fake()->numberBetween(1, 8),
             'name' => $name,
-            'code' => null,
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(1, 99999),
             'description' => fake()->optional()->sentence(),
             'weight_percentage' => fake()->numberBetween(5, 25),

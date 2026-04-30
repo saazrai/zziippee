@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Course;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -89,16 +90,29 @@ class CurriculumImportService
     {
         $created = $updated = $processed = 0;
         $maps = $this->domainMaps();
+        $headerMap = $this->headerMap($rows);
 
         foreach ($rows as $index => $row) {
-            $number = isset($row['A']) ? (int) $row['A'] : 0;
-            $name = trim((string) ($row['B'] ?? ''));
+            if ($this->isHeaderRow($row)) {
+                continue;
+            }
+            $number = (int) ($this->pickCell($row, $headerMap, ['number', 'domain_number', 'domain_id'], 'A') ?? 0);
+            $name = trim((string) ($this->pickCell($row, $headerMap, ['name', 'domain_name', 'domain'], 'B') ?? ''));
+            $weightRaw = $this->pickCell($row, $headerMap, ['weight_percentage', 'weight_percent', 'weight', 'percentage', 'weightage'], 'C');
+            $description = trim((string) ($this->pickCell($row, $headerMap, ['description', 'desrciption', 'domain_description'], 'D') ?? ''));
             if ($number <= 0 || $name === '') {
                 continue;
             }
+            $weightPercentage = $this->parseWeightPercentage($weightRaw);
             $processed++;
             $existing = DB::table('domains')->where('course_id', $course->id)->where('number', $number)->first();
-            $payload = ['name' => $name, 'slug' => str()->slug($name), 'updated_at' => now()];
+            $payload = [
+                'name' => $name,
+                'slug' => str()->slug($name),
+                'weight_percentage' => $weightPercentage,
+                'description' => $description !== '' ? $description : null,
+                'updated_at' => now(),
+            ];
             if ($existing) {
                 DB::table('domains')->where('id', $existing->id)->update($payload);
                 $domainId = (int) $existing->id;
@@ -109,7 +123,8 @@ class CurriculumImportService
                     'number' => $number,
                     'name' => $name,
                     'slug' => str()->slug($name),
-                    'weight_percentage' => 0,
+                    'weight_percentage' => $weightPercentage,
+                    'description' => $description !== '' ? $description : null,
                     'is_active' => true,
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -373,7 +388,6 @@ class CurriculumImportService
             $defaultOrderByLesson[(int) $lesson->id] = ($defaultOrderByLesson[(int) $lesson->id] ?? 0) + 1;
             $order = is_numeric($orderValue) ? (int) $orderValue : $defaultOrderByLesson[(int) $lesson->id];
             $slug = $topicSlug !== '' ? str()->slug($topicSlug) : str()->slug($topicName);
-            $existing = DB::table('topics')->where('domain_id', $domainId)->where('slug', $slug)->first();
 
             $objectiveCode = null;
             $objectiveId = null;
@@ -444,6 +458,7 @@ class CurriculumImportService
                     $objectiveCode = $objectiveRef;
                 }
             }
+            $existing = DB::table('topics')->where('domain_id', $domainId)->where('slug', $slug)->first();
             $payload = [
                 'domain_id' => $domainId,
                 'name' => $topicName,
@@ -463,8 +478,27 @@ class CurriculumImportService
                 $topicId = (int) $existing->id;
                 $updated++;
             } else {
-                $topicId = (int) DB::table('topics')->insertGetId([...$payload, 'is_active' => true, 'deleted_at' => null, 'created_at' => now()]);
-                $created++;
+                try {
+                    $topicId = (int) DB::table('topics')->insertGetId([...$payload, 'is_active' => true, 'deleted_at' => null, 'created_at' => now()]);
+                    $created++;
+                } catch (QueryException $e) {
+                    if (! $this->isTopicDomainSlugUniqueViolation($e)) {
+                        throw $e;
+                    }
+
+                    $conflictingTopic = DB::table('topics')
+                        ->where('domain_id', $domainId)
+                        ->where('slug', $slug)
+                        ->first();
+
+                    if (! $conflictingTopic) {
+                        throw $e;
+                    }
+
+                    DB::table('topics')->where('id', $conflictingTopic->id)->update($payload);
+                    $topicId = (int) $conflictingTopic->id;
+                    $updated++;
+                }
             }
 
             $existingPivot = DB::table('lesson_topic')
@@ -552,12 +586,40 @@ class CurriculumImportService
     /** @param array<int,array<string,mixed>> $rows */
     private function headerMap(array $rows): array
     {
-        $first = $rows[array_key_first($rows)] ?? null;
-        if (! is_array($first)) {
+        $headerTokens = [
+            'domain', 'domain_id', 'domain_ref', 'domain_number',
+            'number', 'name', 'code', 'slug', 'description',
+            'lesson_id', 'lesson_number', 'objective_id', 'objective_number',
+            'objective_code', 'exam_ref', 'weight_percentage', 'weight_percent', 'weightage', 'weight',
+        ];
+
+        $bestHeaderRow = null;
+        $bestScore = 0;
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $score = 0;
+            foreach ($row as $value) {
+                if (! is_scalar($value)) {
+                    continue;
+                }
+                $normalized = $this->normalizeHeader((string) $value);
+                if ($normalized !== '' && in_array($normalized, $headerTokens, true)) {
+                    $score++;
+                }
+            }
+            if ($score > $bestScore) {
+                $bestScore = $score;
+                $bestHeaderRow = $row;
+            }
+        }
+
+        if (! is_array($bestHeaderRow)) {
             return [];
         }
         $map = [];
-        foreach ($first as $col => $value) {
+        foreach ($bestHeaderRow as $col => $value) {
             if (! is_string($col) || ! is_scalar($value)) {
                 continue;
             }
@@ -634,5 +696,35 @@ class CurriculumImportService
         $courseId = DB::table('domains')->where('id', $firstDomainId)->value('course_id');
 
         return $courseId ? (int) $courseId : null;
+    }
+
+    private function parseWeightPercentage(mixed $rawValue): int
+    {
+        if ($rawValue === null) {
+            return 0;
+        }
+
+        $value = trim((string) $rawValue);
+        if ($value === '') {
+            return 0;
+        }
+
+        $hadPercentSign = str_contains($value, '%');
+        $numeric = (float) preg_replace('/[^0-9.\-]+/', '', $value);
+
+        if (! $hadPercentSign && $numeric > 0 && $numeric <= 1) {
+            $numeric *= 100;
+        }
+
+        return max(0, min(100, (int) round($numeric)));
+    }
+
+    private function isTopicDomainSlugUniqueViolation(QueryException $exception): bool
+    {
+        if ($exception->getCode() === '23505') {
+            return true;
+        }
+
+        return str_contains($exception->getMessage(), 'topics_domain_id_slug_unique');
     }
 }
