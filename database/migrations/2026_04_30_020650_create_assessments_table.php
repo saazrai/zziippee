@@ -32,6 +32,8 @@ return new class extends Migration
 
             $table->unsignedInteger('duration_seconds')->default(0)
                 ->comment('Total elapsed time in seconds');
+            $table->unsignedInteger('max_duration_seconds')->default(3600)
+                ->comment('Fixed exam time limit in seconds captured at attempt start');
             $table->timestamp('started_at')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->timestamp('paused_at')->nullable();

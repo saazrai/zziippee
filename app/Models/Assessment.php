@@ -22,6 +22,7 @@ class Assessment extends BaseModel
         'correct_answers',
         'score',
         'duration_seconds',
+        'max_duration_seconds',
         'started_at',
         'completed_at',
         'paused_at',

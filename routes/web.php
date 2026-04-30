@@ -276,6 +276,8 @@ Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->
     Route::get('domains', [DomainsController::class, 'index'])->name('learn.domains.index');
     Route::get('exams', [ExamsController::class, 'index'])->name('learn.exams.index');
     Route::post('exams/{examSetting}/start', [ExamsController::class, 'start'])->name('learn.exams.start');
+    Route::get('exams/{assessment}/resume', [ExamsController::class, 'resume'])->name('learn.exams.resume.get');
+    Route::post('exams/{assessment}/resume', [ExamsController::class, 'resume'])->name('learn.exams.resume');
     Route::get('exams/take', [ExamsController::class, 'take'])->name('learn.exams.take');
     Route::post('exams/{assessment}/submit-answer', [ExamsController::class, 'submitAnswer'])->name('exam.submitAnswer');
     Route::post('exams/{assessment}/pause', [ExamsController::class, 'pause'])->name('exam.pause');

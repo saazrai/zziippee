@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('exam_settings', function (Blueprint $table) {
             $table->increments('id');
-            $table->foreignId('course_id')->constrained()->onDelete('cascade');
+            $table->foreignId('course_id')->constrained()->onDelete('restrict');
 
             // Exam configuration
             $table->unsignedSmallInteger('question_count')->default(100)
@@ -22,7 +22,7 @@ return new class extends Migration
                 ->comment('Exam duration in minutes');
             $table->unsignedTinyInteger('passing_percentage')->default(70)
                 ->comment('Minimum percentage required to pass');
-            $table->foreignId('exam_type_id')->constrained()->onDelete('cascade');
+            $table->foreignId('exam_type_id')->constrained()->onDelete('restrict');
 
             // Attempt settings
             $table->unsignedTinyInteger('max_attempts')->default(3)
@@ -51,6 +51,8 @@ return new class extends Migration
                 ->comment('JSON configuration for per-question or per-section time limits');
             $table->jsonb('scoring_rules')->nullable()
                 ->comment('JSON configuration for custom scoring rules');
+            $table->jsonb('policy_overrides')->nullable()
+                ->comment('JSON overrides for exam type policy capabilities');
 
             // Scheduling
             $table->timestamp('available_from')->nullable()
@@ -67,6 +69,7 @@ return new class extends Migration
             $table->index(['course_id', 'is_active']);
             $table->index('exam_type_id');
             $table->index(['available_from', 'available_until']);
+            $table->unique(['course_id', 'exam_type_id']);
         });
     }
 
