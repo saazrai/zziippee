@@ -46,7 +46,15 @@ function applyAdminThemeFromPage(page: { component?: string } | undefined): void
 
     if (!isAdminPage) {
         document.documentElement.removeAttribute('data-admin-theme');
-        document.documentElement.classList.remove('dark');
+        const theme = localStorage.getItem('theme') ?? 'dark';
+        document.documentElement.classList.remove('dark', 'light');
+        if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.classList.add('light');
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
         return;
     }
 
