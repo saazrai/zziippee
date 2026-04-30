@@ -106,24 +106,30 @@ export default {
         },
         isMultiSelect() {
             // Explicit settings take priority. Otherwise auto-enable
-            // multi-select when question has multiple correct options.
+            // multi-select from non-sensitive expected selection metadata.
             if (this.question?.settings?.isMultiSelect === true) {
                 return true;
             }
-
-            return Array.isArray(this.question?.correct_options) &&
-                this.question.correct_options.length > 1;
+            const expected = Number(
+                this.question?.expected_selection_count ??
+                this.question?.correct_options_count ??
+                1
+            );
+            return expected > 1;
         },
         maxSelectable() {
             // Use settings if provided, otherwise no limit
             if (this.question?.settings?.maxSelectable) {
                 return this.question.settings.maxSelectable;
             }
-            // Auto-mode: when multiple correct answers exist, cap by that count.
-            if (this.isMultiSelect &&
-                Array.isArray(this.question?.correct_options) &&
-                this.question.correct_options.length > 1) {
-                return this.question.correct_options.length;
+            // Auto-mode: cap selection by expected number of answers.
+            const expected = Number(
+                this.question?.expected_selection_count ??
+                this.question?.correct_options_count ??
+                1
+            );
+            if (this.isMultiSelect && expected > 1) {
+                return expected;
             }
             // If no setting is provided, allow selecting all options
             return this.options.length || 999;

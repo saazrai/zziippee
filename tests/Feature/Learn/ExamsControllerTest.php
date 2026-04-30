@@ -122,7 +122,7 @@ test('exams index returns correct inertia component and props', function () {
     $response = $this->actingAs($user)->get(route('learn.exams.index', $product->slug));
 
     $response->assertInertia(fn ($page) => $page
-        ->component('learn/Exams/Index')
+        ->component('learn/exams/Index')
         ->has('product.id')
         ->has('product.name')
         ->has('product.slug')
@@ -169,6 +169,8 @@ test('submit answer rejects empty selection when skip is disabled by exam policy
         'question_id' => $question->id,
         'selected_options' => [],
         'duration' => 5,
+        'state_version' => 0,
+        'idempotency_key' => 'skip-disabled-1',
     ]);
 
     $response->assertStatus(422)
@@ -197,9 +199,13 @@ test('submit answer accepts empty selection when skip is enabled by exam policy'
         'question_id' => $question->id,
         'selected_options' => [],
         'duration' => 5,
+        'state_version' => 0,
+        'idempotency_key' => 'skip-enabled-1',
     ]);
 
-    $response->assertOk()->assertJsonPath('completed', true);
+    $response->assertOk()
+        ->assertJsonPath('completed', false)
+        ->assertJsonPath('review_ready', true);
 });
 
 test('weighted mode picks next question from weighted domain when question count is 100 or below', function () {

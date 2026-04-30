@@ -50,5 +50,34 @@ class ExamPolicyResolver
                 : ($navigationAllowed ? 'linear_navigable' : 'linear_locked'),
         ];
     }
+
+    /**
+     * Merge persisted state policy with latest setting policy.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    public function resolveFromState(array $state, ?ExamSetting $setting): array
+    {
+        $statePolicy = is_array($state['policy'] ?? null) ? $state['policy'] : [];
+        $defaultPolicy = [
+            'allow_skip' => false,
+            'allow_backtrack' => false,
+            'allow_mark_for_review' => false,
+            'allow_review_before_submit' => false,
+            'allow_review_after_submit' => false,
+            'adaptive_mode' => false,
+            'navigation_mode' => 'linear_locked',
+        ];
+
+        if ($setting) {
+            return array_merge(
+                $defaultPolicy,
+                $statePolicy,
+                $this->resolve($setting)
+            );
+        }
+
+        return array_merge($defaultPolicy, $statePolicy);
+    }
 }
 

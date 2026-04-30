@@ -279,9 +279,18 @@ Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->
     Route::get('exams/{assessment}/resume', [ExamsController::class, 'resume'])->name('learn.exams.resume.get');
     Route::post('exams/{assessment}/resume', [ExamsController::class, 'resume'])->name('learn.exams.resume');
     Route::get('exams/take', [ExamsController::class, 'take'])->name('learn.exams.take');
-    Route::post('exams/{assessment}/submit-answer', [ExamsController::class, 'submitAnswer'])->name('exam.submitAnswer');
-    Route::post('exams/{assessment}/pause', [ExamsController::class, 'pause'])->name('exam.pause');
-    Route::post('exams/{assessment}/end', [ExamsController::class, 'end'])->name('exam.end');
+    Route::post('exams/{assessment}/submit-answer', [ExamsController::class, 'submitAnswer'])
+        ->middleware('throttle:90,1')
+        ->name('exam.submitAnswer');
+    Route::post('exams/{assessment}/pause', [ExamsController::class, 'pause'])
+        ->middleware('throttle:10,1')
+        ->name('exam.pause');
+    Route::post('exams/{assessment}/end', [ExamsController::class, 'end'])
+        ->middleware('throttle:10,1')
+        ->name('exam.end');
+    Route::post('exams/{assessment}/heartbeat', [ExamsController::class, 'heartbeat'])
+        ->middleware('throttle:30,1')
+        ->name('exam.heartbeat');
     Route::get('exams/{exam}/results', [ExamsController::class, 'results'])->name('learn.exams.results');
     Route::get('exams/{exam}/review', [ExamsController::class, 'review'])->name('learn.exams.review');
     Route::get('resources', [ResourcesController::class, 'index'])->name('learn.resources.index');

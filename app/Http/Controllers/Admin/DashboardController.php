@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Assessment;
+use App\Models\AssessmentResponse;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\ExamSetting;
+use App\Models\Question;
 use App\Models\User;
 use App\Models\Vendor;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -79,6 +84,26 @@ class DashboardController extends Controller
                 ];
             });
 
+        $examStats = $this->buildExamStats();
+        $recentExamAttempts = Assessment::query()
+            ->with(['user:id,name,email', 'product:id,name'])
+            ->where('type', 'exam')
+            ->where('status', 'completed')
+            ->latest('completed_at')
+            ->take(8)
+            ->get()
+            ->map(fn (Assessment $attempt) => [
+                'id' => $attempt->id,
+                'user_name' => $attempt->user?->name,
+                'product_name' => $attempt->product?->name,
+                'score' => (float) ($attempt->score ?? 0),
+                'duration_seconds' => (int) ($attempt->duration_seconds ?? 0),
+                'completed_at' => optional($attempt->completed_at)->toIso8601String(),
+            ])
+            ->values()
+            ->all();
+        $examDomainWeaknesses = $this->buildExamDomainWeaknesses();
+
         return Inertia::render('admin/Dashboard', [
             'stats' => $stats,
             'recentUsers' => $recentUsers,
@@ -86,6 +111,85 @@ class DashboardController extends Controller
             'enrollmentStatusDistribution' => $enrollmentStatusDistribution,
             'vendorCourseDistribution' => $vendorCourseDistribution,
             'roleDistribution' => $roleDistribution,
+            'examStats' => $examStats,
+            'recentExamAttempts' => $recentExamAttempts,
+            'examDomainWeaknesses' => $examDomainWeaknesses,
         ]);
+    }
+
+    private function buildExamStats(): array
+    {
+        $completedAttempts = Assessment::query()
+            ->where('type', 'exam')
+            ->where('status', 'completed');
+        $totalCompleted = (clone $completedAttempts)->count();
+        $avgScore = (float) ((clone $completedAttempts)->avg('score') ?? 0);
+        $avgDuration = (float) ((clone $completedAttempts)->avg('duration_seconds') ?? 0);
+        $passCount = Assessment::query()
+            ->leftJoin('exam_settings', 'assessments.exam_setting_id', '=', 'exam_settings.id')
+            ->where('assessments.type', 'exam')
+            ->where('assessments.status', 'completed')
+            ->whereRaw('COALESCE(assessments.score, 0) >= COALESCE(exam_settings.passing_percentage, 70)')
+            ->count();
+
+        return [
+            'total_attempts' => Assessment::query()->where('type', 'exam')->count(),
+            'completed_attempts' => $totalCompleted,
+            'average_score' => round($avgScore, 1),
+            'pass_rate' => $totalCompleted > 0 ? round(($passCount / $totalCompleted) * 100, 1) : 0.0,
+            'average_duration_seconds' => (int) round($avgDuration),
+        ];
+    }
+
+    private function buildExamDomainWeaknesses(): array
+    {
+        $responses = AssessmentResponse::query()
+            ->with('questionable.topics.domain')
+            ->where('questionable_type', Question::class)
+            ->whereHas('assessment', fn ($query) => $query->where('type', 'exam')->where('status', 'completed'))
+            ->latest('answered_at')
+            ->take(800)
+            ->get();
+
+        $domainStats = [];
+        foreach ($responses as $response) {
+            $question = $response->questionable;
+            if (! $question instanceof Question) {
+                continue;
+            }
+            foreach ($question->topics as $topic) {
+                $domain = $topic->domain;
+                if (! $domain) {
+                    continue;
+                }
+                $key = (string) $domain->id;
+                if (! isset($domainStats[$key])) {
+                    $domainStats[$key] = [
+                        'id' => $domain->id,
+                        'name' => $domain->name,
+                        'total' => 0,
+                        'correct' => 0,
+                    ];
+                }
+                $domainStats[$key]['total']++;
+                if ($response->is_correct) {
+                    $domainStats[$key]['correct']++;
+                }
+            }
+        }
+
+        return collect($domainStats)
+            ->map(function (array $item) {
+                $accuracy = $item['total'] > 0 ? round(($item['correct'] / $item['total']) * 100, 1) : 0.0;
+
+                return [
+                    ...$item,
+                    'accuracy' => $accuracy,
+                ];
+            })
+            ->sortBy('accuracy')
+            ->take(5)
+            ->values()
+            ->all();
     }
 }
