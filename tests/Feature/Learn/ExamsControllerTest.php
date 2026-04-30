@@ -5,11 +5,18 @@ namespace Tests\Feature\Learn;
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
+use App\Models\Domain;
+use App\Models\ExamSetting;
+use App\Models\ExamType;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Question;
+use App\Models\QuestionType;
+use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
@@ -28,6 +35,57 @@ function examEnrolledUser(Product $product): User
     OrderItem::factory()->create(['order_id' => $order->id, 'product_id' => $product->id]);
 
     return $user;
+}
+
+function createExamType(): ExamType
+{
+    return ExamType::query()->create([
+        'name' => 'Practice Exam',
+        'code' => 'practice-'.Str::lower(Str::random(8)),
+        'description' => 'Practice exam type for feature tests',
+        'configuration' => [],
+        'is_active' => true,
+    ]);
+}
+
+function createExamSettingForProduct(Product $product, int $questionCount = 100): ExamSetting
+{
+    return ExamSetting::query()->create([
+        'course_id' => $product->course_id,
+        'exam_type_id' => createExamType()->id,
+        'question_count' => $questionCount,
+        'duration_minutes' => 60,
+        'passing_percentage' => 70,
+        'max_attempts' => 3,
+        'cooldown_minutes' => 0,
+        'randomize_questions' => true,
+        'randomize_answers' => true,
+        'show_results' => true,
+        'show_correct_answers' => false,
+        'allow_review' => true,
+        'is_active' => true,
+    ]);
+}
+
+function createPublishedQuestionForTopic(Topic $topic, string $suffix): Question
+{
+    $type = QuestionType::factory()->create();
+
+    $question = Question::query()->create([
+        'uuid' => (string) Str::uuid(),
+        'hash' => hash('sha256', "q-{$suffix}-".Str::random(12)),
+        'type_id' => $type->id,
+        'content' => "Question {$suffix}",
+        'options' => ['A' => 'Option A', 'B' => 'Option B'],
+        'correct_options' => ['A'],
+        'justifications' => ['Because A is correct'],
+        'settings' => [],
+        'status' => 'published',
+    ]);
+
+    $question->topics()->attach($topic->id);
+
+    return $question;
 }
 
 test('guest is redirected to login when visiting exams index', function () {
@@ -79,6 +137,7 @@ test('exams index returns correct inertia component and props', function () {
 test('exam settings defaults to can take exam true', function () {
     $product = Product::factory()->create();
     $user = examEnrolledUser($product);
+    createExamSettingForProduct($product);
 
     $response = $this->actingAs($user)->get(route('learn.exams.index', $product->slug));
 
@@ -86,4 +145,121 @@ test('exam settings defaults to can take exam true', function () {
         ->where('examSettings.canTakeExam', true)
         ->where('examSettings.cooldownEndsAt', null)
     );
+});
+
+test('weighted mode picks next question from weighted domain when question count is 100 or below', function () {
+    $product = Product::factory()->create();
+    $user = examEnrolledUser($product);
+    $examSetting = createExamSettingForProduct($product, 100);
+
+    $weightedDomain = Domain::factory()->create([
+        'course_id' => $product->course_id,
+        'weight_percentage' => 100,
+    ]);
+    $topic = Topic::factory()->create(['domain_id' => $weightedDomain->id]);
+    $question = createPublishedQuestionForTopic($topic, 'weighted-domain');
+
+    $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]))
+        ->assertRedirect(route('learn.exams.take', $product->slug));
+
+    $state = session("learn_exam_state_{$product->id}");
+    expect($state)->not->toBeNull();
+    expect($state['use_weighted_selection'])->toBeTrue();
+    expect($state['target_question_count'])->toBe(1);
+    expect($state['question_ids'])->toHaveCount(1);
+    expect($state['question_ids'][0])->toBe($question->id);
+});
+
+test('weighted mode falls back to any course question when weighted domain has none and question count is 100 or below', function () {
+    $product = Product::factory()->create();
+    $user = examEnrolledUser($product);
+    $examSetting = createExamSettingForProduct($product, 100);
+
+    Domain::factory()->create([
+        'course_id' => $product->course_id,
+        'weight_percentage' => 100,
+    ]);
+
+    $fallbackDomain = Domain::factory()->create([
+        'course_id' => $product->course_id,
+        'weight_percentage' => 0,
+    ]);
+    $fallbackTopic = Topic::factory()->create(['domain_id' => $fallbackDomain->id]);
+    $fallbackQuestion = createPublishedQuestionForTopic($fallbackTopic, 'fallback');
+
+    $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]))
+        ->assertRedirect(route('learn.exams.take', $product->slug));
+
+    $state = session("learn_exam_state_{$product->id}");
+    expect($state)->not->toBeNull();
+    expect($state['use_weighted_selection'])->toBeTrue();
+    expect($state['question_ids'])->toHaveCount(1);
+    expect($state['question_ids'][0])->toBe($fallbackQuestion->id);
+});
+
+test('weighted mode is not used when question count is above 100', function () {
+    $product = Product::factory()->create();
+    $user = examEnrolledUser($product);
+    $examSetting = createExamSettingForProduct($product, 101);
+
+    $domain = Domain::factory()->create([
+        'course_id' => $product->course_id,
+        'weight_percentage' => 100,
+    ]);
+    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    createPublishedQuestionForTopic($topic, 'q1');
+    createPublishedQuestionForTopic($topic, 'q2');
+
+    $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]))
+        ->assertRedirect(route('learn.exams.take', $product->slug));
+
+    $state = session("learn_exam_state_{$product->id}");
+    expect($state)->not->toBeNull();
+    expect($state['use_weighted_selection'])->toBeFalse();
+    expect($state['question_ids'])->toHaveCount(2);
+});
+
+test('weighted mode allocates approximate per-domain counts from total questions', function () {
+    $product = Product::factory()->create();
+    $user = examEnrolledUser($product);
+    $examSetting = createExamSettingForProduct($product, 25);
+
+    $domainA = Domain::factory()->create([
+        'course_id' => $product->course_id,
+        'weight_percentage' => 60,
+    ]);
+    $domainB = Domain::factory()->create([
+        'course_id' => $product->course_id,
+        'weight_percentage' => 40,
+    ]);
+    $topicA = Topic::factory()->create(['domain_id' => $domainA->id]);
+    $topicB = Topic::factory()->create(['domain_id' => $domainB->id]);
+
+    for ($i = 1; $i <= 30; $i++) {
+        createPublishedQuestionForTopic($topicA, "a-{$i}");
+        createPublishedQuestionForTopic($topicB, "b-{$i}");
+    }
+
+    $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]))
+        ->assertRedirect(route('learn.exams.take', $product->slug));
+
+    $state = session("learn_exam_state_{$product->id}");
+    expect($state)->not->toBeNull();
+    expect($state['use_weighted_selection'])->toBeTrue();
+    expect($state['question_ids'])->toHaveCount(25);
+
+    $domainCounts = ['a' => 0, 'b' => 0];
+    foreach ($state['question_ids'] as $questionId) {
+        $question = Question::query()->with('topics')->find($questionId);
+        $domainId = $question?->topics->first()?->domain_id;
+        if ($domainId === $domainA->id) {
+            $domainCounts['a']++;
+        } elseif ($domainId === $domainB->id) {
+            $domainCounts['b']++;
+        }
+    }
+
+    // 25 questions with 60/40 weights => 15 and 10 by largest-remainder allocation.
+    expect($domainCounts['a'])->toBe(15);
+    expect($domainCounts['b'])->toBe(10);
 });

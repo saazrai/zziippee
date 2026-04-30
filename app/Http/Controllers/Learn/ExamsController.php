@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Learn;
 use App\Http\Controllers\Controller;
 use App\Models\Assessment;
 use App\Models\AssessmentResponse;
+use App\Models\Domain;
 use App\Models\ExamSetting;
 use App\Models\Product;
 use App\Models\Question;
@@ -87,25 +88,37 @@ class ExamsController extends Controller
         }
 
         $limit = max(1, (int) $examSetting->question_count);
-        $questions = Question::query()
-            ->where('status', 'published')
-            ->whereHas('topics.domain', fn ($q) => $q->where('course_id', $course->id))
-            ->inRandomOrder()
-            ->limit($limit)
-            ->pluck('id')
-            ->values()
-            ->all();
+        $weightedDomains = $this->weightedDomainsForCourse($course->id);
+        $useWeightedSelection = $limit <= 100 && ! empty($weightedDomains);
+
+        if ($useWeightedSelection) {
+            $questions = $this->selectWeightedQuestionIds($course->id, $weightedDomains, $limit);
+        } else {
+            $questions = Question::query()
+                ->where('status', 'published')
+                ->whereHas('topics.domain', fn ($q) => $q->where('course_id', $course->id))
+                ->inRandomOrder()
+                ->limit($limit)
+                ->pluck('id')
+                ->values()
+                ->all();
+        }
 
         $mockQuestion = null;
+        $assessmentTotalQuestions = count($questions);
         if (count($questions) === 0) {
             $questions = [0];
             $mockQuestion = $this->fallbackQuestion();
+            $assessmentTotalQuestions = 1;
         }
 
         session()->put($this->sessionKey($product), [
-            'assessment_id' => $this->createAssessmentAttempt($product, $examSetting->id, count($questions)),
+            'assessment_id' => $this->createAssessmentAttempt($product, $examSetting->id, $assessmentTotalQuestions),
             'exam_setting_id' => $examSetting->id,
             'question_ids' => $questions,
+            'target_question_count' => count($questions),
+            'use_weighted_selection' => $useWeightedSelection,
+            'weighted_domains' => $weightedDomains,
             'mock_question' => $mockQuestion,
             'current_index' => 0,
             'answers' => [],
@@ -208,6 +221,26 @@ class ExamsController extends Controller
         $state['answers'] = $answers;
         $state['total_elapsed'] = (int) ($state['total_elapsed'] ?? 0) + (int) ($validated['duration'] ?? 0);
         $state['current_index'] = $currentIndex + 1;
+
+        $targetQuestionCount = (int) ($state['target_question_count'] ?? count($state['question_ids'] ?? []));
+        $isWeightedSelection = (bool) ($state['use_weighted_selection'] ?? false);
+        if ($isWeightedSelection
+            && $state['current_index'] >= count($state['question_ids'] ?? [])
+            && $state['current_index'] < $targetQuestionCount) {
+            $weightedDomains = is_array($state['weighted_domains'] ?? null)
+                ? $state['weighted_domains']
+                : $this->weightedDomainsForCourse((int) $product->course_id);
+            $askedQuestionIds = array_values(array_filter(
+                $state['question_ids'] ?? [],
+                fn ($id) => is_int($id) && $id > 0
+            ));
+            $nextQuestionId = $this->selectNextWeightedQuestionId((int) $product->course_id, $weightedDomains, $askedQuestionIds);
+            if ($nextQuestionId !== null) {
+                $state['question_ids'][] = $nextQuestionId;
+                $state['weighted_domains'] = $weightedDomains;
+            }
+        }
+
         session()->put($this->sessionKey($product), $state);
 
         $assessmentAttempt = Assessment::query()->find((int) $state['assessment_id']);
@@ -246,6 +279,9 @@ class ExamsController extends Controller
         }
 
         $isDone = $state['current_index'] >= count($state['question_ids']);
+        if ($isWeightedSelection) {
+            $isDone = $isDone || $state['current_index'] >= $targetQuestionCount;
+        }
         if ($isDone) {
             if (isset($assessmentAttempt) && $assessmentAttempt) {
                 $assessmentAttempt->update([
@@ -458,6 +494,184 @@ class ExamsController extends Controller
             ],
             'correct_options' => ['A'],
         ];
+    }
+
+    /**
+     * @return array<int, array{id:int, weight:int}>
+     */
+    private function weightedDomainsForCourse(int $courseId): array
+    {
+        return Domain::query()
+            ->where('course_id', $courseId)
+            ->where('weight_percentage', '>', 0)
+            ->get(['id', 'weight_percentage'])
+            ->map(fn (Domain $domain) => [
+                'id' => (int) $domain->id,
+                'weight' => max(1, (int) $domain->weight_percentage),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Build approximate per-domain allocation by largest remainder and sample randomly.
+     *
+     * @return array<int>
+     */
+    private function selectWeightedQuestionIds(int $courseId, array $weightedDomains, int $limit): array
+    {
+        $quotas = $this->buildDomainQuotas($weightedDomains, $limit);
+        $selected = [];
+
+        foreach ($quotas as $quota) {
+            $domainId = (int) ($quota['id'] ?? 0);
+            $count = max(0, (int) ($quota['count'] ?? 0));
+            for ($i = 0; $i < $count; $i++) {
+                $questionId = $this->selectRandomQuestionIdForDomain($domainId, $selected);
+                if ($questionId === null) {
+                    break;
+                }
+                $selected[] = $questionId;
+            }
+        }
+
+        while (count($selected) < $limit) {
+            $questionId = $this->selectRandomCourseQuestionId($courseId, $selected);
+            if ($questionId === null) {
+                break;
+            }
+            $selected[] = $questionId;
+        }
+
+        return $selected;
+    }
+
+    /**
+     * @return array<int, array{id:int, count:int}>
+     */
+    private function buildDomainQuotas(array $weightedDomains, int $limit): array
+    {
+        $limit = max(0, $limit);
+        $totalWeight = array_reduce($weightedDomains, function (int $carry, array $domain) {
+            return $carry + max(1, (int) ($domain['weight'] ?? 0));
+        }, 0);
+
+        if ($limit === 0 || $totalWeight <= 0) {
+            return [];
+        }
+
+        $allocations = [];
+        $assigned = 0;
+        foreach ($weightedDomains as $domain) {
+            $weight = max(1, (int) ($domain['weight'] ?? 0));
+            $raw = ($limit * $weight) / $totalWeight;
+            $base = (int) floor($raw);
+            $assigned += $base;
+            $allocations[] = [
+                'id' => (int) ($domain['id'] ?? 0),
+                'count' => $base,
+                'remainder' => $raw - $base,
+            ];
+        }
+
+        $remaining = $limit - $assigned;
+        usort($allocations, function (array $a, array $b) {
+            if ($a['remainder'] === $b['remainder']) {
+                return $a['id'] <=> $b['id'];
+            }
+
+            return $b['remainder'] <=> $a['remainder'];
+        });
+
+        for ($i = 0; $i < $remaining; $i++) {
+            $index = $i % max(1, count($allocations));
+            $allocations[$index]['count']++;
+        }
+
+        return collect($allocations)
+            ->map(fn (array $allocation) => [
+                'id' => (int) $allocation['id'],
+                'count' => (int) $allocation['count'],
+            ])
+            ->values()
+            ->all();
+    }
+
+    private function selectRandomQuestionIdForDomain(int $domainId, array $excludedQuestionIds): ?int
+    {
+        $query = Question::query()
+            ->where('status', 'published')
+            ->whereHas('topics', fn ($q) => $q->where('domain_id', $domainId));
+        if (! empty($excludedQuestionIds)) {
+            $query->whereNotIn('id', $excludedQuestionIds);
+        }
+
+        $questionId = $query->inRandomOrder()->value('id');
+
+        return $questionId ? (int) $questionId : null;
+    }
+
+    /**
+     * Select next question by weighted domain, fallback to any random course question.
+     */
+    private function selectNextWeightedQuestionId(int $courseId, array $weightedDomains, array $excludedQuestionIds): ?int
+    {
+        if (empty($weightedDomains)) {
+            return $this->selectRandomCourseQuestionId($courseId, $excludedQuestionIds);
+        }
+
+        $pickedDomainId = $this->pickDomainByWeight($weightedDomains);
+        if ($pickedDomainId !== null) {
+            $query = Question::query()
+                ->where('status', 'published')
+                ->whereHas('topics', fn ($q) => $q->where('domain_id', $pickedDomainId));
+            if (! empty($excludedQuestionIds)) {
+                $query->whereNotIn('id', $excludedQuestionIds);
+            }
+            $domainQuestionId = $query->inRandomOrder()->value('id');
+            if ($domainQuestionId) {
+                return (int) $domainQuestionId;
+            }
+        }
+
+        return $this->selectRandomCourseQuestionId($courseId, $excludedQuestionIds);
+    }
+
+    private function selectRandomCourseQuestionId(int $courseId, array $excludedQuestionIds): ?int
+    {
+        $query = Question::query()
+            ->where('status', 'published')
+            ->whereHas('topics.domain', fn ($q) => $q->where('course_id', $courseId));
+        if (! empty($excludedQuestionIds)) {
+            $query->whereNotIn('id', $excludedQuestionIds);
+        }
+
+        $questionId = $query->inRandomOrder()->value('id');
+
+        return $questionId ? (int) $questionId : null;
+    }
+
+    private function pickDomainByWeight(array $weightedDomains): ?int
+    {
+        $totalWeight = 0;
+        foreach ($weightedDomains as $domain) {
+            $totalWeight += max(1, (int) ($domain['weight'] ?? 0));
+        }
+
+        if ($totalWeight <= 0) {
+            return null;
+        }
+
+        $needle = random_int(1, $totalWeight);
+        $cumulative = 0;
+        foreach ($weightedDomains as $domain) {
+            $cumulative += max(1, (int) ($domain['weight'] ?? 0));
+            if ($needle <= $cumulative) {
+                return (int) ($domain['id'] ?? 0);
+            }
+        }
+
+        return (int) ($weightedDomains[array_key_last($weightedDomains)]['id'] ?? 0) ?: null;
     }
 
     private function createAssessmentAttempt(Product $product, int $examSettingId, int $totalQuestions): int
