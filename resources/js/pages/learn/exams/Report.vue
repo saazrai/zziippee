@@ -9,7 +9,7 @@
     >
         <Head title="Exam Report" />
 
-        <div class="space-y-6">
+        <div class="space-y-6" :data-theme="isDarkMode ? 'dark' : 'light'">
             <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
                 <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Assessment Summary</h2>
                 <div class="mb-4">
@@ -151,6 +151,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import LearnLayout from '@/layouts/LearnLayout.vue';
+import { useTheme } from '@/composables/useTheme';
 
 interface AssessmentReport {
     id: number;
@@ -179,6 +180,8 @@ defineProps<{
         objectives: { strengths: PerfItem[]; weaknesses: PerfItem[] };
     };
 }>();
+
+const { isDark: isDarkMode } = useTheme();
 
 const formatDuration = (seconds: number) => {
     const s = Math.max(0, Number(seconds || 0));

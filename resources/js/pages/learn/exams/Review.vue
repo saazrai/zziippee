@@ -1,10 +1,10 @@
 <template>
-    <div class="min-h-screen bg-gray-300 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
         <div class="relative bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
             <div class="relative px-6 py-4 flex items-center justify-between">
                 <div>
                     <h1 class="text-xl lg:text-2xl font-bold text-gray-900 dark:text-gray-100">Exam Review</h1>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Use arrow keys to navigate questions</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Use arrow keys to navigate questions</p>
                 </div>
                 <Link
                     :href="route('learn.exams.results', [product.slug, assessment.id])"
@@ -15,26 +15,25 @@
             </div>
         </div>
 
-        <div class="px-6 py-4 bg-gray-200 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700 flex items-center justify-between">
+        <div class="px-6 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
             <p class="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 Question {{ currentQuestionIndex + 1 }} of {{ responses.length }}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Review Mode</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Review Mode</p>
         </div>
 
-        <div class="px-3 sm:px-4 py-3 sm:py-4">
-            <div class="max-w-6xl mx-auto">
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-                    <div class="px-2 sm:px-4 md:px-6 py-2 sm:py-3">
-                        <component
-                            :is="currentQuestionComponent"
-                            v-if="currentQuestionData"
-                            :question="currentQuestionData"
-                            :answer="currentResponse"
-                            :show-explanations="true"
-                            :is-dark="isDarkMode"
-                        />
-                    </div>
+        <div class="px-4 sm:px-6 py-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-2 sm:p-3">
+                    <component
+                        :is="currentQuestionComponent"
+                        v-if="currentQuestionData"
+                        :question="currentQuestionData"
+                        :answer="currentResponse"
+                        :show-explanations="true"
+                        :is-dark="isDarkMode"
+                        class="p-4 sm:p-6"
+                    />
                 </div>
             </div>
         </div>
@@ -48,14 +47,14 @@
                         :class="[
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             currentQuestionIndex === 0
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
+                                ? 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed shadow-none'
                                 : 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white'
                         ]"
                     >
                         <span>Prev</span>
                     </button>
 
-                    <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                    <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
                         <span>{{ currentQuestionIndex + 1 }} of {{ responses.length }}</span>
                     </div>
 
@@ -90,16 +89,21 @@ import Type4Review from '@/components/quiz-types/Type4Review.vue';
 import Type5Review from '@/components/quiz-types/Type5Review.vue';
 import Type6Review from '@/components/quiz-types/Type6Review.vue';
 import Type7Review from '@/components/quiz-types/Type7Review.vue';
+import { useTheme } from '@/composables/useTheme';
 
 export default {
     components: { Link, Type1Review, Type2Review, Type3Review, Type4Review, Type5Review, Type6Review, Type7Review },
     layout: LearnLayout,
+    setup() {
+        const { isDark } = useTheme();
+        return { isDarkMode: isDark };
+    },
     props: {
         product: Object,
         assessment: Object,
     },
     data() {
-        return { currentQuestionIndex: 0, isDarkMode: false };
+        return { currentQuestionIndex: 0 };
     },
     computed: {
         responses() {
@@ -131,7 +135,6 @@ export default {
         },
     },
     mounted() {
-        this.isDarkMode = document.documentElement.classList.contains('dark');
         window.addEventListener('keydown', this.onKeydown);
     },
     beforeUnmount() {
@@ -139,4 +142,3 @@ export default {
     },
 };
 </script>
-

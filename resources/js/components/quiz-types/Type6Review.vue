@@ -162,15 +162,7 @@ export default {
             return renderMarkdown(this.question?.content, this.isThemeDark);
         },
         isThemeDark() {
-            // Use prop if provided, otherwise fallback to detection methods
-            if (this.isDark !== null) {
-                return this.isDark;
-            }
-            // Fallback detection for backward compatibility
-            return document.documentElement.classList.contains('dark') ||
-                   this.$el?.classList?.contains('dark-mode') ||
-                   this.$parent?.$el?.classList?.contains('dark-mode') ||
-                   window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+            return this.isDark === true;
         },
         imageUrl() {
             // Check if image is in settings

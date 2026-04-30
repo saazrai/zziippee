@@ -109,6 +109,7 @@
                                     :is="currentQuestionComponent"
                                     :question="currentQuestion"
                                     :answer="answer"
+                                    :is-dark="isDarkMode"
                                     @selected="selected"
                                 />
                             </div>
@@ -312,9 +313,14 @@ import Type3 from "@/components/quiz-types/Type3.vue";
 import Type4 from "@/components/quiz-types/Type4.vue";
 import Type5 from "@/components/quiz-types/Type5.vue";
 import axios from "axios";
+import { useTheme } from "@/composables/useTheme";
 
 export default {
     components: { Head, Link, Timer, Type1, Type2, Type3, Type4, Type5 },
+    setup() {
+        const { isDark } = useTheme();
+        return { isDarkMode: isDark };
+    },
     props: {
         course: Object,
         question: Object,

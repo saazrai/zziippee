@@ -102,6 +102,7 @@
                                     :is="currentQuestionComponent"
                                     :question="currentQuestionData"
                                     :answer="currentResponse"
+                                    :is-dark="isDarkMode"
                                     v-if="currentQuestionData"
                                 />
                                 <div
@@ -316,9 +317,14 @@ import Type3Review from "@/components/quiz-types/Type3Review.vue";
 import Type4Review from "@/components/quiz-types/Type4Review.vue";
 import Type5Review from "@/components/quiz-types/Type5Review.vue";
 import { marked } from "marked";
+import { useTheme } from "@/composables/useTheme";
 
 export default {
     components: { Link, Type1Review, Type2Review, Type3Review, Type4Review, Type5Review },
+    setup() {
+        const { isDark } = useTheme();
+        return { isDarkMode: isDark };
+    },
     props: {
         lesson: Object,
         product: Object,

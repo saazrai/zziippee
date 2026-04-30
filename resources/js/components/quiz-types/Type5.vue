@@ -484,11 +484,7 @@ export default {
             return renderMarkdown(this.question?.content, this.isThemeDark);
         },
         isThemeDark() {
-            if (this.isDark !== null) {
-                return this.isDark;
-            }
-            return document.documentElement.classList.contains('dark') ||
-                   window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+            return this.isDark === true;
         },
         isTouchDevice() {
             // Only show mobile interface for small screens (phones)
