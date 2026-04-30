@@ -196,7 +196,7 @@ class CourseController extends Controller
     public function importCurriculum(Course $course): Response
     {
         return Inertia::render('admin/catalog/courses/ImportCurriculum', [
-            'course' => $course->only(['id', 'name', 'code']),
+            'course' => $course->only(['id', 'name', 'slug', 'code']),
         ]);
     }
 
