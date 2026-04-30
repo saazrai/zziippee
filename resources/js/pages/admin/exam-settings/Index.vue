@@ -175,7 +175,7 @@ const processingToggle = ref({});
 const toggleStatus = async (setting) => {
     processingToggle.value[setting.id] = true;
     
-    router.patch(route('admin.exam-settings.toggle-status', setting.id), {}, {
+    router.post(route('admin.exam-settings.toggle-status', setting.id), {}, {
         preserveScroll: true,
         preserveState: true,
         onFinish: () => {

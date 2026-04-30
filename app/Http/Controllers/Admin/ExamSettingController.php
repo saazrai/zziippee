@@ -8,6 +8,7 @@ use App\Models\ExamSetting;
 use App\Models\ExamType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Response;
 
 /**
@@ -111,7 +112,7 @@ class ExamSettingController extends Controller
     {
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,id',
-            'exam_type_id' => 'required|exists:exam_types,id',
+            'policy_overrides' => 'nullable|array',
             'question_count' => 'required|integer|min:1|max:500',
             'duration_minutes' => 'required|integer|min:1|max:600',
             'passing_percentage' => 'required|integer|min:0|max:100',
@@ -125,6 +126,11 @@ class ExamSettingController extends Controller
             'available_from' => 'nullable|date',
             'available_until' => 'nullable|date|after:available_from',
             'is_active' => 'boolean',
+            'exam_type_id' => [
+                'required',
+                'exists:exam_types,id',
+                Rule::unique('exam_settings')->where(fn ($query) => $query->where('course_id', $request->course_id)),
+            ],
         ]);
 
         $validated['is_active'] = $validated['is_active'] ?? true;
@@ -133,6 +139,7 @@ class ExamSettingController extends Controller
         $validated['show_results'] = $validated['show_results'] ?? true;
         $validated['show_correct_answers'] = $validated['show_correct_answers'] ?? false;
         $validated['allow_review'] = $validated['allow_review'] ?? true;
+        $validated['policy_overrides'] = $validated['policy_overrides'] ?? [];
 
         ExamSetting::create($validated);
 
@@ -181,7 +188,12 @@ class ExamSettingController extends Controller
     public function update(Request $request, ExamSetting $examSetting)
     {
         $validated = $request->validate([
-            'exam_type_id' => 'required|exists:exam_types,id',
+            'exam_type_id' => [
+                'required',
+                'exists:exam_types,id',
+                Rule::unique('exam_settings')->where(fn ($query) => $query->where('course_id', $examSetting->course_id))->ignore($examSetting->id),
+            ],
+            'policy_overrides' => 'nullable|array',
             'question_count' => 'required|integer|min:1|max:500',
             'duration_minutes' => 'required|integer|min:1|max:600',
             'passing_percentage' => 'required|integer|min:0|max:100',
@@ -203,6 +215,7 @@ class ExamSettingController extends Controller
         $validated['show_results'] = $validated['show_results'] ?? true;
         $validated['show_correct_answers'] = $validated['show_correct_answers'] ?? false;
         $validated['allow_review'] = $validated['allow_review'] ?? true;
+        $validated['policy_overrides'] = $validated['policy_overrides'] ?? [];
 
         $examSetting->update($validated);
 

@@ -4,6 +4,9 @@ namespace Tests\Feature\Admin;
 
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
+use App\Http\Middleware\CheckUserActive;
+use App\Models\ExamSetting;
+use App\Models\Course;
 use App\Models\ExamType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -109,7 +112,7 @@ test('admin users can update exam type', function () {
     ]);
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.exam-types.update', $examType->id), [
+        ->put(route('admin.exam-types.update', $examType->id), [
             'name' => 'Updated Name',
             'code' => 'UPDT',
             'description' => 'Updated description',
@@ -134,7 +137,7 @@ test('exam type update validates unique code excluding current exam type', funct
     $examType = ExamType::factory()->create(['code' => 'MYCODE']);
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.exam-types.update', $examType->id), [
+        ->put(route('admin.exam-types.update', $examType->id), [
             'name' => 'Updated',
             'code' => 'OTHER',
             'description' => 'Description',
@@ -147,7 +150,7 @@ test('admin users can toggle exam type status', function () {
     $examType = ExamType::factory()->create(['is_active' => true]);
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.exam-types.toggle', $examType->id));
+        ->post(route('admin.exam-types.toggle-status', $examType->id));
 
     $response->assertRedirect();
     $response->assertSessionHas('success');
@@ -167,6 +170,22 @@ test('admin users can delete exam type', function () {
     expect($examType->fresh())->toBeNull();
 });
 
+test('admin cannot delete exam type when referenced by exam settings', function () {
+    $course = Course::factory()->create();
+    $examType = ExamType::factory()->create();
+    ExamSetting::factory()->create([
+        'course_id' => $course->id,
+        'exam_type_id' => $examType->id,
+    ]);
+
+    $response = $this->actingAs($this->adminUser)
+        ->delete(route('admin.exam-types.destroy', $examType->id));
+
+    $response->assertRedirect(route('admin.exam-types.index'));
+    $response->assertSessionHas('error');
+    expect($examType->fresh())->not->toBeNull();
+});
+
 test('admin users can view exam type details', function () {
     $examType = ExamType::factory()->create();
 
@@ -182,7 +201,7 @@ test('admin users can see create form', function () {
         ->get(route('admin.exam-types.create'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->has('examType'));
+    $response->assertInertia(fn ($page) => $page->component('admin/exam-types/Create'));
 });
 
 test('admin users can see edit form', function () {

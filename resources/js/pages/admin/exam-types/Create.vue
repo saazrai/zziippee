@@ -129,9 +129,21 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('admin.exam-types.store'), {
+    let parsedConfiguration = {};
+    try {
+        parsedConfiguration = form.configuration?.trim() ? JSON.parse(form.configuration) : {};
+    } catch {
+        form.setError('configuration', 'Configuration must be valid JSON.');
+        return;
+    }
+
+    form.transform((data) => ({
+        ...data,
+        configuration: parsedConfiguration,
+    })).post(route('admin.exam-types.store'), {
         onSuccess: () => {
             form.reset();
+            form.clearErrors('configuration');
          }
      });
 };

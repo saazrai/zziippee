@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
+use App\Http\Middleware\CheckUserActive;
 use App\Models\Course;
 use App\Models\ExamSetting;
 use App\Models\ExamType;
@@ -190,7 +191,7 @@ test('admin users can update exam settings', function () {
     ]);
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.exam-settings.update', $setting->id), [
+        ->put(route('admin.exam-settings.update', $setting->id), [
             'exam_type_id' => $examType->id,
             'question_count' => 100,
             'duration_minutes' => 180,
@@ -220,13 +221,12 @@ test('admin users can update exam settings', function () {
     expect($setting->allow_review)->toBeFalse();
 });
 
-test('exam settings update validates course exists', function () {
+test('exam settings update validates exam type exists', function () {
     $setting = ExamSetting::factory()->create();
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.exam-settings.update', $setting->id), [
-            'course_id' => 9999,
-            'exam_type_id' => $setting->exam_type_id,
+        ->put(route('admin.exam-settings.update', $setting->id), [
+            'exam_type_id' => 9999,
             'question_count' => 50,
             'duration_minutes' => 60,
             'passing_percentage' => 70,
@@ -234,14 +234,14 @@ test('exam settings update validates course exists', function () {
             'cooldown_minutes' => 0,
         ]);
 
-    $response->assertSessionHasErrors(['course_id' => 'exists']);
+    $response->assertSessionHasErrors(['exam_type_id' => 'exists']);
 });
 
 test('admin users can toggle exam settings status', function () {
     $setting = ExamSetting::factory()->create(['is_active' => true]);
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.exam-settings.toggle', $setting->id));
+        ->post(route('admin.exam-settings.toggle-status', $setting->id));
 
     $response->assertRedirect();
     $response->assertSessionHas('success');

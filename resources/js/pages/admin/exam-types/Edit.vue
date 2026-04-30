@@ -134,9 +134,21 @@
  });
 
  const submit = () => {
-     form.put(route('admin.exam-types.update', props.examType.id), {
+    let parsedConfiguration = {};
+    try {
+        parsedConfiguration = form.configuration?.trim() ? JSON.parse(form.configuration) : {};
+    } catch {
+        form.setError('configuration', 'Configuration must be valid JSON.');
+        return;
+    }
+
+    form.transform((data) => ({
+        ...data,
+        configuration: parsedConfiguration,
+    })).put(route('admin.exam-types.update', props.examType.id), {
          onSuccess: () => {
              form.reset();
+            form.clearErrors('configuration');
           }
       });
  };
