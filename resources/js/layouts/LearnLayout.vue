@@ -10,6 +10,13 @@ import { useTheme } from '@/composables/useTheme';
 
 const { toggleTheme } = useTheme();
 const page = usePage();
+const props = withDefaults(defineProps<{
+    backUrl?: string;
+    backText?: string;
+}>(), {
+    backUrl: '',
+    backText: 'Course Home',
+});
 
 const learnHomeUrl = computed(() => {
     const path = String(page.url ?? '').split('?')[0];
@@ -22,6 +29,9 @@ const learnHomeUrl = computed(() => {
 
     return route('dashboard');
 });
+
+const resolvedBackUrl = computed(() => props.backUrl || learnHomeUrl.value);
+const resolvedBackText = computed(() => props.backText || 'Course Home');
 </script>
 
 <template>
@@ -33,11 +43,11 @@ const learnHomeUrl = computed(() => {
             <div class="mx-auto flex h-12 max-w-8xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 <!-- Back to dashboard -->
                 <Link
-                    :href="learnHomeUrl"
+                    :href="resolvedBackUrl"
                     class="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
                 >
                     <ChevronLeft class="h-4 w-4" />
-                    Course Home
+                    {{ resolvedBackText }}
                 </Link>
 
                 <!-- Theme toggle -->

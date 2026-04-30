@@ -37,22 +37,22 @@ function examEnrolledUser(Product $product): User
     return $user;
 }
 
-function createExamType(): ExamType
+function createExamType(array $configuration = []): ExamType
 {
     return ExamType::query()->create([
         'name' => 'Practice Exam',
         'code' => 'practice-'.Str::lower(Str::random(8)),
         'description' => 'Practice exam type for feature tests',
-        'configuration' => [],
+        'configuration' => $configuration,
         'is_active' => true,
     ]);
 }
 
-function createExamSettingForProduct(Product $product, int $questionCount = 100): ExamSetting
+function createExamSettingForProduct(Product $product, int $questionCount = 100, array $examTypeConfiguration = []): ExamSetting
 {
     return ExamSetting::query()->create([
         'course_id' => $product->course_id,
-        'exam_type_id' => createExamType()->id,
+        'exam_type_id' => createExamType($examTypeConfiguration)->id,
         'question_count' => $questionCount,
         'duration_minutes' => 60,
         'passing_percentage' => 70,
@@ -145,6 +145,61 @@ test('exam settings defaults to can take exam true', function () {
         ->where('examSettings.canTakeExam', true)
         ->where('examSettings.cooldownEndsAt', null)
     );
+});
+
+test('submit answer rejects empty selection when skip is disabled by exam policy', function () {
+    $product = Product::factory()->create();
+    $user = examEnrolledUser($product);
+    $examSetting = createExamSettingForProduct($product, 1, [
+        'navigation_allowed' => false,
+        'allow_backtrack' => false,
+        'can_review_skip_questions' => false,
+        'show_question_palette' => false,
+    ]);
+
+    $domain = Domain::factory()->create(['course_id' => $product->course_id, 'weight_percentage' => 100]);
+    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $question = createPublishedQuestionForTopic($topic, 'skip-disabled');
+
+    $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]));
+    $state = session("learn_exam_state_{$product->id}");
+
+    $response = $this->actingAs($user)->postJson(route('exam.submitAnswer', [$product->slug, $state['assessment_id']]), [
+        'response_id' => 1,
+        'question_id' => $question->id,
+        'selected_options' => [],
+        'duration' => 5,
+    ]);
+
+    $response->assertStatus(422)
+        ->assertJsonPath('message', 'Skipping questions is disabled for this exam type.');
+});
+
+test('submit answer accepts empty selection when skip is enabled by exam policy', function () {
+    $product = Product::factory()->create();
+    $user = examEnrolledUser($product);
+    $examSetting = createExamSettingForProduct($product, 1, [
+        'navigation_allowed' => true,
+        'allow_backtrack' => true,
+        'can_review_skip_questions' => true,
+        'show_question_palette' => true,
+    ]);
+
+    $domain = Domain::factory()->create(['course_id' => $product->course_id, 'weight_percentage' => 100]);
+    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $question = createPublishedQuestionForTopic($topic, 'skip-enabled');
+
+    $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]));
+    $state = session("learn_exam_state_{$product->id}");
+
+    $response = $this->actingAs($user)->postJson(route('exam.submitAnswer', [$product->slug, $state['assessment_id']]), [
+        'response_id' => 1,
+        'question_id' => $question->id,
+        'selected_options' => [],
+        'duration' => 5,
+    ]);
+
+    $response->assertOk()->assertJsonPath('completed', true);
 });
 
 test('weighted mode picks next question from weighted domain when question count is 100 or below', function () {

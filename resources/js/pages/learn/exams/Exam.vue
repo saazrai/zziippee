@@ -1,8 +1,8 @@
 <template>
-    <div class="min-h-screen bg-gray-300">
+    <div class="min-h-screen bg-gray-300 dark:bg-slate-950">
         <!-- Modern Header -->
-        <div class="relative bg-white border-b border-gray-200 shadow-sm">
-            <div class="absolute inset-0 bg-gray-50/30"></div>
+        <div class="relative bg-white border-b border-gray-200 shadow-sm dark:bg-slate-900 dark:border-slate-700">
+            <div class="absolute inset-0 bg-gray-50/30 dark:bg-slate-800/30"></div>
             <div class="relative px-6 py-4">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <!-- Course Info -->
@@ -14,23 +14,39 @@
                                 </svg>
                             </div>
                             <div>
-                                <h1 class="text-xl lg:text-2xl font-bold text-gray-900">
+                                <h1 class="text-xl lg:text-2xl font-bold text-gray-900 dark:text-slate-100">
                                     {{ course?.name || 'Course' }} - Course Exam
                                 </h1>
-                                <p class="text-sm text-gray-600 mt-1">Final Course Assessment</p>
+                                <p class="text-sm text-gray-600 mt-1 dark:text-slate-300">Final Course Assessment</p>
                             </div>
                         </div>
                     </div>
                     
                     <!-- Timer -->
                     <div class="flex items-center space-x-4">
+                        <button
+                            @click="toggleTheme(false)"
+                            class="inline-flex items-center justify-center w-10 h-10 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 text-gray-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-600 dark:text-slate-200"
+                            title="Toggle theme"
+                            aria-label="Toggle theme"
+                        >
+                            <svg v-if="isDarkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+                            </svg>
+                            <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                            </svg>
+                        </button>
                         <Timer
                             ref="timer"
                             :maxDuration="durationLimit"
-                            :initialElapsed="initialTimeElapsed"
+                            :initialElapsed="effectiveInitialElapsed"
+                            :initialQuestionElapsed="effectiveInitialQuestionElapsed"
+                            :showRemaining="true"
+                            widthClass="w-72"
                             @time-up="handleTimeUp"
-                            @tick="handleQuestionTick"
-                            class="bg-white rounded-lg px-4 py-2 border border-gray-300 shadow-sm"
+                            @question-tick="handleQuestionTick"
+                            class="bg-white rounded-lg px-4 py-2 border border-gray-300 shadow-sm dark:bg-slate-800 dark:border-slate-600"
                         />
                     </div>
                 </div>
@@ -38,7 +54,7 @@
         </div>
 
         <!-- Progress Section -->
-        <div class="px-6 py-4 bg-gray-200 border-b border-gray-300">
+        <div class="px-6 py-4 bg-gray-200 border-b border-gray-300 dark:bg-slate-900 dark:border-slate-700">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <!-- Question Counter -->
                 <div class="flex items-center space-x-3">
@@ -46,45 +62,53 @@
                         <span class="text-sm font-bold text-blue-600">{{ currentQuestionNum }}</span>
                     </div>
                     <div>
-                        <p class="text-lg font-semibold text-gray-900">Question {{ currentQuestionNum }} of {{ totalQuestionsCount }}</p>
-                        <p class="text-sm text-gray-600">{{ answeredQuestionsCount }} completed</p>
+                        <p class="text-lg font-semibold text-gray-900 dark:text-slate-100">Question {{ currentQuestionNum }} of {{ totalQuestionsCount }}</p>
+                        <p class="text-sm text-gray-600 dark:text-slate-300">{{ answeredQuestionsCount }} completed</p>
                     </div>
                 </div>
 
                 <!-- Progress Bar -->
                 <div class="flex-1 max-w-md">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-sm font-medium text-gray-700">Progress</span>
-                        <span class="text-sm font-bold text-blue-600">{{ Math.round(currentProgress) }}%</span>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-sm font-semibold text-gray-700 dark:text-slate-200">Progress</span>
+                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                            {{ Math.round(currentProgress) }}%
+                        </span>
                     </div>
-                    <div class="relative w-full h-3 bg-gray-200 rounded-full overflow-hidden shadow-inner">
+                    <div class="relative w-full h-3.5 rounded-full overflow-hidden bg-gradient-to-r from-slate-200 to-slate-100 dark:from-slate-700 dark:to-slate-800 border border-slate-300/70 dark:border-slate-600/80 shadow-inner">
                         <div 
-                            class="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-500 ease-out"
+                            class="absolute top-0 left-0 h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500"
                             :style="{ width: `${currentProgress}%` }"
                         ></div>
-                        <div class="absolute inset-0 bg-white/20 rounded-full"></div>
+                        <div class="absolute inset-0 rounded-full opacity-70 bg-[linear-gradient(90deg,transparent_0,transparent_14px,rgba(255,255,255,0.22)_14px,rgba(255,255,255,0.22)_15px)]"></div>
                     </div>
+                    <p class="mt-1.5 text-[11px] text-gray-500 dark:text-slate-400">
+                        {{ answeredQuestionsCount }} / {{ totalQuestionsCount }} answered
+                    </p>
                 </div>
 
-                <!-- Pause Button -->
-                <button
-                    @click="pauseExam(false)"
-                    class="flex items-center space-x-2 px-4 py-2 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 text-gray-700 hover:text-gray-900"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span class="hidden sm:inline font-medium">Pause</span>
-                </button>
             </div>
         </div>
 
         <!-- Control Buttons -->
         <div class="w-full flex flex-row flex-wrap justify-between items-center gap-3 px-6 py-3">
             <div class="flex gap-3">
+                <button
+                    v-if="allowMarkForReview"
+                    @click="toggleMarkForReview"
+                    class="inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-sm"
+                    :class="isMarkedForReview
+                        ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                        : 'bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100'"
+                >
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5v16l7-4 7 4V5a2 2 0 00-2-2H7a2 2 0 00-2 2z"/>
+                    </svg>
+                    {{ isMarkedForReview ? 'Marked for Review' : 'Mark for Review' }}
+                </button>
                 <!-- Previous Question Button (for review) -->
                 <button
-                    v-if="!isFirstQuestion && !isOnCurrentUnansweredQuestion"
+                    v-if="canBacktrack && !isFirstQuestion && !isOnCurrentUnansweredQuestion"
                     @click="prevQuestion"
                     class="inline-flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg text-white font-medium transition-colors duration-200 shadow-sm"
                 >
@@ -99,11 +123,11 @@
         <!-- Main Content Area -->
         <div class="flex-1 px-4 py-4">
             <div class="max-w-6xl mx-auto">
-                <div class="flex flex-col lg:flex-row gap-4 h-full">
+                <div class="flex flex-col gap-4 h-full">
                     
                     <!-- Question Card -->
                     <div class="flex-1 space-y-4">
-                        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+                        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden dark:bg-slate-900 dark:border-slate-700">
                             <div class="p-8">
                                 <component
                                     :is="currentQuestionComponent"
@@ -115,126 +139,23 @@
                             </div>
                         </div>
                         
-                        <!-- Mobile Question Details Toggle -->
-                        <div class="lg:hidden">
-                            <button
-                                @click="showMetadata = !showMetadata"
-                                class="w-full flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-200"
-                            >
-                                <span class="flex items-center space-x-2 font-medium text-gray-700">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    <span>Question Details</span>
-                                </span>
-                                <svg 
-                                    class="w-5 h-5 text-gray-400 transition-transform duration-200"
-                                    :class="{ 'rotate-180': showMetadata }"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                                >
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Question Details Sidebar -->
-                    <div 
-                        class="lg:w-80 space-y-4"
-                        :class="{ 'hidden lg:block': !showMetadata, 'block': showMetadata }"
-                    >
-                        <!-- Question Info Card -->
-                        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
-                            <h3 class="flex items-center space-x-2 text-lg font-bold text-gray-900 mb-6">
-                                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                <span>Question Details</span>
-                            </h3>
-                            
-                            <div class="space-y-4">
-                                <!-- Type -->
-                                <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
-                                    <span class="font-medium text-gray-700">Type</span>
-                                    <span class="text-sm font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded-full">
-                                        {{ currentQuestion?.type?.name || 'Unknown' }}
-                                    </span>
-                                </div>
-                                
-                                <!-- Difficulty -->
-                                <div class="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
-                                    <span class="font-medium text-gray-700">Difficulty</span>
-                                    <span class="text-sm font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded-full">
-                                        {{ currentQuestion?.difficulty?.name || 'Unknown' }}
-                                    </span>
-                                </div>
-                                
-                                <!-- Bloom Level -->
-                                <div class="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
-                                    <span class="font-medium text-gray-700">Bloom Level</span>
-                                    <span class="text-sm font-semibold text-purple-600 bg-purple-100 px-2 py-1 rounded-full">
-                                        {{ currentQuestion?.bloom?.name || 'Unknown' }}
-                                    </span>
-                                </div>
-                                
-                                <!-- Topics -->
-                                <div v-if="currentQuestion?.topics && currentQuestion.topics.length > 0" class="space-y-2">
-                                    <span class="font-medium text-gray-700">Topics</span>
-                                    <div class="flex flex-wrap gap-2">
-                                        <span 
-                                            v-for="topic in currentQuestion.topics"
-                                            :key="topic.id"
-                                            class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full"
-                                        >
-                                            {{ topic.name }}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Your Answer Card -->
-                        <div v-if="hasValidSelection" class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
-                            <h3 class="flex items-center space-x-2 text-lg font-bold text-gray-900 mb-4">
-                                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                <span>Your Answer</span>
-                            </h3>
-                            
-                            <div class="space-y-2">
-                                <div v-if="!isMultiChoice" class="p-3 bg-green-50 rounded-lg border border-green-200">
-                                    <p class="text-sm font-medium text-green-800">{{ formatSelectedOptions(selectedOptions) }}</p>
-                                </div>
-                                <div v-else class="space-y-2">
-                                    <div 
-                                        v-for="option in formatSelectedOptionsArray(selectedOptions)"
-                                        :key="option"
-                                        class="p-2 bg-green-50 rounded-lg border border-green-200"
-                                    >
-                                        <p class="text-sm font-medium text-green-800">{{ option }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Modern Footer Controls -->
-        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50">
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 dark:bg-slate-900 dark:border-slate-700">
             <div class="px-6 py-4">
                 <div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
                     
                     <!-- Previous Button -->
                     <button
                         @click="prevQuestion"
-                        :disabled="isFirstQuestion"
+                        :disabled="!canBacktrack || isFirstQuestion"
                         :class="[
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
-                            isFirstQuestion
+                            (!canBacktrack || isFirstQuestion)
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
                                 : 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white hover:shadow-xl hover:-translate-y-0.5'
                         ]"
@@ -246,7 +167,7 @@
                     </button>
 
                     <!-- Progress Indicator -->
-                    <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-600">
+                    <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-600 dark:text-slate-300">
                         <span>{{ currentQuestionNum }} of {{ totalQuestionsCount }}</span>
                         <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
                         <span>{{ answeredQuestionsCount }} completed</span>
@@ -261,30 +182,30 @@
 
                     <!-- Submit Answer Button -->
                     <button
-                        v-if="isOnCurrentUnansweredQuestion && !isLastQuestion"
+                        v-if="(isOnCurrentUnansweredQuestion && !isLastQuestion) || !isOnCurrentUnansweredQuestion"
                         @click="submitAnswer"
-                        :disabled="!hasValidSelection"
+                        :disabled="isSubmitDisabled"
                         :class="[
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
-                            !hasValidSelection
+                            isSubmitDisabled
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
                                 : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:shadow-xl hover:-translate-y-0.5'
                         ]"
                     >
-                        <span>Submit</span>
+                        <span>Next</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                         </svg>
                     </button>
 
-                    <!-- End Exam Button (last question or when reviewing) -->
+                    <!-- End Exam Button (only on final unanswered question) -->
                     <button
-                        v-if="(isOnCurrentUnansweredQuestion && isLastQuestion) || !isOnCurrentUnansweredQuestion"
+                        v-if="isOnCurrentUnansweredQuestion && isLastQuestion"
                         @click="endExam"
-                        :disabled="isOnCurrentUnansweredQuestion && isLastQuestion && !hasValidSelection"
+                        :disabled="isOnCurrentUnansweredQuestion && isLastQuestion && !canSubmitUnanswered"
                         :class="[
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
-                            (isOnCurrentUnansweredQuestion && isLastQuestion && !hasValidSelection)
+                            (isOnCurrentUnansweredQuestion && isLastQuestion && !canSubmitUnanswered)
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
                                 : 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white hover:shadow-xl hover:-translate-y-0.5'
                         ]"
@@ -300,6 +221,34 @@
         
         <!-- Add padding to prevent footer overlap -->
         <div class="h-24"></div>
+
+        <!-- Time Up Modal -->
+        <div
+            v-if="showTimeUpModal"
+            class="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 px-4"
+        >
+            <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-slate-100">Exam Ended</h3>
+                <p class="mt-2 text-sm text-gray-600 dark:text-slate-300">
+                    Time is up. Your exam has been submitted automatically.
+                </p>
+                <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                    <button
+                        v-if="allowReviewAfterSubmit"
+                        @click="goToReview()"
+                        class="inline-flex flex-1 items-center justify-center rounded-lg border border-blue-300 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50"
+                    >
+                        View Review
+                    </button>
+                    <button
+                        @click="goToReport()"
+                        class="inline-flex flex-1 items-center justify-center rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:from-blue-700 hover:to-indigo-700"
+                    >
+                        View Report
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -318,8 +267,8 @@ import { useTheme } from "@/composables/useTheme";
 export default {
     components: { Head, Link, Timer, Type1, Type2, Type3, Type4, Type5 },
     setup() {
-        const { isDark } = useTheme();
-        return { isDarkMode: isDark };
+        const { isDark, toggleTheme } = useTheme();
+        return { isDarkMode: isDark, toggleTheme };
     },
     props: {
         course: Object,
@@ -354,6 +303,10 @@ export default {
         durationLimit: {
             type: Number,
             default: 3600
+        },
+        policy: {
+            type: Object,
+            default: () => ({})
         }
     },
     data() {
@@ -364,16 +317,22 @@ export default {
             answer: this.initialAnswer(),
             answers: [], // Initialize answers array
             autoPauseWarningShown: false,
-            showMetadata: false,
             isDesktop: false,
             // Progress tracking
             currentProgress: this.progress,
             currentQuestionNum: this.currentQuestionNumber,
             totalQuestionsCount: this.totalQuestions,
             answeredQuestionsCount: this.answeredCount,
+            effectiveInitialElapsed: this.initialTimeElapsed,
+            effectiveInitialQuestionElapsed: 0,
             // Navigation
             answeredQuestions: [], // Store all answered questions with complete data for navigation
             currentQuestionIndex: 0, // Track current position in answered questions
+            activeQuestionState: null, // Snapshot of current unanswered question when entering review
+            isMarkedForReview: false,
+            markedQuestionIds: [],
+            showTimeUpModal: false,
+            timeUpReportRedirect: null,
         };
     },
     computed: {
@@ -439,11 +398,36 @@ export default {
                     (typeof this.selectedOptions === 'string' && this.selectedOptions.trim() !== '') ||
                     (typeof this.selectedOptions === 'object' && this.selectedOptions !== null && Object.keys(this.selectedOptions).length > 0));
         },
+        normalizedPolicy() {
+            return {
+                allow_skip: false,
+                allow_backtrack: false,
+                allow_review_after_submit: false,
+                ...this.policy,
+            };
+        },
+        allowSkip() {
+            return this.normalizedPolicy.allow_skip === true;
+        },
+        canBacktrack() {
+            return this.normalizedPolicy.allow_backtrack === true;
+        },
+        allowReviewAfterSubmit() {
+            return this.normalizedPolicy.allow_review_after_submit === true;
+        },
+        allowMarkForReview() {
+            return this.normalizedPolicy.allow_mark_for_review === true;
+        },
+        canSubmitUnanswered() {
+            return this.hasValidSelection || this.allowSkip;
+        },
+        isSubmitDisabled() {
+            return !this.canSubmitUnanswered;
+        },
     },
     methods: {
         checkScreen() {
             this.isDesktop = window.innerWidth >= 1024;
-            if (this.isDesktop) this.showMetadata = true;
         },
         initialAnswer() {
             return {
@@ -464,7 +448,152 @@ export default {
             this.answer = this.initialAnswer();
             this.selectedOptions = [];
         },
+        timerStorageKey() {
+            return `exam_elapsed_${this.product?.id ?? "product"}_${this.assessment?.id ?? "assessment"}`;
+        },
+        questionTimerStorageKey() {
+            return `exam_question_elapsed_${this.product?.id ?? "product"}_${this.assessment?.id ?? "assessment"}_${this.currentQuestion?.id ?? "question"}`;
+        },
+        hydrateElapsedTime() {
+            if (typeof window === "undefined") {
+                return;
+            }
+            const saved = window.localStorage.getItem(this.timerStorageKey());
+            const parsed = saved !== null ? Number.parseInt(saved, 10) : 0;
+            if (Number.isFinite(parsed) && parsed > this.effectiveInitialElapsed) {
+                this.effectiveInitialElapsed = parsed;
+            }
+
+            const savedQuestion = window.localStorage.getItem(this.questionTimerStorageKey());
+            const parsedQuestion = savedQuestion !== null ? Number.parseInt(savedQuestion, 10) : 0;
+            if (Number.isFinite(parsedQuestion) && parsedQuestion >= 0) {
+                this.effectiveInitialQuestionElapsed = parsedQuestion;
+            }
+        },
+        persistElapsedTime(totalSeconds, questionSeconds = null) {
+            if (typeof window === "undefined") {
+                return;
+            }
+            const value = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0;
+            window.localStorage.setItem(this.timerStorageKey(), String(value));
+            if (questionSeconds !== null) {
+                const questionValue = Number.isFinite(questionSeconds) ? Math.max(0, Math.floor(questionSeconds)) : 0;
+                window.localStorage.setItem(this.questionTimerStorageKey(), String(questionValue));
+            }
+        },
+        clearElapsedTime() {
+            if (typeof window === "undefined") {
+                return;
+            }
+            window.localStorage.removeItem(this.timerStorageKey());
+            window.localStorage.removeItem(this.questionTimerStorageKey());
+        },
+        clearQuestionElapsedTime() {
+            if (typeof window === "undefined") {
+                return;
+            }
+            window.localStorage.removeItem(this.questionTimerStorageKey());
+            this.effectiveInitialQuestionElapsed = 0;
+        },
+        captureCurrentQuestionState() {
+            return {
+                question: this.currentQuestion,
+                response: this.currentResponse,
+                selectedOptions: this.cloneSelectedOptions(this.selectedOptions),
+                questionNumber: this.currentQuestionNum,
+                progress: this.currentProgress,
+                isFlagged: this.isMarkedForReview,
+            };
+        },
+        syncMarkedQuestion(questionId, isMarked) {
+            if (!questionId) return;
+            const marked = this.markedQuestionIds.includes(questionId);
+            if (isMarked && !marked) {
+                this.markedQuestionIds.push(questionId);
+            } else if (!isMarked && marked) {
+                this.markedQuestionIds = this.markedQuestionIds.filter((id) => id !== questionId);
+            }
+        },
+        toggleMarkForReview() {
+            if (!this.allowMarkForReview || !this.currentQuestion?.id) return;
+            this.isMarkedForReview = !this.isMarkedForReview;
+            this.syncMarkedQuestion(this.currentQuestion.id, this.isMarkedForReview);
+        },
+        cloneSelectedOptions(options) {
+            if (Array.isArray(options)) {
+                return [...options];
+            }
+            if (options && typeof options === "object") {
+                return { ...options };
+            }
+            return options ?? [];
+        },
+        loadQuestionState(questionData, index) {
+            if (!questionData) {
+                return;
+            }
+
+            this.currentQuestionIndex = index;
+            this.currentQuestion = questionData.question;
+            this.currentResponse = questionData.response;
+            this.selectedOptions = this.cloneSelectedOptions(questionData.selectedOptions);
+            this.answer = {
+                ...this.initialAnswer(),
+                question_id: questionData.question?.id ?? null,
+                response_id: questionData.response?.id ?? null,
+                selected_options: this.cloneSelectedOptions(questionData.selectedOptions),
+            };
+            this.isMarkedForReview = Boolean(questionData.isFlagged);
+            this.syncMarkedQuestion(questionData.question?.id, this.isMarkedForReview);
+
+            // Pause timer while reviewing already answered questions.
+            if (this.$refs.timer?.pause) {
+                this.$refs.timer.pause();
+            }
+
+            this.currentQuestionNum = questionData.questionNumber;
+            this.currentProgress = questionData.progress;
+        },
+        returnToActiveQuestion() {
+            if (!this.activeQuestionState) {
+                return;
+            }
+
+            this.currentQuestionIndex = this.answeredQuestions.length;
+            this.currentQuestion = this.activeQuestionState.question;
+            this.currentResponse = this.activeQuestionState.response;
+            this.selectedOptions = this.cloneSelectedOptions(this.activeQuestionState.selectedOptions);
+            this.answer = {
+                ...this.initialAnswer(),
+                question_id: this.activeQuestionState.question?.id ?? null,
+                response_id: this.activeQuestionState.response?.id ?? null,
+                selected_options: this.cloneSelectedOptions(this.activeQuestionState.selectedOptions),
+            };
+            this.currentQuestionNum = this.activeQuestionState.questionNumber;
+            this.currentProgress = this.activeQuestionState.progress;
+            this.isMarkedForReview = Boolean(this.activeQuestionState.isFlagged);
+            this.syncMarkedQuestion(this.activeQuestionState.question?.id, this.isMarkedForReview);
+
+            if (this.$refs.timer?.resume) {
+                this.$refs.timer.resume();
+            }
+        },
+        goToNextAfterReviewSubmit() {
+            const nextIndex = this.currentQuestionIndex + 1;
+            if (nextIndex < this.answeredQuestions.length) {
+                const nextQuestionData = this.answeredQuestions[nextIndex];
+                this.loadQuestionState(nextQuestionData, nextIndex);
+                return;
+            }
+
+            this.returnToActiveQuestion();
+        },
         async submitAnswer() {
+            if (!this.isOnCurrentUnansweredQuestion) {
+                await this.resubmitReviewedAnswer();
+                return;
+            }
+
             // Prepare answer
             const duration = this.$refs.timer?.questionTimer || 0;
             
@@ -487,6 +616,7 @@ export default {
                 console.log('Submit response received:', response.data);
                 
                 if (response.data.completed) {
+                    this.clearElapsedTime();
                     this.$inertia.visit(response.data.redirect);
                 } else {
                     // Store current question data for navigation history
@@ -494,7 +624,8 @@ export default {
                         question: this.currentQuestion,
                         response: this.currentResponse,
                         selectedOptions: this.selectedOptions,
-                        duration: duration
+                        duration: duration,
+                        isFlagged: this.isMarkedForReview,
                     };
                     
                     // Add to answered questions for navigation
@@ -512,6 +643,8 @@ export default {
                         // Reset selection state for next question
                         this.selectedOptions = [];
                         this.answer = this.initialAnswer();
+                        this.isMarkedForReview = this.markedQuestionIds.includes(this.currentQuestion?.id);
+                        this.clearQuestionElapsedTime();
                         
                         // Reset question timer for the new question
                         if (this.$refs.timer?.resetQuestionTimer) {
@@ -531,7 +664,40 @@ export default {
                     this.$refs.timer.resume();
                 }
                 
-                showError('Error', 'Failed to submit your answer. Please try again.');
+                const message = error?.response?.data?.message || 'Failed to submit your answer. Please try again.';
+                showError('Error', message);
+            }
+        },
+        async resubmitReviewedAnswer() {
+            try {
+                await axios.post(
+                    this.route("exam.submitAnswer", [
+                        this.product.slug,
+                        this.assessment.id,
+                    ]),
+                    {
+                        response_id: this.currentResponse.id,
+                        review_index: this.currentQuestionIndex,
+                        question_id: this.currentQuestion.id,
+                        selected_options: this.selectedOptions,
+                        duration: 0,
+                    }
+                );
+
+                if (this.currentQuestionIndex >= 0 && this.currentQuestionIndex < this.answeredQuestions.length) {
+                    this.answeredQuestions[this.currentQuestionIndex] = {
+                        ...this.answeredQuestions[this.currentQuestionIndex],
+                        selectedOptions: this.cloneSelectedOptions(this.selectedOptions),
+                        isFlagged: this.isMarkedForReview,
+                    };
+                }
+
+                showSuccess('Updated', 'Answer updated successfully.');
+                this.goToNextAfterReviewSubmit();
+            } catch (error) {
+                console.error("Error updating reviewed answer:", error);
+                const message = error?.response?.data?.message || 'Failed to update your answer. Please try again.';
+                showError('Error', message);
             }
         },
         pauseExam(isAuto = false) {
@@ -649,14 +815,16 @@ export default {
             this.saveAnswer();
             this.finalSubmit(); // Will redirect to results page
         },
-        handleQuestionTick(seconds) {
+        handleQuestionTick(seconds, totalSeconds) {
+            this.persistElapsedTime(totalSeconds, seconds);
             // Trigger inactivity warning after 5 minutes (300 seconds) of inactivity on current question
             if (seconds === 300 && !this.autoPauseWarningShown) {
                 this.autoPauseWarningShown = true;
                 this.autoPauseDueToInactivity();
             }
         },
-        async submitAndFinish() {
+        async submitAndFinish(options = {}) {
+            const { redirectOnComplete = true } = options;
             // ⏸️ Pause all timers before anything else
             if (this.$refs.timer?.pause) {
                 this.$refs.timer.pause();
@@ -680,8 +848,11 @@ export default {
                     
                     // If the last answer submission completes the exam, redirect immediately
                     if (submitResponse.data.completed) {
-                        this.$inertia.visit(submitResponse.data.redirect);
-                        return;
+                        this.clearElapsedTime();
+                        if (redirectOnComplete) {
+                            this.$inertia.visit(submitResponse.data.redirect);
+                        }
+                        return submitResponse.data.redirect;
                     }
                 }
 
@@ -697,7 +868,11 @@ export default {
                 );
 
                 if (response.data.completed) {
-                    this.$inertia.visit(response.data.redirect);
+                    this.clearElapsedTime();
+                    if (redirectOnComplete) {
+                        this.$inertia.visit(response.data.redirect);
+                    }
+                    return response.data.redirect;
                 }
             } catch (error) {
                 console.error("Error ending exam:", error);
@@ -707,62 +882,55 @@ export default {
                     this.$refs.timer.resume();
                 }
             }
+            return null;
         },
-        handleTimeUp() {
-            this.submitAndFinish();
+        async handleTimeUp() {
+            const redirect = await this.submitAndFinish({ redirectOnComplete: false });
+            this.timeUpReportRedirect = redirect || this.route("learn.exams.results", [
+                this.product.slug,
+                this.assessment.id,
+            ]);
+            this.showTimeUpModal = true;
+        },
+        goToReport() {
+            const target = this.timeUpReportRedirect || this.route("learn.exams.results", [
+                this.product.slug,
+                this.assessment.id,
+            ]);
+            this.showTimeUpModal = false;
+            this.$inertia.visit(target);
+        },
+        goToReview() {
+            const target = this.route("learn.exams.review", [
+                this.product.slug,
+                this.assessment.id,
+            ]);
+            this.showTimeUpModal = false;
+            this.$inertia.visit(target);
         },
         navigateToAnsweredQuestion(index) {
             // Navigate to a specific answered question for review
             if (index >= 0 && index < this.answeredQuestions.length) {
-                this.currentQuestionIndex = index;
                 const answeredQuestionData = this.answeredQuestions[index];
-                
-                if (answeredQuestionData) {
-                    // Load the answered question data
-                    this.currentQuestion = answeredQuestionData.question;
-                    this.currentResponse = answeredQuestionData.response;
-                    this.selectedOptions = answeredQuestionData.selectedOptions;
-                    
-                    // Pause timer when viewing previous questions
-                    if (this.$refs.timer?.pause) {
-                        this.$refs.timer.pause();
-                    }
-                    
-                    // Update progress display for the selected question
-                    this.currentQuestionNum = answeredQuestionData.questionNumber;
-                    this.currentProgress = answeredQuestionData.progress;
-                    
-                    console.log('Navigated to answered question:', this.currentQuestion.id);
-                }
+                this.loadQuestionState(answeredQuestionData, index);
+                console.log('Navigated to answered question:', answeredQuestionData?.question?.id);
             }
         },
-        // Simple navigation - not used in current flow since we auto-advance
-        // This could be used for future navigation features
-        nextQuestion() {
-            console.log('nextQuestion called - auto-advance is handling question progression');
-        },
         prevQuestion() {
+            if (!this.canBacktrack) {
+                return;
+            }
             // Navigate to previous answered question if available
             if (this.currentQuestionIndex > 0) {
-                this.currentQuestionIndex--;
-                const prevQuestionData = this.answeredQuestions[this.currentQuestionIndex];
-                
-                if (prevQuestionData) {
-                    // Load previous question data
-                    this.currentQuestion = prevQuestionData.question;
-                    this.currentResponse = prevQuestionData.response;
-                    this.selectedOptions = prevQuestionData.selectedOptions;
-                    
-                    // Pause timer when viewing previous questions
-                    if (this.$refs.timer?.pause) {
-                        this.$refs.timer.pause();
-                    }
-                    
-                    // Update progress display for previous question
-                    this.currentQuestionNum = this.currentQuestionIndex + 1;
-                    
-                    console.log('Navigated to previous question:', this.currentQuestion.id);
+                // Save active unanswered state before entering review mode.
+                if (this.isOnCurrentUnansweredQuestion) {
+                    this.activeQuestionState = this.captureCurrentQuestionState();
                 }
+
+                const newIndex = this.currentQuestionIndex - 1;
+                const prevQuestionData = this.answeredQuestions[newIndex];
+                this.loadQuestionState(prevQuestionData, newIndex);
+                console.log('Navigated to previous question:', prevQuestionData?.question?.id);
             }
         },
         endExam() {
@@ -793,8 +961,9 @@ export default {
                 response: { ...questionData.response },
                 
                 // User's answer and timing
-                selectedOptions: [...questionData.selectedOptions],
+                selectedOptions: this.cloneSelectedOptions(questionData.selectedOptions),
                 duration: questionData.duration || 0,
+                isFlagged: Boolean(questionData.isFlagged),
                 
                 // Display data
                 questionNumber: this.currentQuestionNum,
@@ -814,13 +983,30 @@ export default {
     created() {
         this.checkScreen();
         window.addEventListener("resize", this.checkScreen);
+        this.hydrateElapsedTime();
+        this.activeQuestionState = this.captureCurrentQuestionState();
         
         // Initialize answeredQuestions with previously answered questions when resuming
         if (this.previouslyAnsweredQuestions && this.previouslyAnsweredQuestions.length > 0) {
-            this.answeredQuestions = [...this.previouslyAnsweredQuestions];
+            this.answeredQuestions = this.previouslyAnsweredQuestions.map((item) => ({
+                ...item,
+                selectedOptions: this.cloneSelectedOptions(item.selectedOptions),
+                isFlagged: Boolean(item.isFlagged),
+            }));
+            this.markedQuestionIds = this.answeredQuestions
+                .filter((item) => item.isFlagged && item.question?.id)
+                .map((item) => item.question.id);
+            // After refresh/resume, user is on the active unanswered question.
+            // Keep index aligned so Previous is enabled when history exists.
+            this.currentQuestionIndex = this.answeredQuestions.length;
         }
+        this.isMarkedForReview = this.markedQuestionIds.includes(this.currentQuestion?.id);
     },
     beforeUnmount() {
+        this.persistElapsedTime(
+            this.$refs.timer?.totalTimer || this.effectiveInitialElapsed || 0,
+            this.$refs.timer?.questionTimer ?? this.effectiveInitialQuestionElapsed ?? 0
+        );
         window.removeEventListener("resize", this.checkScreen);
     },
 };

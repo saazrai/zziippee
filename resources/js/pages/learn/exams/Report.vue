@@ -10,6 +10,89 @@
         <Head title="Exam Report" />
 
         <div class="space-y-6" :data-theme="isDarkMode ? 'dark' : 'light'">
+            <div
+                v-if="historicalSummary.hasPrevious"
+                class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 space-y-6"
+            >
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Overall Progress Across Attempts</h2>
+                    <span class="text-xs px-2 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+                        {{ historicalSummary.attempts }} completed attempts
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="rounded-xl p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Latest score</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ historicalSummary.latestScore }}%</p>
+                    </div>
+                    <div class="rounded-xl p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Average score</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ historicalSummary.averageScore }}%</p>
+                    </div>
+                    <div class="rounded-xl p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Best score</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ historicalSummary.bestScore }}%</p>
+                    </div>
+                    <div class="rounded-xl p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Trend (last 3 vs first 3)</p>
+                        <p
+                            class="text-2xl font-bold"
+                            :class="historicalSummary.scoreImprovement >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+                        >
+                            {{ historicalSummary.scoreImprovement >= 0 ? '+' : '' }}{{ historicalSummary.scoreImprovement }}%
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">Domain strengths (overall)</h3>
+                        <div class="space-y-2">
+                            <div
+                                v-for="item in historicalSummary.overall.domains.strengths"
+                                :key="`hist-ds-${item.id}`"
+                                class="text-sm"
+                            >
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-gray-700 dark:text-gray-200">{{ item.name }}</span>
+                                    <span class="font-semibold text-green-600 dark:text-green-300">{{ item.accuracy }}%</span>
+                                </div>
+                                <div class="h-2 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                                    <div class="h-2 rounded-full bg-green-500" :style="{ width: `${item.accuracy}%` }"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">Domain weaknesses (overall)</h3>
+                        <div class="space-y-2">
+                            <div
+                                v-for="item in historicalSummary.overall.domains.weaknesses"
+                                :key="`hist-dw-${item.id}`"
+                                class="text-sm"
+                            >
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-gray-700 dark:text-gray-200">{{ item.name }}</span>
+                                    <span class="font-semibold text-red-600 dark:text-red-300">{{ item.accuracy }}%</span>
+                                </div>
+                                <div class="h-2 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                                    <div class="h-2 rounded-full bg-red-500" :style="{ width: `${item.accuracy}%` }"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="historicalSummary.recommendations.length > 0" class="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-900/20 p-4">
+                    <h3 class="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-2">Actionable next steps</h3>
+                    <ul class="space-y-1 text-sm text-amber-900 dark:text-amber-200">
+                        <li v-for="(tip, idx) in historicalSummary.recommendations" :key="`tip-${idx}`">- {{ tip }}</li>
+                    </ul>
+                </div>
+            </div>
+
             <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
                 <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Assessment Summary</h2>
                 <div class="mb-4">
@@ -178,6 +261,21 @@ defineProps<{
         domains: { performance: PerfItem[] };
         topics: { strengths: PerfItem[]; weaknesses: PerfItem[] };
         objectives: { strengths: PerfItem[]; weaknesses: PerfItem[] };
+    };
+    historicalSummary: {
+        attempts: number;
+        hasPrevious: boolean;
+        averageScore: number;
+        bestScore: number;
+        latestScore: number;
+        scoreImprovement: number;
+        trend: { id: number; score: number; completed_at: string | null }[];
+        overall: {
+            domains: { strengths: PerfItem[]; weaknesses: PerfItem[] };
+            topics: { strengths: PerfItem[]; weaknesses: PerfItem[] };
+            objectives: { strengths: PerfItem[]; weaknesses: PerfItem[] };
+        };
+        recommendations: string[];
     };
 }>();
 

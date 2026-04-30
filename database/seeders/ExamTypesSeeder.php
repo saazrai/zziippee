@@ -18,6 +18,13 @@ class ExamTypesSeeder extends Seeder
                 'code' => 'linear_navigable',
                 'description' => 'A full set of questions is pre-selected from a test bank for each exam form. The order may be randomized per user, but all candidates get the same coverage. Candidates can navigate freely between questions. Scoring is based on the total number of correct answers (raw score).',
                 'configuration' => json_encode([
+                    'policy' => [
+                        'allow_skip' => true,
+                        'allow_backtrack' => true,
+                        'allow_mark_for_review' => true,
+                        'allow_review_before_submit' => true,
+                        'allow_review_after_submit' => true,
+                    ],
                     'adaptive_questioning' => false,
                     'pre_selected_question_set' => true,
                     'navigation_allowed' => true,
@@ -38,6 +45,13 @@ class ExamTypesSeeder extends Seeder
                 'code' => 'linear_sequential',
                 'description' => 'Questions are selected one at a time from a test blueprint (LOFT-style). The full question set is not pre-selected—each question is dynamically pulled. You cannot navigate back or skip. Unlike CAT, the difficulty does not adapt to your performance. Everyone receives a test of equivalent difficulty, but with different questions.',
                 'configuration' => json_encode([
+                    'policy' => [
+                        'allow_skip' => false,
+                        'allow_backtrack' => false,
+                        'allow_mark_for_review' => false,
+                        'allow_review_before_submit' => false,
+                        'allow_review_after_submit' => true,
+                    ],
                     'adaptive_questioning' => false,
                     'pre_selected_question_set' => false,
                     'navigation_allowed' => false,
@@ -59,6 +73,13 @@ class ExamTypesSeeder extends Seeder
                 'code' => 'cat',
                 'description' => 'The exam adapts in real time based on how well you answer each question. If you get a question right, the next one is harder. If you get one wrong, the next one is easier. The algorithm estimates your ability and stops once it has enough evidence to determine whether you pass or fail.',
                 'configuration' => json_encode([
+                    'policy' => [
+                        'allow_skip' => false,
+                        'allow_backtrack' => false,
+                        'allow_mark_for_review' => false,
+                        'allow_review_before_submit' => false,
+                        'allow_review_after_submit' => false,
+                    ],
                     'adaptive_questioning' => true,
                     'pre_selected_question_set' => false,
                     'navigation_allowed' => false,

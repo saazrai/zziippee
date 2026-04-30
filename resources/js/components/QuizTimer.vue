@@ -43,14 +43,15 @@
         
         <!-- Remaining Time (for exams) -->
         <template v-if="maxDuration && showRemaining">
-            <div class="w-px h-3 bg-gray-300 dark:bg-gray-600"></div>
+            <div class="w-px h-4 bg-gray-300 dark:bg-gray-600 mx-1"></div>
             <span 
                 :class="[
-                    'font-mono font-medium text-red-600 dark:text-red-400 text-center',
+                    'inline-flex items-center gap-1 font-mono font-medium text-red-600 dark:text-red-400 text-center',
                     fontSizeClass
                 ]"
             >
-                <span v-if="showLabels" class="text-xs text-red-500 dark:text-red-400 mr-1">R</span>{{ formatTime(remaining) }}
+                <span class="text-xs uppercase tracking-wide text-red-500 dark:text-red-400">Remaining</span>
+                <span>{{ formatTime(remaining) }}</span>
             </span>
         </template>
     </div>
@@ -128,6 +129,10 @@ export default {
             type: Number,
             default: 0, // Time already spent if resuming exam
         },
+        initialQuestionElapsed: {
+            type: Number,
+            default: 0, // Time already spent on current question
+        },
         
         // Visual configuration
         isDark: {
@@ -186,7 +191,7 @@ export default {
     data() {
         return {
             totalTimer: this.initialElapsed,
-            questionTimer: 0,
+            questionTimer: this.initialQuestionElapsed,
             interval: null,
             remaining: this.maxDuration
                 ? this.maxDuration - this.initialElapsed
