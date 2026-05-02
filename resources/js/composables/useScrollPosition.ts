@@ -7,6 +7,26 @@ interface ScrollPosition {
 
 const STORAGE_KEY = 'scroll_positions';
 
+/** Keys we never copy from storage (avoid prototype / constructor games). */
+const UNSAFE_SCROLL_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function parseStoredScrollPositions(raw: string): ScrollPosition {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return {};
+    }
+    const out: ScrollPosition = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+        if (UNSAFE_SCROLL_KEYS.has(key) || key.length === 0 || key.length > 4096) {
+            continue;
+        }
+        if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+            out[key] = value;
+        }
+    }
+    return out;
+}
+
 /**
  * Composable to preserve scroll position when navigating between pages
  * Stores scroll position in sessionStorage keyed by route path
@@ -19,7 +39,10 @@ export function useScrollPosition() {
         const saved = sessionStorage.getItem(STORAGE_KEY);
         if (saved) {
             try {
-                Object.assign(scrollPositions, JSON.parse(saved));
+                const loaded = parseStoredScrollPositions(saved);
+                for (const key of Object.keys(loaded)) {
+                    scrollPositions[key] = loaded[key];
+                }
             } catch (e) {
                 console.warn('Failed to parse saved scroll positions:', e);
             }
