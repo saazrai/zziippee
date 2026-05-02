@@ -37,7 +37,7 @@
           <Info v-else-if="$page.props.flash?.status === 'info'" class="h-5 w-5 mr-2 mt-0.5 flex-shrink-0" />
           <AlertTriangle v-else-if="$page.props.flash?.status === 'warning'" class="h-5 w-5 mr-2 mt-0.5 flex-shrink-0" />
           <XCircle v-else class="h-5 w-5 mr-2 mt-0.5 flex-shrink-0" />
-          <div v-html="$page.props.flash.message"></div>
+          <div>{{ $page.props.flash.message }}</div>
         </div>
 
         <!-- Progress bar -->

@@ -98,8 +98,7 @@ class BcryptController extends Controller
      */
     private function parseHashStructure(string $hash): array
     {
-        // BCrypt hash format: $2y$cost$salt+hash
-        // Example: $2y$12$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7i9EIZG6EjBQTEYH.z53D27
+        // BCrypt hash format: $2y$<cost>$<53-char salt and checksum> (segments split on '$').
 
         $parts = explode('$', $hash);
 

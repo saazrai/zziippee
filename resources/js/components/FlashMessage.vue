@@ -92,7 +92,7 @@ watch(
                     <img :src="`/images/icons/${type}.png`" alt="status icon" class="w-6 h-6 mr-2" />
                 </div>
                 <div class="flex-1">
-                    <div v-if="message" v-html="message" class="mb-1"></div>
+                    <div v-if="message" class="mb-1">{{ message }}</div>
                     <div v-if="type === 'error' && Object.keys(errors).length" class="space-y-1">
                         <div v-for="(err, key) in errors" :key="key">{{ err }}</div>
                     </div>
