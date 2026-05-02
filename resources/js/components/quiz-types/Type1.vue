@@ -110,11 +110,7 @@ export default {
             if (this.question?.settings?.isMultiSelect === true) {
                 return true;
             }
-            const expected = Number(
-                this.question?.expected_selection_count ??
-                this.question?.correct_options_count ??
-                1
-            );
+            const expected = Number(this.question?.expected_selection_count ?? 1);
             return expected > 1;
         },
         maxSelectable() {
@@ -123,11 +119,7 @@ export default {
                 return this.question.settings.maxSelectable;
             }
             // Auto-mode: cap selection by expected number of answers.
-            const expected = Number(
-                this.question?.expected_selection_count ??
-                this.question?.correct_options_count ??
-                1
-            );
+            const expected = Number(this.question?.expected_selection_count ?? 1);
             if (this.isMultiSelect && expected > 1) {
                 return expected;
             }
