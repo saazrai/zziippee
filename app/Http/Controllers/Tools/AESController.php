@@ -76,6 +76,14 @@ class AESController extends Controller
         return $msg !== false ? $msg : 'OpenSSL error';
     }
 
+    private function decryptFailedResponse(): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'Decryption failed: '.$this->lastOpenSslError(),
+        ], 422);
+    }
+
     private function encryptOptions(string $mode, string $padding): int
     {
         if (in_array($mode, ['CTR', 'GCM'], true)) {
@@ -323,15 +331,14 @@ class AESController extends Controller
                 $tag = substr($raw, -16);
                 $body = substr($raw, 0, -16);
                 $plain = openssl_decrypt($body, $method, $key, OPENSSL_RAW_DATA, $iv, $tag);
+                if ($plain === false) {
+                    return $this->decryptFailedResponse();
+                }
             } else {
                 $plain = openssl_decrypt($raw, $method, $key, $options, $iv);
-            }
-
-            if ($plain === false) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Decryption failed: '.$this->lastOpenSslError(),
-                ], 422);
+                if ($plain === false) {
+                    return $this->decryptFailedResponse();
+                }
             }
         } catch (Throwable) {
             return response()->json(['success' => false, 'message' => 'Decryption failed.'], 500);
