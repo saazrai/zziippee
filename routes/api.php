@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\Catalog\CourseController;
 use App\Http\Controllers\Admin\Catalog\VendorController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\Master\ProductTypeController;
@@ -163,8 +162,8 @@ Route::prefix('product-types')->middleware(['auth', 'admin'])->group(function ()
         ->name('api.product-types.toggle-status');
 });
 
-// Enrollments API
-Route::prefix('enrollments')->middleware(['auth'])->group(function () {
+// Enrollments API (admin panel; same controller as web admin enrollments)
+Route::prefix('enrollments')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [EnrollmentController::class, 'index'])
         ->name('api.enrollments.index');
     Route::get('/{enrollment}', [EnrollmentController::class, 'show'])
@@ -177,16 +176,6 @@ Route::prefix('enrollments')->middleware(['auth'])->group(function () {
         ->name('api.enrollments.reactivate');
     Route::post('/{enrollment}/expire', [EnrollmentController::class, 'expire'])
         ->name('api.enrollments.expire');
-});
-
-// Courses API
-Route::prefix('courses')->middleware(['auth'])->group(function () {
-    Route::get('/', [CourseController::class, 'index'])
-        ->name('api.courses.index');
-    Route::get('/{course}', [CourseController::class, 'show'])
-        ->name('api.courses.show');
-    Route::post('/{course}/toggle-status', [CourseController::class, 'toggleStatus'])
-        ->name('api.courses.toggle-status');
 });
 
 // Vendors API
@@ -203,5 +192,5 @@ Route::prefix('vendors')->middleware(['auth', 'admin'])->group(function () {
 // Study note block interaction tracking (fire-and-forget, returns plain JSON)
 Route::prefix('learn/{product}')->middleware(['web', 'auth', 'verified', 'enrolled'])->group(function () {
     Route::post('study-notes/blocks/{block}/track-interaction', [StudyNotesController::class, 'trackInteraction'])
-         ->name('api.study-note-blocks.track-interaction');
+        ->name('api.study-note-blocks.track-interaction');
 });

@@ -18,6 +18,7 @@ class StudyNotesController extends Controller
     public function __construct(
         private readonly CourseOutlineService $outline,
     ) {}
+
     /**
      * Display study notes index for a product
      */
@@ -92,14 +93,14 @@ class StudyNotesController extends Controller
         ]);
     }
 
-
     /**
      * Track a block interaction (view, quiz answer, etc.) for progress tracking.
      */
     public function trackInteraction(Product $product, StudyNoteBlock $block): JsonResponse
     {
         // Silently skip orphaned blocks or blocks not belonging to this product's course
-        if (! $block->studyNote || $block->studyNote->topic->domain->course_id !== $product->course_id) {
+        $courseId = $block->studyNote?->topic?->domain?->course_id;
+        if (! $block->studyNote || (int) $courseId !== (int) $product->course_id) {
             return response()->json(['status' => 'ok']);
         }
 
@@ -110,21 +111,21 @@ class StudyNotesController extends Controller
             'selected_options' => ['nullable', 'array'],
             'selected_options.*' => ['string'],
             'question_type' => ['nullable', 'integer'],
-            'is_correct' => ['nullable', 'boolean'],
         ]);
 
         if ($data['action'] === 'answer') {
             $completion = StudyNoteBlockCompletion::getOrCreateForUser($user->id, $block->id);
-            
-            // Determine correctness from request or backend validation
-            $isCorrect = $data['is_correct'] ?? $this->validateQuizAnswer($block, $data['selected_options'] ?? []);
-            
-            $completion->markCompleted(array_filter([
+
+            // Correctness must never be taken from the client — only server-side validation.
+            $isCorrect = $this->validateQuizAnswer($block, $data['selected_options'] ?? []);
+
+            // Do not use array_filter without callback — it would drop is_correct=false.
+            $completion->markCompleted([
                 'is_completed' => true,
                 'is_correct' => $isCorrect,
                 'selected_answer' => $data['selected_options'] ?? null,
                 'completion_time' => $data['completion_time'] ?? null,
-            ]));
+            ]);
 
             return response()->json([
                 'status' => 'ok',
@@ -166,5 +167,4 @@ class StudyNotesController extends Controller
         return collect($selected)->every(fn ($s) => in_array($s, $correct))
             && count($selected) === count($correct);
     }
-
 }

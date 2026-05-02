@@ -4,8 +4,8 @@ use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminStatsController;
 use App\Http\Controllers\Admin\AIProviderController;
 use App\Http\Controllers\Admin\Catalog\CourseController;
-use App\Http\Controllers\Admin\Catalog\CurriculumImportController;
 use App\Http\Controllers\Admin\Catalog\CourseLevelController;
+use App\Http\Controllers\Admin\Catalog\CurriculumImportController;
 use App\Http\Controllers\Admin\Catalog\DomainController;
 use App\Http\Controllers\Admin\Catalog\PBQController;
 use App\Http\Controllers\Admin\Catalog\TopicController;
@@ -34,6 +34,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Models\Course;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,6 +53,9 @@ Route::get('/', function () {
 
 // Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+// PBQ visual builder (protected by auth + AdminAccess via web.php)
+Route::get('pbq-builder', fn () => Inertia::render('Admin/PBQBuilder'))->name('pbq-builder');
 
 // User Management
 Route::resource('users', UserController::class);
@@ -220,8 +224,12 @@ Route::prefix('master/product-types')->name('master.product-types.')->group(func
 // Enrollments
 Route::prefix('enrollments')->name('enrollments.')->group(function () {
     Route::get('/', [EnrollmentController::class, 'index'])->name('index');
+    Route::get('export', [EnrollmentController::class, 'export'])->name('export');
     Route::get('/{enrollment}', [EnrollmentController::class, 'show'])->name('show');
     Route::post('/{enrollment}/update-status', [EnrollmentController::class, 'updateStatus'])->name('update-status');
+    Route::post('/{enrollment}/revoke', [EnrollmentController::class, 'revoke'])->name('revoke');
+    Route::post('/{enrollment}/reactivate', [EnrollmentController::class, 'reactivate'])->name('reactivate');
+    Route::post('/{enrollment}/expire', [EnrollmentController::class, 'expire'])->name('expire');
 });
 
 // Admin Stats API

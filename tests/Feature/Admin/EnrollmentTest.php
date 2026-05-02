@@ -21,11 +21,30 @@ beforeEach(function () {
         CheckUserActive::class,
     ]);
 
-    Permission::create(['name' => 'access admin panel']);
-    Permission::create(['name' => 'manage enrollments']);
+    foreach ([
+        'access admin panel',
+        'view enrollments',
+        'create enrollments',
+        'update enrollments',
+        'revoke enrollments',
+        'delete enrollments',
+        'reactivate enrollments',
+        'expire enrollments',
+    ] as $permission) {
+        Permission::create(['name' => $permission]);
+    }
 
     $this->adminRole = Role::create(['name' => 'admin']);
-    $this->adminRole->givePermissionTo(['manage enrollments']);
+    $this->adminRole->givePermissionTo([
+        'access admin panel',
+        'view enrollments',
+        'create enrollments',
+        'update enrollments',
+        'revoke enrollments',
+        'delete enrollments',
+        'reactivate enrollments',
+        'expire enrollments',
+    ]);
 
     $this->adminUser = User::factory()->create(['is_active' => true]);
     $this->adminUser->assignRole('admin');
@@ -41,11 +60,33 @@ test('unauthenticated users are redirected to login', function () {
     $response->assertRedirect(route('login'));
 });
 
-test('non-admin users are forbidden', function () {
+test('non-admin users cannot access enrollments index', function () {
     $response = $this->actingAs($this->regularUser)
         ->get(route('admin.enrollments.index'));
 
-    $response->assertStatus(403);
+    $response->assertStatus(404);
+});
+
+test('users with admin panel access but without view enrollments cannot list enrollments', function () {
+    Permission::create(['name' => 'view diagnostics']);
+    $role = Role::create(['name' => 'moderator-like']);
+    $role->givePermissionTo(['access admin panel', 'view diagnostics']);
+    $user = User::factory()->create(['is_active' => true]);
+    $user->assignRole('moderator-like');
+
+    $this->actingAs($user)
+        ->get(route('admin.enrollments.index'))
+        ->assertForbidden();
+
+    $this->actingAs($user)
+        ->get(route('api.enrollments.index'))
+        ->assertForbidden();
+});
+
+test('api enrollments index is not reachable without admin panel access', function () {
+    $this->actingAs($this->regularUser)
+        ->get(route('api.enrollments.index'))
+        ->assertStatus(404);
 });
 
 test('admin users can access enrollments index page', function () {
@@ -104,7 +145,7 @@ test('admin users can update enrollment status', function () {
     $enrollment = Enrollment::factory()->create(['status' => 'active']);
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.enrollments.status', $enrollment->id), [
+        ->post(route('admin.enrollments.update-status', $enrollment->id), [
             'status' => 'completed',
         ]);
 
@@ -120,7 +161,7 @@ test('enrollment status update validates status is valid', function () {
     $enrollment = Enrollment::factory()->create();
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.enrollments.status', $enrollment->id), [
+        ->post(route('admin.enrollments.update-status', $enrollment->id), [
             'status' => 'invalid_status',
         ]);
 

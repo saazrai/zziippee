@@ -11,6 +11,14 @@ use Inertia\Response;
 class BloomController extends Controller
 {
     /**
+     * Initialize controller middleware.
+     */
+    public function __construct()
+    {
+        $this->middleware('can:manage master data');
+    }
+
+    /**
      * Display a listing of bloom levels.
      */
     public function index(Request $request): Response

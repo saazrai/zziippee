@@ -160,11 +160,6 @@ Route::get('/pbq', function () {
     return Inertia::render('pbq/Demo');
 })->name('pbq.demo');
 
-// PBQ Admin Builder
-Route::get('/admin/pbq-builder', function () {
-    return Inertia::render('Admin/PBQBuilder');
-})->name('admin.pbq-builder');
-
 Route::get('/', function () {
     $products = Product::with(['course:id,name,code,vendor_id,exam_duration_minutes', 'course.vendor:id,name,code', 'activePrices'])
         ->where('is_active', true)
@@ -224,7 +219,6 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::get('/library', [LibraryController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('library.index');
-
 
 // Static pages
 Route::get('/about', fn () => Inertia::render('About'))->name('info.about');

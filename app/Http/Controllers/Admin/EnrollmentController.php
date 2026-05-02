@@ -37,6 +37,8 @@ class EnrollmentController extends InertiaController
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Enrollment::class);
+
         // Get filter parameters
         $search = (string) $request->get('search', '');
         $status = $request->get('status');
@@ -217,6 +219,8 @@ class EnrollmentController extends InertiaController
      */
     public function export(Request $request)
     {
+        $this->authorize('viewAny', Enrollment::class);
+
         // This would implement CSV/Excel export functionality
         // For now, return a simple response
         return response()->json(['message' => 'Export functionality to be implemented']);

@@ -10,12 +10,18 @@ use Inertia\Inertia;
 class QuestionTypeController extends Controller
 {
     /**
+     * Initialize controller middleware.
+     */
+    public function __construct()
+    {
+        $this->middleware('can:manage master data');
+    }
+
+    /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        $this->authorize('manage master data');
-
         $query = QuestionType::query();
 
         // Apply filters
