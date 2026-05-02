@@ -2,9 +2,16 @@
 
 namespace App\Services;
 
+/**
+ * Guards against duplicate submissions and stale state versions during exam attempts.
+ *
+ * Idempotency keys are stored in-session and trimmed to the last 50 entries.
+ */
 class ExamStateGuardService
 {
     /**
+     * Atomically increment the state version for optimistic concurrency control.
+     *
      * @param  array<string, mixed>  $state
      */
     public function bumpStateVersion(array $state): array
@@ -15,6 +22,8 @@ class ExamStateGuardService
     }
 
     /**
+     * Check whether the submitted idempotency key was already used in this session.
+     *
      * @param  array<string, mixed>  $state
      */
     public function isDuplicateIdempotencyKey(array $state, string $key): bool
@@ -25,6 +34,8 @@ class ExamStateGuardService
     }
 
     /**
+     * Register an idempotency key, trimming the history to the last 50 entries.
+     *
      * @param  array<string, mixed>  $state
      */
     public function registerIdempotencyKey(array $state, string $key): array
@@ -36,4 +47,3 @@ class ExamStateGuardService
         return $state;
     }
 }
-

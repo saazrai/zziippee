@@ -10,6 +10,11 @@ use App\Models\Product;
 use App\Models\User;
 use RuntimeException;
 
+/**
+ * Decorator that enforces strict linear flow constraints on the LinearPracticeEngine.
+ *
+ * Blocks arbitrary review jumps and backtracking to simulate real exam conditions.
+ */
 class SimulationEngine implements ExamEngineInterface
 {
     public function __construct(private readonly LinearPracticeEngine $inner) {}
@@ -49,4 +54,3 @@ class SimulationEngine implements ExamEngineInterface
         return $this->inner->finalize($state);
     }
 }
-

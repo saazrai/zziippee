@@ -10,6 +10,11 @@ use App\Models\Product;
 use App\Models\User;
 use RuntimeException;
 
+/**
+ * CAT (Computerized Adaptive Testing) engine — stub for future implementation.
+ *
+ * All methods throw RuntimeException until the item bank is calibrated.
+ */
 class CatAdaptiveEngine implements ExamEngineInterface
 {
     public function startAttempt(ExamSetting $setting, User $user, Product $product): ExamState
@@ -42,4 +47,3 @@ class CatAdaptiveEngine implements ExamEngineInterface
         throw new RuntimeException('CAT engine finalize is not enabled yet.');
     }
 }
-

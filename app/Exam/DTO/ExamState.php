@@ -2,6 +2,11 @@
 
 namespace App\Exam\DTO;
 
+/**
+ * Immutable value object representing the full state of an active exam attempt.
+ *
+ * Serialized to/from Laravel session via toSessionArray() and fromSessionArray().
+ */
 final class ExamState
 {
     /**
@@ -70,4 +75,3 @@ final class ExamState
         );
     }
 }
-

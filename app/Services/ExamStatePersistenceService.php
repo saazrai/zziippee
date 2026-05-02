@@ -5,9 +5,16 @@ namespace App\Services;
 use App\Models\Assessment;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Persists exam engine state snapshots into the Assessment model's metadata column.
+ *
+ * Runs on every question submission to enable crash recovery and cross-tab sync.
+ */
 class ExamStatePersistenceService
 {
     /**
+     * Sync the authoritative exam state snapshot into the assessment's metadata.
+     *
      * @param  array<string, mixed>  $state
      */
     public function syncAssessmentState(int $assessmentId, int $userId, array $state): void
@@ -47,4 +54,3 @@ class ExamStatePersistenceService
             ->update($updates);
     }
 }
-
