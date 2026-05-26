@@ -225,6 +225,13 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
         $trimmed = trim((string) $value);
 
+        // TEMP DEBUG — remove after diagnosis
+        if (str_contains($trimmed, 'Identify data ownership')) {
+            $bytes = implode(' ', array_map(fn($c) => sprintf('U+%04X', mb_ord($c)), mb_str_split(mb_substr($trimmed, 0, 8))));
+            \Log::debug('[decodeField] raw first 8 chars: ' . $bytes);
+            \Log::debug('[decodeField] full value: ' . $trimmed);
+        }
+
         // PHP trim() only strips ASCII whitespace; strip Unicode invisible chars
         // (NBSP U+00A0, BOM U+FEFF, zero-width spaces) that Excel/Word prepend.
         $trimmed = preg_replace('/^[\p{Z}\x{FEFF}\x{200B}-\x{200D}]+|[\p{Z}\x{FEFF}\x{200B}-\x{200D}]+$/u', '', $trimmed) ?? $trimmed;
@@ -354,11 +361,13 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         }
 
         $typeId = (int) ($row['type_id'] ?? 0);
-        $difficultyId = (int) ($row['difficulty_id'] ?? 0);
-        if ($typeId <= 0 || $difficultyId <= 0) {
-            $this->addError($rowIndex, 'type_id and difficulty_id are required.');
+        if ($typeId <= 0) {
+            $typeId = 1;
+        }
 
-            return null;
+        $difficultyId = (int) ($row['difficulty_id'] ?? 0);
+        if ($difficultyId <= 0) {
+            $difficultyId = 3;
         }
 
         $options = self::decodeField($row['options'] ?? '');
