@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Dusk\Pages;
+namespace Tests\Browser\Pages;
 
 use Laravel\Dusk\Page;
 

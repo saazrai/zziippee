@@ -27,7 +27,7 @@ function shellVerbs(config: PBQTerminalContent): Set<string> {
 }
 
 /**
- * Built-in command chain (same order as pre-extraction PBQTerminalModal).
+ * Built-in command chain registered for Terminal.vue.
  */
 export function dispatchBuiltins(command: string, ctx: TerminalExecutionContext): TerminalResult | null {
   const runners: Array<(c: string, x: TerminalExecutionContext) => TerminalResult | null> = [

@@ -8,6 +8,7 @@ use App\Models\PBQ;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,8 +33,7 @@ class PBQController extends Controller
         if ($request->filled('search')) {
             $s = $request->string('search')->toString();
             $query->where(function ($q) use ($s) {
-                $q->where('title', 'like', '%'.$s.'%')
-                    ->orWhere('slug', 'like', '%'.$s.'%');
+                $q->where('title', 'like', '%'.$s.'%');
             });
         }
 
@@ -61,30 +61,23 @@ class PBQController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('admin/pbq/Create', [
-            'pbqTypes' => self::PBQ_TYPES,
-        ]);
+        return Inertia::render('admin/pbq/Create');
     }
 
     public function store(Request $request): JsonResponse|RedirectResponse
     {
-        $validated = $this->validatePbqPayload($request, false, null, $request->expectsJson());
+        $validated = $this->validatePbqPayload($request, false);
 
-        $metadata = array_merge($validated['metadata'] ?? [], array_filter([
-            'type' => $request->input('type') ?: ($validated['metadata']['type'] ?? null),
-        ]));
+        $metadata = $validated['metadata'] ?? [];
 
         $pbq = PBQ::create([
-            'slug' => $validated['slug'] ?? Str::slug($validated['title']).'-'.Str::random(4),
             'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
             'instructions' => $validated['instructions'],
             'background_image' => $validated['background_image'],
-            'background_containers' => $validated['background_containers'],
             'scenario' => $validated['scenario'] ?? null,
             'options' => $validated['options'] ?? [],
             'constraints' => $validated['constraints'],
-            'components' => $validated['components'],
+            'components' => $request->input('components') ?? $validated['components'] ?? [],
             'scoring' => $validated['scoring'] ?? [],
             'metadata' => $metadata,
             'status' => $validated['status'] ?? 'draft',
@@ -119,19 +112,26 @@ class PBQController extends Controller
         ]);
     }
 
+    public function previewWindow(): Response
+    {
+        return Inertia::render('admin/pbq/PreviewWindow');
+    }
+
     public function update(Request $request, PBQ $pbq): JsonResponse|RedirectResponse
     {
-        $validated = $this->validatePbqPayload($request, true, $pbq, $request->expectsJson());
+        $validated = $this->validatePbqPayload($request, true, $pbq);
 
         $metadata = $pbq->metadata ?? [];
-        if ($request->exists('type')) {
-            $metadata['type'] = $request->string('type')->toString();
-        }
         if (isset($validated['metadata'])) {
             $metadata = array_merge($metadata, $validated['metadata']);
         }
+        // type field always wins over metadata.type
+        if ($request->exists('type')) {
+            $metadata['type'] = $request->string('type')->toString();
+        }
 
-        $components = $validated['components'] ?? $pbq->components;
+        // Use raw request input so validation rules don't strip unlisted component fields (size, options, etc.)
+        $components = $request->input('components') ?? $pbq->components;
         if (is_string($components)) {
             $decoded = json_decode($components, true);
             $components = is_array($decoded) ? $decoded : $pbq->components;
@@ -143,17 +143,21 @@ class PBQController extends Controller
             $scoring = is_array($decoded) ? $decoded : $pbq->scoring;
         }
 
+        $zoomableImages = $validated['zoomable_images'] ?? $pbq->zoomable_images;
+        if (is_string($zoomableImages)) {
+            $decoded = json_decode($zoomableImages, true);
+            $zoomableImages = is_array($decoded) ? $decoded : $pbq->zoomable_images;
+        }
+
         $pbq->update([
-            'slug' => $validated['slug'] ?? $pbq->slug,
             'title' => $validated['title'] ?? $pbq->title,
-            'description' => $validated['description'] ?? $pbq->description,
             'instructions' => $validated['instructions'] ?? $pbq->instructions,
             'background_image' => $validated['background_image'] ?? $pbq->background_image,
-            'background_containers' => $validated['background_containers'] ?? $pbq->background_containers,
             'scenario' => $validated['scenario'] ?? $pbq->scenario,
             'options' => $validated['options'] ?? $pbq->options,
             'constraints' => $validated['constraints'] ?? $pbq->constraints,
             'components' => $components,
+            'zoomable_images' => $zoomableImages,
             'scoring' => $scoring,
             'metadata' => $metadata,
             'status' => $validated['status'] ?? $pbq->status,
@@ -204,9 +208,8 @@ class PBQController extends Controller
 
     public function preview(PBQ $pbq): Response
     {
-        return Inertia::render('admin/pbq/Show', [
-            'pbq' => $pbq,
-            'preview' => true,
+        return Inertia::render('admin/pbq/PreviewWindow', [
+            'initialPbq' => $pbq,
         ]);
     }
 
@@ -218,9 +221,8 @@ class PBQController extends Controller
     public function duplicate(PBQ $pbq): RedirectResponse
     {
         $copy = $pbq->replicate();
-        $copy->pbq_id = (string) Str::uuid();
+        $copy->id = (string) Str::uuid();
         $copy->title = $pbq->title.' (Copy)';
-        $copy->slug = Str::slug($copy->title).'-'.Str::random(4);
         $copy->is_published = false;
         $copy->status = 'draft';
         $copy->save();
@@ -250,6 +252,34 @@ class PBQController extends Controller
         return redirect()->back()->with('success', 'Courses synced.');
     }
 
+    public function uploadBackground(Request $request): JsonResponse
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:png,jpg,jpeg|max:5120',
+        ]);
+
+        $path = $request->file('image')->store('pbq/backgrounds', 'public');
+
+        return response()->json([
+            'url' => Storage::url($path),
+            'path' => $path,
+        ]);
+    }
+
+    public function uploadModalImage(Request $request): JsonResponse
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:png,jpg,jpeg,gif,webp|max:5120',
+        ]);
+
+        $path = $request->file('image')->store('pbq/images', 'public');
+
+        return response()->json([
+            'url' => Storage::url($path),
+            'path' => $path,
+        ]);
+    }
+
     /**
      * @param  array<int, mixed>  $courseIds
      */
@@ -269,44 +299,23 @@ class PBQController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validatePbqPayload(Request $request, bool $isUpdate, ?PBQ $existing = null, bool $strictComponents = false): array
+    private function validatePbqPayload(Request $request, bool $isUpdate, ?PBQ $existing = null): array
     {
-        $slugRule = $isUpdate && $existing
-            ? 'nullable|string|max:100|unique:pbqs,slug,'.$existing->id
-            : 'nullable|string|max:100|unique:pbqs,slug';
-
-        $componentsDefault = [
-            [
-                'id' => 'comp_1',
-                'type' => 'text_input',
-                'label' => 'Answer',
-                'position' => ['x' => 10, 'y' => 10],
-                'correct_answers' => ['correct'],
-                'scorable' => true,
-            ],
-        ];
-
-        $componentsRules = $strictComponents
-            ? (($isUpdate ? 'sometimes|' : '').'required|array|min:1')
-            : 'nullable|array';
-
         $rules = [
             'title' => ($isUpdate ? 'sometimes|' : '').'required|string|max:255',
-            'slug' => $slugRule,
-            'description' => 'nullable|string',
             'instructions' => ($isUpdate ? 'sometimes|' : '').'required|string',
             'background_image' => ($isUpdate ? 'sometimes|' : '').'required|string',
-            'background_containers' => 'nullable|array',
             'options' => 'nullable|array',
             'constraints' => 'nullable|array',
-            'components' => $componentsRules,
-            'scenario' => 'nullable|array',
+            'components' => 'nullable|array',
+            'zoomable_images' => 'nullable|array',
+            'scenario' => 'nullable|string',
             'scoring' => 'nullable|array',
             'metadata' => 'nullable|array',
             'status' => 'nullable|in:draft,active,archived',
             'components.*.id' => 'required_with:components|string',
             'components.*.type' => 'required_with:components|string',
-            'components.*.label' => 'required_with:components|string',
+            'components.*.label' => 'nullable|string',
             'components.*.position' => 'required_with:components|array',
             'components.*.position.x' => 'required_with:components|numeric',
             'components.*.position.y' => 'required_with:components|numeric',
@@ -314,11 +323,6 @@ class PBQController extends Controller
 
         $validated = $request->validate($rules);
 
-        if (! $strictComponents && ! $isUpdate && empty($validated['components'] ?? null)) {
-            $validated['components'] = $componentsDefault;
-        }
-
-        $validated['background_containers'] = $validated['background_containers'] ?? [];
         $validated['constraints'] = $validated['constraints'] ?? [];
         $validated['options'] = $validated['options'] ?? [];
 

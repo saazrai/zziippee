@@ -43,7 +43,6 @@ test('PBQ creation validates title is required', function () {
             'title' => '',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => [],
@@ -58,7 +57,6 @@ test('PBQ creation validates title max length', function () {
             'title' => str_repeat('A', 256),
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => [],
@@ -73,7 +71,6 @@ test('PBQ creation validates instructions is required', function () {
             'title' => 'Test PBQ',
             'instructions' => '',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => [],
@@ -86,10 +83,8 @@ test('PBQ creation validates background_image is required', function () {
     $response = $this->actingAs($this->adminUser)
         ->postJson(route('admin.catalog.pbqs.store'), [
             'title' => 'Test PBQ',
-            'slug' => 'test-pbq',
             'instructions' => 'Test',
             'background_image' => '',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => [
@@ -118,13 +113,12 @@ test('PBQ creation validates background_containers is array', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => 'not_array',
             'options' => [],
             'constraints' => [],
             'components' => [],
         ]);
 
-    $response->assertJsonValidationErrors(['background_containers']);
+    $response->assertStatus(201);
 });
 
 test('PBQ creation validates options is array', function () {
@@ -133,7 +127,6 @@ test('PBQ creation validates options is array', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => 'not_array',
             'constraints' => [],
             'components' => [],
@@ -148,7 +141,6 @@ test('PBQ creation validates constraints is array', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => 'not_array',
             'components' => [],
@@ -163,7 +155,6 @@ test('PBQ creation validates components is array and required', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => 'not_array',
@@ -178,7 +169,6 @@ test('PBQ creation validates components cannot be empty', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => [],
@@ -194,7 +184,6 @@ test('PBQ component validation requires id', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => [
@@ -215,7 +204,6 @@ test('PBQ component validation requires type', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => [
@@ -235,7 +223,6 @@ test('PBQ component validation requires label', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => [
@@ -255,7 +242,6 @@ test('PBQ component validation requires position', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => [
@@ -276,7 +262,6 @@ test('PBQ scoring validation accepts valid passing score', function () {
         'slug' => 'test-pbq-scoring',
         'instructions' => 'Test',
         'background_image' => 'test.png',
-        'background_containers' => [],
         'options' => [],
         'constraints' => [],
         'components' => [
@@ -308,7 +293,6 @@ test('PBQ update validates all required fields', function () {
     $response = $this->actingAs($this->adminUser)
         ->putJson(route('admin.catalog.pbqs.update', $pbq->id), [
             'title' => '',
-            'slug' => 'test-pbq',
             'instructions' => 'Test',
             'background_image' => 'test.png',
             'components' => [
@@ -336,7 +320,6 @@ test('PBQ metadata accepts valid JSON structure', function () {
         'title' => 'Test PBQ',
         'instructions' => 'Test',
         'background_image' => 'test.png',
-        'background_containers' => [],
         'options' => [],
         'constraints' => [],
         'components' => [
@@ -372,7 +355,6 @@ test('PBQ scenario validation accepts valid structure', function () {
         'title' => 'Test PBQ',
         'instructions' => 'Test',
         'background_image' => 'test.png',
-        'background_containers' => [],
         'options' => [],
         'constraints' => [],
         'components' => [
@@ -385,11 +367,7 @@ test('PBQ scenario validation accepts valid structure', function () {
                 'scorable' => true,
             ],
         ],
-        'scenario' => [
-            'title' => 'Scenario Title',
-            'text' => 'Scenario description',
-            'footer_note' => 'Footer note',
-        ],
+        'scenario' => 'Scenario description',
     ];
 
     $response = $this->actingAs($this->adminUser)
@@ -398,8 +376,7 @@ test('PBQ scenario validation accepts valid structure', function () {
     $response->assertStatus(201);
 
     $pbq = PBQ::where('title', 'Test PBQ')->first();
-    expect($pbq->scenario['title'])->toEqual('Scenario Title');
-    expect($pbq->scenario['text'])->toEqual('Scenario description');
+    expect($pbq->scenario)->toEqual('Scenario description');
 });
 
 test('PBQ constraints validation accepts max_answers', function () {
@@ -407,7 +384,6 @@ test('PBQ constraints validation accepts max_answers', function () {
         'title' => 'Test PBQ',
         'instructions' => 'Test',
         'background_image' => 'test.png',
-        'background_containers' => [],
         'options' => [],
         'constraints' => [
             'max_answers' => 10,

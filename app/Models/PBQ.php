@@ -14,18 +14,15 @@ use Illuminate\Support\Str;
  * Stores JSON configuration for background images, components,
  * positioning, options, scenario text, and scoring rules.
  *
- * @property int $id Auto-increment primary key
- * @property string $pbq_id UUID auto-generated on create
- * @property string $slug Human-readable ID matching the JSON "id" field (e.g. "pbq-m")
+ * @property string $id UUID primary key, auto-generated on create
  * @property string $title PBQ title
- * @property string|null $description Short description
  * @property string $instructions User instructions (HTML allowed)
  * @property string $background_image Path to background diagram image
  * @property array $background_containers Container dimensions and positioning settings
- * @property array|null $scenario Scenario panel: {title, text, footer_note}
+ * @property string|null $scenario Scenario text shown to the user (markdown)
  * @property array|null $options Global options pool (shared across components, optional)
  * @property array $constraints Scoring/interaction constraints
- * @property array $components Component definitions with positions, options, answers
+ * @property array $components Component definitions (includes drag_item and drag_target entries)
  * @property array $scoring Scoring configuration
  * @property array|null $metadata Additional metadata (tags, difficulty, etc.)
  * @property string $status draft | active | archived
@@ -39,23 +36,22 @@ class PBQ extends BaseModel
 {
     protected $table = 'pbqs';
 
+    protected $keyType = 'string';
+
+    public $incrementing = false;
+
     /**
      * The attributes that are mass assignable.
      */
     protected $fillable = [
-        'pbq_id',
-        'slug',
         'title',
-        'description',
         'instructions',
         'background_image',
-        'background_containers',
         'scenario',
         'options',
         'zoomable_images',
         'constraints',
         'components',
-        'drag_items',
         'scoring',
         'metadata',
         'status',
@@ -68,13 +64,10 @@ class PBQ extends BaseModel
      * The attributes that should be cast.
      */
     protected $casts = [
-        'background_containers' => 'array',
-        'scenario' => 'array',
         'options' => 'array',
         'zoomable_images' => 'array',
         'constraints' => 'array',
         'components' => 'array',
-        'drag_items' => 'array',
         'scoring' => 'array',
         'metadata' => 'array',
         'is_published' => 'boolean',
@@ -99,13 +92,13 @@ class PBQ extends BaseModel
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
     /**
-     * Auto-generate a UUID for pbq_id on creation if not provided.
+     * Auto-generate a UUID for `id` on creation.
      */
     protected static function booted(): void
     {
         static::creating(function (PBQ $pbq) {
-            if (empty($pbq->pbq_id)) {
-                $pbq->pbq_id = (string) Str::uuid();
+            if (empty($pbq->id)) {
+                $pbq->id = (string) Str::uuid();
             }
         });
     }
@@ -167,20 +160,13 @@ class PBQ extends BaseModel
         ]);
     }
 
-    /**
-     * Admin routes use integer id; API may resolve by slug.
-     */
     public function resolveRouteBinding($value, $field = null)
     {
         if ($field !== null) {
             return parent::resolveRouteBinding($value, $field);
         }
 
-        if (is_numeric($value)) {
-            return static::query()->where('id', $value)->firstOrFail();
-        }
-
-        return static::query()->where('slug', $value)->firstOrFail();
+        return static::query()->where('id', $value)->firstOrFail();
     }
 
     // ── Accessors ─────────────────────────────────────────────────────────────

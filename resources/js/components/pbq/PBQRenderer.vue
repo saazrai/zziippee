@@ -42,7 +42,7 @@
           <h2 class="text-base font-bold text-gray-900 dark:text-white truncate">
             {{ pbq.title }}
           </h2>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-snug" v-html="currentInstructions" />
+          <div class="prose prose-sm prose-gray dark:prose-invert max-w-none mt-0.5 text-xs leading-snug [&_p]:my-0.5 [&_ul]:my-0.5 [&_ol]:my-0.5 [&_p]:text-xs [&_li]:text-xs" v-html="currentInstructions" />
         </div>
 
         <div class="flex items-center gap-2 flex-shrink-0">
@@ -154,49 +154,12 @@
         type="text/css"
       >{{ pbqCustomCss }}</component>
 
-      <!-- ── Scenario panel ─────────────────────────────────────────────── -->
-      <!-- Lives inside pbq-content (relative) so left:0 is the full edge   -->
-      <!-- bottom:0 sits it just above the Scenario footer bar              -->
-      <Transition name="slide-scenario">
-        <div
-          v-if="showScenario && pbq.scenario"
-          class="absolute bottom-0 left-0 z-40 flex flex-col rounded-xl overflow-hidden border-2 border-slate-500 bg-slate-50 opacity-95 backdrop-blur-md shadow-[0_4px_6px_-1px_rgba(15,23,42,0.12),0_12px_32px_-4px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.06)]"
-          style="width: 450px; height: 550px"
-        >
-          <!-- Header -->
-          <div class="flex items-center justify-between px-4 py-2.5 border-b-2 border-slate-300 bg-slate-100/90 flex-shrink-0">
-            <h3 class="text-base font-bold text-slate-900">
-              {{ pbq.scenario.title ?? 'Scenario' }}
-            </h3>
-            <button
-              @click="showScenario = false"
-              class="flex items-center gap-1.5 px-2.5 py-1 text-sm font-medium border-2 border-slate-400 rounded-lg text-slate-800 bg-white hover:bg-slate-50 transition-colors"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-              </svg>
-              Close
-            </button>
-          </div>
-
-          <!-- Body — flex-1 constrains height so overflow-y-auto scrolls -->
-          <div class="flex-1 overflow-y-auto px-4 py-3 bg-slate-50">
-            <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">
-              {{ pbq.scenario.text }}
-            </p>
-          </div>
-
-          <!-- Footer note -->
-          <div
-            v-if="pbq.scenario.footer_note"
-            class="flex-shrink-0 flex items-end justify-end px-4 py-2 border-t-2 border-slate-300 bg-slate-100/90"
-          >
-            <p class="text-xs text-slate-600 italic">
-              {{ pbq.scenario.footer_note }}
-            </p>
-          </div>
-        </div>
-      </Transition>
+      <!-- ── Scenario panel ── -->
+      <ScenarioPanel
+        :visible="showScenario"
+        :scenario="pbq.scenario"
+        @close="showScenario = false"
+      />
 
       <div class="relative mx-auto pbq-diagram-canvas" :data-pbq-id="pbq.id" :style="containerStyle">
         <img
@@ -224,696 +187,91 @@
           </div>
         </Transition>
 
-        <!-- Type3-style “Available items” list on-canvas — pairs with multi-slot drag_target -->
-        <template v-if="type3UseOverlayBank">
-          <div
-            class="absolute z-24 overflow-y-auto pointer-events-auto rounded-md"
-            :style="type3DragBankOuterStyle"
+        <!-- Per-chip canvas Draggables — each chip sits at its authored x,y position -->
+        <template v-for="chip in onCanvasDragItems" :key="'canvas-chip-' + chip.id">
+          <Draggable
+            :model-value="chipCanvasLists[chip.id] ?? []"
+            item-key="id"
+            class="absolute z-20"
+            :style="chipCanvasPositionStyle(chip)"
+            :group="chip.reusable
+              ? { name: dragGroupName, pull: true, put: false }
+              : { name: dragGroupName, pull: true, put: (_to: any, _from: any, dragEl: HTMLElement) => (dragEl as HTMLElement)?.dataset?.chipId === chip.id }"
+            :disabled="isInputsDisabled"
+            @start="isDraggingChip = true"
+            @end="isDraggingChip = false"
+            @update:model-value="v => onChipCanvasListUpdate(chip.id, v as PBQDragItem[])"
           >
-            <Draggable
-              :model-value="type3PartitionAvail"
-              item-key="id"
-              class="space-y-2 min-h-[80px] p-2"
-              :group="{ name: type3DragGroupName, pull: true, put: true }"
-              :disabled="isInputsDisabled"
-              :move="onType3BankMove"
-              @update:model-value="onType3BankAvailUpdate"
-            >
-              <template #item="{ element }">
-                <div
-                  class="pbq-type3-avail-chip w-full min-h-[52px] flex items-center text-xs font-semibold rounded-lg px-3 py-3 cursor-move border shadow-sm font-mono leading-snug"
-                  :class="isThemeDark
-                    ? 'bg-gray-700 border-gray-500 text-gray-100'
-                    : 'bg-gray-100 border-gray-400 text-gray-900'"
-                >
-                  {{ dragItemChipText(element) }}
-                </div>
-              </template>
-              <template #footer>
-                <p
-                  v-if="type3PartitionAvail.length === 0"
-                  class="text-[11px] text-center text-gray-500 dark:text-gray-400 py-2 pointer-events-none"
-                >
-                  All commands placed — drag back from SSH Client to reorder.
-                </p>
-              </template>
-            </Draggable>
-          </div>
+            <template #item="{ element }">
+              <div
+                :title="element.label"
+                class="pbq-diagram-drag-chip flex items-center justify-center rounded shadow-sm border cursor-grab active:cursor-grabbing select-none"
+                :class="element.color ? 'border-black/20' : 'bg-teal-300/80 text-teal-950 border-teal-500'"
+                :style="chipSizeStyle(element)"
+              >
+                <span
+                  class="font-mono leading-tight text-center w-full px-1"
+                  :class="dragItemUsesChipDisplay(element) ? 'text-sm font-bold' : 'text-xs'"
+                >{{ dragItemChipText(element) }}</span>
+              </div>
+            </template>
+            <template #footer>
+              <!-- Ghost placeholder when chip is placed in a target -->
+              <div
+                v-if="!chipCanvasLists[chip.id]?.length"
+                class="rounded border-2 border-dashed opacity-30 pointer-events-none"
+                :class="isThemeDark ? 'border-gray-500' : 'border-gray-400'"
+                :style="chipSizeStyle(chip)"
+              />
+            </template>
+          </Draggable>
         </template>
 
-        <!-- On-canvas drag bank (native HTML5 — when drag_items define positions, no Type3 multi-slot) -->
-        <template v-for="item in diagramDragItems" :key="'diagram-drag-' + item.id">
-          <div
-            v-if="!bankDepletedDragItemIds.has(item.id)"
-            :title="item.label"
-            class="pbq-component absolute z-20 pbq-diagram-drag-chip flex rounded shadow-sm cursor-grab active:cursor-grabbing border border-black/10"
-            :class="dragItemUsesChipDisplay(item) ? 'items-center justify-center' : 'items-center'"
-            :style="diagramDragItemStyle(item)"
-            :draggable="!isInputsDisabled"
-            @dragstart="handleDragStart(item.id, null, $event)"
-            @dragend="handleDragEnd"
-          >
-            <span
-              class="font-mono leading-tight"
-              :class="dragItemUsesChipDisplay(item)
-                ? 'text-sm font-bold text-center'
-                : 'px-2 w-full text-left text-xs'"
-            >{{ dragItemChipText(item) }}</span>
-          </div>
-          <div
-            v-else-if="!dragBankInfinite"
-            :title="item.label"
-            class="pbq-component absolute z-10 pbq-diagram-drag-chip flex items-center justify-center rounded border border-gray-300 opacity-45 select-none"
-            :style="diagramDragItemStyle(item)"
-          >
-            <span
-              class="font-mono leading-tight text-gray-600"
-              :class="dragItemUsesChipDisplay(item) ? 'text-sm font-bold' : 'px-2 w-full text-left text-xs'"
-            >{{ dragItemChipText(item) }}</span>
-          </div>
-        </template>
-
-        <!-- Component boxes -->
+        <!-- Component boxes — resolved dynamically via COMPONENT_MAP -->
         <template v-for="component in visibleComponents" :key="component.id">
-
-          <!-- ── radio_group: render each button at its own pixel position ── -->
-          <template v-if="component.type === 'radio_group'">
-            <div
-              v-for="btn in component.radio_buttons ?? []"
-              :key="`${component.id}__${btn.value}`"
-              class="pbq-component absolute"
-              :style="radioButtonStyle(btn, component)"
-              :class="isInputsDisabled ? 'cursor-default' : 'cursor-pointer'"
-              @click="!isInputsDisabled && handleAnswerChange(component.id, 0, btn.value)"
-            >
-              <!-- Square checkbox style -->
-              <template v-if="component.radio_style === 'square'">
-                <div
-                  class="w-full h-full border-2 flex items-center justify-center bg-white transition-colors"
-                  :class="radioCircleClasses(component, btn.value)"
-                >
-                  <!-- Checkmark when selected -->
-                  <svg
-                    v-if="componentAnswers(component.id)[0] === btn.value"
-                    class="w-full h-full pointer-events-none"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      fill-rule="evenodd" clip-rule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      :fill="radioCheckmarkColor(component, btn.value)"
-                    />
-                  </svg>
-                </div>
-              </template>
-
-              <!-- Circle radio style (default) -->
-              <template v-else>
-                <div
-                  class="w-full h-full rounded-full border-2 flex items-center justify-center bg-white transition-colors"
-                  :class="radioCircleClasses(component, btn.value)"
-                >
-                  <!-- Filled dot when selected -->
-                  <div
-                    v-if="componentAnswers(component.id)[0] === btn.value"
-                    class="rounded-full"
-                    :class="radioInnerClasses(component, btn.value)"
-                    style="width: 45%; height: 45%"
-                  />
-                </div>
-              </template>
-            </div>
-          </template>
-
-          <!-- ── drag_target: one zone, or one box with stacked sequence slots ── -->
-          <template v-else-if="component.type === 'drag_target'">
-            <div
-              class="pbq-component absolute flex flex-col overflow-hidden"
-              :class="dragTargetSlotCount(component) > 1 ? 'rounded-md ring-2 ring-amber-400' : ''"
-              :style="componentStyle(component)"
-            >
-              <!-- Single slot (legacy) -->
-              <template v-if="dragTargetSlotCount(component) <= 1">
-                <div
-                  class="w-full h-full min-h-[2.25rem] flex items-center justify-center transition-colors rounded"
-                  :class="dragTargetSingleSlotDragOverClasses(component.id)"
-                  @dragover.prevent="dragOverTarget = component.id"
-                  @dragleave="dragOverTarget = null"
-                  @drop.prevent="handleDrop(component.id, 0)"
-                >
-                  <template v-if="getPlacedDragItemAt(component.id, 0)">
-                    <div
-                      class="pbq-slot-drag-chip flex items-center justify-center font-bold text-white select-none transition-colors shadow-sm border border-black/10"
-                      :class="[
-                        dragItemChipSizeClass(getPlacedDragItemAt(component.id, 0)!),
-                        dragItemChipClasses(component, 0),
-                      ]"
-                      :draggable="!isInputsDisabled"
-                      @dragstart.stop="handleDragStart(getPlacedDragItemAt(component.id, 0)!.id, component.id, $event, 0)"
-                      @dragend.stop="handleDragEnd"
-                    >
-                      <span
-                        class="text-center leading-none"
-                        :class="dragItemChipTextLineClass(getPlacedDragItemAt(component.id, 0)!)"
-                      >{{ dragItemChipText(getPlacedDragItemAt(component.id, 0)!) }}</span>
-                    </div>
-                  </template>
-                  <template v-else-if="dragTargetEmptyIsQuestionMark">
-                    <div
-                      class="pointer-events-none select-none inline-flex items-center justify-center w-10 h-10 rounded border-2 border-amber-500/90 bg-amber-100 text-amber-700 text-lg font-bold leading-none shadow-sm"
-                      aria-hidden="true"
-                    >?</div>
-                  </template>
-                  <div
-                    v-else
-                    class="w-full h-full border-2 rounded flex items-center justify-center transition-colors"
-                    :class="dragTargetBorderClasses(component.id)"
-                  >
-                    <span class="text-[10px] text-gray-400 pointer-events-none select-none">Drop here</span>
-                  </div>
-                </div>
-              </template>
-
-              <!-- Multiple commands: single drop zone (vuedraggable), same pattern as quiz-types/Type3.vue -->
-              <template v-else>
-                <div class="relative w-full h-full min-h-[120px] p-2 overflow-y-auto">
-                  <Draggable
-                    :model-value="type3PartitionSeq(component.id)"
-                    item-key="id"
-                    class="min-h-[100px]"
-                    :group="{ name: type3DragGroupName, pull: true, put: true }"
-                    :disabled="isInputsDisabled"
-                    :move="(e: any) => type3DragMove(e, component)"
-                    @update:model-value="(v) => onType3SeqUpdate(component, v as PBQDragItem[])"
-                  >
-                    <template #item="{ element, index }">
-                      <div
-                        class="pbq-type3-seq-chip mb-2 w-full min-h-[52px] flex items-center text-xs font-bold rounded-lg px-3 py-3 border select-none font-mono leading-snug"
-                        :class="type3SequenceChipVisual(component, index)"
-                      >
-                        {{ dragItemChipText(element) }}
-                      </div>
-                    </template>
-                    <template #footer>
-                      <div
-                        v-if="type3PartitionSeq(component.id).length === 0"
-                        class="absolute inset-0 flex items-center justify-center text-sm font-medium pointer-events-none text-amber-800/70 dark:text-amber-200/60 px-2 text-center"
-                      >
-                        Drag items here
-                      </div>
-                    </template>
-                  </Draggable>
-                </div>
-              </template>
-            </div>
-          </template>
-
-          <!-- ── checkbox_group: render each box at its own pixel position ── -->
-          <template v-else-if="component.type === 'checkbox_group'">
-            <div
-              v-for="cb in component.checkboxes ?? []"
-              :key="`${component.id}__${cb.id}`"
-              class="pbq-component absolute"
-              :style="checkboxItemStyle(cb, component)"
-              :class="isInputsDisabled ? 'cursor-default' : 'cursor-pointer'"
-              @click="!isInputsDisabled && handleCheckboxGroupChange(component.id, cb.id)"
-            >
-              <div
-                class="w-full h-full border-2 rounded flex items-center justify-center transition-colors"
-                :class="checkboxGroupItemClasses(component, cb.id)"
-              >
-                <svg
-                  v-if="isCheckboxGroupItemSelected(component.id, cb.id)"
-                  class="w-full h-full pointer-events-none"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path fill-rule="evenodd" clip-rule="evenodd"
-                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                    fill="#1e3a5f"
-                  />
-                </svg>
-              </div>
-            </div>
-          </template>
-
-          <!-- ── text_input: free-form write-in field ── -->
-          <template v-else-if="component.type === 'text_input'">
-            <div
-              class="pbq-component absolute flex flex-col"
-              :class="{ 'min-h-0': !componentShowsLabelAbove(component) }"
-              :style="diagramBareWrapperStyle(component)"
-            >
-              <div
-                v-if="componentShowsLabelAbove(component)"
-                class="mb-1 flex-shrink-0 select-none text-xs font-semibold text-gray-700"
-              >
-                {{ component.label }}
-              </div>
-              <div
-                class="flex w-full flex-col"
-                :class="componentShowsLabelAbove(component) ? '' : 'min-h-0 flex-1'"
-              >
-                <!-- Review / submitted: read-only with correct/incorrect colouring -->
-                <div
-                  v-if="isSubmitted || isReviewMode"
-                  class="flex w-full items-center justify-start rounded-none border border-gray-400 pl-2 pr-2 text-left text-sm font-mono transition-colors"
-                  :class="[
-                    textInputResultClasses(component),
-                    componentShowsLabelAbove(component) ? 'min-h-0' : 'min-h-0 flex-1',
-                  ]"
-                  :style="componentShowsLabelAbove(component) ? textInputControlStyle(component) : undefined"
-                >
-                  {{ componentAnswers(component.id)[0] || '—' }}
-                </div>
-
-                <!-- Interactive: fixed height only on the field row — not the error line (avoids crushing the input). -->
-                <template v-else>
-                  <div
-                    class="pbq-text-input-wrap flex w-full flex-col rounded-none"
-                    :class="componentShowsLabelAbove(component) ? 'min-h-0 shrink-0' : 'min-h-0 flex-1'"
-                    :style="componentShowsLabelAbove(component) ? textInputControlStyle(component) : undefined"
-                  >
-                    <input
-                      type="text"
-                      :value="componentAnswers(component.id)[0] ?? ''"
-                      :disabled="isInputsDisabled"
-                      class="pbq-diagram-text-input min-h-0 w-full rounded-none border bg-white pl-2 pr-2 text-left text-sm text-gray-900 transition-[border-color,box-shadow] focus:outline-none"
-                      :class="[
-                        textInputFormatErrors[component.id]
-                          ? 'border-red-500 ring-1 ring-red-500/40'
-                          : 'border-gray-400',
-                        componentShowsLabelAbove(component) ? 'h-full' : 'min-h-0 flex-1',
-                      ]"
-                      autocomplete="off"
-                      @focus="() => clearSingleTextInputFormatError(component.id)"
-                      @input="(e) => handleAnswerChange(component.id, 0, (e.target as HTMLInputElement).value)"
-                      @blur="() => syncTextInputFormatError(component.id)"
-                    />
-                  </div>
-                  <p
-                    v-if="textInputFormatErrors[component.id]"
-                    class="mt-1 max-w-full pointer-events-none select-none text-[11px] leading-snug tracking-tight text-red-600"
-                    role="alert"
-                  >
-                    {{ textInputFormatErrors[component.id] }}
-                  </p>
-                </template>
-              </div>
-            </div>
-          </template>
-
-          <!-- ── All other types (dropdown, checkbox) ── -->
-          <div
-            v-else
-            class="pbq-component absolute"
-            :style="diagramBareWrapperStyle(component)"
-          >
-            <PBQComponentBox
-              :component="component"
-              :mode="props.mode"
-              :answers="componentAnswers(component.id)"
-              :get-available-options="(slotIndex) => getAvailableOptions(component, slotIndex)"
-              :is-disabled="isInputsDisabled"
-              :show-results="isSubmitted || isReviewMode"
-              :correct-answers="component.correct_answers"
-              :is-theme-dark="isThemeDark"
-              @answer-change="(slotIdx, val) => handleAnswerChange(component.id, slotIdx, val)"
-            />
-          </div>
-
+          <component
+            :is="resolveComponentType(component.type)"
+            v-bind="componentProps(component)"
+            :ref="component.type === 'text_input' ? (el) => registerTextInputRef(component.id, el) : undefined"
+          />
         </template>
 
         <!-- Zoomable image hotspots -->
-        <template v-for="zi in zoomableImages" :key="zi.id">
-
-          <!-- ── Hotspot style: entire area is the interactive target ── -->
-          <div
-            v-if="zi.style === 'hotspot'"
-            class="absolute z-10 cursor-pointer rounded transition-all duration-150 pointer-events-auto"
-            :class="activeZoomId === zi.id
-              ? 'ring-2 ring-blue-500 bg-blue-400/25 shadow-[0_0_0_3px_rgba(59,130,246,0.35)]'
-              : 'hover:ring-2 hover:ring-blue-400/80 hover:bg-blue-300/15'"
-            :style="zoomableStyle(zi)"
-            :title="zi.label"
-            role="button"
-            tabindex="0"
-            @click.stop="toggleZoom(zi.id)"
-            @keydown.enter.prevent="toggleZoom(zi.id)"
-            @keydown.space.prevent="toggleZoom(zi.id)"
-          />
-
-          <!-- ── Magnifier style: badge pinned to bottom-right (default) ── -->
-          <div
-            v-else
-            class="absolute z-10 cursor-pointer group pointer-events-auto"
-            :style="zoomableStyle(zi)"
-            @click.stop="toggleZoom(zi.id)"
-          >
-            <div
-              class="absolute bottom-1 right-1 w-7 h-7 rounded-full flex items-center justify-center shadow-md transition-all duration-150 border"
-              :class="activeZoomId === zi.id
-                ? 'bg-blue-600 border-blue-700 text-white'
-                : 'bg-white/90 border-gray-300 text-gray-600 group-hover:bg-gray-50'"
-            >
-              <svg v-if="activeZoomId !== zi.id" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0zm-6-3v6m-3-3h6"/>
-              </svg>
-              <svg v-else class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
-            </div>
-          </div>
-
-        </template>
+        <ZoomableOverlay
+          :images="zoomableImages"
+          :active-id="activeZoomId"
+          :using-pixels="usingPixels"
+          @toggle="toggleZoom"
+        />
       </div>
 
-      <!-- ── Zoomable image / log modal ────────────────────────────────────── -->
-      <Transition name="zoom-modal">
-        <div
-          v-if="activeZoomImage"
-          class="absolute inset-0 z-50 flex items-center justify-center bg-black/50"
-          @click.self="activeZoomId = null"
-        >
-          <div
-            class="rounded-lg shadow-2xl overflow-hidden flex flex-col min-w-0"
-            :class="zoomModalUsesDarkChrome || activeZoomImage.content?.type === 'terminal'
-              ? 'bg-[#1e1e1e]'
-              : 'bg-white'"
-            :style="zoomModalShellStyle"
-          >
-            <!-- Modal header -->
-            <div
-              class="flex items-center justify-between px-4 py-2 border-b flex-shrink-0"
-              :class="zoomModalHeaderBarClass"
-            >
-              <span class="text-sm font-semibold" :class="zoomModalTitleClass">
-                {{ activeZoomImage.label }}
-              </span>
-              <button
-                @click="activeZoomId = null"
-                class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border rounded transition-colors"
-                :class="zoomModalUsesDarkChrome
-                  ? 'border-gray-600 text-gray-300 hover:bg-gray-700'
-                  : activeZoomImage.content?.type === 'firewall_rules' ||
-                      activeZoomImage.content?.type === 'terminal'
-                    ? 'border-white/40 text-white hover:bg-blue-700'
-                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-                Close
-              </button>
-            </div>
-
-            <!-- ── Log content (antivirus / system log) ── -->
-            <div
-              v-if="activeZoomImage.content?.type === 'log'"
-              class="overflow-y-auto flex-1 px-4 py-3 font-mono text-xs leading-5"
-              style="background: #1e1e1e; min-height: 320px; max-height: 520px"
-            >
-              <div
-                v-for="(row, i) in (activeZoomImage.content as any).rows"
-                :key="i"
-                class="flex gap-3 py-0.5 hover:bg-white/5 rounded px-1"
-              >
-                <span class="text-gray-400 shrink-0 tabular-nums w-36">{{ row.timestamp }}</span>
-                <span
-                  class="shrink-0 w-10 font-bold"
-                  :class="{
-                    'text-gray-300': row.level === 'Info',
-                    'text-yellow-400': row.level === 'Warn',
-                    'text-red-400':    row.level === 'Error',
-                  }"
-                >{{ row.level }}</span>
-                <span
-                  :class="{
-                    'text-gray-200': row.level === 'Info',
-                    'text-yellow-200': row.level === 'Warn',
-                    'text-red-300':    row.level === 'Error',
-                  }"
-                >{{ row.message }}</span>
-              </div>
-            </div>
-
-            <!-- ── Table content (firewall log) ── -->
-            <div
-              v-else-if="activeZoomImage.content?.type === 'table'"
-              class="overflow-auto flex-1"
-              style="background: #1e1e1e; min-height: 320px; max-height: 520px"
-            >
-              <table class="w-full text-xs font-mono border-collapse">
-                <thead class="sticky top-0">
-                  <tr class="bg-[#2a2a2a]">
-                    <th
-                      v-for="col in (activeZoomImage.content as any).columns"
-                      :key="col"
-                      class="px-3 py-2 text-left text-gray-300 font-semibold border-b border-gray-700 whitespace-nowrap"
-                    >
-                      {{ col }}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="(row, i) in (activeZoomImage.content as any).rows"
-                    :key="i"
-                    class="border-b border-gray-800 hover:bg-white/5"
-                  >
-                    <td
-                      v-for="(cell, j) in row"
-                      :key="j"
-                      class="px-3 py-1.5 whitespace-nowrap"
-                      :class="j === 5
-                        ? (cell === 'Permit' ? 'text-green-400' : 'text-red-400')
-                        : j === 0 ? 'text-gray-400' : 'text-gray-200'"
-                    >
-                      {{ cell }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- ── Firewall rules editor (dropdown matrix) ─────────────────────── -->
-            <div
-              v-else-if="activeZoomImage.content?.type === 'firewall_rules'"
-              class="flex flex-col flex-1 min-h-0 bg-slate-100 text-gray-900"
-            >
-              <div class="flex flex-1 min-h-0 overflow-hidden">
-                <div
-                  class="w-24 shrink-0 border-r border-slate-300 bg-white flex flex-col items-center justify-start pt-6 px-2"
-                >
-                  <svg
-                    class="w-11 h-11 text-sky-500 mb-2"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M18.42 9.06a6.5 6.5 0 00-12.44 1.8A4.5 4.5 0 006.5 19h11a4.5 4.5 0 00.92-8.94z"
-                      opacity=".35"
-                    />
-                  </svg>
-                  <span class="text-[11px] font-bold text-center text-gray-700 leading-tight">Internet</span>
-                </div>
-                <div class="flex-1 overflow-auto p-3 min-w-0">
-                  <table class="w-full text-xs border border-slate-300 border-collapse bg-white rounded-sm shadow-sm">
-                    <thead>
-                      <tr class="bg-slate-200 text-gray-800">
-                        <th class="text-left p-2 border-b border-slate-300 font-semibold">Rule Name</th>
-                        <th
-                          v-for="col in firewallModalColumns"
-                          :key="col.key"
-                          class="text-left p-2 border-b border-slate-300 font-semibold whitespace-nowrap"
-                        >
-                          {{ col.label }}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr
-                        v-for="rule in firewallModalRules"
-                        :key="rule.id"
-                        class="border-b border-slate-200 hover:bg-slate-50/80"
-                      >
-                        <td class="p-2 font-medium text-gray-800 whitespace-nowrap">{{ rule.name }}</td>
-                        <td
-                          v-for="col in firewallModalColumns"
-                          :key="col.key"
-                          class="p-1 align-middle"
-                        >
-                          <template v-if="isSubmitted || isReviewMode">
-                            <span
-                              class="block w-full text-xs px-2 py-1.5 rounded border font-medium"
-                              :class="isFirewallDropdownCorrect(firewallCellId(activeFirewallPrefix, rule.id, col.key))
-                                ? 'border-green-500 bg-green-50 text-green-900'
-                                : 'border-red-400 bg-red-50 text-red-900'"
-                            >
-                              {{ firewallSelectedLabel(rule.id, col.key) }}
-                            </span>
-                          </template>
-                          <select
-                            v-else
-                            :value="componentAnswers(firewallCellId(activeFirewallPrefix, rule.id, col.key))[0] ?? ''"
-                            :disabled="isInputsDisabled"
-                            class="w-full max-w-[140px] text-xs border border-gray-400 rounded px-1.5 py-1 bg-white text-gray-900"
-                            style="color-scheme: light"
-                            @change="
-                              handleAnswerChange(
-                                firewallCellId(activeFirewallPrefix, rule.id, col.key),
-                                0,
-                                ($event.target as HTMLSelectElement).value,
-                              )
-                            "
-                          >
-                            <option value="">Select</option>
-                            <option
-                              v-for="opt in firewallColumnOptions(col.key)"
-                              :key="opt.value"
-                              :value="opt.value"
-                            >
-                              {{ opt.label }}
-                            </option>
-                          </select>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div
-                class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-slate-300 bg-slate-50 flex-shrink-0"
-              >
-                <button
-                  type="button"
-                  class="px-3 py-1.5 text-xs font-medium rounded-md border border-slate-400 bg-white text-gray-700 hover:bg-slate-100 disabled:opacity-40"
-                  :disabled="isInputsDisabled"
-                  @click="resetActiveFirewallModalAnswers"
-                >
-                  Reset Answer
-                </button>
-                <div class="flex gap-2">
-                  <button
-                    type="button"
-                    class="px-4 py-1.5 text-xs font-semibold rounded-md bg-green-600 hover:bg-green-700 text-white"
-                    @click="activeZoomId = null"
-                  >
-                    Save
-                  </button>
-                  <button
-                    type="button"
-                    class="px-4 py-1.5 text-xs font-medium rounded-md border border-slate-400 bg-white text-gray-700 hover:bg-slate-100"
-                    @click="activeZoomId = null"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- ── Interactive terminal (Type7-style commands) ─────────────────── -->
-            <div
-              v-else-if="activeZoomImage.content?.type === 'terminal'"
-              class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-            >
-              <PBQTerminalModal
-                :config="activeZoomImage.content"
-                :disabled="isInputsDisabled"
-                :model-value="terminalLogsByZoomId[activeZoomImage.id] ?? []"
-                @update:model-value="(v) => setTerminalLog(activeZoomImage!.id, v)"
-              />
-            </div>
-
-            <!-- ── Fallback: image ── -->
-            <div v-else class="overflow-auto p-3 flex-1">
-              <img :src="activeZoomImage.src" :alt="activeZoomImage.label" class="max-w-full h-auto block" draggable="false" />
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </div>
-
-    <!-- ── Type3 available commands below diagram (vuedraggable, same group as drop zone) ── -->
-    <div
-      v-if="type3UseFooterBank"
-      class="flex-shrink-0 px-4 py-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900"
-    >
-      <p
-        class="text-xs font-semibold uppercase tracking-wide mb-2 text-gray-600 dark:text-gray-400"
-      >
-        Commands
-      </p>
-      <Draggable
-        :model-value="type3PartitionAvail"
-        item-key="id"
-        class="flex flex-wrap gap-2 min-h-[56px] content-start"
-        :group="{ name: type3DragGroupName, pull: true, put: true }"
+      <!-- ── PBQ modal (log / table / firewall / terminal / image / tabbed) ── -->
+      <PBQModal
+        :image="activeZoomImage"
         :disabled="isInputsDisabled"
-        :move="onType3BankMove"
-        @update:model-value="onType3BankAvailUpdate"
-      >
-        <template #item="{ element }">
-          <div
-            class="pbq-type3-avail-chip w-full sm:w-[calc(50%-0.25rem)] lg:w-[calc(33.333%-0.34rem)] max-w-full min-h-[52px] flex items-center text-xs font-semibold rounded-lg px-3 py-3 cursor-move border shadow-sm font-mono leading-snug"
-            :class="isThemeDark
-              ? 'bg-gray-700 border-gray-500 text-gray-100'
-              : 'bg-gray-100 border-gray-400 text-gray-900'"
-          >
-            {{ dragItemChipText(element) }}
-          </div>
-        </template>
-        <template #footer>
-          <p
-            v-if="type3PartitionAvail.length === 0"
-            class="w-full text-[11px] text-center text-gray-500 dark:text-gray-400 py-2 pointer-events-none"
-          >
-            All commands placed — drag back from SSH Client to reorder.
-          </p>
-        </template>
-      </Draggable>
+        :component-answers="componentAnswers"
+        :firewall-column-options="firewallColumnOptions"
+        :is-firewall-cell-correct="zoomModalIsFirewallCellCorrect"
+        :firewall-selected-label="firewallSelectedLabel"
+        :get-firewall-cell-answer="zoomModalGetFirewallCellAnswer"
+        :terminal-logs="activeZoomImage ? getTerminalLogsForZoom(activeZoomImage.id) : {}"
+        :tab-components="activeZoomImage ? getTabComponents(activeZoomImage.id) : {}"
+        @close="activeZoomId = null"
+        @answer-change="(compId, slotIdx, val) => handleAnswerChange(compId, slotIdx, val)"
+        @reset-firewall="resetActiveFirewallModalAnswers"
+        @update:terminal-log="(tabKey, v) => activeZoomImage && setZoomTerminalLog(activeZoomImage.id, tabKey, v)"
+      />
     </div>
 
-    <!-- ── Drag Items Bank (native HTML5 — not used for Type3 multi-slot; see footer vuedraggable above) ── -->
-    <div
-      v-if="showDragFooter"
-      class="flex-shrink-0 flex flex-wrap items-center justify-center gap-2 px-4 py-3 border-t border-gray-200 bg-white"
-      @dragover.prevent
-      @drop.prevent="handleDropOnBank"
-    >
-      <template v-for="item in footerDragItems" :key="item.id">
-        <!-- Available chip: draggable -->
-        <div
-          v-if="!bankDepletedDragItemIds.has(item.id)"
-          draggable="true"
-          :title="item.label"
-          class="pbq-native-drag-chip select-none transition-colors font-bold text-white bg-teal-600 cursor-grab active:cursor-grabbing hover:bg-teal-700"
-          :class="dragItemUsesChipDisplay(item)
-            ? 'inline-flex items-center justify-center w-9 h-9 min-w-[2.25rem] rounded-md text-sm shadow-sm border border-black/10'
-            : 'px-5 py-2 rounded text-sm'"
-          @dragstart="handleDragStart(item.id, null, $event)"
-          @dragend="handleDragEnd"
-        >
-          {{ dragItemChipText(item) }}
-        </div>
-
-        <!-- Placed chip: shown grayed-out (indicates it's been used) -->
-        <div
-          v-else-if="!dragBankInfinite"
-          :title="item.label"
-          class="pbq-native-drag-chip select-none cursor-default font-bold text-gray-400 bg-gray-100"
-          :class="dragItemUsesChipDisplay(item)
-            ? 'inline-flex items-center justify-center w-9 h-9 min-w-[2.25rem] rounded-md text-sm border border-gray-200'
-            : 'px-5 py-2 rounded text-sm'"
-        >
-          {{ dragItemChipText(item) }}
-        </div>
-      </template>
-    </div>
+    <!-- ── Inline components (placement: inline) ── -->
+    <template v-if="inlineComponents.length > 0">
+      <component
+        v-for="comp in inlineComponents"
+        :key="comp.id"
+        :is="resolveComponentType(comp.type)"
+        v-bind="componentProps(comp)"
+      />
+    </template>
 
     <!-- ── Step Navigation Footer ─────────────────────────────────────────── -->
     <div
@@ -972,7 +330,7 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
         </svg>
-        {{ pbq.scenario.title ?? 'Scenario' }}
+        Scenario
       </button>
 
       <div class="flex items-center gap-2">
@@ -1013,90 +371,131 @@
       </div>
     </div>
 
-    <!-- ── Results Panel ──────────────────────────────────────────────────── -->
-    <Transition name="slide-up">
-      <div
-        v-if="(isSubmitted || isReviewMode) && results"
-        class="flex-shrink-0 border-t bg-white/95 dark:bg-gray-900/95 border-gray-200 dark:border-gray-700"
-      >
-        <div class="px-4 py-3">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-sm font-bold text-gray-900 dark:text-white">Results</h3>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ scorableResultMessage }}</p>
-            </div>
-            <div class="text-right">
-              <div class="text-2xl font-bold" :class="scoreClasses">{{ scorableResultSummary.score }}%</div>
-              <div class="text-xs text-gray-400 dark:text-gray-500">
-                {{ scorableResultSummary.correct }} correct · {{ scorableResultSummary.incorrect }} incorrect
-                <template v-if="results.time_taken"> · {{ formatTimeTaken(results.time_taken) }}</template>
-              </div>
-            </div>
-          </div>
-
-          <!-- Breakdown table -->
-          <div class="max-h-44 overflow-y-auto rounded-lg border border-gray-100 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
-            <div
-              v-for="detail in scorableBreakdown"
-              :key="detail.component_id"
-              class="flex items-start justify-between gap-3 px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-800/50"
-            >
-              <div class="min-w-0">
-                <p class="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">
-                  {{ detail.component_label }}
-                </p>
-                <p v-if="!detail.is_correct && !detail.is_skipped && !detail.is_not_scored && detail.correct_answers.length" class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-                  Expected: {{ detail.correct_answers.join(', ') }}
-                </p>
-                <p v-if="detail.justification" class="text-xs text-blue-500 dark:text-blue-400 mt-0.5 italic">
-                  {{ detail.justification }}
-                </p>
-              </div>
-              <span
-                class="flex-shrink-0 text-xs font-semibold px-1.5 py-0.5 rounded"
-                :class="detailBadgeClasses(detail)"
-              >
-                {{ detail.is_not_scored ? 'Not scored' : detail.is_skipped ? 'Skipped' : detail.is_correct ? 'Correct' : detail.score > 0 ? 'Partial' : 'Incorrect' }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Try again (practice only) -->
-          <button
-            v-if="isPracticeMode && isSubmitted"
-            @click="handleReset"
-            class="w-full mt-3 px-4 py-2 text-sm font-medium rounded-lg bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 transition-colors"
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
-    </Transition>
+    <!-- ── Results Panel ── -->
+    <ResultsPanel
+      :visible="isSubmitted || isReviewMode"
+      :results="results"
+      :show-try-again="isPracticeMode && isSubmitted"
+      :components="pbq.components"
+      @reset="handleReset"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import DOMPurify from 'dompurify';
-import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue';
+import { marked } from 'marked';
+import { ref, reactive, computed, watch, onMounted, provide } from 'vue';
 import axios, { isAxiosError } from 'axios';
 import Draggable from 'vuedraggable';
-import PBQComponentBox from './PBQComponentBox.vue';
-import PBQTerminalModal from './PBQTerminalModal.vue';
+import {
+  RadioGroup,
+  CheckboxGroup,
+  DragTarget,
+  Dropdown,
+  ScenarioPanel,
+  ZoomableOverlay,
+  PBQModal,
+  ResultsPanel,
+  TextInput,
+  Terminal,
+  LogViewer,
+  ImageViewer,
+} from './components/index';
+
+// ── Dynamic component registry ──────────────────────────────────────────────
+
+import type { Component } from 'vue';
+
+type ComponentType = PBQComponent['type'];
+
+const COMPONENT_MAP: Partial<Record<NonNullable<ComponentType>, Component>> = {
+  radio_group: RadioGroup,
+  drag_target: DragTarget,
+  checkbox_group: CheckboxGroup,
+  text_input: TextInput,
+  dropdown: Dropdown,
+  terminal: Terminal,
+  log_viewer: LogViewer,
+  image_viewer: ImageViewer,
+} as const;
+
+/** Resolve a component type string to its Vue component. */
+function resolveComponentType(type: ComponentType): Component {
+  return (type ? COMPONENT_MAP[type] : undefined) ?? Dropdown;
+}
+
+/** Build the per-type props + event handler object for dynamic :is binding. */
+function componentProps(comp: PBQComponent): Record<string, unknown> {
+  const base: Record<string, unknown> = {
+    component: comp,
+    userAnswer: componentAnswers(comp.id),
+    disabled: isInputsDisabled.value,
+    showResults: isSubmitted.value || isReviewMode.value,
+    correctAnswers: comp.correct_answers,
+    usingPixels: usingPixels.value,
+  };
+
+  switch (comp.type) {
+    case 'drag_target':
+      return {
+        ...base,
+        isThemeDark: isThemeDark.value,
+        dragGroupName: dragGroupName.value,
+        sequenceItems: targetSeqMap.value[comp.id] ?? [],
+        ordered: !!(comp as any).ordered,
+        isDraggingChip: isDraggingChip.value,
+        onSequenceUpdate: (items: PBQDragItem[]) => onTargetSeqUpdate(comp.id, items),
+      };
+
+    case 'checkbox_group':
+      return {
+        ...base,
+        'onUpdate:answer': (_: number, cbId: string) => handleCheckboxGroupChange(comp.id, cbId),
+      };
+
+    case 'dropdown':
+      return {
+        ...base,
+        isThemeDark: isThemeDark.value,
+        mode: props.mode,
+        getAvailableOptions: (c: PBQComponent, i: number) => getAvailableOptions(c, i),
+        'onUpdate:answer': (slotIdx: number, val: string) => handleAnswerChange(comp.id, slotIdx, val),
+      };
+
+    case 'terminal':
+      return {
+        component: comp,
+        disabled: isInputsDisabled.value,
+        usingPixels: usingPixels.value,
+        modelValue: terminalLogsByComponentId[comp.id] ?? [],
+        'onUpdate:modelValue': (v: PBQTerminalLogEntry[]) => {
+          terminalLogsByComponentId[comp.id] = v;
+        },
+      };
+
+    case 'log_viewer':
+      return { component: comp, usingPixels: usingPixels.value };
+
+    default: // radio_group, text_input
+      return {
+        ...base,
+        'onUpdate:answer': (slotIdx: number, val: string) => handleAnswerChange(comp.id, slotIdx, val),
+      };
+  }
+}
 import { usePBQSession } from '@/composables/usePBQSession';
 import { usePBQTimer } from '@/composables/usePBQTimer';
-import { validatePbqTextInput, type PbqInputValidationRule } from '@/utils/pbqInputValidation';
+import { createPBQEngine, PBQ_ENGINE_KEY } from '@/composables/usePBQEngine';
 import type {
   PBQ,
   PBQComponent,
-  PBQComponentDetail,
   PBQOption,
   PBQMode,
   PBQDetailedResult,
   PBQZoomableImage,
   PBQFirewallRulesContent,
-  PBQRadioButton,
   PBQDragItem,
-  PBQCheckboxItem,
   PBQTerminalLogEntry,
 } from '@/types/pbq';
 
@@ -1150,68 +549,31 @@ const activeZoomImage = computed(() =>
   zoomableImages.value.find((z) => z.id === activeZoomId.value) ?? null,
 );
 
-const zoomModalUsesDarkChrome = computed(() => {
-  const t = activeZoomImage.value?.content?.type;
-  return t === 'log' || t === 'table';
-});
+/**
+ * Terminal log persistence for zoom-modal terminals.
+ * Key format: `${zoomId}:${tabKey}` where tabKey is the tab id or '' for single-content images.
+ */
+const terminalLogsByKey = reactive<Record<string, PBQTerminalLogEntry[]>>({});
 
-const zoomModalMinWidth = computed(() => {
-  const t = activeZoomImage.value?.content?.type;
-  if (t === 'firewall_rules') return '760px';
-  if (t === 'terminal') return 'min(720px, 92vw)';
-  return '520px';
-});
+/** Terminal log persistence for canvas/inline Terminal components keyed by component id. */
+const terminalLogsByComponentId = reactive<Record<string, PBQTerminalLogEntry[]>>({});
 
-/** Terminal: fixed width bucket so long output wraps instead of stretching the dialog. */
-const zoomModalShellStyle = computed((): Record<string, string> => {
-  const t = activeZoomImage.value?.content?.type;
-  const maxH = '85%';
-  if (t === 'terminal') {
-    const w = 'min(720px, 92vw)';
-    return {
-      width: w,
-      maxWidth: w,
-      minWidth: w,
-      maxHeight: maxH,
-      overflow: 'hidden',
-    };
+function setZoomTerminalLog(zoomId: string, tabKey: string, entries: PBQTerminalLogEntry[]) {
+  terminalLogsByKey[`${zoomId}:${tabKey}`] = entries;
+}
+
+function getTerminalLogsForZoom(zoomId: string): Record<string, PBQTerminalLogEntry[]> {
+  const result: Record<string, PBQTerminalLogEntry[]> = {};
+  const prefix = `${zoomId}:`;
+  for (const [k, v] of Object.entries(terminalLogsByKey)) {
+    if (k.startsWith(prefix)) result[k.slice(prefix.length)] = v;
   }
-  return {
-    minWidth: zoomModalMinWidth.value,
-    maxWidth: '92%',
-    maxHeight: maxH,
-  };
-});
-
-const zoomModalHeaderBarClass = computed(() => {
-  if (zoomModalUsesDarkChrome.value) return 'border-gray-700 bg-[#2a2a2a]';
-  if (activeZoomImage.value?.content?.type === 'firewall_rules') return 'border-blue-800 bg-blue-600';
-  if (activeZoomImage.value?.content?.type === 'terminal') return 'border-blue-800 bg-blue-600';
-  return 'border-gray-200 bg-white';
-});
-
-const zoomModalTitleClass = computed(() => {
-  if (
-    zoomModalUsesDarkChrome.value ||
-    activeZoomImage.value?.content?.type === 'firewall_rules' ||
-    activeZoomImage.value?.content?.type === 'terminal'
-  ) {
-    return 'text-white';
-  }
-  return 'text-gray-800';
-});
-
-/** Persists terminal scrollback per zoom hotspot while the PBQ is mounted. */
-const terminalLogsByZoomId = reactive<Record<string, PBQTerminalLogEntry[]>>({});
-
-function setTerminalLog(zoomId: string, entries: PBQTerminalLogEntry[]) {
-  terminalLogsByZoomId[zoomId] = entries;
+  return result;
 }
 
 function clearTerminalLogs() {
-  for (const k of Object.keys(terminalLogsByZoomId)) {
-    delete terminalLogsByZoomId[k];
-  }
+  for (const k of Object.keys(terminalLogsByKey)) delete terminalLogsByKey[k];
+  for (const k of Object.keys(terminalLogsByComponentId)) delete terminalLogsByComponentId[k];
 }
 
 const firewallModalContent = computed((): PBQFirewallRulesContent | null => {
@@ -1251,17 +613,6 @@ const toggleZoom = (id: string) => {
   activeZoomId.value = activeZoomId.value === id ? null : id;
 };
 
-const zoomableStyle = (zi: PBQZoomableImage) => {
-  const u = usingPixels.value;
-  const pos = (v: number) => (u ? `${v}px` : `${v}%`);
-  return {
-    left: pos(zi.position.x),
-    top: pos(zi.position.y),
-    width: pos(zi.size.width),
-    height: pos(zi.size.height),
-  };
-};
-
 // ── Core state ────────────────────────────────────────────────────────────────
 
 const answers = ref<Map<string, string[]>>(new Map());
@@ -1270,8 +621,8 @@ const isSubmitted = ref(false);
 const isSubmitting = ref(false);
 const results = ref<PBQDetailedResult | null>(null);
 const error = ref<string | null>(null);
-/** Per-component messages for `text_input` + `input_validation` (diagram fields). */
-const textInputFormatErrors = reactive<Record<string, string>>({});
+/** Template refs to extracted TextInput components for submit-time validation. */
+const textInputRefs = ref<Record<string, { validateFormat: () => void; formatError: { value: string } } | null>>({});
 const lastAction = ref<(() => Promise<void>) | null>(null);
 const activeSessionId = ref<string | null>(props.sessionId ?? null);
 const startedAt = ref<Date>(new Date());
@@ -1285,7 +636,7 @@ const isPreviewMode = computed(() => props.mode === 'preview');
 const isThemeDark = computed(() => props.isThemeDark);
 
 const isInputsDisabled = computed(
-  () => isSubmitted.value || isSubmitting.value || isReviewMode.value || isPreviewMode.value,
+  () => isSubmitted.value || isSubmitting.value || isReviewMode.value,
 );
 
 // ── Steps ─────────────────────────────────────────────────────────────────────
@@ -1305,20 +656,51 @@ const canGoNext = computed(() => {
 
 const isCurrentStepComplete = computed(() => isStepComplete(currentStep.value));
 
+/** True when the component belongs on the diagram canvas. */
+function isOnDiagram(c: PBQComponent): boolean {
+  if (c.placement) return c.placement.type === 'diagram';
+  return !c.hide_on_diagram;
+}
+
 const visibleComponents = computed((): PBQComponent[] => {
   const base = !hasSteps.value
     ? props.pbq.components
     : props.pbq.components.filter((c) =>
         props.pbq.steps![currentStep.value].component_ids.includes(c.id),
       );
-  return base.filter((c) => !c.hide_on_diagram);
+  return base.filter((c) => c.type !== 'drag_item' && isOnDiagram(c));
 });
+
+/** Components rendered inline below the diagram (placement: { type: 'inline' }). */
+const inlineComponents = computed((): PBQComponent[] => {
+  const base = !hasSteps.value
+    ? props.pbq.components
+    : props.pbq.components.filter((c) =>
+        props.pbq.steps![currentStep.value].component_ids.includes(c.id),
+      );
+  return base.filter((c) => c.type !== 'drag_item' && c.placement?.type === 'inline');
+});
+
+/**
+ * Returns components placed inside a given zoom modal, grouped by tab id.
+ * Used to populate `tabComponents` on PBQModal.
+ */
+function getTabComponents(zoomId: string): Record<string, PBQComponent[]> {
+  const result: Record<string, PBQComponent[]> = {};
+  for (const c of props.pbq.components) {
+    if (c.placement?.type === 'modal' && c.placement.modal_id === zoomId) {
+      const tabId = c.placement.tab_id ?? '';
+      (result[tabId] ??= []).push(c);
+    }
+  }
+  return result;
+}
 
 const currentInstructions = computed(() => {
   const raw = hasSteps.value
     ? (props.pbq.steps![currentStep.value].instructions || props.pbq.instructions)
     : props.pbq.instructions;
-  return DOMPurify.sanitize(raw ?? '');
+  return DOMPurify.sanitize(marked.parse(raw ?? '') as string);
 });
 
 const isComponentScorable = (c: PBQComponent): boolean => c.scorable !== false;
@@ -1343,7 +725,9 @@ const isStepComplete = (stepIndex: number): boolean => {
 // "any N components" (e.g. PBQ1). PBQComponent.scorable only affects grading.
 
 const totalSlots = computed(() =>
-  props.pbq.components.reduce((sum, c) => sum + (typeof c.slots === 'number' ? c.slots : 1), 0),
+  props.pbq.components
+    .filter((c) => c.type !== 'drag_item')
+    .reduce((sum, c) => sum + (typeof c.slots === 'number' ? c.slots : 1), 0),
 );
 
 const completedSlots = computed(() =>
@@ -1380,17 +764,14 @@ const canReset = computed(() => isPracticeMode.value && !isSubmitting.value);
 // ── Layout ────────────────────────────────────────────────────────────────────
 
 /**
- * Two coordinate modes controlled by background_containers.use_percentage:
+ * Coordinate mode:
  *
- *   true  — values are plain percentages (e.g. 39 → "39%").
- *            Container auto-sizes; image scales to fill available width.
- *
- *   false — values are raw pixels relative to the image's natural dimensions.
- *            The container is locked to the image's naturalWidth × naturalHeight
- *            (read from the DOM after load) so no hardcoded dimensions are
- *            needed in the JSON — the image itself is the source of truth.
+ *   Values are raw pixels relative to the image's natural dimensions.
+ *   The container is locked to the image's naturalWidth × naturalHeight
+ *   (read from the DOM after load) so no hardcoded dimensions are
+ *   needed in the JSON — the image itself is the source of truth.
  */
-const usingPixels = computed(() => !props.pbq.background_containers?.use_percentage);
+const usingPixels = ref(true);
 
 // Populated once the background image fires its load event.
 const imageNaturalSize = ref({ width: 0, height: 0 });
@@ -1403,11 +784,22 @@ const handleImageLoad = (e: Event) => {
 const containerStyle = computed(() => {
   if (usingPixels.value) {
     const { width, height } = imageNaturalSize.value;
-    // While the image hasn't loaded yet, let the layout be auto so there's no flash.
     if (width > 0 && height > 0) {
       return { width: `${width}px`, height: `${height}px` };
     }
-    return { width: 'auto', height: 'auto' };
+    // No image loaded — derive minimum bounds from component positions so
+    // absolutely-positioned components (e.g. log_viewer) are visible.
+    const comps = props.pbq.components ?? [];
+    let maxX = 0, maxY = 0;
+    for (const c of comps) {
+      if (c.position && c.size) {
+        maxX = Math.max(maxX, (c.position.x ?? 0) + (c.size.width ?? 0));
+        maxY = Math.max(maxY, (c.position.y ?? 0) + (c.size.height ?? 0));
+      }
+    }
+    const w = Math.max(maxX + 20, 600);
+    const h = Math.max(maxY + 20, 300);
+    return { width: `${w}px`, height: `${h}px` };
   }
   return { width: 'auto', height: 'auto' };
 });
@@ -1438,15 +830,9 @@ const componentStyle = (component: PBQComponent) => {
   };
 };
 
-/** Same predicate as PBQComponentBox `isLabelAbove`. */
 const componentShowsLabelAbove = (component: PBQComponent): boolean =>
   !!component.label_above && !!(component.label?.trim());
 
-/**
- * For bare `label_above` controls, JSON `size.height` is the field only (select/input),
- * not the label — same as PBQComponentBox `bareSelectStyle` on the `<select>`.
- * The positioned wrapper omits `height` so the label stacks above without shrinking the control.
- */
 const diagramBareWrapperStyle = (component: PBQComponent): Record<string, string> => {
   const style = componentStyle(component);
   if (!componentShowsLabelAbove(component)) {
@@ -1457,26 +843,10 @@ const diagramBareWrapperStyle = (component: PBQComponent): Record<string, string
   return rest;
 };
 
-/** Inline height/padding for diagram `text_input` when `label_above` (mirrors `bareSelectStyle`). */
-const textInputControlStyle = (component: PBQComponent): Record<string, string> => {
-  const h = component.size?.height ?? 0;
-  const u = usingPixels.value;
-  const pos = (v: number) => (u ? `${v}px` : `${v}%`);
-  if (h > 0) {
-    return { height: pos(h) };
-  }
-  return {
-    paddingTop: '0.25rem',
-    paddingBottom: '0.25rem',
-  };
-};
-
 // ── Drag-and-drop state ───────────────────────────────────────────────────────
 
-const dragItems = computed<PBQDragItem[]>(() => props.pbq.drag_items ?? []);
-
-const dragTargetEmptyIsQuestionMark = computed(
-  () => props.pbq.metadata?.drag_target_empty_style === 'question_mark',
+const dragItems = computed<PBQDragItem[]>(
+  () => props.pbq.components.filter((c) => c.type === 'drag_item') as unknown as PBQDragItem[],
 );
 
 function dragItemChipText(item: PBQDragItem): string {
@@ -1488,463 +858,108 @@ function dragItemUsesChipDisplay(item: PBQDragItem): boolean {
   return (item.chip_display?.trim() ?? '').length > 0;
 }
 
-function dragItemChipSizeClass(item: PBQDragItem): string {
-  return dragItemUsesChipDisplay(item)
-    ? 'w-9 h-9 min-w-[2.25rem] shrink-0 rounded-md text-sm'
-    : 'w-full h-full min-h-[2.25rem] rounded px-1 py-0.5 text-xs';
-}
-
-function dragItemChipTextLineClass(item: PBQDragItem): string {
-  return dragItemUsesChipDisplay(item) ? '' : 'leading-tight break-words';
-}
-
-function dragTargetSingleSlotDragOverClasses(componentId: string): string {
-  return dragOverTarget.value === componentId && !isInputsDisabled.value
-    ? 'ring-2 ring-blue-400 ring-inset bg-blue-50/30'
-    : '';
-}
-
 const pbqCustomCss = computed(() => props.pbq.metadata?.custom_css?.trim() ?? '');
 
-/** First visible multi-slot drag_target — vuedraggable Type3-style bank + single drop list */
-const primaryMultiSlotDragTarget = computed(
-  () =>
-    visibleComponents.value.find(
-      (c) => c.type === 'drag_target' && typeof c.slots === 'number' && c.slots > 1,
-    ) ?? null,
+const dragGroupName = computed(() => `pbq-drag-${props.pbq.id}`);
+const isDraggingChip = ref(false);
+
+const onCanvasDragItems = computed<PBQDragItem[]>(() =>
+  dragItems.value.filter((i) => i.position != null),
 );
 
-const diagramDragItems = computed(() => {
-  if (primaryMultiSlotDragTarget.value) return [];
-  return dragItems.value.filter((i) => i.position);
-});
-
-/** Footer lists only chips without on-diagram coordinates (see diagramDragItems) */
-const footerDragItems = computed(() => dragItems.value.filter((i) => !i.position));
-
-/** Type3 bank below diagram when requested or when no on-canvas bounds resolve */
-const type3UseFooterBank = computed(() => {
-  if (!primaryMultiSlotDragTarget.value) return false;
-  if (props.pbq.metadata?.drag_bank_in_footer === true) return true;
-  return !type3DragBankOuterStyle.value;
-});
-
-const type3UseOverlayBank = computed(
-  () =>
-    !!primaryMultiSlotDragTarget.value &&
-    !!type3DragBankOuterStyle.value &&
-    !type3UseFooterBank.value,
-);
-
-const showDragFooter = computed(
-  () => footerDragItems.value.length > 0 && !type3UseFooterBank.value,
-);
-
-const diagramDragItemStyle = (item: PBQDragItem): Record<string, string> => {
-  if (!item.position) return {};
-  const u = usingPixels.value;
-  const pos = (v: number) => (u ? `${v}px` : `${v}%`);
-  const w = item.size?.width ?? 420;
-  const h = item.size?.height ?? 44;
-  return {
-    left: pos(item.position.x),
-    top: pos(item.position.y),
-    width: pos(w),
-    height: pos(h),
-  };
-};
-
-const dragTargetSlotCount = (c: PBQComponent): number =>
-  typeof c.slots === 'number' && c.slots > 1 ? c.slots : 1;
-
-type DragPartition = { avail: PBQDragItem[]; seq: PBQDragItem[] };
-
-const dragPartitions = ref<Record<string, DragPartition>>({});
-
-const type3DragGroupName = computed(() => {
-  const c = primaryMultiSlotDragTarget.value;
-  return c ? `pbq-seq-${props.pbq.id}-${c.id}` : 'pbq-seq-none';
-});
-
-const type3PartitionAvail = computed(
-  () => dragPartitions.value[primaryMultiSlotDragTarget.value?.id ?? '']?.avail ?? [],
-);
-
-function type3PartitionSeq(componentId: string): PBQDragItem[] {
-  return dragPartitions.value[componentId]?.seq ?? [];
-}
-
-function resolveType3DragBankBounds(): { x: number; y: number; width: number; height: number } | null {
-  const b = props.pbq.metadata?.drag_bank_bounds;
-  if (b && typeof b.x === 'number' && typeof b.width === 'number') {
-    return {
-      x: b.x,
-      y: b.y,
-      width: b.width,
-      height: typeof b.height === 'number' ? b.height : 0,
-    };
-  }
-  const withPos = dragItems.value.filter((i) => i.position);
-  if (withPos.length === 0) return null;
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const i of withPos) {
-    const x = i.position!.x;
-    const y = i.position!.y;
-    const w = i.size?.width ?? 120;
-    const h = i.size?.height ?? 40;
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y);
-    maxX = Math.max(maxX, x + w);
-    maxY = Math.max(maxY, y + h);
-  }
-  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
-}
-
-const type3DragBankOuterStyle = computed((): Record<string, string> | null => {
-  if (!primaryMultiSlotDragTarget.value) return null;
-  const b = resolveType3DragBankBounds();
-  if (!b || b.width <= 0) return null;
-  const u = usingPixels.value;
-  const pos = (v: number) => (u ? `${v}px` : `${v}%`);
-  const style: Record<string, string> = {
-    position: 'absolute',
-    left: pos(b.x),
-    top: pos(b.y),
-    width: pos(b.width),
-  };
-  if (b.height > 0) {
-    style.height = pos(b.height);
-  } else {
-    style.minHeight = pos(200);
-  }
-  return style;
-});
-
-function rebuildDragPartitions() {
-  const next: Record<string, DragPartition> = {};
-  for (const c of props.pbq.components) {
-    if (c.type !== 'drag_target' || !(typeof c.slots === 'number' && c.slots > 1)) continue;
-    const raw = answers.value.get(c.id) ?? [];
-    const ids = raw.filter((x): x is string => typeof x === 'string' && x !== '');
-    let seq = ids
-      .map((id) => dragItems.value.find((d) => d.id === id))
-      .filter((x): x is PBQDragItem => !!x);
-    const max = c.slots ?? seq.length;
-    seq = seq.slice(0, max);
-    const seqIds = new Set(seq.map((i) => i.id));
-    next[c.id] = {
-      seq,
-      avail: dragItems.value.filter((i) => !seqIds.has(i.id)),
-    };
-  }
-  dragPartitions.value = next;
-}
-
-function flushType3Answers(c: PBQComponent) {
-  const p = dragPartitions.value[c.id];
-  if (!p) return;
-  const n = typeof c.slots === 'number' ? c.slots : p.seq.length;
-  const arr: string[] = Array.from({ length: n }, (_, i) => p.seq[i]?.id ?? '');
-  answers.value.set(c.id, arr);
-  answers.value = new Map(answers.value);
-  if (activeSessionId.value) {
-    session.scheduleAutoSave(
-      activeSessionId.value,
-      answers.value,
-      currentStep.value,
-      timer.remaining.value > 0 ? timer.remaining.value : undefined,
-    );
-  }
-}
-
-function onType3SeqUpdate(c: PBQComponent, nextSeq: PBQDragItem[]) {
-  const max = typeof c.slots === 'number' ? c.slots : 99;
-  const seq = nextSeq.slice(0, max);
-  const seqIds = new Set(seq.map((i) => i.id));
-  dragPartitions.value = {
-    ...dragPartitions.value,
-    [c.id]: {
-      seq,
-      avail: dragItems.value.filter((i) => !seqIds.has(i.id)),
-    },
-  };
-  flushType3Answers(c);
-}
-
-function onType3AvailUpdate(c: PBQComponent, nextAvail: PBQDragItem[]) {
-  const availIds = new Set(nextAvail.map((i) => i.id));
-  let seq = dragItems.value.filter((i) => !availIds.has(i.id));
-  const max = typeof c.slots === 'number' ? c.slots : 99;
-  seq = seq.slice(0, max);
-  const seqIds = new Set(seq.map((i) => i.id));
-  dragPartitions.value = {
-    ...dragPartitions.value,
-    [c.id]: {
-      seq,
-      avail: dragItems.value.filter((i) => !seqIds.has(i.id)),
-    },
-  };
-  flushType3Answers(c);
-}
-
-function onType3BankMove(evt: {
-  draggedContext: { list: unknown };
-  relatedContext: { list: unknown };
-}): boolean {
-  const c = primaryMultiSlotDragTarget.value;
-  return c ? type3DragMove(evt, c) : false;
-}
-
-function onType3BankAvailUpdate(v: PBQDragItem[]) {
-  const c = primaryMultiSlotDragTarget.value;
-  if (c) onType3AvailUpdate(c, v);
-}
-
-function type3DragMove(
-  evt: { draggedContext: { list: unknown }; relatedContext: { list: unknown } },
-  c: PBQComponent,
-): boolean {
-  const max = typeof c.slots === 'number' ? c.slots : 99;
-  const { draggedContext, relatedContext } = evt;
-  if (draggedContext.list === relatedContext.list) return true;
-  const dest = relatedContext.list as PBQDragItem[];
-  const srcSeq = dragPartitions.value[c.id]?.seq ?? [];
-  if (dest === srcSeq && srcSeq.length >= max) return false;
-  return true;
-}
-
-function type3SequenceChipVisual(c: PBQComponent, index: number): string {
-  if (isSubmitted.value || isReviewMode.value) {
-    const exp = c.correct_answers?.[index];
-    const got = type3PartitionSeq(c.id)[index]?.id;
-    if (exp === undefined) {
-      return 'bg-slate-600 text-white border-slate-500';
-    }
-    const ok = exp === got;
-    return ok
-      ? 'bg-green-600 text-white border-green-700'
-      : 'bg-red-500 text-white border-red-700';
-  }
-  return isThemeDark.value
-    ? 'bg-blue-900/50 text-white border-blue-500'
-    : 'bg-blue-50 text-gray-900 border-blue-500';
-}
-
-/** Item id currently being dragged (null when not dragging) */
-const draggingItem = ref<string | null>(null);
-/** Component id the drag originated from (null = from the bank or a drop zone) */
-const draggingFrom = ref<string | null>(null);
-/** Source slot when dragging from a multi-slot drag_target */
-const draggingFromSlot = ref<number | null>(null);
-/** Drop target key (single-slot native drag): component id */
-const dragOverTarget = ref<string | null>(null);
-
-const dragItemMaxPlacements = computed<Record<string, number>>(() => {
-  const raw = props.pbq.metadata?.drag_item_max_placements;
-  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-    return raw as Record<string, number>;
-  }
-  return {};
-});
-
-const placementCountByDragItemId = computed<Record<string, number>>(() => {
-  const counts: Record<string, number> = {};
+const targetSeqMap = computed<Record<string, PBQDragItem[]>>(() => {
+  const result: Record<string, PBQDragItem[]> = {};
   for (const c of props.pbq.components) {
     if (c.type !== 'drag_target') continue;
-    const vals = answers.value.get(c.id) ?? [];
-    for (const v of vals) {
-      if (typeof v === 'string' && v !== '') {
-        counts[v] = (counts[v] ?? 0) + 1;
+    const ids = (answers.value.get(c.id) ?? []).filter((x): x is string => typeof x === 'string' && x !== '');
+    result[c.id] = ids.map(id => dragItems.value.find(d => d.id === id)).filter((x): x is PBQDragItem => !!x);
+  }
+  return result;
+});
+
+const placedChipIds = computed<Set<string>>(() => {
+  const ids = new Set<string>();
+  for (const chip of dragItems.value) {
+    if (chip.reusable) continue; // reusable chips always stay on canvas
+    for (const seq of Object.values(targetSeqMap.value)) {
+      if (seq.some((c) => c.id === chip.id)) ids.add(chip.id);
+    }
+  }
+  return ids;
+});
+
+const chipCanvasLists = computed<Record<string, PBQDragItem[]>>(() => {
+  const placed = placedChipIds.value;
+  const result: Record<string, PBQDragItem[]> = {};
+  for (const chip of dragItems.value) {
+    // Reusable chips always appear on canvas; non-reusable disappear when placed
+    result[chip.id] = chip.reusable || !placed.has(chip.id) ? [chip] : [];
+  }
+  return result;
+});
+
+function chipCanvasPositionStyle(chip: PBQDragItem): Record<string, string> {
+  if (!chip.position) return {};
+  const u = usingPixels.value;
+  const p = (v: number) => (u ? `${v}px` : `${v}%`);
+  const w = chip.size?.width ?? 120;
+  const h = chip.size?.height ?? 36;
+  return { left: p(chip.position.x), top: p(chip.position.y), width: p(w), height: p(h) };
+}
+
+function chipSizeStyle(chip: PBQDragItem): Record<string, string> {
+  const w = chip.size?.width ?? 120;
+  const h = chip.size?.height ?? 36;
+  const style: Record<string, string> = { width: `${w}px`, height: `${h}px` };
+  if (chip.color) {
+    style.backgroundColor = chip.color + 'cc';
+    style.borderColor = chip.color;
+    style.color = chipTextColor(chip.color);
+  }
+  return style;
+}
+
+function chipTextColor(hex: string): string {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55 ? '#0f172a' : '#f8fafc';
+}
+
+function onTargetSeqUpdate(targetId: string, newSeq: PBQDragItem[]) {
+  const targetComp = props.pbq.components.find(c => c.id === targetId);
+  const capacity = (targetComp?.correct_answers ?? []).filter(Boolean).length;
+
+  let seq = newSeq;
+  if (capacity === 1 && newSeq.length > 1) {
+    // Single-slot replacement: keep the newly dropped item (not the one already stored)
+    const currentId = answers.value.get(targetId)?.[0];
+    const incoming = newSeq.find(i => i.id !== currentId) ?? newSeq[newSeq.length - 1];
+    seq = [incoming];
+  }
+
+  answers.value.set(targetId, seq.map(i => i.id));
+  answers.value = new Map(answers.value);
+  if (activeSessionId.value) {
+    session.scheduleAutoSave(activeSessionId.value, answers.value, currentStep.value,
+      timer.remaining.value > 0 ? timer.remaining.value : undefined);
+  }
+}
+
+function onChipCanvasListUpdate(chipId: string, newList: PBQDragItem[]) {
+  if (newList.length > 0) {
+    let changed = false;
+    for (const c of props.pbq.components) {
+      if (c.type !== 'drag_target') continue;
+      const curr = answers.value.get(c.id) ?? [];
+      if (curr.includes(chipId)) {
+        answers.value.set(c.id, curr.filter(id => id !== chipId));
+        changed = true;
       }
     }
+    if (changed) answers.value = new Map(answers.value);
   }
-  return counts;
-});
-
-/**
- * Drag item ids no longer available in the bank: placed at least as many times as
- * `metadata.drag_item_max_placements[id]` (default 1) across all drag_target slots.
- */
-const placedDragItemIds = computed<Set<string>>(() => {
-  const maxMap = dragItemMaxPlacements.value;
-  const counts = placementCountByDragItemId.value;
-  const exhausted = new Set<string>();
-  for (const item of dragItems.value) {
-    const maxP = maxMap[item.id] ?? 1;
-    if ((counts[item.id] ?? 0) >= maxP) {
-      exhausted.add(item.id);
-    }
-  }
-  return exhausted;
-});
-
-const dragBankInfinite = computed(() => props.pbq.metadata?.drag_bank_infinite === true);
-
-/** Ids hidden / grayed in the bank; empty when chips never deplete (`drag_bank_infinite`). */
-const bankDepletedDragItemIds = computed<Set<string>>(() =>
-  dragBankInfinite.value ? new Set<string>() : placedDragItemIds.value,
-);
-
-/** Items not yet placed anywhere — shown as draggable chips in the bank */
-const bankItems = computed<PBQDragItem[]>(() =>
-  dragItems.value.filter((i) => !bankDepletedDragItemIds.value.has(i.id)),
-);
-
-/** The drag item placed in a given drag_target slot (null if empty) */
-const getPlacedDragItemAt = (componentId: string, slotIndex: number): PBQDragItem | null => {
-  const itemId = answers.value.get(componentId)?.[slotIndex];
-  return itemId ? (dragItems.value.find((i) => i.id === itemId) ?? null) : null;
-};
-
-const handleDragStart = (
-  itemId: string,
-  fromComponentId: string | null,
-  event: DragEvent,
-  fromSlotIndex?: number,
-) => {
-  draggingItem.value = itemId;
-  draggingFrom.value = fromComponentId;
-  draggingFromSlot.value =
-    fromComponentId != null && fromSlotIndex !== undefined ? fromSlotIndex : null;
-  if (event.dataTransfer) {
-    event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', itemId);
-  }
-};
-
-const handleDragEnd = () => {
-  draggingItem.value = null;
-  draggingFrom.value = null;
-  draggingFromSlot.value = null;
-  dragOverTarget.value = null;
-};
-
-const handleDrop = (targetComponentId: string, targetSlotIndex = 0) => {
-  if (!draggingItem.value || isInputsDisabled.value) return;
-
-  if (draggingFrom.value != null) {
-    const sameTarget = draggingFrom.value === targetComponentId;
-    const fromSlot = draggingFromSlot.value ?? 0;
-    const sameSlot = sameTarget && fromSlot === targetSlotIndex;
-    if (!sameSlot) {
-      handleAnswerChange(draggingFrom.value, fromSlot, '');
-    }
-  }
-
-  handleAnswerChange(targetComponentId, targetSlotIndex, draggingItem.value);
-  draggingItem.value = null;
-  draggingFrom.value = null;
-  draggingFromSlot.value = null;
-  dragOverTarget.value = null;
-};
-
-const handleDropOnBank = () => {
-  if (draggingFrom.value != null) {
-    handleAnswerChange(draggingFrom.value, draggingFromSlot.value ?? 0, '');
-  }
-  draggingItem.value = null;
-  draggingFrom.value = null;
-  draggingFromSlot.value = null;
-  dragOverTarget.value = null;
-};
-
-/** Border + bg classes for an empty or hovered single-slot native drop zone */
-const dragTargetBorderClasses = (dropKey: string) => {
-  const isOver = dragOverTarget.value === dropKey && !isInputsDisabled.value;
-  if (isOver) return 'border-blue-500 bg-blue-50';
-  return 'border-blue-300 border-dashed bg-white/80';
-};
-
-/** Chip colour for a placed item (teal interactive; green/red in results, per slot) */
-const dragItemChipClasses = (component: PBQComponent, slotIndex = 0): string => {
-  if (isSubmitted.value || isReviewMode.value) {
-    const placed = answers.value.get(component.id)?.[slotIndex] ?? '';
-    const expected = component.correct_answers?.[slotIndex];
-    const correct = expected !== undefined && placed === expected;
-    return correct ? 'bg-green-600' : 'bg-red-500';
-  }
-  return 'bg-teal-600 cursor-grab active:cursor-grabbing';
-};
-
-// ── Radio-group / zoomable helpers ────────────────────────────────────────────
-
-/** Position style for one radio_group circle (btn overrides parent component size if set) */
-const radioButtonStyle = (btn: PBQRadioButton, component: PBQComponent) => {
-  const u = usingPixels.value;
-  const pos = (v: number) => (u ? `${v}px` : `${v}%`);
-  const w = btn.size?.width ?? component.size.width;
-  const h = btn.size?.height ?? component.size.height;
-  return {
-    left: pos(btn.position.x),
-    top: pos(btn.position.y),
-    width: pos(w),
-    height: h > 0 ? pos(h) : pos(w), // default to square when height unset
-  };
-};
-
-/** Border colour for a radio circle */
-const radioCircleClasses = (component: PBQComponent, value: string) => {
-  const selected = componentAnswers(component.id)[0] === value;
-  if (isSubmitted.value || isReviewMode.value) {
-    if (selected) return component.correct_answers?.includes(value) ? 'border-green-500' : 'border-red-500';
-    return 'border-gray-400';
-  }
-  return selected ? 'border-blue-600' : 'border-gray-400 hover:border-blue-400';
-};
-
-/** Filled dot colour */
-const radioInnerClasses = (component: PBQComponent, value: string) => {
-  if (isSubmitted.value || isReviewMode.value) {
-    return component.correct_answers?.includes(value) ? 'bg-green-500' : 'bg-red-500';
-  }
-  return 'bg-blue-600';
-};
-
-/** SVG fill colour for the square-style checkmark */
-const radioCheckmarkColor = (component: PBQComponent, value: string): string => {
-  if (isSubmitted.value || isReviewMode.value) {
-    return component.correct_answers?.includes(value) ? '#16a34a' : '#dc2626';
-  }
-  return '#1e3a5f';
-};
-
-// ── Checkbox-group helpers ────────────────────────────────────────────────────
-
-/** Position style for one checkbox_group item (mirrors radioButtonStyle) */
-const checkboxItemStyle = (cb: PBQCheckboxItem, component: PBQComponent) => {
-  const u = usingPixels.value;
-  const pos = (v: number) => (u ? `${v}px` : `${v}%`);
-  const w = cb.size?.width  ?? component.size?.width  ?? 16;
-  const h = cb.size?.height ?? component.size?.height ?? 16;
-  return {
-    position: 'absolute' as const,
-    left:   pos(cb.position.x),
-    top:    pos(cb.position.y),
-    width:  pos(w),
-    height: pos(h),
-  };
-};
-
-const isCheckboxGroupItemSelected = (componentId: string, cbId: string): boolean =>
-  answers.value.get(componentId)?.includes(cbId) ?? false;
-
-/** Border + fill for a checkbox_group box */
-const checkboxGroupItemClasses = (component: PBQComponent, cbId: string): string => {
-  const selected = isCheckboxGroupItemSelected(component.id, cbId);
-  if (isSubmitted.value || isReviewMode.value) {
-    const shouldBeTicked = component.correct_answers?.includes(cbId) ?? false;
-    if (selected && shouldBeTicked)  return 'border-green-500 bg-green-100';
-    if (selected && !shouldBeTicked) return 'border-red-500   bg-red-100';
-    if (!selected && shouldBeTicked) return 'border-orange-400 bg-orange-50'; // missed
-    return 'border-gray-300 bg-white';
-  }
-  return selected
-    ? 'border-blue-600 bg-blue-50'
-    : 'border-gray-400 bg-white hover:border-blue-400';
-};
+}
 
 /** Toggle a single checkbox within a checkbox_group */
 const handleCheckboxGroupChange = (componentId: string, cbId: string) => {
@@ -1956,18 +971,6 @@ const handleCheckboxGroupChange = (componentId: string, cbId: string) => {
   answers.value = new Map(answers.value);
 };
 
-// ── Text-input helpers ────────────────────────────────────────────────────────
-
-/** Border + bg for a text_input in review/submitted mode */
-const textInputResultClasses = (component: PBQComponent): string => {
-  const userAnswer = (componentAnswers(component.id)[0] ?? '').trim().toLowerCase();
-  const expected   = (component.correct_answers?.[0] ?? '').trim().toLowerCase();
-  if (!expected) return 'border-gray-300 bg-white text-gray-700';
-  return userAnswer === expected
-    ? 'border-green-500 bg-green-50 text-green-800'
-    : 'border-red-400 bg-red-50 text-red-700';
-};
-
 // ── Styling ───────────────────────────────────────────────────────────────────
 
 const timerClasses = computed(() => {
@@ -1976,45 +979,6 @@ const timerClasses = computed(() => {
   if (timer.isWarning.value)
     return 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300';
   return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300';
-});
-
-/**
- * Backend may still return legacy rows for non-scorable components; only show scorable rows here.
- * Summary counts and % are derived from this list so they match the breakdown.
- */
-const scorableBreakdown = computed((): PBQComponentDetail[] => {
-  if (!results.value?.breakdown?.length) return [];
-  return results.value.breakdown.filter((d) => {
-    const c = props.pbq.components.find((x) => x.id === d.component_id);
-    if (!c) return true;
-    return isComponentScorable(c);
-  });
-});
-
-const scorableResultSummary = computed(() => {
-  const rows = scorableBreakdown.value;
-  let correct = 0;
-  let incorrect = 0;
-  for (const d of rows) {
-    if (d.is_skipped) continue;
-    if (d.is_correct) correct++;
-    else incorrect++;
-  }
-  const denom = correct + incorrect;
-  const score = denom > 0 ? Math.round((correct / denom) * 100) : 0;
-  return { correct, incorrect, score };
-});
-
-const scorableResultMessage = computed(() => {
-  const pct = scorableResultSummary.value.score;
-  return pct >= 80 ? 'Excellent understanding!' : pct >= 60 ? 'Good effort!' : 'Keep practicing!';
-});
-
-const scoreClasses = computed(() => {
-  const s = scorableResultSummary.value.score;
-  if (s >= 80) return 'text-green-600 dark:text-green-400';
-  if (s >= 60) return 'text-yellow-600 dark:text-yellow-400';
-  return 'text-red-600 dark:text-red-400';
 });
 
 const stepButtonClasses = (i: number) => {
@@ -2029,23 +993,6 @@ const stepNumberClasses = (i: number) => {
   if (i === currentStep.value) return 'bg-blue-600 text-white';
   if (isStepComplete(i)) return 'bg-green-500 text-white';
   return 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400';
-};
-
-const detailBadgeClasses = (detail: {
-  is_correct: boolean;
-  is_skipped?: boolean;
-  is_not_scored?: boolean;
-  score: number;
-}) => {
-  if (detail.is_not_scored)
-    return 'bg-slate-100 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400';
-  if (detail.is_skipped)
-    return 'bg-gray-100 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400';
-  if (detail.is_correct)
-    return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300';
-  if (detail.score > 0)
-    return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300';
-  return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300';
 };
 
 // ── Options ───────────────────────────────────────────────────────────────────
@@ -2068,6 +1015,16 @@ const firewallSelectedLabel = (ruleId: string, colKey: string): string => {
   const opts = firewallColumnOptions(colKey);
   return (opts.find((o) => o.value === v)?.label ?? v) || '—';
 };
+
+function zoomModalIsFirewallCellCorrect(ruleId: string, colKey: string): boolean {
+  const cid = `${activeFirewallPrefix.value}${ruleId}_${colKey}`;
+  return isFirewallDropdownCorrect(cid);
+}
+
+function zoomModalGetFirewallCellAnswer(ruleId: string, colKey: string): string {
+  const cid = `${activeFirewallPrefix.value}${ruleId}_${colKey}`;
+  return componentAnswers(cid)[0] ?? '';
+}
 
 /**
  * Returns the option pool for a given slot, filtering out values already used
@@ -2110,56 +1067,17 @@ const applyDefaultAnswersFromPbq = () => {
   answers.value = new Map(m);
 };
 
-function textInputValidationRule(component: PBQComponent): PbqInputValidationRule | undefined {
-  const r = component.input_validation;
-  if (r === 'ipv4' || r === 'ipv6' || r === 'ipv4_or_ipv6') {
-    return r;
-  }
-  return undefined;
-}
-
-function syncTextInputFormatError(componentId: string) {
-  const c = props.pbq.components.find((x) => x.id === componentId);
-  if (!c || c.type !== 'text_input') {
-    return;
-  }
-  const rule = textInputValidationRule(c);
-  if (!rule) {
-    delete textInputFormatErrors[componentId];
-    return;
-  }
-  const raw = componentAnswers(componentId)[0] ?? '';
-  const msg = validatePbqTextInput(raw, rule);
-  if (msg) {
-    textInputFormatErrors[componentId] = msg;
-  } else {
-    delete textInputFormatErrors[componentId];
-  }
-}
-
-function clearTextInputFormatErrors() {
-  for (const k of Object.keys(textInputFormatErrors)) {
-    delete textInputFormatErrors[k];
-  }
-}
-
-/** Hide inline format error while the user is editing (validate again on blur / submit). */
-function clearSingleTextInputFormatError(componentId: string) {
-  if (textInputFormatErrors[componentId]) {
-    delete textInputFormatErrors[componentId];
-  }
+function registerTextInputRef(id: string, el: unknown) {
+  if (el) textInputRefs.value[id] = el as { validateFormat: () => void; formatError: { value: string } };
+  else delete textInputRefs.value[id];
 }
 
 function validateAllTextInputsForSubmit(): boolean {
   let ok = true;
-  for (const c of props.pbq.components) {
-    if (c.type !== 'text_input' || !textInputValidationRule(c)) {
-      continue;
-    }
-    syncTextInputFormatError(c.id);
-    if (textInputFormatErrors[c.id]) {
-      ok = false;
-    }
+  for (const el of Object.values(textInputRefs.value)) {
+    if (!el) continue;
+    el.validateFormat();
+    if (el.formatError.value) ok = false;
   }
   return ok;
 }
@@ -2284,10 +1202,9 @@ const handleReset = () => {
   startedAt.value = new Date();
   if (props.timeLimit) timer.reset();
   clearTerminalLogs();
-  clearTextInputFormatErrors();
+  Object.values(textInputRefs.value).forEach((el) => { if (el) el.formatError.value = ''; });
   activeZoomId.value = null;
   applyDefaultAnswersFromPbq();
-  void nextTick(() => rebuildDragPartitions());
   if (props.pbq.scenario) {
     showScenario.value = true;
   }
@@ -2301,12 +1218,6 @@ const retryLastAction = async () => {
 };
 
 // ── Utilities ─────────────────────────────────────────────────────────────────
-
-const formatTimeTaken = (seconds: number): string => {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return m > 0 ? `${m}m ${s}s` : `${s}s`;
-};
 
 const handleImageError = () => {
   error.value = 'Background diagram image failed to load.';
@@ -2405,6 +1316,34 @@ const buildReviewResults = (): PBQDetailedResult => {
   };
 };
 
+// ── PBQ Engine (provide/inject) ───────────────────────────────────────────────
+
+const engineContext = createPBQEngine(
+  computed(() => props.pbq),
+  usingPixels,
+  isSubmitted,
+  isReviewMode,
+  isPreviewMode,
+  isThemeDark,
+  answers,
+  isInputsDisabled,
+  activeZoomId,
+  zoomableImages,
+  computed(() => terminalLogsByKey),
+  firewallModalContent,
+  firewallModalRules,
+  firewallModalColumns,
+  activeFirewallPrefix,
+  handleAnswerChange,
+  toggleZoom,
+  setZoomTerminalLog,
+  resetActiveFirewallModalAnswers,
+  handleCheckboxGroupChange,
+  getAvailableOptions,
+);
+
+provide(PBQ_ENGINE_KEY, engineContext);
+
 onMounted(async () => {
   // Review mode: hydrate answers and display results immediately
   if (isReviewMode.value && Object.keys(props.savedAnswers).length) {
@@ -2412,7 +1351,6 @@ onMounted(async () => {
       answers.value.set(id, vals);
     });
     results.value = buildReviewResults();
-    void nextTick(() => rebuildDragPartitions());
     return;
   }
 
@@ -2430,13 +1368,11 @@ onMounted(async () => {
           ? timer.restore(saved.time_remaining)
           : timer.start();
       }
-      void nextTick(() => rebuildDragPartitions());
       return;
     }
   }
 
   applyDefaultAnswersFromPbq();
-  void nextTick(() => rebuildDragPartitions());
 
   // Start a fresh session (non-blocking)
   if (!isReviewMode.value && !isPreviewMode.value) {
@@ -2456,7 +1392,7 @@ watch(
   () => {
     activeZoomId.value = null;
     clearTerminalLogs();
-    clearTextInputFormatErrors();
+    Object.values(textInputRefs.value).forEach((el) => { if (el) el.formatError.value = ''; });
     answers.value = new Map();
     results.value = null;
     isSubmitted.value = false;
@@ -2465,7 +1401,6 @@ watch(
     currentStep.value = 0;
     startedAt.value = new Date();
     applyDefaultAnswersFromPbq();
-    void nextTick(() => rebuildDragPartitions());
     showScenario.value = Boolean(props.pbq.scenario);
   },
 );
@@ -2479,7 +1414,6 @@ watch(
         answers.value.set(id, vals);
       });
       results.value = buildReviewResults();
-      void nextTick(() => rebuildDragPartitions());
     }
   },
 );
@@ -2523,8 +1457,7 @@ watch(
 }
 
 /* Force all selects inside the PBQ canvas to always render light,
-   regardless of the page dark-theme class hierarchy.
-   :deep() is required because the <select> lives inside PBQComponentBox (child component). */
+   regardless of the page dark-theme class hierarchy. */
 .pbq-content :deep(select),
 .pbq-content :deep(select:focus),
 .pbq-content :deep(select:hover),

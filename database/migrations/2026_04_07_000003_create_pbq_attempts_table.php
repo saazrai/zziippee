@@ -17,7 +17,8 @@ return new class extends Migration
         Schema::create('pbq_attempts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained()->onDelete('cascade');
-            $table->foreignId('pbq_id')->constrained('pbqs')->onDelete('cascade');
+            $table->uuid('pbq_id');
+            $table->foreign('pbq_id')->references('id')->on('pbqs')->onDelete('cascade');
 
             // Session state
             $table->string('status', 20)->default('in_progress')

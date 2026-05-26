@@ -1,5 +1,5 @@
 <template>
-  <div class="terminal-root flex min-h-0 min-w-0 flex-1 flex-col bg-[#0a0a0a] text-gray-200">
+  <div :class="wrapperClass" :style="wrapperStyle ?? undefined">
     <div
       v-if="bannerLines.length"
       class="shrink-0 border-b border-gray-800 bg-black/60 px-3 py-2 font-mono text-xs text-amber-100/90"
@@ -69,51 +69,35 @@
               class="pointer-events-none flex min-h-[1.35em] flex-wrap items-baseline gap-0 break-words text-gray-100"
               aria-hidden="true"
             >
-              <!-- Blurred / disabled: plain echo -->
               <template v-if="!inputFocused || disabled">
                 <span class="whitespace-pre text-green-400">{{ currentCommand }}</span>
               </template>
-              <!-- Range selection: segments (no overlay cursor between chars) -->
               <template v-else-if="!mirrorCollapsed">
                 <span class="whitespace-pre text-green-400">{{ mirrorBefore }}</span>
-                <span
-                  v-if="mirrorSelected"
-                  class="whitespace-pre bg-green-500/35 text-green-400"
-                >{{ mirrorSelected }}</span>
+                <span v-if="mirrorSelected" class="whitespace-pre bg-green-500/35 text-green-400">{{ mirrorSelected }}</span>
                 <span class="whitespace-pre text-green-400">{{ mirrorAfter }}</span>
               </template>
-              <!-- Collapsed caret: block sits ON the glyph at selectionStart (real terminal), or on trailing cell -->
               <template v-else>
                 <span
                   v-for="(ch, i) in commandChars"
                   :key="i"
                   class="terminal-char-cell relative inline-flex h-[1.35em] w-[1ch] min-w-[1ch] shrink-0 items-baseline justify-center font-mono text-[13px] leading-none"
                 >
-                  <span
-                    class="relative z-[1] whitespace-pre"
-                    :class="caretOverIndex(i) ? 'text-black' : 'text-green-400'"
-                  >{{ ch }}</span>
+                  <span class="relative z-[1] whitespace-pre" :class="caretOverIndex(i) ? 'text-black' : 'text-green-400'">{{ ch }}</span>
                   <span v-if="caretOverIndex(i)" class="terminal-caret-block"></span>
                 </span>
                 <span
                   v-if="caretTrailingEmptyCell"
                   class="terminal-char-cell relative inline-flex h-[1.35em] w-[1ch] min-w-[1ch] shrink-0 items-baseline justify-center font-mono text-[13px] leading-none"
                 >
-                  <!-- In-flow strut so baseline matches glyph cells (avoids floating trailing caret). -->
-                  <span
-                    class="relative z-[1] whitespace-pre text-transparent select-none"
-                    aria-hidden="true"
-                  >0</span>
+                  <span class="relative z-[1] whitespace-pre text-transparent select-none" aria-hidden="true">0</span>
                   <span class="terminal-caret-block"></span>
                 </span>
               </template>
             </div>
           </div>
         </div>
-        <p
-          class="mt-2 cursor-text font-mono text-[10px] leading-relaxed text-gray-600"
-          @click="focusInput"
-        >
+        <p class="mt-2 cursor-text font-mono text-[10px] leading-relaxed text-gray-600" @click="focusInput">
           Enter · ↑↓ recall · ←→ Home/End edit · scrollback kept when you close the window
         </p>
       </div>
@@ -123,30 +107,89 @@
 
 <script setup lang="ts">
 /**
- * PBQ simulated terminal — UI only. Command resolution lives in `@/terminal/resolve`.
+ * PBQ simulated terminal. Command resolution lives in `@/terminal/resolve`.
+ *
+ * Three rendering contexts:
+ *   diagram  — absolutely positioned on the canvas (via COMPONENT_MAP with component.placement === 'diagram').
+ *   inline   — full-width block below the diagram (component.placement === 'inline').
+ *   bare     — no wrapper; used directly by PBQModal for modal-hosted terminals.
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
-
 import { createExecutionContext, resolveTerminalLine } from '@/terminal';
-import type { PBQTerminalContent, PBQTerminalLogEntry } from '@/types/pbq';
+import type { PBQComponent, PBQTerminalContent, PBQTerminalLogEntry } from '@/types/pbq';
 
-const props = withDefaults(
-  defineProps<{
-    config: PBQTerminalContent;
-    disabled?: boolean;
-    modelValue?: PBQTerminalLogEntry[];
-  }>(),
-  { disabled: false, modelValue: () => [] },
+// ── Props & Emits ─────────────────────────────────────────────────────────────
+
+const props = withDefaults(defineProps<{
+  /** COMPONENT_MAP path — reads config + placement from the component. */
+  component?: PBQComponent;
+  /** Direct config path — used by PBQModal or standalone embedding. */
+  config?: PBQTerminalContent;
+  disabled?: boolean;
+  modelValue?: PBQTerminalLogEntry[];
+  usingPixels?: boolean;
+  /** Unused contract props required by COMPONENT_MAP. */
+  userAnswer?: string[];
+  showResults?: boolean;
+  correctAnswers?: string[];
+}>(), {
+  disabled: false,
+  usingPixels: true,
+  modelValue: () => [],
+});
+
+const emit = defineEmits<{ 'update:modelValue': [value: PBQTerminalLogEntry[]] }>();
+
+// ── Wrapper (canvas / inline / bare) ─────────────────────────────────────────
+
+const isCanvas = computed(() =>
+  !!props.component && (!props.component.placement || props.component.placement.type === 'diagram'),
 );
 
-const emit = defineEmits<{
-  'update:modelValue': [value: PBQTerminalLogEntry[]];
-}>();
+const isInline = computed(() =>
+  !!props.component && props.component.placement?.type === 'inline',
+);
+
+const wrapperClass = computed(() => {
+  if (isCanvas.value) {
+    return 'pbq-component absolute z-20 overflow-hidden rounded-md border border-gray-700 flex flex-col bg-[#0a0a0a] text-gray-200';
+  }
+  if (isInline.value) {
+    return 'flex flex-col overflow-hidden border-t border-gray-700 bg-[#0a0a0a] text-gray-200';
+  }
+  // bare — fills the parent (PBQModal flex container)
+  return 'terminal-root flex min-h-0 min-w-0 flex-1 flex-col bg-[#0a0a0a] text-gray-200';
+});
+
+const wrapperStyle = computed((): Record<string, string> | null => {
+  if (isCanvas.value) {
+    const u = props.usingPixels;
+    const pos = (v: number) => (u ? `${v}px` : `${v}%`);
+    const c = props.component!;
+    return {
+      left: pos(c.position?.x ?? 0),
+      top: pos(c.position?.y ?? 0),
+      width: pos(c.size?.width ?? 720),
+      height: pos(c.size?.height ?? 400),
+    };
+  }
+  if (isInline.value) {
+    return { height: `${props.component!.size?.height ?? 400}px` };
+  }
+  return null;
+});
+
+// ── Effective config ──────────────────────────────────────────────────────────
+
+const effectiveConfig = computed((): PBQTerminalContent =>
+  props.component?.terminal_content ?? props.config ?? { type: 'terminal' },
+);
+
+// ── Terminal state ────────────────────────────────────────────────────────────
 
 const terminalHistoryRef = ref<HTMLElement | null>(null);
 const inputRef = ref<HTMLInputElement | null>(null);
 const inputFocused = ref(false);
-/** Mirror native selection/caret (input is transparent; we redraw cursor position). */
 const selStart = ref(0);
 const selEnd = ref(0);
 const currentCommand = ref('');
@@ -154,32 +197,26 @@ const commandBuffer = ref<string[]>([]);
 const historyNavIndex = ref(-1);
 const typingBuffer = ref('');
 const entrySeq = ref(0);
-/** Drop stale line-reveal timers when a new command runs or the modal unmounts. */
 let outputRevealGeneration = 0;
 
-const executionContext = computed(() => createExecutionContext(props.config));
+const executionContext = computed(() => createExecutionContext(effectiveConfig.value));
 
 const displayPrompt = computed(() => {
-  const p = props.config.prompt;
-  if (p !== undefined && p !== '') {
-    return p;
-  }
-  const host = props.config.hostname ?? 'server1';
+  const p = effectiveConfig.value.prompt;
+  if (p !== undefined && p !== '') return p;
+  const host = effectiveConfig.value.hostname ?? 'server1';
   return `[root@${host} ~]#`;
 });
 
-const bannerLines = computed(() => props.config.banner ?? []);
+const bannerLines = computed(() => effectiveConfig.value.banner ?? []);
 
-/** When true, line-by-line reveal uses shorter delays; when false, Type7-style (50/80/20 ms) cadence. */
-const instantOutput = computed(() => props.config.instant_output !== false);
+const instantOutput = computed(() => effectiveConfig.value.instant_output !== false);
 
 const mirrorCollapsed = computed(() => selStart.value === selEnd.value);
 
 const mirrorBefore = computed(() => {
   const s = currentCommand.value;
-  const start = Math.min(Math.max(0, selStart.value), s.length);
-  const end = Math.min(Math.max(0, selEnd.value), s.length);
-  const lo = Math.min(start, end);
+  const lo = Math.min(Math.min(Math.max(0, selStart.value), s.length), Math.min(Math.max(0, selEnd.value), s.length));
   return s.slice(0, lo);
 });
 
@@ -188,23 +225,17 @@ const mirrorSelected = computed(() => {
   const s = currentCommand.value;
   const start = Math.min(Math.max(0, selStart.value), s.length);
   const end = Math.min(Math.max(0, selEnd.value), s.length);
-  const lo = Math.min(start, end);
-  const hi = Math.max(start, end);
-  return s.slice(lo, hi);
+  return s.slice(Math.min(start, end), Math.max(start, end));
 });
 
 const mirrorAfter = computed(() => {
   const s = currentCommand.value;
-  const start = Math.min(Math.max(0, selStart.value), s.length);
-  const end = Math.min(Math.max(0, selEnd.value), s.length);
-  const hi = Math.max(start, end);
+  const hi = Math.max(Math.min(Math.max(0, selStart.value), s.length), Math.min(Math.max(0, selEnd.value), s.length));
   return s.slice(hi);
 });
 
-/** Code points for per-cell overlay cursor (monospace 1ch cells). */
 const commandChars = computed(() => Array.from(currentCommand.value));
 
-/** Block cursor covers the character at `index` (same convention as a hardware terminal cell). */
 function caretOverIndex(index: number): boolean {
   if (!inputFocused.value || props.disabled) return false;
   if (selStart.value !== selEnd.value) return false;
@@ -234,10 +265,6 @@ function focusInput() {
   inputRef.value?.focus();
 }
 
-/**
- * Scrollback/banner mousedown would otherwise move focus off the hidden input; cancel
- * that default so the command line stays active (typing + visible caret).
- */
 function keepCommandLineFocus(e: MouseEvent) {
   if (props.disabled) return;
   if (e.button !== 0) return;
@@ -245,12 +272,9 @@ function keepCommandLineFocus(e: MouseEvent) {
   focusInput();
 }
 
-/** Wheel / scroll / touch on history: restore focus if the platform blurred the input. */
 function ensureCommandLineFocused() {
   if (props.disabled) return;
-  if (document.activeElement !== inputRef.value) {
-    focusInput();
-  }
+  if (document.activeElement !== inputRef.value) focusInput();
 }
 
 function syncCaretFromInput() {
@@ -268,7 +292,6 @@ function onInputFocus() {
   nextTick(() => syncCaretFromInput());
 }
 
-/** Move caret to end of the line (e.g. after loading a history entry). */
 function placeCaretAtEnd() {
   nextTick(() => {
     const el = inputRef.value;
@@ -316,7 +339,6 @@ function scrollToBottom() {
   });
 }
 
-/** Per-line delay after revealing a line (aligned with Type7.vue `typeResponse`). */
 function lineRevealDelayMs(line: string): number {
   const fast = instantOutput.value;
   if (fast) {
@@ -329,9 +351,6 @@ function lineRevealDelayMs(line: string): number {
   return 50;
 }
 
-/**
- * Reveal command output one line at a time (same pattern as quiz-types/Type7.vue `typeResponse`).
- */
 function applyResponse(index: number, response: string) {
   const gen = ++outputRevealGeneration;
   const lines = String(response).split('\n');
@@ -403,8 +422,6 @@ function executeCommand() {
     isTyping: response !== '',
   };
 
-  // Props do not update synchronously after emit; derive index from the array we are
-  // about to emit so we never write output into the wrong row or skip applyResponse.
   const prevHist = localHistory.value;
   const newIndex = prevHist.length;
   localHistory.value = [...prevHist, entry];
@@ -442,9 +459,7 @@ function navigateHistory(dir: 'up' | 'down') {
 
 watch(
   () => props.disabled,
-  (d) => {
-    if (!d) focusInputWhenReady();
-  },
+  (d) => { if (!d) focusInputWhenReady(); },
 );
 
 watch(currentCommand, (s) => {
@@ -472,25 +487,14 @@ defineExpose({ focus: focusInputWhenReady });
   scrollbar-color: #3f3f3f #050505;
 }
 
-.terminal-history::-webkit-scrollbar {
-  width: 7px;
-}
+.terminal-history::-webkit-scrollbar { width: 7px; }
+.terminal-history::-webkit-scrollbar-track { background: #050505; }
+.terminal-history::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 3px; }
 
-.terminal-history::-webkit-scrollbar-track {
-  background: #050505;
-}
-
-.terminal-history::-webkit-scrollbar-thumb {
-  background: #3a3a3a;
-  border-radius: 3px;
-}
-
-/* Full cell behind the glyph — does not insert extra width between letters */
 .terminal-char-cell {
   vertical-align: baseline;
 }
 
-/* Inset vertically so the block matches glyph body more than full descender depth */
 .terminal-caret-block {
   position: absolute;
   z-index: 0;
@@ -505,14 +509,8 @@ defineExpose({ focus: focusInputWhenReady });
 }
 
 @keyframes terminal-caret-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 .terminal-shell-input:focus {

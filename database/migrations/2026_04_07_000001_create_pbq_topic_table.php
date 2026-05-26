@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('pbq_topic', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('pbq_id')->constrained()->onDelete('cascade');
+            $table->uuid('pbq_id');
+            $table->foreign('pbq_id')->references('id')->on('pbqs')->onDelete('cascade');
             $table->foreignId('topic_id')->constrained()->onDelete('cascade');
             $table->timestamps();
 

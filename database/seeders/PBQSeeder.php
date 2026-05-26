@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\File;
 /**
  * PBQSeeder
  *
- * Reads every public/data/pbq*.json file and upserts it into the pbqs table.
- * Idempotent — safe to run multiple times (uses slug as the upsert key).
+ * Reads every public/data/pbq*.json file and inserts it into the pbqs table.
+ * Run after migrate:fresh which clears the table.
  */
 class PBQSeeder extends Seeder
 {
@@ -18,7 +18,6 @@ class PBQSeeder extends Seeder
     {
         $dataDir = public_path('data');
 
-        // Collect both lowercase (pbqa.json) and uppercase (PBQ1.json) naming conventions
         $files = array_unique(array_merge(
             File::glob("{$dataDir}/pbq*.json"),
             File::glob("{$dataDir}/PBQ*.json"),
@@ -32,7 +31,6 @@ class PBQSeeder extends Seeder
         }
 
         $inserted = 0;
-        $updated = 0;
         $skipped = 0;
 
         sort($files);
@@ -47,42 +45,52 @@ class PBQSeeder extends Seeder
                 continue;
             }
 
-            $slug = $data['id'];
+            // Merge legacy drag_items[] into components[] as type:'drag_item' entries
+            $components = $data['components'] ?? [];
+            $maxPlacements = $data['metadata']['drag_item_max_placements'] ?? [];
+            foreach ($data['drag_items'] ?? [] as $item) {
+                if (collect($components)->firstWhere('id', $item['id'])) {
+                    continue;
+                }
+                $components[] = array_filter([
+                    'id' => $item['id'],
+                    'type' => 'drag_item',
+                    'label' => $item['label'] ?? '',
+                    'chip_display' => $item['chip_display'] ?? null,
+                    'color' => $item['color'] ?? null,
+                    'reusable' => isset($maxPlacements[$item['id']]) && $maxPlacements[$item['id']] > 1,
+                    'description' => '',
+                    'position' => $item['position'] ?? null,
+                    'size' => $item['size'] ?? ['width' => 120, 'height' => 36],
+                    'slots' => 1,
+                    'correct_answers' => [],
+                    'scorable' => false,
+                ], fn ($v) => $v !== null);
+            }
 
-            $existing = PBQ::where('slug', $slug)->first();
-
-            $payload = [
-                'slug' => $slug,
-                'title' => $data['title'] ?? $slug,
-                'description' => $data['description'] ?? null,
+            PBQ::create([
+                'title' => $data['title'] ?? $data['id'],
                 'instructions' => $data['instructions'] ?? '',
                 'background_image' => $data['background_image'] ?? '',
-                'background_containers' => $data['background_containers'] ?? [],
-                'scenario' => $data['scenario'] ?? null,
+                'scenario' => is_array($data['scenario'] ?? null)
+                    ? ($data['scenario']['text'] ?? null)
+                    : ($data['scenario'] ?? null),
                 'options' => $data['options'] ?? null,
                 'zoomable_images' => $data['zoomable_images'] ?? null,
                 'constraints' => $data['constraints'] ?? [],
-                'components' => $data['components'] ?? [],
-                'drag_items' => $data['drag_items'] ?? null,
+                'components' => $components,
                 'scoring' => $data['scoring'] ?? ['method' => 'component_based', 'per_component_correct' => 1],
                 'metadata' => $data['metadata'] ?? null,
                 'status' => 'active',
                 'is_published' => true,
                 'published_at' => now(),
-            ];
+            ]);
 
-            if ($existing) {
-                $existing->update($payload);
-                $updated++;
-                $this->command->line("   <comment>Updated</comment>   {$slug}");
-            } else {
-                PBQ::create($payload);
-                $inserted++;
-                $this->command->line("   <info>Inserted</info> {$slug}");
-            }
+            $inserted++;
+            $this->command->line("   <info>Inserted</info> {$data['id']}");
         }
 
         $this->command->newLine();
-        $this->command->info("PBQ seeding complete — {$inserted} inserted, {$updated} updated, {$skipped} skipped.");
+        $this->command->info("PBQ seeding complete — {$inserted} inserted, {$skipped} skipped.");
     }
 }

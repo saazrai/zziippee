@@ -1,399 +1,539 @@
 <template>
-   <AdminLayout page-title="Edit PBQ">
-     <div class="container mx-auto px-4 py-8">
-       <!-- Header -->
-       <div class="mb-6">
-         <Link
-           :href="route('admin.catalog.pbqs.show', pbq)"
-           class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 flex items-center gap-1 mb-4"
-         >
-           <ArrowLeft class="h-4 w-4" />
-           Back to PBQ
-         </Link>
-         <h1 :class="[isDark ? 'text-white' : 'text-gray-900']" class="text-2xl font-bold">
-           Edit PBQ
-         </h1>
-         <p :class="[isDark ? 'text-gray-400' : 'text-gray-600']">
-           {{ pbq.title }}
-         </p>
-       </div>
+  <AdminLayout page-title="Edit PBQ">
+    <!-- Pull content edge-to-edge by negating AdminLayout's px-6 pb-6 -->
+    <div class="-mx-6 -mb-6 flex flex-col">
 
-       <!-- Form -->
-       <div :class="[isDark ? 'bg-gray-800 border-gray-700' : 'bg-white shadow-sm']" class="rounded-lg border">
-         <form @submit.prevent="submit" class="p-6">
-           <div class="space-y-6">
-             <!-- Title -->
-             <div>
-               <label
-                 :for="`pbq-title`"
-                 class="block text-sm font-medium mb-2"
-                 :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-               >
-                 Title <span class="text-red-500">*</span>
-               </label>
-               <input
-                 id="pbq-title"
-                 v-model="form.title"
-                 type="text"
-                 required
-                 class="[
-                   isDark
-                      ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400',
-                    'w-full rounded-md border px-3 py-2'
-                  ]"
-                 placeholder="PBQ title"
-               />
-               <p v-if="form.errors.title" :class="[isDark ? 'text-red-400' : 'text-red-600']" class="text-sm mt-1">
-                 {{ form.errors.title }}
-               </p>
-             </div>
+      <!-- ── Header bar ─────────────────────────────────────────────── -->
+      <div
+        class="flex-shrink-0 border-b"
+        :class="isDark ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-200'"
+      >
+        <!-- Row 1: breadcrumb + actions -->
+        <div class="flex items-center justify-between gap-3 px-6 py-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <Link
+              :href="route('admin.catalog.pbqs.show', pbq)"
+              class="flex items-center gap-1 text-sm flex-shrink-0 transition-colors"
+              :class="isDark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'"
+            >
+              <ArrowLeft class="h-4 w-4" />
+              Back
+            </Link>
+            <ChevronRight class="h-3.5 w-3.5 flex-shrink-0" :class="isDark ? 'text-gray-600' : 'text-gray-400'" />
+            <span class="text-sm font-medium truncate" :class="isDark ? 'text-gray-100' : 'text-gray-800'">
+              {{ meta.title || 'Untitled PBQ' }}
+            </span>
+          </div>
 
-             <!-- Slug -->
-             <div>
-               <label
-                 :for="`pbq-slug`"
-                 class="block text-sm font-medium mb-2"
-                 :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-               >
-                 Slug <span class="text-red-500">*</span>
-               </label>
-               <input
-                 id="pbq-slug"
-                 v-model="form.slug"
-                 type="text"
-                 required
-                 class="[
-                   isDark
-                      ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400',
-                    'w-full rounded-md border px-3 py-2'
-                  ]"
-                 placeholder="pbq-example"
-               />
-               <p :class="[isDark ? 'text-gray-500' : 'text-gray-500']" class="text-xs mt-1">
-                 Unique identifier (alphanumeric, hyphens only)
-               </p>
-               <p v-if="form.errors.slug" :class="[isDark ? 'text-red-400' : 'text-red-600']" class="text-sm mt-1">
-                 {{ form.errors.slug }}
-               </p>
-             </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <span
+              v-if="jsonError"
+              class="hidden sm:inline text-xs text-red-400 bg-red-900/20 px-2 py-0.5 rounded font-mono"
+            >
+              Invalid JSON
+            </span>
+            <button
+              @click="formatJson"
+              type="button"
+              class="px-3 py-1.5 text-xs rounded border transition-colors"
+              :class="isDark
+                ? 'border-gray-600 text-gray-300 hover:bg-gray-700'
+                : 'border-gray-300 text-gray-600 hover:bg-gray-50'"
+            >
+              Format
+            </button>
+            <button
+              @click="openPreviewWindow"
+              type="button"
+              :title="previewDetached ? 'Preview is open in a separate window' : 'Open preview in a separate window'"
+              class="px-3 py-1.5 text-xs rounded border transition-colors"
+              :class="previewDetached
+                ? (isDark ? 'border-indigo-500 text-indigo-300 bg-indigo-900/30' : 'border-indigo-400 text-indigo-600 bg-indigo-50')
+                : (isDark ? 'border-gray-600 text-gray-300 hover:bg-gray-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50')"
+            >
+              {{ previewDetached ? '↗ Detached' : '↗ Preview' }}
+            </button>
+            <button
+              @click="openDesigner"
+              type="button"
+              class="px-3 py-1.5 text-xs rounded border transition-colors"
+              :class="isDark ? 'border-gray-600 text-gray-300 hover:bg-gray-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'"
+              title="Open visual designer (new tab)"
+            >
+              ↗ Designer
+            </button>
+            <button
+              @click="submit"
+              type="button"
+              :disabled="!!jsonError || saving"
+              class="px-4 py-1.5 text-sm font-medium rounded text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              :class="saving ? 'bg-indigo-400' : 'bg-indigo-600 hover:bg-indigo-700'"
+            >
+              {{ saving ? 'Saving…' : 'Save Changes' }}
+            </button>
+          </div>
+        </div>
 
-             <!-- Type -->
-             <div>
-               <label
-                 :for="`pbq-type`"
-                 class="block text-sm font-medium mb-2"
-                 :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-               >
-                 Type <span class="text-red-500">*</span>
-               </label>
-               <select
-                 id="pbq-type"
-                 v-model="form.type"
-                 required
-                 class="[
-                   isDark
-                      ? 'bg-gray-700 border-gray-600 text-white'
-                      : 'bg-white border-gray-300 text-gray-900',
-                    'w-full rounded-md border px-3 py-2'
-                  ]"
-               >
-                 <option value="">Select type...</option>
-                 <option v-for="type in pbqTypes" :key="type" :value="type">
-                   {{ type }}
-                 </option>
-               </select>
-               <p v-if="form.errors.type" :class="[isDark ? 'text-red-400' : 'text-red-600']" class="text-sm mt-1">
-                 {{ form.errors.type }}
-               </p>
-             </div>
+        <!-- Row 2: DB meta fields -->
+        <div class="flex flex-wrap items-center gap-2 px-6 pb-2.5">
+          <input
+            v-model="meta.title"
+            type="text"
+            placeholder="Title *"
+            class="h-8 px-2.5 text-sm rounded border flex-1 min-w-[180px] transition-colors"
+            :class="isDark
+              ? 'bg-gray-800 border-gray-600 text-white placeholder-gray-500 focus:border-indigo-500'
+              : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400 focus:border-indigo-500'"
+          />
+          <select
+            v-model="meta.type"
+            class="h-8 px-2 text-sm rounded border transition-colors"
+            :class="isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'"
+          >
+            <option v-for="t in pbqTypes" :key="t" :value="t">{{ t }}</option>
+          </select>
+          <select
+            v-model="meta.status"
+            class="h-8 px-2 text-sm rounded border transition-colors"
+            :class="isDark ? 'bg-gray-800 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'"
+          >
+            <option value="draft">Draft</option>
+            <option value="active">Active</option>
+            <option value="archived">Archived</option>
+          </select>
+          <label class="flex items-center gap-1.5 cursor-pointer h-8 select-none">
+            <input
+              type="checkbox"
+              v-model="meta.is_published"
+              class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span class="text-sm" :class="isDark ? 'text-gray-300' : 'text-gray-700'">Published</span>
+          </label>
+          <button
+            @click="showCourses = !showCourses"
+            type="button"
+            class="h-8 px-3 text-sm rounded border transition-colors"
+            :class="[
+              isDark
+                ? 'border-gray-600 text-gray-300 hover:bg-gray-700'
+                : 'border-gray-300 text-gray-600 hover:bg-gray-50',
+              showCourses ? (isDark ? '!bg-gray-700' : '!bg-gray-100') : ''
+            ]"
+          >
+            Courses ({{ meta.course_ids.length }})
+          </button>
+        </div>
 
-             <!-- Instructions -->
-             <div>
-               <label
-                 :for="`pbq-instructions`"
-                 class="block text-sm font-medium mb-2"
-                 :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-               >
-                 Instructions <span class="text-red-500">*</span>
-               </label>
-               <textarea
-                 id="pbq-instructions"
-                 v-model="form.instructions"
-                 rows="4"
-                 required
-                 class="[
-                   isDark
-                      ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400',
-                    'w-full rounded-md border px-3 py-2'
-                  ]"
-                 placeholder="User instructions for the PBQ..."
-               ></textarea>
-               <p v-if="form.errors.instructions" :class="[isDark ? 'text-red-400' : 'text-red-600']" class="text-sm mt-1">
-                 {{ form.errors.instructions }}
-               </p>
-             </div>
+        <!-- Courses collapsible panel -->
+        <div v-if="showCourses" class="px-6 pb-3">
+          <div
+            class="rounded border p-2.5 max-h-36 overflow-y-auto"
+            :class="isDark ? 'bg-gray-800 border-gray-600' : 'bg-gray-50 border-gray-200'"
+          >
+            <p
+              v-if="courses.length === 0"
+              class="text-sm"
+              :class="isDark ? 'text-gray-400' : 'text-gray-500'"
+            >
+              No courses available.
+            </p>
+            <label
+              v-for="course in courses"
+              :key="course.id"
+              class="flex items-center gap-2 py-1 px-1 rounded cursor-pointer"
+              :class="isDark ? 'hover:bg-gray-700' : 'hover:bg-gray-100'"
+            >
+              <input
+                type="checkbox"
+                :value="course.id"
+                v-model="meta.course_ids"
+                class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span class="text-sm" :class="isDark ? 'text-gray-300' : 'text-gray-700'">
+                {{ course.code }} — {{ course.name }}
+              </span>
+            </label>
+          </div>
+        </div>
 
-             <!-- Description -->
-             <div>
-               <label
-                 :for="`pbq-description`"
-                 class="block text-sm font-medium mb-2"
-                 :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-               >
-                 Description
-               </label>
-               <textarea
-                 id="pbq-description"
-                 v-model="form.description"
-                 rows="3"
-                 class="[
-                   isDark
-                      ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400',
-                    'w-full rounded-md border px-3 py-2'
-                  ]"
-                 placeholder="Short description (optional)"
-               ></textarea>
-               <p v-if="form.errors.description" :class="[isDark ? 'text-red-400' : 'text-red-600']" class="text-sm mt-1">
-                 {{ form.errors.description }}
-               </p>
-             </div>
+        <!-- Server validation errors -->
+        <div
+          v-if="Object.keys(saveErrors).length > 0"
+          class="px-6 pb-2.5 flex flex-wrap gap-2"
+        >
+          <span
+            v-for="(msg, field) in saveErrors"
+            :key="field"
+            class="text-xs px-2 py-0.5 rounded"
+            :class="isDark ? 'bg-red-900/30 text-red-400' : 'bg-red-50 text-red-600'"
+          >
+            {{ field }}: {{ msg }}
+          </span>
+        </div>
+      </div>
 
-             <!-- Status -->
-             <div>
-               <label
-                 :for="`pbq-status`"
-                 class="block text-sm font-medium mb-2"
-                 :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-               >
-                 Status <span class="text-red-500">*</span>
-               </label>
-               <select
-                 id="pbq-status"
-                 v-model="form.status"
-                 required
-                 class="[
-                   isDark
-                      ? 'bg-gray-700 border-gray-600 text-white'
-                      : 'bg-white border-gray-300 text-gray-900',
-                    'w-full rounded-md border px-3 py-2'
-                  ]"
-               >
-                 <option value="draft">Draft</option>
-                 <option value="active">Active</option>
-                 <option value="archived">Archived</option>
-               </select>
-               <p v-if="form.errors.status" :class="[isDark ? 'text-red-400' : 'text-red-600']" class="text-sm mt-1">
-                 {{ form.errors.status }}
-               </p>
-             </div>
+      <!-- ── Split panel ─────────────────────────────────────────────── -->
+      <div class="flex overflow-hidden" style="height: calc(100vh - 160px)">
 
-             <!-- Published -->
-             <div>
-               <label class="block text-sm font-medium mb-2">
-                 Published
-               </label>
-               <div class="flex items-center gap-2">
-                 <input
-                   id="pbq-published"
-                   v-model="form.is_published"
-                   type="checkbox"
-                   class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-                 />
-                 <label :for="`pbq-published`" :class="[isDark ? 'text-gray-300' : 'text-gray-700']">
-                   Make this PBQ publicly available
-                 </label>
-               </div>
-             </div>
+        <!-- Left: JSON editor -->
+        <div
+          class="flex flex-col border-r"
+          :style="previewDetached ? 'width: 100%' : 'width: 44%'"
+          :class="isDark ? 'border-gray-700' : 'border-gray-200'"
+        >
+          <!-- Editor status bar -->
+          <div
+            class="flex-shrink-0 flex items-center justify-between px-3 py-1 border-b text-xs font-mono"
+            :class="isDark ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-200'"
+          >
+            <span :class="isDark ? 'text-gray-500' : 'text-gray-400'">pbq.json</span>
+            <span
+              v-if="jsonError"
+              class="text-red-400 truncate max-w-xs"
+              :title="jsonError"
+            >
+              {{ jsonError }}
+            </span>
+            <span v-else class="text-green-500">✓ valid</span>
+          </div>
 
-             <!-- Courses -->
-             <div>
-               <label class="block text-sm font-medium mb-2">
-                 Courses <span class="text-gray-500 text-xs">(Select multiple)</span>
-               </label>
-               <div class="border rounded-md p-3" :class="[isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200']">
-                 <div v-if="courses.length === 0" :class="[isDark ? 'text-gray-400' : 'text-gray-500']" class="text-sm py-2">
-                   No active courses available
-                 </div>
-                 <div v-else class="space-y-2 max-h-60 overflow-y-auto">
-                   <label
-                     v-for="course in courses"
-                     :key="course.id"
-                     class="flex items-center gap-2 cursor-pointer p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-600"
-                   >
-                     <input
-                       type="checkbox"
-                       :value="course.id"
-                       v-model="form.course_ids"
-                       class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-                     />
-                     <span :class="[isDark ? 'text-gray-300' : 'text-gray-700']" class="text-sm">
-                       {{ course.code }} - {{ course.name }}
-                     </span>
-                   </label>
-                 </div>
-               </div>
-               <p v-if="form.errors.course_ids" :class="[isDark ? 'text-red-400' : 'text-red-600']" class="text-sm mt-1">
-                 {{ form.errors.course_ids }}
-               </p>
-             </div>
+          <!-- Textarea editor -->
+          <textarea
+            ref="editorRef"
+            v-model="jsonText"
+            @keydown.tab.prevent="onTab"
+            @keydown="onEditorKeydown"
+            @blur="formatJson"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            class="flex-1 resize-none font-mono text-xs leading-relaxed p-3 outline-none border-0 focus:ring-0"
+            :class="isDark ? 'bg-gray-900 text-gray-100' : 'bg-white text-gray-900'"
+          />
+        </div>
 
-             <!-- Additional Fields -->
-             <div v-if="pbq" class="border-t pt-6 mt-6">
-               <h3 :class="[isDark ? 'text-white' : 'text-gray-900']" class="text-lg font-medium mb-4">
-                 Advanced Configuration
-               </h3>
-               <div :class="[isDark ? 'bg-gray-700' : 'bg-gray-50']" class="rounded-lg p-4 space-y-4">
-                 <!-- Background Image -->
-                 <div>
-                   <label class="block text-sm font-medium mb-2" :class="[isDark ? 'text-gray-300' : 'text-gray-700']">
-                     Background Image URL
-                   </label>
-                   <input
-                     v-model="form.background_image"
-                     type="url"
-                     class="[
-                       isDark
-                          ? 'bg-gray-600 border-gray-500 text-white'
-                          : 'bg-white border-gray-300 text-gray-900',
-                        'w-full rounded-md border px-3 py-2'
-                      ]"
-                     placeholder="https://example.com/background.png"
-                   />
-                   <p :class="[isDark ? 'text-gray-400' : 'text-gray-500']" class="text-xs mt-1">
-                     URL to background diagram/image
-                   </p>
-                   <p v-if="form.errors.background_image" :class="[isDark ? 'text-red-400' : 'text-red-600']" class="text-sm mt-1">
-                     {{ form.errors.background_image }}
-                   </p>
-                 </div>
+        <!-- Right: Live PBQRenderer preview (hidden when preview is detached) -->
+        <div
+          v-if="!previewDetached"
+          class="flex-1 overflow-auto"
+          :class="isDark ? 'bg-gray-800' : 'bg-gray-100'"
+        >
+          <!-- Invalid JSON placeholder -->
+          <div
+            v-if="!previewPbq"
+            class="flex items-center justify-center h-full"
+          >
+            <div class="text-center max-w-xs px-4">
+              <div class="text-3xl mb-3 opacity-50">{ }</div>
+              <p
+                class="text-sm font-medium mb-2"
+                :class="isDark ? 'text-gray-400' : 'text-gray-500'"
+              >
+                Preview paused
+              </p>
+              <p
+                class="text-xs font-mono break-all"
+                :class="isDark ? 'text-red-400' : 'text-red-500'"
+              >
+                {{ jsonError }}
+              </p>
+            </div>
+          </div>
 
-                 <!-- Components JSON -->
-                 <div>
-                   <label class="block text-sm font-medium mb-2" :class="[isDark ? 'text-gray-300' : 'text-gray-700']">
-                     Components Configuration
-                   </label>
-                   <textarea
-                     v-model="form.components"
-                     rows="10"
-                     placeholder='{
-  "components": []
-}'
-                     class="[
-                       isDark
-                          ? 'bg-gray-600 border-gray-500 text-white font-mono text-sm'
-                          : 'bg-white border-gray-300 text-gray-900 font-mono text-sm',
-                        'w-full rounded-md border px-3 py-2'
-                      ]"
-                   ></textarea>
-                   <p :class="[isDark ? 'text-gray-400' : 'text-gray-500']" class="text-xs mt-1">
-                     JSON configuration for PBQ components
-                   </p>
-                   <p v-if="form.errors.components" :class="[isDark ? 'text-red-400' : 'text-red-600']" class="text-sm mt-1">
-                     {{ form.errors.components }}
-                   </p>
-                 </div>
-               </div>
-             </div>
-           </div>
+          <!-- PBQRenderer -->
+          <div v-else class="h-full">
+            <PBQRenderer
+              :key="previewKey"
+              :pbq="previewPbq"
+              mode="practice"
+              :is-theme-dark="isDark"
+            />
+          </div>
+        </div>
 
-           <!-- Actions -->
-           <div class="mt-8 flex items-center justify-end gap-3 pt-6 border-t" :class="[isDark ? 'border-gray-700' : 'border-gray-200']">
-             <Link
-               :href="route('admin.catalog.pbqs.index')"
-               :class="[isDark ? 'text-gray-400 hover:text-gray-300' : 'text-gray-600 hover:text-gray-900']"
-               class="text-sm"
-             >
-               Cancel
-             </Link>
-             <button
-               type="submit"
-               :disabled="form.processing"
-               class="[
-                 form.processing
-                    ? 'bg-indigo-400 cursor-not-allowed'
-                    : 'bg-indigo-600 hover:bg-indigo-700',
-                  'px-6 py-2 rounded-md text-white font-medium'
-                ]"
-             >
-               {{ form.processing ? 'Saving...' : 'Save Changes' }}
-             </button>
-           </div>
-         </form>
-       </div>
-     </div>
-   </AdminLayout>
- </template>
+      </div>
+    </div>
+  </AdminLayout>
+</template>
 
- <script setup lang="ts">
-   import { Link, router, useForm } from '@inertiajs/vue3'
-   import { ref, onMounted } from 'vue'
+<script setup lang="ts">
+import { ref, reactive, watch, onMounted, onUnmounted } from 'vue'
+import { Link, router } from '@inertiajs/vue3'
+import { route } from 'ziggy-js'
 import { useTheme } from '@/composables/useTheme'
-   import AdminLayout from '@/layouts/AdminLayout.vue'
-   import { ArrowLeft } from 'lucide-vue-next'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import PBQRenderer from '@/components/pbq/PBQRenderer.vue'
+import { ArrowLeft, ChevronRight } from 'lucide-vue-next'
+import type { PBQ, PBQType, PBQOption, PBQConstraints, PBQComponent, PBQZoomableImage, PBQScoring, PBQMetadata } from '@/types/pbq'
 
-   interface PBQ {
-     id: number
-     pbq_id: string
-     slug: string
-     type: string
-     title: string
-     description?: string
-     status: string
-     is_published: boolean
-     background_image?: string
-     components?: string
-     scoring?: any
-     created_at: string
-     updated_at: string
-     courses?: { id: number }[]
+// ── Props ─────────────────────────────────────────────────────────────────────
+
+interface PBQProp {
+  id: string
+  type: string
+  title: string
+  instructions?: string
+  status: string
+  is_published: boolean
+  background_image?: string
+  scenario?: string
+  options?: unknown[]
+  constraints?: Record<string, unknown>
+  components?: unknown[]
+  zoomable_images?: unknown[]
+  scoring?: Record<string, unknown>
+  metadata?: Record<string, unknown>
+  courses?: { id: number }[]
+}
+
+interface CourseOption {
+  id: number
+  name: string
+  code: string
+}
+
+interface Props {
+  pbq: PBQProp
+  pbqTypes: string[]
+  courses: CourseOption[]
+}
+
+const props = defineProps<Props>()
+
+// ── Theme ─────────────────────────────────────────────────────────────────────
+
+const { isDark } = useTheme()
+
+onMounted(() => {
+  isDark.value = document.documentElement.classList.contains('dark')
+})
+
+// ── DB meta fields (header bar) ───────────────────────────────────────────────
+
+const meta = reactive({
+  title: props.pbq.title,
+  type: props.pbq.type ?? 'diagram_control_mapping',
+  status: props.pbq.status ?? 'draft',
+  is_published: props.pbq.is_published ?? false,
+  course_ids: props.pbq.courses?.map((c) => c.id) ?? [] as number[],
+})
+
+const showCourses = ref(false)
+
+// ── JSON editor ───────────────────────────────────────────────────────────────
+
+const editorRef = ref<HTMLTextAreaElement | null>(null)
+const jsonText = ref('')
+const jsonError = ref('')
+
+function buildInitialJson(): string {
+  const p = props.pbq
+  const content: Record<string, unknown> = {
+    instructions: p.instructions ?? '',
+    background_image: p.background_image ?? '',
+    scenario: p.scenario ?? null,
+    options: p.options ?? [],
+    constraints: p.constraints ?? {
+      unique_options: true,
+      options_per_component: 1,
+      allow_partial_submission: false,
+    },
+    components: p.components ?? [],
+    zoomable_images: p.zoomable_images ?? [],
+    scoring: p.scoring ?? {},
+    metadata: p.metadata ?? {},
+  }
+  return JSON.stringify(content, null, 2)
+}
+
+onMounted(() => {
+  jsonText.value = buildInitialJson()
+})
+
+function formatJson() {
+  try {
+    const parsed = JSON.parse(jsonText.value)
+    jsonText.value = JSON.stringify(parsed, null, 2)
+    jsonError.value = ''
+  } catch (e: unknown) {
+    if (e instanceof SyntaxError) {
+      jsonError.value = e.message
     }
+  }
+}
 
-    interface Course {
-      id: number
-      name: string
-      code: string
+function onTab(e: KeyboardEvent) {
+  const ta = e.target as HTMLTextAreaElement
+  const start = ta.selectionStart
+  const end = ta.selectionEnd
+  const val = ta.value
+  ta.value = val.substring(0, start) + '  ' + val.substring(end)
+  ta.selectionStart = ta.selectionEnd = start + 2
+  jsonText.value = ta.value
+}
+
+function onEditorKeydown(e: KeyboardEvent) {
+  if (e.key === 'f' && e.shiftKey && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault()
+    formatJson()
+  }
+}
+
+// ── Live preview ──────────────────────────────────────────────────────────────
+
+const previewPbq = ref<PBQ | null>(null)
+const previewKey = ref(0)
+
+let debounceTimer: ReturnType<typeof setTimeout> | null = null
+
+function buildPreviewPbq(content: Record<string, unknown>): PBQ {
+  return {
+    id: String(props.pbq.id),
+    type: meta.type as PBQType,
+    title: meta.title || 'Untitled',
+    instructions: String(content.instructions ?? ''),
+    background_image: String(content.background_image ?? ''),
+    options: (content.options as PBQOption[]) ?? [],
+    constraints: (content.constraints as PBQConstraints) ?? {
+      unique_options: true,
+      options_per_component: 1,
+      allow_partial_submission: false,
+    },
+    components: (content.components as PBQComponent[]) ?? [],
+    scenario: (content.scenario as string) || undefined,
+    zoomable_images: content.zoomable_images as PBQZoomableImage[] | undefined,
+    scoring: (content.scoring as PBQScoring) ?? {},
+    metadata: (content.metadata as PBQMetadata) ?? {},
+  }
+}
+
+watch(jsonText, (text) => {
+  try {
+    const parsed = JSON.parse(text) as Record<string, unknown>
+    jsonError.value = ''
+    if (debounceTimer) clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+      previewPbq.value = buildPreviewPbq(parsed)
+      previewKey.value++
+    }, 600)
+  } catch (e: unknown) {
+    if (e instanceof SyntaxError) {
+      jsonError.value = e.message
     }
+    if (debounceTimer) clearTimeout(debounceTimer)
+  }
+})
 
-    interface Props {
-      pbq: PBQ
-      pbqTypes: string[]
-      courses: Course[]
+// Send to popup whenever previewPbq is set/updated — handles all timing scenarios
+watch(previewPbq, (pbq) => {
+  if (!pbq || !previewDetached.value || !previewWindowHandle.value || previewWindowHandle.value.closed) return
+  previewWindowHandle.value.postMessage(
+    { type: 'pbq_update', pbq: JSON.parse(JSON.stringify(pbq)) },
+    '*',
+  )
+})
+
+onUnmounted(() => {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  if (pollTimer) clearInterval(pollTimer)
+  previewWindowHandle.value?.close()
+  window.removeEventListener('message', onPreviewMessage)
+})
+
+// ── Detached preview window ───────────────────────────────────────────────────
+
+const previewWindowHandle = ref<Window | null>(null)
+const previewDetached = ref(false)
+let pollTimer: ReturnType<typeof setInterval> | null = null
+
+function openPreviewWindow() {
+  // If already open, focus it
+  if (previewWindowHandle.value && !previewWindowHandle.value.closed) {
+    previewWindowHandle.value.focus()
+    return
+  }
+
+  const url = route('admin.catalog.pbqs.preview-window')
+  const handle = window.open(url, 'pbq-preview-window', 'width=1400,height=900,menubar=no,toolbar=no,status=no,scrollbars=yes')
+  if (!handle) return
+
+  previewWindowHandle.value = handle
+  previewDetached.value = true
+
+  // Poll to detect window close (fallback when beforeunload doesn't fire in popup)
+  pollTimer = setInterval(() => {
+    if (handle.closed) {
+      previewDetached.value = false
+      previewWindowHandle.value = null
+      if (pollTimer) clearInterval(pollTimer)
+      pollTimer = null
     }
+  }, 800)
+}
 
-    const props = defineProps<Props>()
+function openDesigner() {
+  const url = route('admin.pbq-builder', { pbq: props.pbq.id })
+  window.open(url, '_blank')
+}
 
-    const { isDark } = useTheme()
-
-    const courseIds = props.pbq.courses?.map(c => c.id) || []
-
-    const form = useForm({
-      title: props.pbq.title,
-      slug: props.pbq.slug,
-      type: props.pbq.type,
-      description: props.pbq.description || '',
-      instructions: props.pbq.instructions || '',
-      status: props.pbq.status,
-      is_published: props.pbq.is_published,
-      course_ids: courseIds,
-      background_image: props.pbq.background_image || '',
-      components: props.pbq.components || '{}',
-      scoring: props.pbq.scoring || '{}',
-    })
-
-    onMounted(() => {
-      isDark.value = document.documentElement.classList.contains('dark')
-    })
-
-    const submit = () => {
-      form.put(route('admin.catalog.pbqs.update', props.pbq), {
-        onSuccess: () => {},
-        onError: (errors) => {
-          // Errors handled by form.errors
-        },
-      })
+function onPreviewMessage(e: MessageEvent) {
+  if (e.data?.type === 'preview_ready') {
+    // Send immediately if data is ready; otherwise watch(previewPbq) will send when it arrives
+    if (previewPbq.value && previewWindowHandle.value && !previewWindowHandle.value.closed) {
+      previewWindowHandle.value.postMessage(
+        { type: 'pbq_update', pbq: JSON.parse(JSON.stringify(previewPbq.value)) },
+        '*',
+      )
     }
- </script>
+  } else if (e.data?.type === 'preview_closed') {
+    previewDetached.value = false
+    previewWindowHandle.value = null
+    if (pollTimer) clearInterval(pollTimer)
+    pollTimer = null
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('message', onPreviewMessage)
+})
+
+// ── Save ──────────────────────────────────────────────────────────────────────
+
+const saving = ref(false)
+const saveErrors = ref<Record<string, string>>({})
+
+function submit() {
+  if (jsonError.value) return
+
+  let content: Record<string, unknown>
+  try {
+    content = JSON.parse(jsonText.value) as Record<string, unknown>
+  } catch {
+    return
+  }
+
+  saving.value = true
+  saveErrors.value = {}
+
+  router.put(
+    route('admin.catalog.pbqs.update', props.pbq),
+    {
+      title: meta.title,
+      type: meta.type,
+      status: meta.status,
+      is_published: meta.is_published,
+      course_ids: meta.course_ids,
+      ...content,
+    },
+    {
+      onError: (errors) => {
+        saveErrors.value = errors as Record<string, string>
+      },
+      onFinish: () => {
+        saving.value = false
+      },
+    },
+  )
+}
+</script>

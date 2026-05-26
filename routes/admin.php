@@ -55,7 +55,9 @@ Route::get('/', function () {
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 // PBQ visual builder (protected by auth + AdminAccess via web.php)
-Route::get('pbq-builder', fn () => Inertia::render('Admin/PBQBuilder'))->name('pbq-builder');
+Route::get('pbq-builder/{pbq?}', function (?\App\Models\PBQ $pbq = null) {
+    return Inertia::render('Admin/PBQBuilder', ['pbq' => $pbq]);
+})->name('pbq-builder');
 
 // User Management
 Route::resource('users', UserController::class);
@@ -102,6 +104,7 @@ Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->gr
     Route::get('topics/{topic}/edit', [TopicController::class, 'edit'])->name('topics.edit');
 
     // PBQ Management
+    Route::get('pbqs/preview-window', [PBQController::class, 'previewWindow'])->name('pbqs.preview-window');
     Route::resource('pbqs', PBQController::class);
     Route::post('pbqs/{pbq}/toggle-status', [PBQController::class, 'toggleStatus'])->name('pbqs.toggle-status');
     Route::post('pbqs/{pbq}/toggle-published', [PBQController::class, 'togglePublished'])->name('pbqs.toggle-published');
@@ -110,6 +113,8 @@ Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->gr
     Route::post('pbqs/{pbq}/duplicate', [PBQController::class, 'duplicate'])->name('pbqs.duplicate');
     Route::post('pbqs/import', [PBQController::class, 'import'])->name('pbqs.import');
     Route::post('pbqs/{pbq}/sync-courses', [PBQController::class, 'syncCourses'])->name('pbqs.sync-courses');
+    Route::post('pbqs/upload-background', [PBQController::class, 'uploadBackground'])->name('pbqs.upload-background');
+    Route::post('pbqs/upload-modal-image', [PBQController::class, 'uploadModalImage'])->name('pbqs.upload-modal-image');
 });
 
 // Study notes workspace: /admin/learn/{product-slug}/study-notes

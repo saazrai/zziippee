@@ -3,22 +3,9 @@
 use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Unit\TestModel;
 
 uses(RefreshDatabase::class);
-
-// Create a test model for testing BaseModel functionality
-class TestModel extends BaseModel
-{
-    protected $table = 'test_models';
-
-    protected $fillable = [
-        'name',
-        'slug',
-        'is_active',
-        'sort_order',
-        'status',
-    ];
-}
 
 // Mock the test_models table schema for testing
 beforeEach(function () {
@@ -32,7 +19,7 @@ beforeEach(function () {
         $table->string('password')->nullable(); // For testing hidden attributes
         $table->string('api_key')->nullable(); // For testing toArray() filtering
         $table->timestamps();
-    });
+     });
 });
 
 afterEach(function () {
@@ -71,23 +58,23 @@ test('get route key name returns slug if available', function () {
 
 test('get route key name returns default if no slug', function () {
     $model = new class extends BaseModel
-    {
+     {
         protected $fillable = ['name'];
-    };
+     };
 
     expect($model->getRouteKeyName())->toBe('id');
 });
 
 test('active scope filters by is_active column', function () {
     $activeModel = TestModel::create([
-        'name' => 'Active Model',
-        'is_active' => true,
-    ]);
+         'name' => 'Active Model',
+         'is_active' => true,
+     ]);
 
     $inactiveModel = TestModel::create([
-        'name' => 'Inactive Model',
-        'is_active' => false,
-    ]);
+         'name' => 'Inactive Model',
+         'is_active' => false,
+     ]);
 
     $activeModels = TestModel::active()->get();
 
@@ -97,21 +84,21 @@ test('active scope filters by is_active column', function () {
 
 test('active scope filters by status column when available', function () {
     $model = new class extends BaseModel
-    {
+     {
         protected $table = 'test_models';
 
         protected $fillable = ['name', 'status'];
-    };
+     };
 
     $activeModel = $model::create([
-        'name' => 'Active Model',
-        'status' => 'active',
-    ]);
+         'name' => 'Active Model',
+         'status' => 'active',
+     ]);
 
     $inactiveModel = $model::create([
-        'name' => 'Inactive Model',
-        'status' => 'inactive',
-    ]);
+         'name' => 'Inactive Model',
+         'status' => 'inactive',
+     ]);
 
     $activeModels = $model::active()->get();
 
@@ -121,14 +108,14 @@ test('active scope filters by status column when available', function () {
 
 test('ordered scope orders by sort_order if available', function () {
     $secondModel = TestModel::create([
-        'name' => 'Second Model',
-        'sort_order' => 2,
-    ]);
+         'name' => 'Second Model',
+         'sort_order' => 2,
+     ]);
 
     $firstModel = TestModel::create([
-        'name' => 'First Model',
-        'sort_order' => 1,
-    ]);
+         'name' => 'First Model',
+         'sort_order' => 1,
+     ]);
 
     $orderedModels = TestModel::ordered()->get();
 
@@ -138,11 +125,11 @@ test('ordered scope orders by sort_order if available', function () {
 
 test('ordered scope falls back to created_at desc when no order column', function () {
     $model = new class extends BaseModel
-    {
+     {
         protected $table = 'test_models';
 
         protected $fillable = ['name'];
-    };
+     };
 
     $firstModel = $model::create(['name' => 'First Model']);
     // Add a small delay to ensure different timestamps
@@ -157,10 +144,10 @@ test('ordered scope falls back to created_at desc when no order column', functio
 
 test('to array removes sensitive fields automatically', function () {
     $model = TestModel::create([
-        'name' => 'Test Model',
-        'password' => 'secret123',
-        'api_key' => 'api_secret_key',
-    ]);
+         'name' => 'Test Model',
+         'password' => 'secret123',
+         'api_key' => 'api_secret_key',
+     ]);
 
     $array = $model->toArray();
 
@@ -181,17 +168,17 @@ test('to array removes sensitive fields automatically', function () {
 
 test('safe update only updates fillable attributes', function () {
     $model = TestModel::create([
-        'name' => 'Original Name',
-        'is_active' => 1, // Use 1 instead of true for consistent casting
-    ]);
+         'name' => 'Original Name',
+         'is_active' => 1, // Use 1 instead of true for consistent casting
+     ]);
 
     $result = $model->safeUpdate([
-        'name' => 'Updated Name',
-        'is_active' => 0, // Use 0 instead of false for consistent casting
-        'id' => 999, // Not fillable, should be ignored
-        'created_at' => now()->addDay(), // Not fillable, should be ignored
-        'non_existent_field' => 'value', // Not fillable, should be ignored
-    ]);
+         'name' => 'Updated Name',
+         'is_active' => 0, // Use 0 instead of false for consistent casting
+         'id' => 999, // Not fillable, should be ignored
+         'created_at' => now()->addDay(), // Not fillable, should be ignored
+         'non_existent_field' => 'value', // Not fillable, should be ignored
+     ]);
 
     expect($result)->toBeTrue();
 

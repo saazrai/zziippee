@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Objective extends BaseModel
 {
+    use HasFactory;
     protected $table = 'objectives';
 
     protected $fillable = [
@@ -24,5 +27,11 @@ class Objective extends BaseModel
     public function domain(): BelongsTo
     {
         return $this->belongsTo(Domain::class);
+    }
+
+    public function questions(): BelongsToMany
+    {
+        return $this->belongsToMany(Question::class, 'question_objective')
+            ->withTimestamps();
     }
 }

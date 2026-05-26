@@ -32,22 +32,10 @@ class PBQFactory extends Factory
         ];
 
         return [
-            'pbq_id' => (string) Str::uuid(),
-            'slug' => 'pbq-'.fake()->unique()->numberBetween(1, 999999),
             'title' => fake()->sentence(3),
-            'description' => fake()->paragraph(),
             'instructions' => '<p>Please complete all components.</p>',
             'background_image' => 'storage/pbq/backgrounds/test.png',
-            'background_containers' => [
-                'use_percentage' => true,
-                'width' => 800,
-                'height' => 600,
-            ],
-            'scenario' => [
-                'title' => 'Scenario Title',
-                'text' => 'This is the scenario description.',
-                'footer_note' => 'Footer note',
-            ],
+            'scenario' => 'This is the scenario description.',
             'options' => [
                 ['id' => 'opt_1', 'label' => 'Option 1'],
                 ['id' => 'opt_2', 'label' => 'Option 2'],

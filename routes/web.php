@@ -155,6 +155,11 @@ Route::prefix('tools/rainbow')->middleware('throttle:crypto-tools')->group(funct
         ->name('tools.rainbow.dataset');
 });
 
+// PBQ showcase (must be before /pbq to avoid route shadowing)
+Route::get('/pbq/showcase', function () {
+    return Inertia::render('pbq/Showcase');
+})->name('pbq.showcase');
+
 // PBQ (Performance-Based Question) demo route
 Route::get('/pbq', function () {
     return Inertia::render('pbq/Demo');

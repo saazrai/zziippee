@@ -121,7 +121,7 @@
                   <td class="px-6 py-4">
                     <div class="font-medium">{{ pbq.title }}</div>
                     <div :class="isDark ? 'text-gray-400' : 'text-gray-500'" class="text-sm">
-                      {{ pbq.pbq_id.substr(0, 8) }}...
+                      {{ pbq.id.substr(0, 8) }}...
                     </div>
                   </td>
                   <td class="px-6 py-2">
@@ -234,12 +234,9 @@ import { ref, onMounted } from 'vue'
 import { useTheme } from '@/composables/useTheme'
   
   interface PBQ {
-    id: number
-    pbq_id: string
-    slug: string
+    id: string
     type: string
     title: string
-    description?: string
     status: string
     is_published: boolean
     attempts_count?: number

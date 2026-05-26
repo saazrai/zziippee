@@ -111,6 +111,12 @@ class Question extends BaseModel implements Auditable
             ->withTimestamps();
     }
 
+    public function objectives()
+    {
+        return $this->belongsToMany(Objective::class, 'question_objective')
+            ->withTimestamps();
+    }
+
     public function usages()
     {
         return $this->morphToMany(Usage::class, 'usageable');

@@ -9,7 +9,7 @@ use App\Services\PbqTextInputValidator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
+
 
 /**
  * PBQSessionController
@@ -24,20 +24,9 @@ class PBQSessionController extends Controller
 {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    /**
-     * Find a PBQ by slug.
-     * Only falls back to pbq_id UUID lookup when the value is a valid UUID,
-     * because PostgreSQL will reject casting a non-UUID string to the uuid column type.
-     */
-    private function findPBQ(string $identifier): PBQ
+    private function findPBQ(string $id): PBQ
     {
-        $query = PBQ::where('slug', $identifier);
-
-        if (Str::isUuid($identifier)) {
-            $query->orWhere('pbq_id', $identifier);
-        }
-
-        return $query->firstOrFail();
+        return PBQ::where('id', $id)->firstOrFail();
     }
 
     // ── Endpoints ─────────────────────────────────────────────────────────────

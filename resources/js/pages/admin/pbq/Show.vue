@@ -14,9 +14,6 @@
            <h1 :class="[isDark ? 'text-white' : 'text-gray-900']" class="text-2xl font-bold mb-1">
              {{ pbq.title }}
            </h1>
-           <p :class="[isDark ? 'text-gray-400' : 'text-gray-600']" class="text-sm">
-             {{ pbq.description || 'No description available' }}
-           </p>
          </div>
          <div class="flex items-center gap-3">
            <Link
@@ -133,15 +130,7 @@
                    PBQ ID
                  </p>
                  <p :class="[isDark ? 'text-gray-300' : 'text-gray-700']" class="text-sm font-mono break-all">
-                   {{ pbq.pbq_id }}
-                 </p>
-               </div>
-               <div>
-                 <p :class="[isDark ? 'text-gray-400' : 'text-gray-600']" class="text-sm">
-                   Slug
-                 </p>
-                 <p :class="[isDark ? 'text-gray-300' : 'text-gray-700']" class="text-sm font-mono">
-                   {{ pbq.slug }}
+                   {{ pbq.id }}
                  </p>
                </div>
              </div>
@@ -238,12 +227,9 @@ import { useTheme } from '@/composables/useTheme'
   import { ArrowLeft } from 'lucide-vue-next'
 
   interface PBQ {
-    id: number
-    pbq_id: string
-    slug: string
+    id: string
     type: string
     title: string
-    description?: string
     status: string
     is_published: boolean
     attempts_count?: number
@@ -325,7 +311,7 @@ import { useTheme } from '@/composables/useTheme'
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `${props.pbq.slug}-pbq.json`
+    a.download = `${props.pbq.id}-pbq.json`
     a.click()
     URL.revokeObjectURL(url)
   }

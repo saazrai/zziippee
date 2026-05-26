@@ -27,7 +27,6 @@ final class PBQComponentServiceTest extends TestCase
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
-            'background_containers' => ['use_percentage' => true],
             'options' => [],
             'constraints' => [],
             'components' => [
@@ -68,7 +67,6 @@ final class PBQComponentServiceTest extends TestCase
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
-            'background_containers' => ['use_percentage' => true],
             'options' => [],
             'constraints' => [],
             'components' => [
@@ -104,7 +102,6 @@ final class PBQComponentServiceTest extends TestCase
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
-            'background_containers' => ['use_percentage' => true],
             'options' => [],
             'constraints' => [],
             'components' => [
@@ -138,7 +135,6 @@ final class PBQComponentServiceTest extends TestCase
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
-            'background_containers' => ['use_percentage' => true],
             'options' => [],
             'constraints' => [],
             'components' => [],
@@ -161,7 +157,6 @@ final class PBQComponentServiceTest extends TestCase
             'title' => 'Test PBQ',
             'instructions' => 'Test instructions',
             'background_image' => 'test.png',
-            'background_containers' => ['use_percentage' => true],
             'options' => [],
             'constraints' => [],
             'components' => [], // Note: components is NOT NULL in DB

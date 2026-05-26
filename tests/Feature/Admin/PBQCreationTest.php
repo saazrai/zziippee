@@ -61,14 +61,8 @@ test('admin users can access PBQ index page', function () {
 test('admin users can create PBQ via store endpoint', function () {
     $pbqData = [
         'title' => 'Test PBQ',
-        'description' => 'A test performance-based question',
         'instructions' => '<p>Complete all components.</p>',
         'background_image' => 'storage/pbq/backgrounds/test.png',
-        'background_containers' => [
-            'use_percentage' => true,
-            'width' => 800,
-            'height' => 600,
-        ],
         'options' => [
             ['id' => 'opt_1', 'label' => 'Option 1'],
             ['id' => 'opt_2', 'label' => 'Option 2'],
@@ -130,7 +124,6 @@ test('PBQ creation validates components is array', function () {
             'title' => 'Test PBQ',
             'instructions' => 'Test',
             'background_image' => 'test.png',
-            'background_containers' => [],
             'options' => [],
             'constraints' => [],
             'components' => 'not_array',
@@ -147,14 +140,8 @@ test('admin users can update PBQ', function () {
 
     $updateData = [
         'title' => 'Updated Title',
-        'description' => 'Updated description',
         'instructions' => '<p>Updated instructions.</p>',
         'background_image' => 'storage/pbq/backgrounds/updated.png',
-        'background_containers' => [
-            'use_percentage' => true,
-            'width' => 1024,
-            'height' => 768,
-        ],
         'options' => [
             ['id' => 'opt_1', 'label' => 'New Option'],
         ],
@@ -174,7 +161,7 @@ test('admin users can update PBQ', function () {
     ];
 
     $response = $this->actingAs($this->adminUser)
-        ->postJson(route('admin.pbqs.update', $pbq->pbq_id), $updateData);
+        ->postJson(route('admin.pbqs.update', $pbq->id), $updateData);
 
     $response->assertJson([
         'success' => true,
@@ -183,14 +170,13 @@ test('admin users can update PBQ', function () {
 
     $pbq->refresh();
     expect($pbq->title)->toEqual('Updated Title');
-    expect($pbq->description)->toEqual('Updated description');
 });
 
 test('admin users can delete PBQ', function () {
     $pbq = PBQ::factory()->create();
 
     $response = $this->actingAs($this->adminUser)
-        ->deleteJson(route('admin.pbqs.destroy', $pbq->pbq_id));
+        ->deleteJson(route('admin.pbqs.destroy', $pbq->id));
 
     $response->assertJson([
         'success' => true,
@@ -220,7 +206,7 @@ test('admin users can access PBQ builder with existing PBQ', function () {
     $pbq = PBQ::factory()->create();
 
     $response = $this->actingAs($this->adminUser)
-        ->getJson(route('admin.pbqs.builder', $pbq->pbq_id));
+        ->getJson(route('admin.pbqs.builder', $pbq->id));
 
     $response->assertStatus(200);
     $response->assertJsonFragment(['title' => $pbq->title]);
@@ -229,11 +215,10 @@ test('admin users can access PBQ builder with existing PBQ', function () {
 test('admin users can duplicate PBQ', function () {
     $pbq = PBQ::factory()->create([
         'title' => 'Original PBQ',
-        'description' => 'Original description',
     ]);
 
     $response = $this->actingAs($this->adminUser)
-        ->postJson(route('admin.pbqs.duplicate', $pbq->pbq_id));
+        ->postJson(route('admin.pbqs.duplicate', $pbq->id));
 
     $response->assertJson([
         'success' => true,
@@ -245,33 +230,23 @@ test('admin users can duplicate PBQ', function () {
     ]);
 });
 
-test('PBQ slug is human readable', function () {
-    $pbq = PBQ::factory()->create([
-        'slug' => 'my-test-pbq',
-    ]);
-
-    expect($pbq->slug)->not->toBeEmpty();
-    expect($pbq->slug)->toContain('-');
-});
-
-test('PBQ pbq_id is auto-generated UUID', function () {
+test('PBQ id is auto-generated UUID', function () {
     $pbq = PBQ::factory()->create();
 
-    expect($pbq->pbq_id)->not->toBeNull();
-    expect(Str::isUuid($pbq->pbq_id))->toBeTrue();
+    expect($pbq->id)->not->toBeNull();
+    expect(Str::isUuid($pbq->id))->toBeTrue();
 });
 
 test('admin can preview PBQ', function () {
     $pbq = PBQ::factory()->create();
 
     $response = $this->actingAs($this->adminUser)
-        ->getJson(route('admin.pbqs.preview', $pbq->pbq_id));
+        ->getJson(route('admin.pbqs.preview', $pbq->id));
 
     $response->assertStatus(200);
     $response->assertJson([
         'pbq' => [
             'title' => $pbq->title,
-            'slug' => $pbq->slug,
         ],
     ]);
 });
@@ -280,7 +255,7 @@ test('admin can save component position', function () {
     $pbq = PBQ::factory()->create();
 
     $response = $this->actingAs($this->adminUser)
-        ->postJson(route('admin.pbqs.save-component-position', $pbq->pbq_id), [
+        ->postJson(route('admin.pbqs.save-component-position', $pbq->id), [
             'componentId' => 'comp_1',
             'position' => [
                 'x' => 50,

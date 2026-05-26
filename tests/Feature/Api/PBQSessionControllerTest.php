@@ -26,7 +26,7 @@ test('guest cannot start a pbq session', function () {
     $pbq = PBQ::factory()->published()->create();
 
     $response = $this->postJson(route('api.pbq-sessions.store'), [
-        'pbq_id' => $pbq->slug,
+        'pbq_id' => $pbq->id,
         'mode' => 'practice',
     ]);
 
@@ -38,7 +38,7 @@ test('authenticated user can start a practice session', function () {
     $pbq = PBQ::factory()->published()->create();
 
     $response = $this->actingAs($user)->postJson(route('api.pbq-sessions.store'), [
-        'pbq_id' => $pbq->slug,
+        'pbq_id' => $pbq->id,
         'mode' => 'practice',
     ]);
 
@@ -62,7 +62,7 @@ test('exam mode session is created with time limit', function () {
     ]);
 
     $response = $this->actingAs($user)->postJson(route('api.pbq-sessions.store'), [
-        'pbq_id' => $pbq->slug,
+        'pbq_id' => $pbq->id,
         'mode' => 'exam',
     ]);
 
@@ -79,7 +79,7 @@ test('unpublished pbq returns 404 in non-preview mode', function () {
     $pbq = PBQ::factory()->create(['is_published' => false]);
 
     $response = $this->actingAs($user)->postJson(route('api.pbq-sessions.store'), [
-        'pbq_id' => $pbq->slug,
+        'pbq_id' => $pbq->id,
         'mode' => 'practice',
     ]);
 
@@ -91,7 +91,7 @@ test('preview mode allows access to unpublished pbq', function () {
     $pbq = PBQ::factory()->create(['is_published' => false]);
 
     $response = $this->actingAs($user)->postJson(route('api.pbq-sessions.store'), [
-        'pbq_id' => $pbq->slug,
+        'pbq_id' => $pbq->id,
         'mode' => 'preview',
     ]);
 
@@ -103,7 +103,7 @@ test('session store validates mode field', function () {
     $pbq = PBQ::factory()->published()->create();
 
     $response = $this->actingAs($user)->postJson(route('api.pbq-sessions.store'), [
-        'pbq_id' => $pbq->slug,
+        'pbq_id' => $pbq->id,
         'mode' => 'invalid_mode',
     ]);
 

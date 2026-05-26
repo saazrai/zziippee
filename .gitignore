@@ -24,3 +24,8 @@ yarn-error.log
 /.vscode
 /.zed
 .DS_Store
+
+# PBQ showcase (local demo, not for version control)
+/public/data/showcase.json
+/public/images/pbq/showcase.svg
+/resources/js/pages/pbq/Showcase.vue

@@ -9,34 +9,23 @@ use App\Services\PbqTextInputValidator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
+
 
 /**
  * PBQ (Performance-Based Question) API Controller
  *
  * - GET  /api/pbqs              List all active PBQs
- * - GET  /api/pbqs/{slug}       Get a single PBQ by slug
- * - POST /api/pbqs/{slug}/submit Submit answers and receive scored results
- * - GET  /api/pbqs/{slug}/attempts Attempt history (admin: all; user: own)
+ * - GET  /api/pbqs/{id}         Get a single PBQ by UUID
+ * - POST /api/pbqs/{id}/submit  Submit answers and receive scored results
+ * - GET  /api/pbqs/{id}/attempts Attempt history (admin: all; user: own)
  */
 class PBQController extends Controller
 {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    /**
-     * Find a PBQ by its human-readable slug.
-     * Only falls back to pbq_id UUID lookup when the value is a valid UUID,
-     * because PostgreSQL will reject casting a non-UUID string to the uuid column type.
-     */
-    private function findBySlug(string $slug): PBQ
+    private function findPbq(string $id): PBQ
     {
-        $query = PBQ::where('slug', $slug);
-
-        if (Str::isUuid($slug)) {
-            $query->orWhere('pbq_id', $slug);
-        }
-
-        return $query->firstOrFail();
+        return PBQ::where('id', $id)->firstOrFail();
     }
 
     // ── Endpoints ─────────────────────────────────────────────────────────────
@@ -69,12 +58,9 @@ class PBQController extends Controller
         ]);
     }
 
-    /**
-     * Get a single PBQ by slug.
-     */
-    public function show(string $slug): JsonResponse
+    public function show(string $id): JsonResponse
     {
-        $pbq = $this->findBySlug($slug);
+        $pbq = $this->findPbq($id);
 
         if (! $pbq->is_published) {
             return response()->json(['error' => 'This PBQ is not available.'], 404);
@@ -94,14 +80,14 @@ class PBQController extends Controller
      *
      * Accepts flat answers map:  { "componentId": ["selected_value", ...] }
      */
-    public function submit(Request $request, string $slug): JsonResponse
+    public function submit(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate([
             'answers' => 'required|array',
             'time_taken' => 'nullable|integer|min:0',
         ]);
 
-        $pbq = $this->findBySlug($slug);
+        $pbq = $this->findPbq($id);
         $user = Auth::user();
 
         // Validate unique_options constraint
@@ -166,9 +152,9 @@ class PBQController extends Controller
      * Attempt history for a PBQ.
      * Admin: all users; authenticated user: own attempts only.
      */
-    public function attempts(string $slug, Request $request): JsonResponse
+    public function attempts(string $id, Request $request): JsonResponse
     {
-        $pbq = $this->findBySlug($slug);
+        $pbq = $this->findPbq($id);
         $query = PBQAttempt::where('pbq_id', $pbq->id);
 
         if (! Auth::user()?->hasRole('admin')) {
@@ -194,7 +180,7 @@ class PBQController extends Controller
     public function userAttempts(Request $request): JsonResponse
     {
         $query = PBQAttempt::where('user_id', Auth::id())
-            ->with(['pbq:id,slug,title']);
+            ->with(['pbq:id,title']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));

@@ -17,7 +17,7 @@
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/reverb": "^1.5",
         "laravel/socialite": "^5.21",
-        "maatwebsite/excel": "^3.1",
+        "maatwebsite/excel": "^4.0@dev",
         "owen-it/laravel-auditing": "^14.0",
         "razorpay/razorpay": "2.*",
         "spatie/laravel-permission": "^6.21",
@@ -34,7 +34,7 @@
           "laravel/tinker": "^3.0",
           "mockery/mockery": "^1.6",
           "nunomaduro/collision": "^8.6",
-          "nunomaduro/larastan": "^3.0",
+          "larastan/larastan": "^3.0",
           "pestphp/pest": "^4.4",
           "pestphp/pest-plugin-laravel": "^4.1"
      },
@@ -81,6 +81,6 @@
                "php-http/discovery": true
           }
      },
-     "minimum-stability": "stable",
-     "prefer-stable": true
+      "minimum-stability": "stable",
+      "prefer-stable": true
 }

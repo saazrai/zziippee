@@ -225,7 +225,7 @@ class PBQAttempt extends BaseModel
             $status = 'Incorrect';
 
             $isOrderedDragSequence = ($component['type'] ?? '') === 'drag_target'
-                && count($correctAnswers) > 1;
+                && ($component['ordered'] ?? false) === true;
 
             if ($isOrderedDragSequence) {
                 $n = count($correctAnswers);

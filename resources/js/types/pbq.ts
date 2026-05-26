@@ -19,7 +19,7 @@ export type PBQType =
  *   text_input     — free-form write-in field; correct_answers[0] is the expected string
  *                    (comparison is trimmed, case-insensitive)
  */
-export type PBQComponentType = 'dropdown' | 'checkbox' | 'radio_group' | 'drag_target' | 'checkbox_group' | 'text_input';
+export type PBQComponentType = 'dropdown' | 'checkbox' | 'radio_group' | 'drag_target' | 'drag_item' | 'checkbox_group' | 'text_input' | 'terminal' | 'log_viewer' | 'image_viewer';
 
 /**
  * One tick-box inside a checkbox_group component.
@@ -37,8 +37,10 @@ export interface PBQDragItem {
   label: string;
   /** When set, chip shows this (e.g. "1") instead of `label`; use `label` for tooltips / review */
   chip_display?: string;
-  /** Pixel/percent position on the diagram (same coordinate system as components) */
-  position?: Position;
+  /** Hex color override (e.g. "#5eead4"). When absent, renderer falls back to default teal. */
+  color?: string;
+  /** Pixel/percent position on the diagram. null = footer bank (not on canvas). */
+  position?: Position | null;
   /** Chip box size; defaults applied in renderer when `position` is set */
   size?: Partial<Size>;
 }
@@ -66,6 +68,7 @@ export type PBQScoringMethod = 'component_based' | 'slot_based' | 'hybrid';
 export type PBQMode = 'practice' | 'exam' | 'review' | 'preview';
 export type PBQSessionStatus = 'active' | 'submitted' | 'expired' | 'abandoned';
 
+/** @deprecated Scenario is now a plain markdown string — this interface is no longer used */
 export interface PBQScenario {
   title?: string;
   text: string;
@@ -113,7 +116,7 @@ export type PBQFirewallRulesContent = {
   component_id_prefix: string;
 };
 
-/** Interactive shell inside a zoomable modal (see PBQTerminalModal.vue). */
+/** Interactive shell rendered by Terminal.vue (canvas, inline, or modal tab). */
 export interface PBQTerminalCommandDef {
   pattern: string;
   response: string;
@@ -122,7 +125,7 @@ export interface PBQTerminalCommandDef {
   alternativeResponse?: string;
 }
 
-/** Built-in simulations in PBQTerminalModal (JSON toggles each; omitted = enabled). */
+/** Built-in simulations in Terminal.vue (JSON toggles each; omitted = enabled). */
 export type PBQTerminalBuiltinKey =
   | 'help'
   | 'ping'
@@ -183,7 +186,7 @@ export type PBQTerminalContent = {
   nmap_unknown_message?: string;
 };
 
-/** One line in the terminal scrollback (PBQTerminalModal). */
+/** One line in the terminal scrollback (Terminal.vue). */
 export interface PBQTerminalLogEntry {
   /** Stable key for Vue list rendering (preserves scrollback across updates). */
   id: string;
@@ -195,6 +198,28 @@ export interface PBQTerminalLogEntry {
 
 /** Union of modal body content for zoomable hotspots */
 export type PBQZoomableContent = PBQLogContent | PBQFirewallRulesContent | PBQTerminalContent;
+
+/**
+ * Where a PBQComponent is rendered:
+ *   diagram (default) — absolutely positioned on the canvas image.
+ *   modal             — hosted inside a zoom modal tab (not on canvas).
+ *   inline            — rendered below the diagram, full-width (not canvas-positioned).
+ */
+export type PBQComponentPlacement =
+  | { type: 'diagram' }
+  | { type: 'modal'; modal_id: string; tab_id?: string }
+  | { type: 'inline' };
+
+/**
+ * One tab inside a multi-tab zoom modal.
+ * When `content` is present the tab renders structured data (log/table/firewall/terminal).
+ * When `content` is absent the tab renders PBQComponents whose placement references this tab.
+ */
+export interface PBQModalTab {
+  id: string;
+  label: string;
+  content?: PBQZoomableContent;
+}
 
 /**
  * Interaction style for a zoomable image hotspot.
@@ -214,9 +239,11 @@ export interface PBQZoomableImage {
   position: Position;
   size: Size;
   src?: string;            // URL of a full-size image (used when content is absent)
-  content?: PBQZoomableContent; // structured content rendered instead of an image
+  content?: PBQZoomableContent; // structured content rendered instead of an image (single-tab)
+  tabs?: PBQModalTab[];    // multi-tab modal; when set, content is ignored
   label?: string;          // caption shown in the modal header
   style?: PBQZoomableStyle; // interaction style; defaults to "magnifier"
+  dialog_size?: Size;      // inner dimensions of the modal canvas (set by builder)
 }
 
 export interface PBQ {
@@ -226,23 +253,16 @@ export interface PBQ {
   description: string;
   instructions: string;
   background_image: string;
-  background_containers: BackgroundContainers;
   options: PBQOption[];
   constraints: PBQConstraints;
   components: PBQComponent[];
   steps?: PBQStep[]; // optional — if absent, all components shown at once
-  scenario?: PBQScenario; // optional toggleable context panel
+  scenario?: string; // optional toggleable context panel (markdown text)
   zoomable_images?: PBQZoomableImage[]; // thumbnail hotspots that open a modal
-  drag_items?: PBQDragItem[];           // chip bank for drag-and-drop questions
   scoring: PBQScoring;
   metadata: PBQMetadata;
 }
 
-export interface BackgroundContainers {
-  use_percentage: boolean;
-  width: number;
-  height: number;
-}
 
 export interface PBQOption {
   value: string;
@@ -271,7 +291,8 @@ export interface PBQComponent {
   id: string;
   label: string;
   description: string;
-  position: Position;
+  /** null only for drag_item components in the footer bank (no canvas position). */
+  position: Position | null;
   size: Size;
   slots: number;
   correct_answers: string[];
@@ -279,6 +300,7 @@ export interface PBQComponent {
   options?: PBQOption[]; // component-level override options
   justification?: string; // shown in review mode below the component
   label_above?: boolean;          // plain label above control (dropdown or diagram text_input)
+  card?: boolean;                 // dropdown only: render as labelled card box instead of bare select
   type?: PBQComponentType;        // defaults to 'dropdown'
   // ── radio_group fields ────────────────────────────────────────────────────
   radio_buttons?: PBQRadioButton[];  // child buttons; only when type === 'radio_group'
@@ -290,14 +312,40 @@ export interface PBQComponent {
    * but it does not count toward progress, submit requirements, or the score.
    */
   scorable?: boolean;
-  /** When true, component is not positioned on the diagram (e.g. lives in a modal). */
+  // ── drag_item fields ──────────────────────────────────────────────────────
+  /** drag_item: display text on the chip (falls back to label when absent) */
+  chip_display?: string;
+  /** drag_item: hex color override, e.g. "#5eead4" */
+  color?: string;
+  /** drag_item: when true, the chip can be placed in more than one target */
+  reusable?: boolean;
+  /** drag_target: when true, the order of placed chips is scored against correct_answers; when false (default), only the set matters */
+  ordered?: boolean;
+  /**
+   * Where this component is rendered.
+   *   Absent / { type: 'diagram' } — positioned on the canvas (default).
+   *   { type: 'modal', modal_id, tab_id? } — hosted inside a zoom modal tab.
+   *   { type: 'inline' } — rendered below the diagram, full-width.
+   */
+  placement?: PBQComponentPlacement;
+  /** @deprecated Use placement: { type: 'modal' } instead. */
   hide_on_diagram?: boolean;
+  /** Terminal simulator config. Required when type === 'terminal'. */
+  terminal_content?: PBQTerminalContent;
   /** Initial value for slot 0 on load and after Reset All */
   default_answer?: string;
   /** Key into pbq.metadata.option_groups for dropdown options */
   option_group?: string;
   /** When set on `text_input`, non-empty values must match (client + server). Empty skips format check. */
   input_validation?: 'ipv4' | 'ipv6' | 'ipv4_or_ipv6';
+  /** log_viewer: ordered column names, e.g. ["Timestamp", "Level", "Message"] */
+  columns?: string[];
+  /** log_viewer: data rows — each row is a map of column → value */
+  rows?: Array<Record<string, string>>;
+  /** image_viewer: URL or path of the image to display */
+  image_src?: string;
+  /** image_viewer: CSS object-fit behaviour (default: contain) */
+  object_fit?: 'contain' | 'cover' | 'fill';
 }
 
 /** One logical section of a multi-step PBQ */

@@ -32,24 +32,10 @@ return new class extends Migration
             $table->index('sort_order');
         });
 
-        // Create pivot table for PBQ-Course relationships
-        Schema::create('pbq_course', function (Blueprint $table) {
-            $table->foreignId('course_id')->constrained('courses')->cascadeOnDelete();
-            $table->uuid('pbq_id')->constrained('pbqs')->cascadeOnDelete();
-            $table->tinyInteger('sort_order')->default(0)->comment('Order of PBQ within course');
-            $table->boolean('is_required')->default(true)->comment('Whether this PBQ is required for the course');
-            $table->timestamp('assigned_at')->nullable();
-            $table->timestamps();
-
-            $table->index(['pbq_id', 'course_id']);
-            $table->unique(['course_id', 'pbq_id']);
-        });
-
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('pbq_course');
         Schema::dropIfExists('courses');
     }
 };
