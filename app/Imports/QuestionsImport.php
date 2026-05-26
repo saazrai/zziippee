@@ -267,7 +267,10 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                     $core = substr($core, 0, -1);
                 }
                 $parts = preg_split("/'\s*,\s*'/", $core) ?: [];
-                $parts = array_values(array_filter(array_map('trim', $parts)));
+                $parts = array_values(array_filter(array_map(
+                    fn ($p) => str_replace("\\'", "'", trim($p)),
+                    $parts
+                )));
                 if (! empty($parts)) {
                     return $parts;
                 }
