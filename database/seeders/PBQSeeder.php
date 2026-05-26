@@ -68,6 +68,15 @@ class PBQSeeder extends Seeder
                 ], fn ($v) => $v !== null);
             }
 
+            // Migrate legacy top-level options into metadata.option_groups.default
+            $metadata = $data['metadata'] ?? [];
+            if (! empty($data['options'])) {
+                $metadata['option_groups'] = array_merge(
+                    $metadata['option_groups'] ?? [],
+                    ['default' => $data['options']]
+                );
+            }
+
             PBQ::create([
                 'title' => $data['title'] ?? $data['id'],
                 'instructions' => $data['instructions'] ?? '',
@@ -75,15 +84,11 @@ class PBQSeeder extends Seeder
                 'scenario' => is_array($data['scenario'] ?? null)
                     ? ($data['scenario']['text'] ?? null)
                     : ($data['scenario'] ?? null),
-                'options' => $data['options'] ?? null,
-                'zoomable_images' => $data['zoomable_images'] ?? null,
-                'constraints' => $data['constraints'] ?? [],
+                'modals' => $data['modals'] ?? $data['zoomable_images'] ?? null,
                 'components' => $components,
                 'scoring' => $data['scoring'] ?? ['method' => 'component_based', 'per_component_correct' => 1],
-                'metadata' => $data['metadata'] ?? null,
+                'metadata' => $metadata ?: null,
                 'status' => 'active',
-                'is_published' => true,
-                'published_at' => now(),
             ]);
 
             $inserted++;

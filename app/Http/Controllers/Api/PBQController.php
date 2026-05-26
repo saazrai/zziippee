@@ -10,7 +10,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-
 /**
  * PBQ (Performance-Based Question) API Controller
  *
@@ -62,7 +61,7 @@ class PBQController extends Controller
     {
         $pbq = $this->findPbq($id);
 
-        if (! $pbq->is_published) {
+        if ($pbq->status !== 'active') {
             return response()->json(['error' => 'This PBQ is not available.'], 404);
         }
 
@@ -89,17 +88,6 @@ class PBQController extends Controller
 
         $pbq = $this->findPbq($id);
         $user = Auth::user();
-
-        // Validate unique_options constraint
-        if ($pbq->constraints['unique_options'] ?? false) {
-            $allValues = collect($validated['answers'])->flatten()->filter()->all();
-            if (count($allValues) !== count(array_unique($allValues))) {
-                return response()->json([
-                    'error' => 'Validation failed',
-                    'details' => ['Each option can only be used once.'],
-                ], 422);
-            }
-        }
 
         $textInputErrors = PbqTextInputValidator::validationErrors(
             $validated['answers'],

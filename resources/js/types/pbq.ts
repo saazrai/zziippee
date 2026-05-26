@@ -253,12 +253,11 @@ export interface PBQ {
   description: string;
   instructions: string;
   background_image: string;
-  options: PBQOption[];
   constraints: PBQConstraints;
   components: PBQComponent[];
   steps?: PBQStep[]; // optional — if absent, all components shown at once
   scenario?: string; // optional toggleable context panel (markdown text)
-  zoomable_images?: PBQZoomableImage[]; // thumbnail hotspots that open a modal
+  modals?: PBQZoomableImage[]; // canvas hotspot overlays that open modal dialogs
   scoring: PBQScoring;
   metadata: PBQMetadata;
 }

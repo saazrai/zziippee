@@ -10,7 +10,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-
 /**
  * PBQSessionController
  *
@@ -43,7 +42,7 @@ class PBQSessionController extends Controller
 
         $pbq = $this->findPBQ($validated['pbq_id']);
 
-        if ($validated['mode'] !== 'preview' && ! $pbq->is_published) {
+        if ($validated['mode'] !== 'preview' && $pbq->status !== 'active') {
             return response()->json(['error' => 'This PBQ is not available.'], 404);
         }
 

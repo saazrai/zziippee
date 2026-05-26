@@ -265,7 +265,7 @@ import { useTheme } from '@/composables/useTheme'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import PBQRenderer from '@/components/pbq/PBQRenderer.vue'
 import { ArrowLeft, ChevronRight } from 'lucide-vue-next'
-import type { PBQ, PBQType, PBQOption, PBQConstraints, PBQComponent, PBQZoomableImage, PBQScoring, PBQMetadata } from '@/types/pbq'
+import type { PBQ, PBQType, PBQConstraints, PBQComponent, PBQZoomableImage, PBQScoring, PBQMetadata } from '@/types/pbq'
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 
@@ -278,10 +278,9 @@ interface PBQProp {
   is_published: boolean
   background_image?: string
   scenario?: string
-  options?: unknown[]
   constraints?: Record<string, unknown>
   components?: unknown[]
-  zoomable_images?: unknown[]
+  modals?: unknown[]
   scoring?: Record<string, unknown>
   metadata?: Record<string, unknown>
   courses?: { id: number }[]
@@ -333,14 +332,13 @@ function buildInitialJson(): string {
     instructions: p.instructions ?? '',
     background_image: p.background_image ?? '',
     scenario: p.scenario ?? null,
-    options: p.options ?? [],
     constraints: p.constraints ?? {
       unique_options: true,
       options_per_component: 1,
       allow_partial_submission: false,
     },
     components: p.components ?? [],
-    zoomable_images: p.zoomable_images ?? [],
+    modals: p.modals ?? [],
     scoring: p.scoring ?? {},
     metadata: p.metadata ?? {},
   }
@@ -394,7 +392,6 @@ function buildPreviewPbq(content: Record<string, unknown>): PBQ {
     title: meta.title || 'Untitled',
     instructions: String(content.instructions ?? ''),
     background_image: String(content.background_image ?? ''),
-    options: (content.options as PBQOption[]) ?? [],
     constraints: (content.constraints as PBQConstraints) ?? {
       unique_options: true,
       options_per_component: 1,
@@ -402,7 +399,7 @@ function buildPreviewPbq(content: Record<string, unknown>): PBQ {
     },
     components: (content.components as PBQComponent[]) ?? [],
     scenario: (content.scenario as string) || undefined,
-    zoomable_images: content.zoomable_images as PBQZoomableImage[] | undefined,
+    modals: content.modals as PBQZoomableImage[] | undefined,
     scoring: (content.scoring as PBQScoring) ?? {},
     metadata: (content.metadata as PBQMetadata) ?? {},
   }

@@ -60,9 +60,9 @@ export interface PBQEngineContext {
   // ── Checkbox group ──
   handleCheckboxGroupChange: (componentId: string, cbId: string) => void;
 
-  // ── Zoomable images ──
+  // ── Modals ──
   activeZoomId: Ref<string | null>;
-  zoomableImages: PBQZoomableImage[];
+  modals: PBQZoomableImage[];
   activeZoomImage: PBQZoomableImage | null;
   toggleZoom: (id: string) => void;
 
@@ -105,7 +105,7 @@ export function createPBQEngine(
   answersRef: Ref<Map<string, string[]>>,
   isInputsDisabledRef: Ref<boolean>,
   activeZoomIdRef: Ref<string | null>,
-  zoomableImagesRef: Ref<PBQZoomableImage[]>,
+  modalsRef: Ref<PBQZoomableImage[]>,
   terminalLogsByKeyRef: Ref<Record<string, PBQTerminalLogEntry[]>>,
   firewallModalContentRef: Ref<PBQFirewallRulesContent | null>,
   firewallModalRulesRef: Ref<PBQFirewallRulesContent['rules']>,
@@ -152,11 +152,11 @@ export function createPBQEngine(
     // ── Checkbox group ──
     handleCheckboxGroupChange: (componentId, cbId) => onHandleCheckboxGroupChange(componentId, cbId),
 
-    // ── Zoomable images ──
+    // ── Modals ──
     get activeZoomId() { return activeZoomIdRef; },
-    get zoomableImages() { return zoomableImagesRef.value; },
+    get modals() { return modalsRef.value; },
     get activeZoomImage() {
-      return zoomableImagesRef.value.find((z) => z.id === activeZoomIdRef.value) ?? null;
+      return modalsRef.value.find((z) => z.id === activeZoomIdRef.value) ?? null;
     },
     toggleZoom: (id) => onToggleZoom(id),
 

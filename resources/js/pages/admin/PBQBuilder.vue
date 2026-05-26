@@ -70,29 +70,14 @@
 
         <div class="border-t mx-2" :class="isDark ? 'border-gray-700' : 'border-gray-200'" />
 
-        <div class="p-2">
-          <div class="flex items-center justify-between mb-2">
-            <p class="panel-heading mb-0" :class="isDark ? 'text-gray-300' : 'text-gray-500'">Global Options</p>
-            <button @click="addOption" class="text-xs text-indigo-500 hover:text-indigo-400">+ Add</button>
-          </div>
-          <p v-if="!pbqData.options.length" class="text-xs italic" :class="isDark ? 'text-gray-500' : 'text-gray-400'">No global options</p>
-          <div v-for="(_, i) in pbqData.options" :key="i" class="flex items-center gap-1 mb-1">
-            <input v-model="pbqData.options[i].value" placeholder="val" class="field-xs flex-1 min-w-0" :class="fieldClass" />
-            <input v-model="pbqData.options[i].label" placeholder="label" class="field-xs flex-1 min-w-0" :class="fieldClass" />
-            <button @click="removeOption(i)" class="text-red-400 hover:text-red-600 flex-shrink-0 leading-none text-base px-0.5">×</button>
-          </div>
-        </div>
-
-        <div class="border-t mx-2" :class="isDark ? 'border-gray-700' : 'border-gray-200'" />
-
         <div v-if="designMode === 'pbq'" class="p-2">
           <div class="flex items-center justify-between mb-2">
             <p class="panel-heading mb-0" :class="isDark ? 'text-gray-300' : 'text-gray-500'">Modals</p>
             <button @click="addModal" class="text-xs text-indigo-500 hover:text-indigo-400">+ Add</button>
           </div>
-          <p v-if="!pbqData.zoomable_images.length" class="text-xs italic" :class="isDark ? 'text-gray-500' : 'text-gray-400'">No modals yet</p>
+          <p v-if="!pbqData.modals.length" class="text-xs italic" :class="isDark ? 'text-gray-500' : 'text-gray-400'">No modals yet</p>
           <div
-            v-for="modal in pbqData.zoomable_images"
+            v-for="modal in pbqData.modals"
             :key="modal.id"
             class="flex items-center gap-1 mb-1 px-1.5 py-1 rounded cursor-pointer text-xs"
             :class="[
@@ -293,7 +278,7 @@
 
                 <!-- Modal hotspot overlays -->
                 <div
-                  v-for="modal in pbqData.zoomable_images"
+                  v-for="modal in pbqData.modals"
                   :key="modal.id"
                   class="group absolute border rounded overflow-hidden cursor-move select-none transition-shadow"
                   :class="[
@@ -1111,7 +1096,7 @@
                   @change="(e) => setComponentModalId(selectedComponentData!, (e.target as HTMLSelectElement).value)"
                 >
                   <option value="">— select modal —</option>
-                  <option v-for="m in pbqData.zoomable_images" :key="m.id" :value="m.id">
+                  <option v-for="m in pbqData.modals" :key="m.id" :value="m.id">
                     {{ m.label || m.id }}
                   </option>
                 </select>
@@ -1665,86 +1650,48 @@
 </template>
 
 <script setup lang="ts">
+// ── TABLE OF CONTENTS ─────────────────────────────────────────────────────────
+//
+//  Props & theme          Props from Inertia, dark mode
+//  PBQ data               pbqData reactive state, normalization on load
+//  Image state            Background image load/error, natural size tracking
+//  Canvas                 Component overlay positioning, drag-item chip rendering
+//  Selection              Selected component/modal/tab, right-click context menu
+//  Design mode            PBQ canvas vs. modal-interior editor switching
+//  Drag & resize          useBuilderDrag — canvas, modal interior, hotspot
+//  Component palette      COMPONENT_TYPES registry, add/delete components
+//  Modal CRUD             Add/delete modals and tabs
+//  Modal helpers          Mode detection, placement routing, content JSON
+//  Log viewer             Column/row editing, CSV/JSON import
+//  Image viewer           Upload flow
+//  Table editor           Column/row editing for table content type
+//  Terminal               Banner and command list editing
+//  Dropdown options       Inline option list with drag-reorder
+//  Radio buttons          Radio button child management
+//  Checkboxes             Checkbox children + correct-answer toggling
+//  Tabs & JSON editor     Tab switching, JSON text sync, apply-from-JSON
+//  Styling helpers        Type colour map, field/label CSS class helpers
+//  Save & dirty tracking  HTTP save (PUT/POST), dirty flag, back URL
+//  Keyboard shortcuts     Ctrl+S save, Delete, Escape, arrow nudge
+//
+// ─────────────────────────────────────────────────────────────────────────────
+
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import { useTheme } from '@/composables/useTheme'
+import { useBuilderDrag } from '@/composables/useBuilderDrag'
 import PBQRenderer from '@/components/pbq/PBQRenderer.vue'
-import type { PBQOption, PBQRadioButton, PBQCheckboxItem, PBQComponentType, PBQMode } from '@/types/pbq'
-
-// ── Types ──────────────────────────────────────────────────────────────────────
-
-interface BuilderComponent {
-  id: string
-  type: PBQComponentType | string
-  label: string
-  description: string
-  position: { x: number; y: number }
-  size: { width: number; height: number }
-  slots: number
-  correct_answers: string[]
-  scorable?: boolean
-  label_above?: boolean
-  card?: boolean
-  chip_display?: string
-  color?: string
-  reusable?: boolean
-  ordered?: boolean
-  options?: PBQOption[]
-  option_group?: string
-  input_validation?: string
-  radio_buttons?: PBQRadioButton[]
-  checkboxes?: PBQCheckboxItem[]
-  placement?: { type: 'diagram' | 'modal' | 'inline'; modal_id?: string; tab_id?: string }
-  columns?: string[]
-  rows?: Array<Record<string, string>>
-  image_src?: string
-  object_fit?: 'contain' | 'cover' | 'fill'
-}
-
-interface BuilderModalTab {
-  id: string
-  label: string
-  content?: Record<string, unknown>
-}
-
-type ModalMode = 'image' | 'single' | 'tabs'
-
-interface BuilderModal {
-  id: string
-  label: string
-  style: 'magnifier' | 'hotspot'
-  position: { x: number; y: number }
-  size: { width: number; height: number }
-  dialog_size?: { width: number; height: number }
-  src?: string
-  content?: Record<string, unknown>
-  tabs?: BuilderModalTab[]
-}
-
-interface BuilderPBQ {
-  id?: string
-  slug?: string
-  title: string
-  type: string
-  instructions: string
-  background_image: string
-  options: PBQOption[]
-  constraints: {
-    unique_options: boolean
-    options_per_component: number
-    allow_partial_submission: boolean
-  }
-  components: BuilderComponent[]
-  zoomable_images: BuilderModal[]
-  scoring: {
-    method: string
-    per_component_correct: number
-    per_component_partial: number
-    negative_marking: boolean
-  }
-  metadata: Record<string, unknown>
-}
+import type { PBQOption, PBQRadioButton, PBQCheckboxItem, PBQMode } from '@/types/pbq'
+import type {
+  BuilderComponent,
+  BuilderModalTab,
+  BuilderModal,
+  BuilderPBQ,
+  ModalMode,
+  DesignMode,
+  TabId,
+} from '@/types/builder'
 
 // ── Props ──────────────────────────────────────────────────────────────────────
 
@@ -1762,10 +1709,9 @@ function makeDefaults(): BuilderPBQ {
     type: 'diagram_control_mapping',
     instructions: 'Complete the diagram by selecting the correct options.',
     background_image: '',
-    options: [],
     constraints: { unique_options: true, options_per_component: 2, allow_partial_submission: true },
     components: [],
-    zoomable_images: [],
+    modals: [],
     scoring: { method: 'component_based', per_component_correct: 1, per_component_partial: 0.5, negative_marking: false },
     metadata: { version: '1.0' },
   }
@@ -1778,9 +1724,8 @@ const pbqData = reactive<BuilderPBQ>(
 )
 
 // Ensure required arrays/objects
-if (!Array.isArray(pbqData.options)) pbqData.options = []
 if (!Array.isArray(pbqData.components)) pbqData.components = []
-if (!Array.isArray(pbqData.zoomable_images)) pbqData.zoomable_images = []
+if (!Array.isArray(pbqData.modals)) pbqData.modals = []
 if (!pbqData.constraints) pbqData.constraints = { unique_options: true, options_per_component: 2, allow_partial_submission: true }
 if (!pbqData.scoring) pbqData.scoring = { method: 'component_based', per_component_correct: 1, per_component_partial: 0.5, negative_marking: false }
 if (!pbqData.metadata) pbqData.metadata = {}
@@ -1797,7 +1742,7 @@ for (const comp of pbqData.components) {
 
 
 // Normalize modal hotspot positions/sizes
-for (const m of pbqData.zoomable_images) {
+for (const m of pbqData.modals) {
   if (!m.position) m.position = { x: 0, y: 0 }
   if (!m.size) m.size = { width: 80, height: 40 }
 }
@@ -1936,7 +1881,7 @@ const selectedComponentData = computed<BuilderComponent | null>(() => {
 })
 
 const selectedModal = computed<BuilderModal | null>(() =>
-  pbqData.zoomable_images.find(m => m.id === selectedModalId.value) ?? null
+  pbqData.modals.find(m => m.id === selectedModalId.value) ?? null
 )
 
 const selectedModalTab = computed<BuilderModalTab | null>(() => {
@@ -1962,13 +1907,12 @@ function deselectAll() {
 
 // ── Design Mode (Layer 2: Modal Interior Editor) ──────────────────────────────
 
-type DesignMode = 'pbq' | 'modal'
 const designMode = ref<DesignMode>('pbq')
 const editingModalId = ref<string | null>(null)
 const activeModalTabId = ref<string | null>(null)
 
 const editingModal = computed<BuilderModal | null>(() =>
-  pbqData.zoomable_images.find(m => m.id === editingModalId.value) ?? null
+  pbqData.modals.find(m => m.id === editingModalId.value) ?? null
 )
 
 const activeModalTab = computed<BuilderModalTab | null>(() => {
@@ -2148,195 +2092,18 @@ function handleAddComponent(type: string) {
   }
 }
 
-// ── Drag (canvas move) ────────────────────────────────────────────────────────
+// ── Drag & resize ─────────────────────────────────────────────────────────────
 
-function startDrag(e: MouseEvent, comp: BuilderComponent) {
-  selectedComponent.value = comp.id
-  const startX = e.clientX
-  const startY = e.clientY
-  const origX = comp.position.x
-  const origY = comp.position.y
-  const w = comp.size?.width ?? 0
-  const h = comp.size?.height ?? 0
-
-  function onMove(ev: MouseEvent) {
-    const maxX = imageNaturalSize.value.width > 0 ? imageNaturalSize.value.width - w : 9999
-    const maxY = imageNaturalSize.value.height > 0 ? imageNaturalSize.value.height - h : 9999
-    comp.position.x = Math.round(Math.max(0, Math.min(maxX, origX + ev.clientX - startX)))
-    comp.position.y = Math.round(Math.max(0, Math.min(maxY, origY + ev.clientY - startY)))
-    isDirty.value = true
-  }
-  function onUp() {
-    document.removeEventListener('mousemove', onMove)
-    document.removeEventListener('mouseup', onUp)
-  }
-  document.addEventListener('mousemove', onMove)
-  document.addEventListener('mouseup', onUp)
-}
-
-// ── Resize ────────────────────────────────────────────────────────────────────
-
-function startResize(e: MouseEvent, comp: BuilderComponent) {
-  const startX = e.clientX
-  const startY = e.clientY
-  const origW = comp.size?.width ?? 80
-  const origH = comp.size?.height ?? 28
-
-  function onMove(ev: MouseEvent) {
-    if (!comp.size) comp.size = { width: origW, height: origH }
-    comp.size.width = Math.max(30, Math.round(origW + ev.clientX - startX))
-    comp.size.height = Math.max(14, Math.round(origH + ev.clientY - startY))
-    isDirty.value = true
-  }
-  function onUp() {
-    document.removeEventListener('mousemove', onMove)
-    document.removeEventListener('mouseup', onUp)
-  }
-  document.addEventListener('mousemove', onMove)
-  document.addEventListener('mouseup', onUp)
-}
-
-function clampPosition(comp: BuilderComponent) {
-  const maxX = imageNaturalSize.value.width > 0 ? imageNaturalSize.value.width - (comp.size?.width ?? 0) : 9999
-  const maxY = imageNaturalSize.value.height > 0 ? imageNaturalSize.value.height - (comp.size?.height ?? 0) : 9999
-  comp.position.x = Math.round(Math.max(0, Math.min(maxX, comp.position.x)))
-  comp.position.y = Math.round(Math.max(0, Math.min(maxY, comp.position.y)))
-}
-
-// ── Modal Interior Component Drag / Modal Dialog Resize ───────────────────────
-
-function startModalCompDrag(e: MouseEvent, comp: BuilderComponent) {
-  selectedComponent.value = comp.id
-  const startX = e.clientX
-  const startY = e.clientY
-  const origX = comp.position.x
-  const origY = comp.position.y
-
-  function onMove(ev: MouseEvent) {
-    const maxW = editingModal.value?.dialog_size?.width ?? 700
-    const maxH = editingModal.value?.dialog_size?.height ?? 500
-    comp.position.x = Math.round(Math.max(0, Math.min(maxW - (comp.size?.width ?? 0), origX + ev.clientX - startX)))
-    comp.position.y = Math.round(Math.max(0, Math.min(maxH - (comp.size?.height ?? 0), origY + ev.clientY - startY)))
-    isDirty.value = true
-  }
-  function onUp() {
-    document.removeEventListener('mousemove', onMove)
-    document.removeEventListener('mouseup', onUp)
-  }
-  document.addEventListener('mousemove', onMove)
-  document.addEventListener('mouseup', onUp)
-}
-
-function startResizeModalDialog(e: MouseEvent) {
-  if (!editingModal.value) return
-  const modal = editingModal.value
-  const startX = e.clientX
-  const startY = e.clientY
-  const origW = modal.dialog_size?.width ?? 700
-  const origH = modal.dialog_size?.height ?? 500
-
-  function onMove(ev: MouseEvent) {
-    if (!modal.dialog_size) modal.dialog_size = { width: origW, height: origH }
-    modal.dialog_size.width = Math.max(320, Math.round(origW + ev.clientX - startX))
-    modal.dialog_size.height = Math.max(200, Math.round(origH + ev.clientY - startY))
-    isDirty.value = true
-  }
-  function onUp() {
-    document.removeEventListener('mousemove', onMove)
-    document.removeEventListener('mouseup', onUp)
-  }
-  document.addEventListener('mousemove', onMove)
-  document.addEventListener('mouseup', onUp)
-}
-
-// ── 8-handle Keynote-style resize for modal canvas components ─────────────────
-
-function startHandleResize(e: MouseEvent, comp: BuilderComponent, handle: string, maxW = 9999, maxH = 9999) {
-  selectedComponent.value = comp.id
-  const startX = e.clientX
-  const startY = e.clientY
-  const origX = comp.position?.x ?? 0
-  const origY = comp.position?.y ?? 0
-  const origW = comp.size?.width ?? 120
-  const origH = comp.size?.height ?? 32
-
-  function onMove(ev: MouseEvent) {
-    const dx = ev.clientX - startX
-    const dy = ev.clientY - startY
-    if (!comp.size) comp.size = { width: origW, height: origH }
-    if (!comp.position) comp.position = { x: origX, y: origY }
-
-    if (handle.includes('r')) {
-      comp.size.width = Math.max(30, Math.min(maxW - origX, Math.round(origW + dx)))
-    }
-    if (handle.includes('l')) {
-      const newW = Math.max(30, Math.round(origW - dx))
-      comp.position.x = Math.max(0, Math.round(origX + origW - newW))
-      comp.size.width = newW
-    }
-    if (handle.includes('b')) {
-      comp.size.height = Math.max(14, Math.min(maxH - origY, Math.round(origH + dy)))
-    }
-    if (handle.includes('t')) {
-      const newH = Math.max(14, Math.round(origH - dy))
-      comp.position.y = Math.max(0, Math.round(origY + origH - newH))
-      comp.size.height = newH
-    }
-    isDirty.value = true
-  }
-  function onUp() {
-    document.removeEventListener('mousemove', onMove)
-    document.removeEventListener('mouseup', onUp)
-  }
-  document.addEventListener('mousemove', onMove)
-  document.addEventListener('mouseup', onUp)
-}
-
-// ── Modal Hotspot Drag & Resize ───────────────────────────────────────────────
-
-function startDragModal(e: MouseEvent, modal: BuilderModal) {
-  selectModal(modal.id)
-  const startX = e.clientX
-  const startY = e.clientY
-  const origX = modal.position.x
-  const origY = modal.position.y
-  const w = modal.size?.width ?? 0
-  const h = modal.size?.height ?? 0
-
-  function onMove(ev: MouseEvent) {
-    const maxX = imageNaturalSize.value.width > 0 ? imageNaturalSize.value.width - w : 9999
-    const maxY = imageNaturalSize.value.height > 0 ? imageNaturalSize.value.height - h : 9999
-    modal.position.x = Math.round(Math.max(0, Math.min(maxX, origX + ev.clientX - startX)))
-    modal.position.y = Math.round(Math.max(0, Math.min(maxY, origY + ev.clientY - startY)))
-    isDirty.value = true
-  }
-  function onUp() {
-    document.removeEventListener('mousemove', onMove)
-    document.removeEventListener('mouseup', onUp)
-  }
-  document.addEventListener('mousemove', onMove)
-  document.addEventListener('mouseup', onUp)
-}
-
-function startResizeModal(e: MouseEvent, modal: BuilderModal) {
-  const startX = e.clientX
-  const startY = e.clientY
-  const origW = modal.size?.width ?? 80
-  const origH = modal.size?.height ?? 40
-
-  function onMove(ev: MouseEvent) {
-    if (!modal.size) modal.size = { width: origW, height: origH }
-    modal.size.width = Math.max(40, Math.round(origW + ev.clientX - startX))
-    modal.size.height = Math.max(20, Math.round(origH + ev.clientY - startY))
-    isDirty.value = true
-  }
-  function onUp() {
-    document.removeEventListener('mousemove', onMove)
-    document.removeEventListener('mouseup', onUp)
-  }
-  document.addEventListener('mousemove', onMove)
-  document.addEventListener('mouseup', onUp)
-}
+const {
+  startDrag,
+  startResize,
+  clampPosition,
+  startModalCompDrag,
+  startResizeModalDialog,
+  startHandleResize,
+  startDragModal,
+  startResizeModal,
+} = useBuilderDrag(selectedComponent, imageNaturalSize, editingModal, isDirty, selectModal)
 
 // ── Component Palette ─────────────────────────────────────────────────────────
 
@@ -2417,13 +2184,13 @@ function addModal() {
     },
     size: { width: 80, height: 40 },
   }
-  pbqData.zoomable_images.push(modal)
+  pbqData.modals.push(modal)
   selectModal(modal.id)
 }
 
 function deleteModal(id: string) {
-  const idx = pbqData.zoomable_images.findIndex(m => m.id === id)
-  if (idx >= 0) pbqData.zoomable_images.splice(idx, 1)
+  const idx = pbqData.modals.findIndex(m => m.id === id)
+  if (idx >= 0) pbqData.modals.splice(idx, 1)
   if (selectedModalId.value === id) { selectedModalId.value = null; selectedTabId.value = null }
 }
 
@@ -2596,7 +2363,7 @@ function setComponentPlacement(comp: BuilderComponent, type: 'diagram' | 'modal'
   if (type === 'diagram') {
     comp.placement = { type: 'diagram' }
   } else if (type === 'modal') {
-    comp.placement = { type: 'modal', modal_id: pbqData.zoomable_images[0]?.id ?? '', tab_id: '' }
+    comp.placement = { type: 'modal', modal_id: pbqData.modals[0]?.id ?? '', tab_id: '' }
   } else {
     comp.placement = { type: 'inline' }
   }
@@ -2622,7 +2389,7 @@ function setComponentTabId(comp: BuilderComponent, tabId: string) {
 }
 
 function getTabsForModal(modalId: string): BuilderModalTab[] {
-  return pbqData.zoomable_images.find(m => m.id === modalId)?.tabs ?? []
+  return pbqData.modals.find(m => m.id === modalId)?.tabs ?? []
 }
 
 // ── Modal Content Editors ─────────────────────────────────────────────────────
@@ -2853,16 +2620,6 @@ function onCurrentContentBlur(e: FocusEvent) {
   try { target.content = JSON.parse((e.target as HTMLTextAreaElement).value) } catch { /* ignore */ }
 }
 
-// ── Global Options ────────────────────────────────────────────────────────────
-
-function addOption() {
-  pbqData.options.push({ value: '', label: '' })
-}
-
-function removeOption(i: number) {
-  pbqData.options.splice(i, 1)
-}
-
 // ── Dropdown Options (inline, drag-reorderable) ───────────────────────────────
 
 const optionDragFrom = ref<number | null>(null)
@@ -2956,8 +2713,6 @@ function dragTargetMoveAnswer(comp: BuilderComponent, filteredIdx: number, dir: 
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 
-type TabId = 'design' | 'json' | 'preview'
-
 const TABS: { id: TabId; label: string }[] = [
   { id: 'design',  label: 'Design'  },
   { id: 'json',    label: 'JSON'    },
@@ -3041,7 +2796,6 @@ function applyJson() {
   try {
     const parsed = JSON.parse(jsonText.value) as BuilderPBQ
     Object.assign(pbqData, parsed)
-    if (!Array.isArray(pbqData.options)) pbqData.options = []
     if (!Array.isArray(pbqData.components)) pbqData.components = []
     for (const comp of pbqData.components) {
       if (!comp.position) comp.position = { x: 0, y: 0 }
@@ -3051,8 +2805,8 @@ function applyJson() {
         comp.correct_answers = comp.correct_answers.filter((v: unknown) => v !== null && v !== undefined && v !== '')
       }
     }
-    if (!Array.isArray(pbqData.zoomable_images)) pbqData.zoomable_images = []
-    for (const m of pbqData.zoomable_images) {
+    if (!Array.isArray(pbqData.modals)) pbqData.modals = []
+    for (const m of pbqData.modals) {
       if (!m.position) m.position = { x: 0, y: 0 }
       if (!m.size) m.size = { width: 80, height: 40 }
     }

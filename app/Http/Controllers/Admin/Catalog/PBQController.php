@@ -39,7 +39,7 @@ class PBQController extends Controller
 
         if ($request->filled('status')) {
             match ($request->string('status')->toString()) {
-                'published' => $query->where('is_published', true),
+                'published' => $query->where('status', 'active'),
                 'draft' => $query->where('status', 'draft'),
                 'archived' => $query->where('status', 'archived'),
                 default => null,
@@ -75,13 +75,10 @@ class PBQController extends Controller
             'instructions' => $validated['instructions'],
             'background_image' => $validated['background_image'],
             'scenario' => $validated['scenario'] ?? null,
-            'options' => $validated['options'] ?? [],
-            'constraints' => $validated['constraints'],
             'components' => $request->input('components') ?? $validated['components'] ?? [],
             'scoring' => $validated['scoring'] ?? [],
             'metadata' => $metadata,
             'status' => $validated['status'] ?? 'draft',
-            'is_published' => $request->boolean('is_published', false),
         ]);
 
         if ($request->expectsJson()) {
@@ -143,10 +140,10 @@ class PBQController extends Controller
             $scoring = is_array($decoded) ? $decoded : $pbq->scoring;
         }
 
-        $zoomableImages = $validated['zoomable_images'] ?? $pbq->zoomable_images;
-        if (is_string($zoomableImages)) {
-            $decoded = json_decode($zoomableImages, true);
-            $zoomableImages = is_array($decoded) ? $decoded : $pbq->zoomable_images;
+        $modals = $validated['modals'] ?? $pbq->modals;
+        if (is_string($modals)) {
+            $decoded = json_decode($modals, true);
+            $modals = is_array($decoded) ? $decoded : $pbq->modals;
         }
 
         $pbq->update([
@@ -154,14 +151,11 @@ class PBQController extends Controller
             'instructions' => $validated['instructions'] ?? $pbq->instructions,
             'background_image' => $validated['background_image'] ?? $pbq->background_image,
             'scenario' => $validated['scenario'] ?? $pbq->scenario,
-            'options' => $validated['options'] ?? $pbq->options,
-            'constraints' => $validated['constraints'] ?? $pbq->constraints,
             'components' => $components,
-            'zoomable_images' => $zoomableImages,
+            'modals' => $modals,
             'scoring' => $scoring,
             'metadata' => $metadata,
             'status' => $validated['status'] ?? $pbq->status,
-            'is_published' => $request->exists('is_published') ? $request->boolean('is_published') : $pbq->is_published,
         ]);
 
         if ($request->filled('course_ids')) {
@@ -195,12 +189,8 @@ class PBQController extends Controller
 
     public function togglePublished(PBQ $pbq): RedirectResponse
     {
-        $published = ! $pbq->is_published;
-
         $pbq->update([
-            'is_published' => $published,
-            'status' => $published ? 'active' : 'draft',
-            'published_at' => $published ? now() : null,
+            'status' => $pbq->status === 'active' ? 'draft' : 'active',
         ]);
 
         return redirect()->back()->with('success', 'Publication updated.');
@@ -223,7 +213,6 @@ class PBQController extends Controller
         $copy = $pbq->replicate();
         $copy->id = (string) Str::uuid();
         $copy->title = $pbq->title.' (Copy)';
-        $copy->is_published = false;
         $copy->status = 'draft';
         $copy->save();
 
@@ -305,10 +294,8 @@ class PBQController extends Controller
             'title' => ($isUpdate ? 'sometimes|' : '').'required|string|max:255',
             'instructions' => ($isUpdate ? 'sometimes|' : '').'required|string',
             'background_image' => ($isUpdate ? 'sometimes|' : '').'required|string',
-            'options' => 'nullable|array',
-            'constraints' => 'nullable|array',
+            'modals' => 'nullable|array',
             'components' => 'nullable|array',
-            'zoomable_images' => 'nullable|array',
             'scenario' => 'nullable|string',
             'scoring' => 'nullable|array',
             'metadata' => 'nullable|array',
@@ -322,9 +309,6 @@ class PBQController extends Controller
         ];
 
         $validated = $request->validate($rules);
-
-        $validated['constraints'] = $validated['constraints'] ?? [];
-        $validated['options'] = $validated['options'] ?? [];
 
         return $validated;
     }

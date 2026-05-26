@@ -238,7 +238,7 @@
 
         <!-- Zoomable image hotspots -->
         <ZoomableOverlay
-          :images="zoomableImages"
+          :images="modals"
           :active-id="activeZoomId"
           :using-pixels="usingPixels"
           @toggle="toggleZoom"
@@ -544,9 +544,9 @@ const showScenario = ref(true);
 // ── Zoomable images ───────────────────────────────────────────────────────────
 
 const activeZoomId = ref<string | null>(null);
-const zoomableImages = computed<PBQZoomableImage[]>(() => props.pbq.zoomable_images ?? []);
+const modals = computed<PBQZoomableImage[]>(() => props.pbq.modals ?? []);
 const activeZoomImage = computed(() =>
-  zoomableImages.value.find((z) => z.id === activeZoomId.value) ?? null,
+  modals.value.find((z) => z.id === activeZoomId.value) ?? null,
 );
 
 /**
@@ -1038,7 +1038,7 @@ const getAvailableOptions = (component: PBQComponent, slotIndex: number): PBQOpt
       ? groups[component.option_group]!
       : component.options?.length
         ? component.options
-        : (props.pbq.options ?? []);
+        : (groups?.['default'] ?? []);
 
   if (!props.pbq.constraints?.unique_options) return pool;
 
@@ -1328,7 +1328,7 @@ const engineContext = createPBQEngine(
   answers,
   isInputsDisabled,
   activeZoomId,
-  zoomableImages,
+  modals,
   computed(() => terminalLogsByKey),
   firewallModalContent,
   firewallModalRules,

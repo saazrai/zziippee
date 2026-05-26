@@ -23,31 +23,17 @@ return new class extends Migration
 
             $table->string('background_image')->comment('Path to background diagram image');
 
-            $table->json('options')->nullable()
-                ->comment('Global options pool shared across components; null when each component has its own options');
-            $table->json('zoomable_images')->nullable()
-                ->comment('Clickable hotspot image definitions for log/diagram viewers: [{id, label, position, size, src}]');
-            $table->json('constraints')->comment('Scoring and interaction constraints');
+            $table->json('modals')->nullable()
+                ->comment('Canvas hotspot overlays that open modal dialogs: [{id, position, size, tabs, src, label, style}]');
             $table->json('components')->comment('Component definitions with positions, sizes, options, correct_answers');
             $table->json('scoring')->comment('Scoring configuration');
-            $table->json('metadata')->nullable()->comment('Tags, difficulty, estimated_time_minutes, etc.');
-
-            // Foreign key references
-            $table->foreignId('question_type_id')
-                ->nullable()
-                ->constrained()
-                ->after('instructions');
-            $table->foreignId('difficulty_id')->nullable()->after('question_type_id');
-            $table->foreignId('bloom_id')->nullable()->after('difficulty_id');
+            $table->json('metadata')->nullable()->comment('Tags, difficulty, estimated_time_minutes, option_groups, etc.');
 
             // Status tracking
             $table->enum('status', ['draft', 'active', 'archived'])->default('draft');
-            $table->boolean('is_published')->default(false);
 
             // Timestamps
             $table->timestamps();
-            $table->timestamp('published_at')->nullable();
-            $table->timestamp('archived_at')->nullable();
 
             // Indexes
             $table->index('status');

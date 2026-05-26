@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
@@ -18,17 +17,12 @@ use Illuminate\Support\Str;
  * @property string $title PBQ title
  * @property string $instructions User instructions (HTML allowed)
  * @property string $background_image Path to background diagram image
- * @property array $background_containers Container dimensions and positioning settings
  * @property string|null $scenario Scenario text shown to the user (markdown)
- * @property array|null $options Global options pool (shared across components, optional)
- * @property array $constraints Scoring/interaction constraints
  * @property array $components Component definitions (includes drag_item and drag_target entries)
+ * @property array|null $modals Canvas hotspot overlays that open modal dialogs
  * @property array $scoring Scoring configuration
- * @property array|null $metadata Additional metadata (tags, difficulty, etc.)
+ * @property array|null $metadata Additional metadata (tags, difficulty, option_groups, etc.)
  * @property string $status draft | active | archived
- * @property bool $is_published Whether the PBQ is publicly visible
- * @property Carbon|null $published_at
- * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -48,31 +42,21 @@ class PBQ extends BaseModel
         'instructions',
         'background_image',
         'scenario',
-        'options',
-        'zoomable_images',
-        'constraints',
+        'modals',
         'components',
         'scoring',
         'metadata',
         'status',
-        'is_published',
-        'published_at',
-        'archived_at',
     ];
 
     /**
      * The attributes that should be cast.
      */
     protected $casts = [
-        'options' => 'array',
-        'zoomable_images' => 'array',
-        'constraints' => 'array',
+        'modals' => 'array',
         'components' => 'array',
         'scoring' => 'array',
         'metadata' => 'array',
-        'is_published' => 'boolean',
-        'published_at' => 'datetime',
-        'archived_at' => 'datetime',
     ];
 
     protected $appends = [
@@ -127,7 +111,7 @@ class PBQ extends BaseModel
 
     public function scopeActive($query)
     {
-        return $query->where('status', 'active')->where('is_published', true);
+        return $query->where('status', 'active');
     }
 
     public function scopeDraft($query)
@@ -144,20 +128,12 @@ class PBQ extends BaseModel
 
     public function publish(): void
     {
-        $this->update([
-            'status' => 'active',
-            'is_published' => true,
-            'published_at' => now(),
-        ]);
+        $this->update(['status' => 'active']);
     }
 
     public function archive(): void
     {
-        $this->update([
-            'status' => 'archived',
-            'is_published' => false,
-            'archived_at' => now(),
-        ]);
+        $this->update(['status' => 'archived']);
     }
 
     public function resolveRouteBinding($value, $field = null)
@@ -170,11 +146,6 @@ class PBQ extends BaseModel
     }
 
     // ── Accessors ─────────────────────────────────────────────────────────────
-
-    public function getAvailableOptionsAttribute(): array
-    {
-        return $this->options ?? [];
-    }
 
     public function getOrderedComponentsAttribute(): array
     {
