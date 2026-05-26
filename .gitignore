@@ -11,6 +11,8 @@
 .env
 .env.backup
 .env.production
+.env.dusk.local
+.env.current-before-restore
 .phpactor.json
 .phpunit.result.cache
 Homestead.json
@@ -29,3 +31,9 @@ yarn-error.log
 /public/data/showcase.json
 /public/images/pbq/showcase.svg
 /resources/js/pages/pbq/Showcase.vue
+
+# Puppeteer browser download cache
+/.cache/
+
+# Local documentation and planning files
+/docs/

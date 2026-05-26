@@ -220,6 +220,148 @@ it('attaches usage for duplicate hash rows without creating a new question', fun
     expect($question->usages()->pluck('usages.id')->all())->toBe([$examUsage->id]);
 });
 
+it('parses options with smart/curly quotes copied from Word or AI tools', function () {
+    $seed = seedImportRelations();
+
+    // U+2018/U+2019 are the curly single quotes that Word, PDFs, and AI tools produce.
+    // They look identical to straight quotes on screen but break the regex.
+    $row = importRow([
+        'type_id'       => $seed['questionType']->id,
+        'difficulty_id' => $seed['difficulty']->id,
+        'bloom_id'      => $seed['bloom']->id,
+        'options'       => "[\u{2018}Threat modeling\u{2019}, \u{2018}Impact assessment\u{2019}, \u{2018}Vulnerability analysis\u{2019}, \u{2018}Control analysis\u{2019}]",
+        'correct_options' => "[\u{2018}Threat modeling\u{2019}]",
+    ]);
+
+    $import = new QuestionsImport();
+    $import->collection(new Collection([$row]));
+
+    $question = Question::first();
+    expect($question)->not->toBeNull();
+    expect($question->options)->toHaveCount(4)
+        ->and($question->options)->toBe([
+            'Threat modeling',
+            'Impact assessment',
+            'Vulnerability analysis',
+            'Control analysis',
+        ]);
+    expect($question->correct_options)->toBe(['Threat modeling']);
+});
+
+it('parses options with low-9 and high-reversed-9 Unicode quote variants', function () {
+    $seed = seedImportRelations();
+
+    // U+201A (SINGLE LOW-9 QUOTATION MARK ‚) opening + U+2019 closing is common from
+    // locale-specific keyboards and some text editors. Our previous fix only normalised
+    // U+2018/U+2019, leaving ‚ unnormalised and causing the regex to capture garbage.
+    $row = importRow([
+        'type_id'       => $seed['questionType']->id,
+        'difficulty_id' => $seed['difficulty']->id,
+        'bloom_id'      => $seed['bloom']->id,
+        'options'       => "[\u{201A}Identify data ownership\u{2019}, \u{201A}Determine data sensitivity\u{2019}, \u{201A}Assess business impact\u{2019}, \u{201A}Apply appropriate protection\u{2019}]",
+        'correct_options' => "[\u{201A}Identify data ownership\u{2019}]",
+    ]);
+
+    $import = new QuestionsImport();
+    $import->collection(new Collection([$row]));
+
+    $question = Question::first();
+    expect($question)->not->toBeNull();
+    expect($question->options)->toHaveCount(4)
+        ->and($question->options)->toBe([
+            'Identify data ownership',
+            'Determine data sensitivity',
+            'Assess business impact',
+            'Apply appropriate protection',
+        ]);
+    expect($question->correct_options)->toBe(['Identify data ownership']);
+});
+
+it('parses options in unquoted comma-separated bracket format', function () {
+    $seed = seedImportRelations();
+
+    // Some AI tools output [A, B, C, D] with no surrounding quotes per item.
+    // The regex path finds nothing; the comma-split fallback must handle it.
+    $row = importRow([
+        'type_id'       => $seed['questionType']->id,
+        'difficulty_id' => $seed['difficulty']->id,
+        'bloom_id'      => $seed['bloom']->id,
+        'options'       => '[Identify data ownership, Determine data sensitivity, Assess business impact, Apply appropriate protection]',
+        'correct_options' => '[Identify data ownership]',
+    ]);
+
+    $import = new QuestionsImport();
+    $import->collection(new Collection([$row]));
+
+    $question = Question::first();
+    expect($question)->not->toBeNull();
+    expect($question->options)->toHaveCount(4)
+        ->and($question->options)->toBe([
+            'Identify data ownership',
+            'Determine data sensitivity',
+            'Assess business impact',
+            'Apply appropriate protection',
+        ]);
+    expect($question->correct_options)->toBe(['Identify data ownership']);
+});
+
+it('preserves apostrophes within option text without splitting at them', function () {
+    $seed = seedImportRelations();
+
+    // Possessive apostrophes (e.g. "Owner's") normalise to U+0027 — the same char
+    // used as the item delimiter. The lazy regex closes the match at the apostrophe,
+    // truncating the item. Splitting on the ', ' inter-item boundary instead avoids this.
+    $row = importRow([
+        'type_id'       => $seed['questionType']->id,
+        'difficulty_id' => $seed['difficulty']->id,
+        'bloom_id'      => $seed['bloom']->id,
+        'options'       => "['The owner\u{2019}s responsibility', 'The custodian\u{2019}s role', 'It\u{2019}s a policy matter', 'The data steward\u{2019}s duty']",
+        'correct_options' => "['The owner\u{2019}s responsibility']",
+    ]);
+
+    $import = new QuestionsImport();
+    $import->collection(new Collection([$row]));
+
+    $question = Question::first();
+    expect($question)->not->toBeNull();
+    expect($question->options)->toHaveCount(4)
+        ->and($question->options[0])->toBe("The owner's responsibility")
+        ->and($question->options[1])->toBe("The custodian's role")
+        ->and($question->options[2])->toBe("It's a policy matter")
+        ->and($question->options[3])->toBe("The data steward's duty");
+    expect($question->correct_options)->toBe(["The owner's responsibility"]);
+});
+
+it('parses options when a non-breaking space or BOM precedes the bracket', function () {
+    $seed = seedImportRelations();
+
+    // Excel cells pasted from Word/AI often carry invisible leading characters
+    // (NBSP U+00A0, BOM U+FEFF, ZWSP U+200B) that PHP trim() does not strip.
+    // str_starts_with('[') then returns false and the whole string falls through
+    // to the newline-split, producing a single-element array with the raw string.
+    $row = importRow([
+        'type_id'       => $seed['questionType']->id,
+        'difficulty_id' => $seed['difficulty']->id,
+        'bloom_id'      => $seed['bloom']->id,
+        'options'       => "\u{00A0}['Identify data ownership', 'Determine data sensitivity', 'Assess business impact', 'Apply appropriate protection']",
+        'correct_options' => "\u{00A0}['Identify data ownership']",
+    ]);
+
+    $import = new QuestionsImport();
+    $import->collection(new Collection([$row]));
+
+    $question = Question::first();
+    expect($question)->not->toBeNull();
+    expect($question->options)->toHaveCount(4)
+        ->and($question->options)->toBe([
+            'Identify data ownership',
+            'Determine data sensitivity',
+            'Assess business impact',
+            'Apply appropriate protection',
+        ]);
+    expect($question->correct_options)->toBe(['Identify data ownership']);
+});
+
 it('maps usage from non-standard usage-like column key', function () {
     $seed = seedImportRelations();
     $examUsage = Usage::query()->create(['name' => 'exam']);

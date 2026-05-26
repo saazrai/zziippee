@@ -225,22 +225,55 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
         $trimmed = trim((string) $value);
 
+        // PHP trim() only strips ASCII whitespace; strip Unicode invisible chars
+        // (NBSP U+00A0, BOM U+FEFF, zero-width spaces) that Excel/Word prepend.
+        $trimmed = preg_replace('/^[\p{Z}\x{FEFF}\x{200B}-\x{200D}]+|[\p{Z}\x{FEFF}\x{200B}-\x{200D}]+$/u', '', $trimmed) ?? $trimmed;
+
+        // Normalize fullwidth/CJK bracket variants → ASCII [ ]
+        $trimmed = strtr($trimmed, ["\u{FF3B}" => '[', "\u{FF3D}" => ']', "\u{3010}" => '[', "\u{3011}" => ']']);
+
+        // Normalize all Unicode single/double quote variants (Word, PDFs, AI tools,
+        // locale keyboards) to plain ASCII so the parsers below work consistently.
+        $trimmed = preg_replace('/[\x{2018}-\x{201B}\x{275B}\x{275C}\x{FF07}\x{02BC}]/u', "'", $trimmed) ?? $trimmed;
+        $trimmed = preg_replace('/[\x{201C}-\x{201F}\x{275D}\x{275E}\x{FF02}]/u', '"', $trimmed) ?? $trimmed;
+
         // Try decoding JSON first (handles XLS cells like `["A","B","C"]`)
         $decoded = json_decode($trimmed, true);
         if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
             return array_values(array_filter($decoded, fn ($v) => ! empty(trim((string) $v))));
         }
 
-        // Try parsing Python-style single-quoted lists like `['A','B','C']`
+        // Try parsing bracket-delimited lists: quoted `['A','B']` or bare `[A, B, C]`
         if (str_starts_with($trimmed, '[') && str_ends_with($trimmed, ']')) {
             $inner = substr($trimmed, 1, -1);
-            preg_match_all("/['\"](.+?)['\"]/", $inner, $matches);
-            if (!empty($matches[1])) {
-                return array_values(array_filter($matches[1], fn ($v) => ! empty(trim($v))));
+
+            // Single-quoted Python-style: ['A', 'B'] or ['A','B']
+            // Strip the outer quote pair then split on the inter-item ', ' boundary.
+            // A lazy regex would break on apostrophes inside items (e.g. "Owner's");
+            // splitting on the quote-comma-quote pattern avoids that.
+            if (str_starts_with(ltrim($inner), "'")) {
+                $core = $inner;
+                if (str_starts_with($core, "'")) {
+                    $core = substr($core, 1);
+                }
+                if (str_ends_with($core, "'")) {
+                    $core = substr($core, 0, -1);
+                }
+                $parts = preg_split("/'\s*,\s*'/", $core) ?: [];
+                $parts = array_values(array_filter(array_map('trim', $parts)));
+                if (! empty($parts)) {
+                    return $parts;
+                }
+            }
+
+            // Unquoted comma-separated items: [A, B, C]
+            $parts = array_values(array_filter(array_map('trim', explode(',', $inner))));
+            if (! empty($parts)) {
+                return $parts;
             }
         }
 
-        // Fallback: split by newlines (plain text XLS cells)
+        // Fallback: split by newlines (plain text XLS cells, one option per line)
         return array_values(array_filter(array_map('trim', preg_split('/\r?\n/', $trimmed))));
     }
 
