@@ -16,6 +16,7 @@ class Objective extends BaseModel
         'number',
         'code',
         'name',
+        'slug',
         'order',
         'is_active',
     ];

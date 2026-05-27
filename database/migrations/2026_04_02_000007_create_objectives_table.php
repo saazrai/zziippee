@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('number', 20)->nullable();
             $table->string('code');
             $table->string('name');
+            $table->string('slug')->nullable();
             $table->unsignedTinyInteger('order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();

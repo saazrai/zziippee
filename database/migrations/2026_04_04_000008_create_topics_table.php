@@ -17,9 +17,9 @@ return new class extends Migration
                 ->on('objectives')
                 ->nullOnDelete();
             $table->index('objective_id');
-            $table->string('name')->index();
+            $table->text('name');
+            $table->string('code')->nullable();
             $table->string('slug');
-            $table->text('description')->nullable();
             $table->unsignedSmallInteger('order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();

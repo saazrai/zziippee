@@ -12,7 +12,6 @@ class CurriculumImportService
 {
     private ?bool $objectivesHasNumber = null;
     private ?string $objectivesNumberColumnType = null;
-    private ?bool $topicsHasObjectiveCode = null;
     private ?bool $topicsHasObjectiveId = null;
 
     /**
@@ -111,6 +110,7 @@ class CurriculumImportService
                 'slug' => str()->slug($name),
                 'weight_percentage' => $weightPercentage,
                 'description' => $description !== '' ? $description : null,
+                'deleted_at' => null,
                 'updated_at' => now(),
             ];
             if ($existing) {
@@ -154,6 +154,7 @@ class CurriculumImportService
 
         $hasObjectiveNumber = $this->objectivesHasNumber ??= Schema::hasColumn('objectives', 'number');
         $objectiveNumberColumnType = $this->objectivesNumberColumnType ??= ($hasObjectiveNumber ? Schema::getColumnType('objectives', 'number') : '');
+        $hasObjectiveSlug = Schema::hasColumn('objectives', 'slug');
 
         foreach ($rows as $index => $row) {
             if ($this->isHeaderRow($row)) {
@@ -193,6 +194,7 @@ class CurriculumImportService
             $codeMap[$domainId][] = $code;
             $orderByDomain[$domainId] = ($orderByDomain[$domainId] ?? 0) + 1;
             $order = ctype_digit($objectiveNumberRaw) ? (int) $objectiveNumberRaw : $orderByDomain[$domainId];
+            $objectiveSlug = str()->slug($code);
             $existing = DB::table('objectives')->where('domain_id', $domainId)->where('code', $code)->first();
             if ($existing) {
                 $updatePayload = [
@@ -202,6 +204,9 @@ class CurriculumImportService
                 ];
                 if ($hasObjectiveNumber) {
                     $updatePayload['number'] = $objectiveNumber;
+                }
+                if ($hasObjectiveSlug) {
+                    $updatePayload['slug'] = $objectiveSlug;
                 }
                 DB::table('objectives')->where('id', $existing->id)->update($updatePayload);
                 $updated++;
@@ -217,6 +222,9 @@ class CurriculumImportService
                 ];
                 if ($hasObjectiveNumber) {
                     $insertPayload['number'] = $objectiveNumber;
+                }
+                if ($hasObjectiveSlug) {
+                    $insertPayload['slug'] = $objectiveSlug;
                 }
                 DB::table('objectives')->insert($insertPayload);
                 $created++;
@@ -330,7 +338,6 @@ class CurriculumImportService
         if (! $courseId) {
             return ['created' => 0, 'updated' => 0, 'processed' => 0, 'topicIdMap' => []];
         }
-        $hasTopicObjectiveCode = $this->topicsHasObjectiveCode ??= Schema::hasColumn('topics', 'objective_code');
         $hasTopicObjectiveId = $this->topicsHasObjectiveId ??= Schema::hasColumn('topics', 'objective_id');
         foreach ($rows as $index => $row) {
             if ($this->isHeaderRow($row)) {
@@ -342,16 +349,15 @@ class CurriculumImportService
             if ($topicName === '') {
                 $topicName = trim((string) ($this->pickCell($row, $headerMap, ['name', 'topic'], 'B')));
             }
-            $topicSlug = trim((string) ($this->pickCell($row, $headerMap, ['slug', 'topic_slug', 'code', 'topic_code'], 'C')));
+            $topicCode = trim((string) ($this->pickCell($row, $headerMap, ['code', 'topic_code', 'topic_slug'], 'D')));
             $objectiveRef = trim((string) ($this->pickCell($row, $headerMap, ['objective_number', 'objective_code', 'objective', 'objective_id'], 'E')));
-            $description = trim((string) ($this->pickCell($row, $headerMap, ['description', 'topic_description'], 'F')));
             if (
                 $this->normalizeHeader($topicName) === 'name'
-                && $this->normalizeHeader($topicSlug) === 'slug'
+                && $this->normalizeHeader($topicCode) === 'code'
             ) {
                 continue;
             }
-            if ($lessonRef === '' || $topicName === '') {
+            if ($topicName === '') {
                 continue;
             }
 
@@ -369,15 +375,21 @@ class CurriculumImportService
             if (! $lesson && preg_match('/^\d+\.(\d+)$/', $lessonRef, $lessonRefMatch) === 1) {
                 $lesson = $lessonQuery->where('number', (int) $lessonRefMatch[1])->first();
             }
-            if (! $lesson) {
+            // When no lesson exists but an objective reference is present, topics can still
+            // be imported linked to a domain/objective without a lesson_topic pivot entry.
+            if (! $lesson && $objectiveRef === '') {
                 continue;
             }
-            $domainId = $resolvedDomainId ?: DB::table('topics')
-                ->join('lesson_topic', 'lesson_topic.topic_id', '=', 'topics.id')
-                ->where('lesson_topic.lesson_id', (int) $lesson->id)
-                ->value('topics.domain_id');
-            if (! $domainId) {
-                $domainId = array_values($domainMaps['byNumber'])[0] ?? null;
+            if ($lesson) {
+                $domainId = $resolvedDomainId ?: DB::table('topics')
+                    ->join('lesson_topic', 'lesson_topic.topic_id', '=', 'topics.id')
+                    ->where('lesson_topic.lesson_id', (int) $lesson->id)
+                    ->value('topics.domain_id');
+                if (! $domainId) {
+                    $domainId = array_values($domainMaps['byNumber'])[0] ?? null;
+                }
+            } else {
+                $domainId = $resolvedDomainId ?: (array_values($domainMaps['byNumber'])[0] ?? null);
             }
             if (! $domainId) {
                 continue;
@@ -385,9 +397,15 @@ class CurriculumImportService
             $domainId = (int) $domainId;
             $processed++;
             $orderValue = $this->pickCell($row, $headerMap, ['topic_order', 'order', 'sort_order', 'number'], 'A');
-            $defaultOrderByLesson[(int) $lesson->id] = ($defaultOrderByLesson[(int) $lesson->id] ?? 0) + 1;
-            $order = is_numeric($orderValue) ? (int) $orderValue : $defaultOrderByLesson[(int) $lesson->id];
-            $slug = $topicSlug !== '' ? str()->slug($topicSlug) : str()->slug($topicName);
+            if ($lesson) {
+                $defaultOrderByLesson[(int) $lesson->id] = ($defaultOrderByLesson[(int) $lesson->id] ?? 0) + 1;
+                $order = is_numeric($orderValue) ? (int) $orderValue : $defaultOrderByLesson[(int) $lesson->id];
+            } else {
+                $defaultOrderByLesson[$domainId] = ($defaultOrderByLesson[$domainId] ?? 0) + 1;
+                $order = is_numeric($orderValue) ? (int) $orderValue : $defaultOrderByLesson[$domainId];
+            }
+            $slug = $topicCode !== '' ? str()->slug($topicCode) : str()->slug($topicName);
+            $slug = rtrim(mb_substr($slug, 0, 250), '-');
 
             $objectiveCode = null;
             $objectiveId = null;
@@ -462,14 +480,11 @@ class CurriculumImportService
             $payload = [
                 'domain_id' => $domainId,
                 'name' => $topicName,
+                'code' => $topicCode !== '' ? $topicCode : null,
                 'slug' => $slug,
-                'description' => $description !== '' ? $description : null,
                 'order' => $order,
                 'updated_at' => now(),
             ];
-            if ($hasTopicObjectiveCode) {
-                $payload['objective_code'] = $objectiveCode ?: null;
-            }
             if ($hasTopicObjectiveId) {
                 $payload['objective_id'] = $objectiveId ?: null;
             }
@@ -501,30 +516,32 @@ class CurriculumImportService
                 }
             }
 
-            $existingPivot = DB::table('lesson_topic')
-                ->where('lesson_id', (int) $lesson->id)
-                ->where('topic_id', $topicId)
-                ->first();
+            if ($lesson) {
+                $existingPivot = DB::table('lesson_topic')
+                    ->where('lesson_id', (int) $lesson->id)
+                    ->where('topic_id', $topicId)
+                    ->first();
 
-            if ($existingPivot) {
-                DB::table('lesson_topic')->where('id', $existingPivot->id)->update([
-                    'order' => $order,
-                    'is_core' => true,
-                    'updated_at' => now(),
-                ]);
-            } else {
-                DB::table('lesson_topic')->insert([
-                    'lesson_id' => (int) $lesson->id,
-                    'topic_id' => $topicId,
-                    'order' => $order,
-                    'is_core' => true,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+                if ($existingPivot) {
+                    DB::table('lesson_topic')->where('id', $existingPivot->id)->update([
+                        'order' => $order,
+                        'is_core' => true,
+                        'updated_at' => now(),
+                    ]);
+                } else {
+                    DB::table('lesson_topic')->insert([
+                        'lesson_id' => (int) $lesson->id,
+                        'topic_id' => $topicId,
+                        'order' => $order,
+                        'is_core' => true,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                $topicIdMap[(int) $lesson->id] = $topicIdMap[(int) $lesson->id] ?? [];
+                $topicIdMap[(int) $lesson->id][] = $topicId;
             }
-
-            $topicIdMap[(int) $lesson->id] = $topicIdMap[(int) $lesson->id] ?? [];
-            $topicIdMap[(int) $lesson->id][] = $topicId;
             $progress(['message' => "Processed Topics row {$index}", 'processed' => 1]);
         }
         return ['created' => $created, 'updated' => $updated, 'processed' => $processed, 'topicIdMap' => $topicIdMap];
@@ -575,11 +592,13 @@ class CurriculumImportService
                     ->delete();
             }
         }
-        $domainDeleteQuery = DB::table('domains')->where('course_id', $course->id);
+        $domainDeleteQuery = DB::table('domains')
+            ->where('course_id', $course->id)
+            ->whereNull('deleted_at');
         if (! empty($importedDomainIds)) {
             $domainDeleteQuery->whereNotIn('id', $importedDomainIds);
         }
-        $deletedDomains = $domainDeleteQuery->delete();
+        $deletedDomains = $domainDeleteQuery->update(['deleted_at' => now()]);
         return ['domains' => $deletedDomains, 'objectives' => $deletedObjectives, 'lessons' => $deletedLessons, 'topics' => $deletedTopics];
     }
 

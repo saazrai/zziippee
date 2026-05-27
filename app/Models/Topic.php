@@ -15,7 +15,6 @@ class Topic extends BaseModel
         'name',
         'code',
         'slug',
-        'description',
         'instructional_guidance',
         'exam_refs',
         'objectives',
