@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\DifficultyLevel;
 use App\Models\Domain;
 use App\Models\Lesson;
+use App\Models\Objective;
 use App\Models\Question;
 use App\Models\QuestionType;
 use App\Models\Topic;
@@ -65,7 +66,8 @@ function seedImportRelations(): array
 
 it('is idempotent for exact duplicate imports', function () {
     $seed = seedImportRelations();
-    $topicA = Topic::factory()->create(['domain_id' => $seed['domain']->id, 'lesson_id' => $seed['lesson']->id, 'order' => 11]);
+    $objective = Objective::factory()->create(['domain_id' => $seed['domain']->id]);
+    $topicA = Topic::factory()->create(['objective_id' => $objective->id, 'lesson_id' => $seed['lesson']->id, 'order' => 11]);
 
     $row = importRow([
         'type_id' => $seed['questionType']->id,
@@ -86,7 +88,8 @@ it('is idempotent for exact duplicate imports', function () {
 
 it('creates a new version when content changes with same uuid', function () {
     $seed = seedImportRelations();
-    $topicA = Topic::factory()->create(['domain_id' => $seed['domain']->id, 'lesson_id' => $seed['lesson']->id, 'order' => 12]);
+    $objective = Objective::factory()->create(['domain_id' => $seed['domain']->id]);
+    $topicA = Topic::factory()->create(['objective_id' => $objective->id, 'lesson_id' => $seed['lesson']->id, 'order' => 12]);
     $questionUid = (string) Str::uuid();
 
     $baseRow = importRow([
@@ -118,8 +121,9 @@ it('creates a new version when content changes with same uuid', function () {
 
 it('does not mutate topics when duplicate hash is skipped', function () {
     $seed = seedImportRelations();
-    $topicA = Topic::factory()->create(['domain_id' => $seed['domain']->id, 'order' => 13]);
-    $topicC = Topic::factory()->create(['domain_id' => $seed['domain']->id, 'order' => 14]);
+    $objective = Objective::factory()->create(['domain_id' => $seed['domain']->id]);
+    $topicA = Topic::factory()->create(['objective_id' => $objective->id, 'order' => 13]);
+    $topicC = Topic::factory()->create(['objective_id' => $objective->id, 'order' => 14]);
 
     $rowWithLessonAndTopic = importRow([
         'type_id' => $seed['questionType']->id,
@@ -148,8 +152,9 @@ it('does not mutate topics when duplicate hash is skipped', function () {
 
 it('resolves topic by topic_number and course_code', function () {
     $seed = seedImportRelations();
+    $objective = Objective::factory()->create(['domain_id' => $seed['domain']->id]);
     $topic = Topic::factory()->create([
-        'domain_id' => $seed['domain']->id,
+        'objective_id' => $objective->id,
         'order' => 18,
     ]);
 

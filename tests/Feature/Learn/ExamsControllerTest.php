@@ -8,6 +8,7 @@ use App\Http\Middleware\CheckUserActive;
 use App\Models\Domain;
 use App\Models\ExamSetting;
 use App\Models\ExamType;
+use App\Models\Objective;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -158,7 +159,8 @@ test('submit answer rejects empty selection when skip is disabled by exam policy
     ]);
 
     $domain = Domain::factory()->create(['course_id' => $product->course_id, 'weight_percentage' => 100]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $question = createPublishedQuestionForTopic($topic, 'skip-disabled');
 
     $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]));
@@ -188,7 +190,8 @@ test('submit answer accepts empty selection when skip is enabled by exam policy'
     ]);
 
     $domain = Domain::factory()->create(['course_id' => $product->course_id, 'weight_percentage' => 100]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $question = createPublishedQuestionForTopic($topic, 'skip-enabled');
 
     $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]));
@@ -217,7 +220,8 @@ test('weighted mode picks next question from weighted domain when question count
         'course_id' => $product->course_id,
         'weight_percentage' => 100,
     ]);
-    $topic = Topic::factory()->create(['domain_id' => $weightedDomain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $weightedDomain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $question = createPublishedQuestionForTopic($topic, 'weighted-domain');
 
     $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]))
@@ -245,7 +249,8 @@ test('weighted mode falls back to any course question when weighted domain has n
         'course_id' => $product->course_id,
         'weight_percentage' => 0,
     ]);
-    $fallbackTopic = Topic::factory()->create(['domain_id' => $fallbackDomain->id]);
+    $fallbackObjective = Objective::factory()->create(['domain_id' => $fallbackDomain->id]);
+    $fallbackTopic = Topic::factory()->create(['objective_id' => $fallbackObjective->id]);
     $fallbackQuestion = createPublishedQuestionForTopic($fallbackTopic, 'fallback');
 
     $this->actingAs($user)->post(route('learn.exams.start', [$product->slug, $examSetting->id]))
@@ -267,7 +272,8 @@ test('weighted mode is not used when question count is above 100', function () {
         'course_id' => $product->course_id,
         'weight_percentage' => 100,
     ]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     createPublishedQuestionForTopic($topic, 'q1');
     createPublishedQuestionForTopic($topic, 'q2');
 
@@ -293,8 +299,10 @@ test('weighted mode allocates approximate per-domain counts from total questions
         'course_id' => $product->course_id,
         'weight_percentage' => 40,
     ]);
-    $topicA = Topic::factory()->create(['domain_id' => $domainA->id]);
-    $topicB = Topic::factory()->create(['domain_id' => $domainB->id]);
+    $objectiveA = Objective::factory()->create(['domain_id' => $domainA->id]);
+    $objectiveB = Objective::factory()->create(['domain_id' => $domainB->id]);
+    $topicA = Topic::factory()->create(['objective_id' => $objectiveA->id]);
+    $topicB = Topic::factory()->create(['objective_id' => $objectiveB->id]);
 
     for ($i = 1; $i <= 30; $i++) {
         createPublishedQuestionForTopic($topicA, "a-{$i}");
@@ -311,8 +319,8 @@ test('weighted mode allocates approximate per-domain counts from total questions
 
     $domainCounts = ['a' => 0, 'b' => 0];
     foreach ($state['question_ids'] as $questionId) {
-        $question = Question::query()->with('topics')->find($questionId);
-        $domainId = $question?->topics->first()?->domain_id;
+        $question = Question::query()->with('topics.objective')->find($questionId);
+        $domainId = $question?->topics->first()?->objective?->domain_id;
         if ($domainId === $domainA->id) {
             $domainCounts['a']++;
         } elseif ($domainId === $domainB->id) {

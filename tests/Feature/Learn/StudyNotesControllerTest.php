@@ -6,6 +6,7 @@ use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\Domain;
+use App\Models\Objective;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -85,7 +86,8 @@ test('enrolled user can view a study note by topic slug', function () {
     $product = Product::factory()->create();
     $course = $product->course;
     $domain = Domain::factory()->create(['course_id' => $course->id]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $user = studyNotesEnrolledUser($product);
 
     $response = $this->actingAs($user)->get(route('learn.study-notes.slug', [
@@ -100,7 +102,8 @@ test('study note show returns needsGeneration true when no note exists', functio
     $product = Product::factory()->create();
     $course = $product->course;
     $domain = Domain::factory()->create(['course_id' => $course->id]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $user = studyNotesEnrolledUser($product);
 
     $response = $this->actingAs($user)->get(route('learn.study-notes.slug', [
@@ -117,7 +120,8 @@ test('study note show returns blocks when note exists', function () {
     $product = Product::factory()->create();
     $course = $product->course;
     $domain = Domain::factory()->create(['course_id' => $course->id]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
 
     $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
     StudyNoteBlock::factory()->count(2)->create([
@@ -154,10 +158,11 @@ test('study note show returns navigation with previous and next topics', functio
     $product = Product::factory()->create();
     $course = $product->course;
     $domain = Domain::factory()->create(['course_id' => $course->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
 
-    $topicA = Topic::factory()->create(['domain_id' => $domain->id, 'order' => 1]);
-    $topicB = Topic::factory()->create(['domain_id' => $domain->id, 'order' => 2]);
-    $topicC = Topic::factory()->create(['domain_id' => $domain->id, 'order' => 3]);
+    $topicA = Topic::factory()->create(['objective_id' => $objective->id, 'order' => 1]);
+    $topicB = Topic::factory()->create(['objective_id' => $objective->id, 'order' => 2]);
+    $topicC = Topic::factory()->create(['objective_id' => $objective->id, 'order' => 3]);
 
     $user = studyNotesEnrolledUser($product);
 
@@ -178,7 +183,8 @@ test('guest cannot track study note interaction', function () {
     $product = Product::factory()->create();
     $course = $product->course;
     $domain = Domain::factory()->create(['course_id' => $course->id]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
     $block = StudyNoteBlock::factory()->create(['study_note_id' => $studyNote->study_note_id, 'is_active' => true]);
 
@@ -194,7 +200,8 @@ test('enrolled user can track a view interaction', function () {
     $product = Product::factory()->create();
     $course = $product->course;
     $domain = Domain::factory()->create(['course_id' => $course->id]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
     $block = StudyNoteBlock::factory()->create(['study_note_id' => $studyNote->study_note_id, 'is_active' => true]);
 
@@ -213,7 +220,8 @@ test('quiz answer correctness is derived server-side and ignores client is_corre
     $product = Product::factory()->create();
     $course = $product->course;
     $domain = Domain::factory()->create(['course_id' => $course->id]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
     $block = StudyNoteBlock::factory()->create(['study_note_id' => $studyNote->study_note_id, 'is_active' => true]);
     $block->update([
@@ -235,7 +243,7 @@ test('quiz answer correctness is derived server-side and ignores client is_corre
 
     $block->refresh();
     expect($block->type)->toBe('quiz');
-    expect((int) $block->studyNote->topic->domain->course_id)->toBe((int) $product->course_id);
+    expect((int) $block->studyNote->topic->objective->domain->course_id)->toBe((int) $product->course_id);
 
     $user = studyNotesEnrolledUser($product);
 

@@ -8,6 +8,7 @@ use App\Http\Middleware\CheckUserActive;
 use App\Models\Course;
 use App\Models\Domain;
 use App\Models\Lesson;
+use App\Models\Objective;
 use App\Models\Product;
 use App\Models\StudyNote;
 use App\Models\StudyNoteBlock;
@@ -90,7 +91,8 @@ test('admin can access workspace generate form', function () {
     $product = Product::factory()->create();
     $course = $product->course;
     $domain = Domain::factory()->create(['course_id' => $course->id]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
 
     $response = $this->actingAs($this->adminUser)->get(
         route('admin.learn.study-notes.workspace.generate', [
@@ -163,7 +165,8 @@ test('admin can fetch the raw prompt for a topic', function () {
     $course = Course::factory()->create();
     $domain = Domain::factory()->create(['course_id' => $course->id]);
     $lesson = Lesson::factory()->create(['domain_id' => $domain->id]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
 
     $this->mock(StudyNoteGenerationService::class, function ($mock) {
         $mock->shouldReceive('buildPrompt')->once()->andReturn('You are an expert...');
@@ -199,7 +202,8 @@ test('admin can generate a study note preview', function () {
     $course = Course::factory()->create();
     $domain = Domain::factory()->create(['course_id' => $course->id]);
     $lesson = Lesson::factory()->create(['domain_id' => $domain->id]);
-    $topic = Topic::factory()->create(['domain_id' => $domain->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
 
     $fakeResult = [
         'title' => 'Generated Note',
