@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasQuestions;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Concept extends BaseModel
 {
-    use HasUuids, SoftDeletes;
+    use HasUuids, HasQuestions, SoftDeletes;
 
     protected $table = 'concepts';
 
@@ -26,13 +27,6 @@ class Concept extends BaseModel
     {
         return $this->belongsToMany(Topic::class, 'topic_concept')
             ->withPivot('order', 'is_core')
-            ->withTimestamps();
-    }
-
-    public function questions(): BelongsToMany
-    {
-        return $this->belongsToMany(Question::class, 'concept_question')
-            ->withPivot('sort_order', 'priority', 'is_core', 'notes', 'added_at')
             ->withTimestamps();
     }
 

@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Traits\HasQuestions;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Domain extends BaseModel
 {
-    use SoftDeletes;
+    use SoftDeletes, HasQuestions;
+
     protected $table = 'domains';
 
     protected $fillable = [
@@ -38,11 +41,19 @@ class Domain extends BaseModel
     }
 
     /**
-     * Get the topics for the domain.
+     * Get the objectives for the domain.
      */
-    public function topics(): HasMany
+    public function objectives(): HasMany
     {
-        return $this->hasMany(Topic::class);
+        return $this->hasMany(Objective::class);
+    }
+
+    /**
+     * Get the topics for the domain through objectives.
+     */
+    public function topics(): HasManyThrough
+    {
+        return $this->hasManyThrough(Topic::class, Objective::class);
     }
 
     /**

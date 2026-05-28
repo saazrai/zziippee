@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\HasQuestions;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends BaseModel
 {
+    use HasQuestions;
     protected $fillable = [
         'vendor_id',
         'name',
