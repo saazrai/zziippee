@@ -6,6 +6,7 @@ use App\Models\Domain;
 use App\Models\Objective;
 use App\Models\Question;
 use App\Models\Topic;
+use Illuminate\Support\Facades\DB;
 
 uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
 
