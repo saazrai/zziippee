@@ -62,7 +62,8 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
         $topicRows = Topic::query()
             ->select(['topics.id', 'topics.order', 'courses.code as course_code'])
-            ->join('domains', 'domains.id', '=', 'topics.domain_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->join('domains', 'domains.id', '=', 'objectives.domain_id')
             ->join('courses', 'courses.id', '=', 'domains.course_id')
             ->get();
 

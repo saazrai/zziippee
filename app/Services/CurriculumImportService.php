@@ -12,7 +12,6 @@ class CurriculumImportService
 {
     private ?bool $objectivesHasNumber = null;
     private ?string $objectivesNumberColumnType = null;
-    private ?bool $topicsHasObjectiveId = null;
 
     /**
      * @param  callable(array<string,mixed>):void  $progress
@@ -338,7 +337,6 @@ class CurriculumImportService
         if (! $courseId) {
             return ['created' => 0, 'updated' => 0, 'processed' => 0, 'topicIdMap' => []];
         }
-        $hasTopicObjectiveId = $this->topicsHasObjectiveId ??= Schema::hasColumn('topics', 'objective_id');
         foreach ($rows as $index => $row) {
             if ($this->isHeaderRow($row)) {
                 continue;
@@ -383,8 +381,9 @@ class CurriculumImportService
             if ($lesson) {
                 $domainId = $resolvedDomainId ?: DB::table('topics')
                     ->join('lesson_topic', 'lesson_topic.topic_id', '=', 'topics.id')
+                    ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
                     ->where('lesson_topic.lesson_id', (int) $lesson->id)
-                    ->value('topics.domain_id');
+                    ->value('objectives.domain_id');
                 if (! $domainId) {
                     $domainId = array_values($domainMaps['byNumber'])[0] ?? null;
                 }
@@ -476,18 +475,40 @@ class CurriculumImportService
                     $objectiveCode = $objectiveRef;
                 }
             }
-            $existing = DB::table('topics')->where('domain_id', $domainId)->where('slug', $slug)->first();
+            if (! $objectiveId && $domainId) {
+                $cacheKey = 'general:'.$domainId;
+                if (isset($objectiveCache[$cacheKey])) {
+                    $objectiveId = $objectiveCache[$cacheKey];
+                } else {
+                    $existingGeneral = DB::table('objectives')
+                        ->where('domain_id', $domainId)
+                        ->where('code', 'general')
+                        ->value('id');
+                    if ($existingGeneral) {
+                        $objectiveId = (int) $existingGeneral;
+                    } else {
+                        $objectiveId = (int) DB::table('objectives')->insertGetId([
+                            'domain_id' => $domainId,
+                            'code' => 'general',
+                            'name' => 'General',
+                            'order' => 0,
+                            'is_active' => true,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                    $objectiveCache[$cacheKey] = $objectiveId;
+                }
+            }
+            $existing = DB::table('topics')->where('objective_id', $objectiveId)->where('slug', $slug)->first();
             $payload = [
-                'domain_id' => $domainId,
+                'objective_id' => $objectiveId,
                 'name' => $topicName,
                 'code' => $topicCode !== '' ? $topicCode : null,
                 'slug' => $slug,
                 'order' => $order,
                 'updated_at' => now(),
             ];
-            if ($hasTopicObjectiveId) {
-                $payload['objective_id'] = $objectiveId ?: null;
-            }
             if ($existing) {
                 DB::table('topics')->where('id', $existing->id)->update($payload);
                 $topicId = (int) $existing->id;
@@ -502,7 +523,7 @@ class CurriculumImportService
                     }
 
                     $conflictingTopic = DB::table('topics')
-                        ->where('domain_id', $domainId)
+                        ->where('objective_id', $objectiveId)
                         ->where('slug', $slug)
                         ->first();
 
@@ -583,7 +604,8 @@ class CurriculumImportService
 
             foreach ($importedDomainIds as $domainId) {
                 $deletedTopics += DB::table('topics')
-                    ->where('domain_id', $domainId)
+                    ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+                    ->where('objectives.domain_id', $domainId)
                     ->whereNotExists(function ($query) {
                         $query->select(DB::raw(1))
                             ->from('lesson_topic')
@@ -744,6 +766,6 @@ class CurriculumImportService
             return true;
         }
 
-        return str_contains($exception->getMessage(), 'topics_domain_id_slug_unique');
+        return str_contains($exception->getMessage(), 'topics_objective_id_slug_unique');
     }
 }
