@@ -9,8 +9,8 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\Vendor;
 use Laravel\Dusk\Browser;
-use Throwable;
 use Tests\DuskTestCase;
+use Throwable;
 
 /**
  * Browser test: a user browses the public catalog and selects the CISSP course.
@@ -62,16 +62,16 @@ class CatalogCISSPTest extends DuskTestCase
         $course = Course::updateOrCreate(
             ['code' => 'CISSP'],
             [
-                'vendor_id'             => $vendor->id,
-                'course_level_id'       => $level->id,
-                'name'                  => 'Certified Information Systems Security Professional',
-                'slug'                  => 'cissp',
-                'description'           => 'CISSP certification prep.',
+                'vendor_id' => $vendor->id,
+                'course_level_id' => $level->id,
+                'name' => 'Certified Information Systems Security Professional',
+                'slug' => 'cissp',
+                'description' => 'CISSP certification prep.',
                 'exam_duration_minutes' => 180,
-                'passing_score'         => 70,
-                'total_questions'       => 125,
-                'is_active'             => true,
-                'sort_order'            => 0,
+                'passing_score' => 70,
+                'total_questions' => 125,
+                'is_active' => true,
+                'sort_order' => 0,
             ]
         );
 
@@ -79,12 +79,12 @@ class CatalogCISSPTest extends DuskTestCase
         $this->cissProduct = Product::updateOrCreate(
             ['slug' => 'cissp-prep-course'],
             [
-                'course_id'         => $course->id,
-                'name'              => 'CISSP Prep Course',
+                'course_id' => $course->id,
+                'name' => 'CISSP Prep Course',
                 'short_description' => 'Complete CISSP exam preparation.',
-                'starts_at'         => null,
-                'ends_at'           => null,
-                'is_active'         => true,
+                'starts_at' => null,
+                'ends_at' => null,
+                'is_active' => true,
             ]
         );
     }

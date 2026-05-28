@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Exceptions\AIGenerationException;
 use App\Models\Course;
-use App\Services\LoggingService;
 use App\Models\StudyNote;
 use App\Models\StudyNoteBlock;
 use App\Support\AI\AIResponseValidator;
@@ -98,7 +97,7 @@ class StudyNoteGenerationService
                     $difficultyLevels = ['beginner'];
                 }
 
-               return [
+                return [
                     'study_note_id' => $studyNote->study_note_id,
                     'type' => $block['type'],
                     // Bulk insert bypasses Eloquent casts/mutators, so JSON encode explicitly.
@@ -119,116 +118,116 @@ class StudyNoteGenerationService
 
             if (! empty($records)) {
                 StudyNoteBlock::insert($records);
-             }
+            }
 
             return $studyNote->load(['blocks' => fn ($query) => $query->ordered()]);
         });
-      }
+    }
 
     public function streamForGeneration(array $input, callable $emit): void
-        {
-             $prompt = ! empty($input['prompt']) && is_string($input['prompt'])
-                 ? $input['prompt']
-                 : $this->buildPrompt($input);
-            $maxAttempts = $this->resolveMaxAttempts($input['provider'] ?? null);
-             $provider = $input['provider'] ?? null;
-            $model = $input['model'] ?? null;
+    {
+        $prompt = ! empty($input['prompt']) && is_string($input['prompt'])
+            ? $input['prompt']
+            : $this->buildPrompt($input);
+        $maxAttempts = $this->resolveMaxAttempts($input['provider'] ?? null);
+        $provider = $input['provider'] ?? null;
+        $model = $input['model'] ?? null;
 
-             $meta = ['prompt' => $prompt, 'provider' => $provider, 'model' => $model];
-            $lastError = null;
+        $meta = ['prompt' => $prompt, 'provider' => $provider, 'model' => $model];
+        $lastError = null;
 
-          for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
-              try {
-                  // Emit attempt metadata so the frontend knows progress
-                  if ($attempt > 1) {
-                      $emit('retry', ['attempt' => $attempt, 'delay' => 1]);
-                       usleep(1_000_000); // brief pause between retries
-                   }
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            try {
+                // Emit attempt metadata so the frontend knows progress
+                if ($attempt > 1) {
+                    $emit('retry', ['attempt' => $attempt, 'delay' => 1]);
+                    usleep(1_000_000); // brief pause between retries
+                }
 
-                    $emit('attempt', ['attempt' => $attempt, 'max_attempts' => $maxAttempts]);
+                $emit('attempt', ['attempt' => $attempt, 'max_attempts' => $maxAttempts]);
 
-                    $this->aiService->streamForGeneration(
-                        'generate',
-                         $prompt,
-                         $provider,
-                         $model,
-                         [
-                             'json_mode' => true,
-                              'temperature' => config('ai.generation.temperature', 0.7),
-                             'max_tokens' => config('ai.generation.max_tokens', 8192),
-                         ],
-                         function ($event, $data) use ($emit, &$lastError) {
-                              if ($event === 'streaming') {
-                                    // Forward streaming delta to the frontend
-                                  $emit('streaming', $data);
-                                } elseif ($event === 'complete') {
-                                    // streamToBuffer emitted the full accumulated text
-                                 $rawResult = $data['result'] ?? '';
-                                  if (empty($rawResult)) {
-                                   throw new \InvalidArgumentException('Provider returned empty content.');
-                                     }
+                $this->aiService->streamForGeneration(
+                    'generate',
+                    $prompt,
+                    $provider,
+                    $model,
+                    [
+                        'json_mode' => true,
+                        'temperature' => config('ai.generation.temperature', 0.7),
+                        'max_tokens' => config('ai.generation.max_tokens', 8192),
+                    ],
+                    function ($event, $data) use ($emit, &$lastError) {
+                        if ($event === 'streaming') {
+                            // Forward streaming delta to the frontend
+                            $emit('streaming', $data);
+                        } elseif ($event === 'complete') {
+                            // streamToBuffer emitted the full accumulated text
+                            $rawResult = $data['result'] ?? '';
+                            if (empty($rawResult)) {
+                                throw new InvalidArgumentException('Provider returned empty content.');
+                            }
 
-                                      $emit('validating', ['chars' => strlen($rawResult)]);
+                            $emit('validating', ['chars' => strlen($rawResult)]);
 
-                                      try {
-                                         $parsed = $this->validator->parse($rawResult);
-                                           $this->validator->validate($parsed);
+                            try {
+                                $parsed = $this->validator->parse($rawResult);
+                                $this->validator->validate($parsed);
 
-                                          // Emit the parsed study note to the frontend
-                                              $result = [
-                                                  'study_note' => $parsed['study_note'],
-                                                   'blocks' => $parsed['blocks'],
-                                               ];
-                                           if (! empty($input['prompt'])) {
-                                                    $result['_meta'] = $meta;
-                                                }
+                                // Emit the parsed study note to the frontend
+                                $result = [
+                                    'study_note' => $parsed['study_note'],
+                                    'blocks' => $parsed['blocks'],
+                                ];
+                                if (! empty($input['prompt'])) {
+                                    $result['_meta'] = $meta;
+                                }
 
-                                            // Final event — frontend receives the parsed result
-                                                 $emit('result', $result);
-                                          } catch (\InvalidArgumentException $e) {
-                                         throw new \InvalidArgumentException(
-                                              'AI response did not contain a valid study note payload.',
-                                               0,
-                                               $e
-                                           );
-                                       }
-                                 } elseif ($event === 'retry') {
-                                      // Bubble retry from AIService (primary failed → trying fallback)
-                                        $emit('retry', ['attempt' => $data['attempt'], 'provider' => $data['provider'], 'delay' => $data['delay']]);
-                                   } else {
-                                       // Forward unknown events
-                                          $emit($event, $data);
-                                  }
-                              },
-                         );
+                                // Final event — frontend receives the parsed result
+                                $emit('result', $result);
+                            } catch (InvalidArgumentException $e) {
+                                throw new InvalidArgumentException(
+                                    'AI response did not contain a valid study note payload.',
+                                    0,
+                                    $e
+                                );
+                            }
+                        } elseif ($event === 'retry') {
+                            // Bubble retry from AIService (primary failed → trying fallback)
+                            $emit('retry', ['attempt' => $data['attempt'], 'provider' => $data['provider'], 'delay' => $data['delay']]);
+                        } else {
+                            // Forward unknown events
+                            $emit($event, $data);
+                        }
+                    },
+                );
 
-                     // If we reach here the stream completed with a 'result' event — we're done
-                      return;
-                   } catch (\Throwable $e) {
-                        LoggingService::warning('Study note generation attempt failed', [
-                             'attempt' => $attempt,
-                             'error' => $e->getMessage(),
-                         ]);
-                          $lastError = $e;
-                    }
-                 }
+                // If we reach here the stream completed with a 'result' event — we're done
+                return;
+            } catch (\Throwable $e) {
+                LoggingService::warning('Study note generation attempt failed', [
+                    'attempt' => $attempt,
+                    'error' => $e->getMessage(),
+                ]);
+                $lastError = $e;
+            }
+        }
 
-                  // All retries exhausted — emit failure to frontend
-                   $emit('failed', [
-                       'message' => 'Unable to generate a valid study note payload after ' . $maxAttempts . ' attempts.',
-                         'detail' => $lastError?->getMessage() ?? '',
-                        'prompt' => $meta['prompt'],
-                          'raw_output' => '',
-                      ]);
+        // All retries exhausted — emit failure to frontend
+        $emit('failed', [
+            'message' => 'Unable to generate a valid study note payload after '.$maxAttempts.' attempts.',
+            'detail' => $lastError?->getMessage() ?? '',
+            'prompt' => $meta['prompt'],
+            'raw_output' => '',
+        ]);
 
-                   throw new AIGenerationException(
-                        message: 'Unable to generate a valid study note payload after retries.',
-                         prompt: $meta['prompt'],
-                         rawOutput: '',
-                          detail: $lastError?->getMessage() ?? 'Unknown error',
-                           previous: $lastError
-                       );
-                  }
+        throw new AIGenerationException(
+            message: 'Unable to generate a valid study note payload after retries.',
+            prompt: $meta['prompt'],
+            rawOutput: '',
+            detail: $lastError?->getMessage() ?? 'Unknown error',
+            previous: $lastError
+        );
+    }
 
     private function runWithRetry(
         string $prompt,

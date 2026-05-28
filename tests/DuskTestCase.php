@@ -28,7 +28,7 @@ abstract class DuskTestCase extends BaseTestCase
         }
 
         static::useChromedriver(
-            __DIR__ . '/../node_modules/chromedriver/lib/chromedriver/chromedriver'
+            __DIR__.'/../node_modules/chromedriver/lib/chromedriver/chromedriver'
         );
 
         static::startChromeDriver(['--port=9515']);
@@ -109,14 +109,14 @@ abstract class DuskTestCase extends BaseTestCase
 
         config()->set('database.default', 'pgsql');
         config()->set('database.connections.pgsql', [
-            'driver'         => 'pgsql',
-            'host'           => env('DB_HOST', '127.0.0.1'),
-            'port'           => env('DB_PORT', '5432'),
-            'database'       => env('DB_DATABASE', 'zziippee_test'),
-            'username'       => env('DB_USERNAME', 'saaz'),
-            'password'       => env('DB_PASSWORD', 'Password'),
-            'charset'        => 'utf8',
-            'prefix'         => '',
+            'driver' => 'pgsql',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '5432'),
+            'database' => env('DB_DATABASE', 'zziippee_test'),
+            'username' => env('DB_USERNAME', 'saaz'),
+            'password' => env('DB_PASSWORD', 'Password'),
+            'charset' => 'utf8',
+            'prefix' => '',
             'prefix_indexes' => true,
         ]);
     }

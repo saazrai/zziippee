@@ -72,4 +72,3 @@ return new class extends Migration
         Schema::dropIfExists('assessment_responses');
     }
 };
-

@@ -2,15 +2,15 @@
 
 namespace App\Imports;
 
-use App\Models\Lesson;
 use App\Models\Bloom;
+use App\Models\Lesson;
 use App\Models\Question;
 use App\Models\QuestionType;
 use App\Models\Topic;
 use App\Models\Usage;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
@@ -171,6 +171,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                         $question->usages()->syncWithoutDetaching($preparedRow['usage_ids']);
                     }
                     $this->skippedCount++;
+
                     continue;
                 }
 
@@ -228,9 +229,9 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
         // TEMP DEBUG — remove after diagnosis
         if (str_contains($trimmed, 'Identify data ownership')) {
-            $bytes = implode(' ', array_map(fn($c) => sprintf('U+%04X', mb_ord($c)), mb_str_split(mb_substr($trimmed, 0, 8))));
-            \Log::debug('[decodeField] raw first 8 chars: ' . $bytes);
-            \Log::debug('[decodeField] full value: ' . $trimmed);
+            $bytes = implode(' ', array_map(fn ($c) => sprintf('U+%04X', mb_ord($c)), mb_str_split(mb_substr($trimmed, 0, 8))));
+            \Log::debug('[decodeField] raw first 8 chars: '.$bytes);
+            \Log::debug('[decodeField] full value: '.$trimmed);
         }
 
         // PHP trim() only strips ASCII whitespace; strip Unicode invisible chars
@@ -426,6 +427,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             $normalizedTopicCode = strtoupper($topicCode);
             if (! isset($this->topicIdByCode[$normalizedTopicCode])) {
                 $this->addError($rowIndex, "Topic code '{$topicCode}' was not found.");
+
                 continue;
             }
             $resolvedTopicIds[] = $this->topicIdByCode[$normalizedTopicCode];
@@ -441,11 +443,13 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             }
             if ($courseCode === '') {
                 $this->addError($rowIndex, "course_code is required when topic_number '{$normalizedTopicNumber}' is provided.");
+
                 continue;
             }
             $lookupKey = $courseCode.'|'.$normalizedTopicNumber;
             if (! isset($this->topicIdByCourseAndNumber[$lookupKey])) {
                 $this->addError($rowIndex, "Topic number '{$normalizedTopicNumber}' was not found for course '{$courseCode}'.");
+
                 continue;
             }
             $resolvedTopicIds[] = $this->topicIdByCourseAndNumber[$lookupKey];
@@ -515,6 +519,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             }
             if (! isset($this->usageIdByName[$normalizedUsage])) {
                 $this->addError($rowIndex, "Usage '{$usageToken}' was not found.");
+
                 continue;
             }
             $resolvedUsageIds[] = (int) $this->usageIdByName[$normalizedUsage];

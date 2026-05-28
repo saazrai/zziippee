@@ -157,7 +157,7 @@ class CourseController extends Controller
     }
 
     /**
-      * Member home: overview and shortcuts.
+     * Member home: overview and shortcuts.
      */
     public function memberDashboard(): Response
     {
@@ -174,7 +174,6 @@ class CourseController extends Controller
             'enrolledCoursesCount' => $enrolledCoursesCount,
         ]);
     }
-
 
     /**
      * Display course progress page for enrolled users

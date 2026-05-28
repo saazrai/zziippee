@@ -9,7 +9,7 @@ class RainbowTableToolTest extends DuskTestCase
 {
     // ── Group 1: Page / UI rendering ─────────────────────────────────
 
-    public function test_DD10_1_page_loads_at_rainbow_url(): void
+    public function test_d_d10_1_page_loads_at_rainbow_url(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -17,7 +17,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_2_heading_rainbow_table_simulation_visible(): void
+    public function test_d_d10_2_heading_rainbow_table_simulation_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -26,7 +26,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_3_hash_input_section_visible(): void
+    public function test_d_d10_3_hash_input_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -35,7 +35,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_4_sample_hashes_section_visible(): void
+    public function test_d_d10_4_sample_hashes_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -44,7 +44,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_5_hash_algorithm_section_visible(): void
+    public function test_d_d10_5_hash_algorithm_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -53,7 +53,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_6_lookup_hash_button_visible(): void
+    public function test_d_d10_6_lookup_hash_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -62,7 +62,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_7_what_is_a_rainbow_table_info_visible(): void
+    public function test_d_d10_7_what_is_a_rainbow_table_info_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -73,7 +73,7 @@ class RainbowTableToolTest extends DuskTestCase
 
     // ── Group 2: Algorithm selection ─────────────────────────────────
 
-    public function test_DD10_8_md5_vulnerable_button_visible(): void
+    public function test_d_d10_8_md5_vulnerable_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -82,7 +82,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_9_sha1_vulnerable_button_visible(): void
+    public function test_d_d10_9_sha1_vulnerable_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -91,7 +91,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_10_md5_algorithm_selected_by_default(): void
+    public function test_d_d10_10_md5_algorithm_selected_by_default(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -117,7 +117,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_11_clicking_sha1_changes_algorithm(): void
+    public function test_d_d10_11_clicking_sha1_changes_algorithm(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -132,7 +132,7 @@ class RainbowTableToolTest extends DuskTestCase
 
     // ── Group 3: Sample hash clicks ───────────────────────────────────
 
-    public function test_DD10_12_clicking_password_md5_sample_fills_input(): void
+    public function test_d_d10_12_clicking_password_md5_sample_fills_input(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -146,6 +146,7 @@ class RainbowTableToolTest extends DuskTestCase
                         document.querySelector('input:not([type=\"button\"]):not([type=\"checkbox\"])');
                     return input ? input.value.length > 0 : false;
                 ")[0] ?? false;
+
                 return (bool) $val;
             });
 
@@ -158,7 +159,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_13_clicking_123456_md5_sample_fills_correct_hash(): void
+    public function test_d_d10_13_clicking_123456_md5_sample_fills_correct_hash(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -171,6 +172,7 @@ class RainbowTableToolTest extends DuskTestCase
                     return Array.from(document.querySelectorAll('input'))
                         .some(i => (i.value || '').includes('e10adc'));
                 ")[0] ?? false;
+
                 return (bool) $val;
             });
 
@@ -178,7 +180,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_14_clicking_admin_md5_sample_fills_correct_hash(): void
+    public function test_d_d10_14_clicking_admin_md5_sample_fills_correct_hash(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -191,6 +193,7 @@ class RainbowTableToolTest extends DuskTestCase
                     return Array.from(document.querySelectorAll('input'))
                         .some(i => (i.value || '').includes('d033e22ae3'));
                 ")[0] ?? false;
+
                 return (bool) $val;
             });
 
@@ -198,7 +201,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_15_clicking_hello_md5_sample_fills_correct_hash(): void
+    public function test_d_d10_15_clicking_hello_md5_sample_fills_correct_hash(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -211,6 +214,7 @@ class RainbowTableToolTest extends DuskTestCase
                     return Array.from(document.querySelectorAll('input'))
                         .some(i => (i.value || '').includes('8b1a9953'));
                 ")[0] ?? false;
+
                 return (bool) $val;
             });
 
@@ -218,7 +222,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_16_clicking_qwerty_md5_sample_fills_correct_hash(): void
+    public function test_d_d10_16_clicking_qwerty_md5_sample_fills_correct_hash(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -231,6 +235,7 @@ class RainbowTableToolTest extends DuskTestCase
                     return Array.from(document.querySelectorAll('input'))
                         .some(i => (i.value || '').includes('b1b3773a'));
                 ")[0] ?? false;
+
                 return (bool) $val;
             });
 
@@ -240,7 +245,7 @@ class RainbowTableToolTest extends DuskTestCase
 
     // ── Group 4: Input validation ─────────────────────────────────────
 
-    public function test_DD10_17_lookup_with_empty_input_shows_please_enter_hash(): void
+    public function test_d_d10_17_lookup_with_empty_input_shows_please_enter_hash(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -252,7 +257,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_18_lookup_invalid_md5_length_shows_format_error(): void
+    public function test_d_d10_18_lookup_invalid_md5_length_shows_format_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -265,7 +270,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_19_md5_hash_must_be_32_hex_chars(): void
+    public function test_d_d10_19_md5_hash_must_be_32_hex_chars(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -279,7 +284,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_20_sha1_hash_must_be_40_hex_chars(): void
+    public function test_d_d10_20_sha1_hash_must_be_40_hex_chars(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -298,7 +303,7 @@ class RainbowTableToolTest extends DuskTestCase
 
     // ── Group 5: Known MD5 lookups ────────────────────────────────────
 
-    public function test_DD10_21_lookup_password_md5_shows_hash_found(): void
+    public function test_d_d10_21_lookup_password_md5_shows_hash_found(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -312,7 +317,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_22_lookup_password_md5_shows_correct_plaintext(): void
+    public function test_d_d10_22_lookup_password_md5_shows_correct_plaintext(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -325,7 +330,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_23_lookup_123456_md5_shows_correct_plaintext(): void
+    public function test_d_d10_23_lookup_123456_md5_shows_correct_plaintext(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -338,7 +343,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_24_lookup_admin_md5_shows_found(): void
+    public function test_d_d10_24_lookup_admin_md5_shows_found(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -352,7 +357,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_25_lookup_hello_md5_shows_hello_plaintext(): void
+    public function test_d_d10_25_lookup_hello_md5_shows_hello_plaintext(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -365,7 +370,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_26_lookup_qwerty_md5_shows_found(): void
+    public function test_d_d10_26_lookup_qwerty_md5_shows_found(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -381,7 +386,7 @@ class RainbowTableToolTest extends DuskTestCase
 
     // ── Group 6: Not found / unknown hashes ───────────────────────────
 
-    public function test_DD10_27_lookup_unknown_md5_hash_shows_no_match_found(): void
+    public function test_d_d10_27_lookup_unknown_md5_hash_shows_no_match_found(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -396,7 +401,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_28_no_match_shows_not_in_precomputed_dataset(): void
+    public function test_d_d10_28_no_match_shows_not_in_precomputed_dataset(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -411,7 +416,7 @@ class RainbowTableToolTest extends DuskTestCase
 
     // ── Group 7: Salt / reset controls ───────────────────────────────
 
-    public function test_DD10_29_apply_salt_simulation_toggle_visible(): void
+    public function test_d_d10_29_apply_salt_simulation_toggle_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -420,7 +425,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_30_enabling_salt_changes_result_behavior(): void
+    public function test_d_d10_30_enabling_salt_changes_result_behavior(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -442,7 +447,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_31_try_another_hash_button_appears_after_result(): void
+    public function test_d_d10_31_try_another_hash_button_appears_after_result(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -457,7 +462,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_32_clicking_try_another_hash_clears_result(): void
+    public function test_d_d10_32_clicking_try_another_hash_clears_result(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -473,7 +478,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_33_welcome_md5_hash_lookup_returns_found(): void
+    public function test_d_d10_33_welcome_md5_hash_lookup_returns_found(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -486,7 +491,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_34_passw0rd_hash_lookup_returns_found(): void
+    public function test_d_d10_34_passw0rd_hash_lookup_returns_found(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -499,7 +504,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_35_md5_hash_rejects_non_hex_characters(): void
+    public function test_d_d10_35_md5_hash_rejects_non_hex_characters(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -519,7 +524,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_36_sha1_hash_rejects_non_hex_characters(): void
+    public function test_d_d10_36_sha1_hash_rejects_non_hex_characters(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -542,7 +547,7 @@ class RainbowTableToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD10_37_lookup_button_enabled_only_for_valid_hash(): void
+    public function test_d_d10_37_lookup_button_enabled_only_for_valid_hash(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rainbow')
@@ -593,7 +598,7 @@ class RainbowTableToolTest extends DuskTestCase
             const input = Array.from(document.querySelectorAll('input[type=\"text\"], input:not([type]), textarea'))
                 .find(i => !i.readOnly && !i.disabled && i.offsetParent !== null);
             if (!input) throw new Error('Hash input not found');
-            input.value = " . json_encode($value) . ";
+            input.value = ".json_encode($value).";
             input.dispatchEvent(new Event('input', { bubbles: true }));
             input.dispatchEvent(new Event('change', { bubbles: true }));
         ");
@@ -603,8 +608,8 @@ class RainbowTableToolTest extends DuskTestCase
     {
         $browser->script("
             const btn = Array.from(document.querySelectorAll('button'))
-                .find(b => (b.textContent || '').includes(" . json_encode($text) . "));
-            if (!btn) throw new Error('Button not found: ' + " . json_encode($text) . ");
+                .find(b => (b.textContent || '').includes(".json_encode($text)."));
+            if (!btn) throw new Error('Button not found: ' + ".json_encode($text).");
             btn.scrollIntoView({ block: 'center' });
             btn.click();
         ");

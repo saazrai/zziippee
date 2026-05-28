@@ -87,4 +87,3 @@ class AssessmentController extends Controller
         return round((($lastScore - $firstScore) / $firstScore) * 100, 1);
     }
 }
-

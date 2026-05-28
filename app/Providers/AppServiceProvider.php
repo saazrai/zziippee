@@ -22,9 +22,9 @@ use App\Services\OrderService;
 use App\Services\PBQComponentService;
 use App\Services\PrivacyConsentService;
 use Illuminate\Auth\Events\Login;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 

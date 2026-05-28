@@ -1,0 +1,103 @@
+<h2>questionable — Full Evaluation</h2>
+<p class="subtitle">Follows Laravel morphable convention exactly. One issue worth knowing.</p>
+
+<div class="section">
+  <h3>How It Works</h3>
+  <div style="font-family:monospace;font-size:11px;background:var(--bg-secondary,#1e1e2e);border-radius:8px;padding:14px;border:1px solid var(--border,#333);line-height:2">
+    <span style="color:#6c7086">// Table</span><br>
+    questionables<br>
+    &nbsp;&nbsp;question_id &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FK → questions.id<br>
+    &nbsp;&nbsp;questionable_id &nbsp;&nbsp;<span style="color:#6c7086">polymorphic</span><br>
+    &nbsp;&nbsp;questionable_type &nbsp;<span style="color:#cba6f7">Concept|Topic|Objective|Domain|Course</span><br>
+    &nbsp;&nbsp;sort_order, priority, is_core, notes, timestamps<br>
+    &nbsp;&nbsp;UNIQUE (question_id, questionable_type, questionable_id)<br><br>
+
+    <span style="color:#6c7086">// On Concept, Topic, Objective, Domain, Course models</span><br>
+    <span style="color:#89b4fa">public function</span> <span style="color:#a6e3a1">questions</span>(): MorphToMany {<br>
+    &nbsp;&nbsp;<span style="color:#89b4fa">return</span> $this-><span style="color:#f9e2af">morphToMany</span>(Question::class, <span style="color:#f38ba8">'questionable'</span>);<br>
+    }<br><br>
+
+    <span style="color:#6c7086">// On Question model</span><br>
+    <span style="color:#89b4fa">public function</span> <span style="color:#a6e3a1">concepts</span>(): MorphedByMany {<br>
+    &nbsp;&nbsp;<span style="color:#89b4fa">return</span> $this-><span style="color:#f9e2af">morphedByMany</span>(Concept::class, <span style="color:#f38ba8">'questionable'</span>);<br>
+    }<br>
+    <span style="color:#6c7086">// same for topics(), objectives(), domains(), courses()</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="split">
+    <div class="mockup">
+      <div class="mockup-header" style="background:rgba(166,227,161,0.15);color:#a6e3a1">Reads well in code</div>
+      <div class="mockup-body" style="font-family:monospace;font-size:11px;line-height:1.9">
+        $concept->questions() ✓<br>
+        $domain->questions() ✓<br>
+        $objective->questions() ✓<br>
+        $question->concepts() ✓<br>
+        $question->topics() ✓<br><br>
+        <span style="color:#6c7086">// Exam pool by domain</span><br>
+        $domain->questions()<br>
+        &nbsp;&nbsp;->with('concepts.topics')<br>
+        &nbsp;&nbsp;->published()->get()
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header" style="background:rgba(249,226,175,0.15);color:#f9e2af">One caveat</div>
+      <div class="mockup-body" style="font-size:12px;line-height:1.8">
+        <strong>"questionable"</strong> in English also means <em>dubious, of doubtful quality.</em><br><br>
+        In a code review:<br>
+        <code style="font-size:11px">$this->questionable_type</code><br>
+        could raise eyebrows.<br><br>
+        Not a blocker — Laravel uses<br>
+        <code style="font-size:11px">imageable</code>, <code style="font-size:11px">taggable</code> etc.<br>
+        The convention is understood<br>
+        by anyone who knows Laravel.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Study Notes — Equivalent Naming</h3>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:12px">
+
+    <div style="padding:12px;border-radius:8px;background:var(--bg-secondary,#1e1e2e);border:1px solid var(--border,#333)">
+      <div class="label" style="color:#89b4fa">Option 1: noteable</div>
+      <div style="font-family:monospace;font-size:10px;margin:6px 0;line-height:1.7">
+        Table: noteables<br>
+        study_note_id<br>
+        noteable_id<br>
+        noteable_type<br><br>
+        $concept->studyNotes()<br>
+        $studyNote->concepts()
+      </div>
+      <p style="margin:0;font-size:11px;color:#6c7086">Clean parallel to questionable. "Notable" double-meaning is harmless.</p>
+    </div>
+
+    <div style="padding:12px;border-radius:8px;background:rgba(166,227,161,0.06);border:2px solid rgba(166,227,161,0.3)">
+      <div class="label" style="color:#a6e3a1">Option 2: Unified table ★</div>
+      <div style="font-family:monospace;font-size:10px;margin:6px 0;line-height:1.7">
+        Table: curriculum_items<br>
+        content_type (Question|StudyNote)<br>
+        content_id<br>
+        curricular_type (Concept|Topic|…)<br>
+        curricular_id<br>
+        sort_order, priority, …
+      </div>
+      <p style="margin:0;font-size:11px;color:#6c7086">One table for both. Same resolution logic. More complex queries, fully DRY.</p>
+    </div>
+
+    <div style="padding:12px;border-radius:8px;background:var(--bg-secondary,#1e1e2e);border:1px solid var(--border,#333)">
+      <div class="label">Option 3: Keep separate</div>
+      <div style="font-family:monospace;font-size:10px;margin:6px 0;line-height:1.7">
+        questionables (questions)<br>
+        concept_study_note (notes)<br><br>
+        StudyNote.topic_id already<br>
+        scopes to course. Study notes<br>
+        may not need full hierarchy.
+      </div>
+      <p style="margin:0;font-size:11px;color:#6c7086">Less change, less risk. Study notes stay concept-scoped only.</p>
+    </div>
+
+  </div>
+</div>

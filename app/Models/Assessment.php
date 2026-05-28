@@ -60,4 +60,3 @@ class Assessment extends BaseModel
         return $this->hasMany(AssessmentResponse::class);
     }
 }
-

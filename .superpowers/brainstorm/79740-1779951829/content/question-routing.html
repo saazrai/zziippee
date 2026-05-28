@@ -1,0 +1,61 @@
+<h2>Why question_topic and question_objective Must Stay</h2>
+<p class="subtitle">They are the assessment selection backbone — not redundant with concepts</p>
+
+<div class="section">
+  <h3>Assessment Question Selection (what each pivot actually does)</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+
+    <div style="padding:14px;border-radius:8px;background:rgba(137,180,250,0.08);border:2px solid rgba(137,180,250,0.35)">
+      <div class="label" style="color:#89b4fa">question_topic → domain-weighted exam</div>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.25);border-radius:4px;padding:8px;margin:8px 0">
+        Question → question_topic → Topic<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;→ Topic.domain_id<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;→ Domain.weight_percentage<br><br>
+        SELECT questions WHERE topic.domain_id = X<br>
+        ORDER BY RAND() LIMIT (total * weight%)
+      </div>
+      <p style="margin:0;font-size:12px;color:#6c7086">Drives proportional question allocation across domains in a full-course exam. <strong>Cannot be derived from concept hierarchy alone.</strong></p>
+    </div>
+
+    <div style="padding:14px;border-radius:8px;background:rgba(166,227,161,0.08);border:2px solid rgba(166,227,161,0.35)">
+      <div class="label" style="color:#a6e3a1">question_objective → objective-based test</div>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.25);border-radius:4px;padding:8px;margin:8px 0">
+        Question → question_objective → Objective<br><br>
+        — OR derive via —<br><br>
+        Question → question_topic → Topic<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;→ Topic.objective_id → Objective
+      </div>
+      <p style="margin:0;font-size:12px;color:#6c7086">If every question has at least one topic tagged, <code>question_objective</code> <em>could</em> be derived. But the explicit pivot allows a question to span multiple objectives directly.</p>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <h3>Complete Question Relationship Map</h3>
+  <div style="font-family:monospace;font-size:12px;line-height:2;padding:16px;background:var(--bg-secondary,#1e1e2e);border-radius:8px;border:1px solid var(--border,#333)">
+    <span style="color:#fab387">Question</span><br>
+    &nbsp;&nbsp;├─ <span style="color:#a6e3a1">question_topic</span> → <span style="color:#89dceb">Topic</span> → <span style="color:#89b4fa">Domain</span> (weight%) → <span style="color:#cba6f7">Course</span> &nbsp;<em style="color:#6c7086">← domain exam</em><br>
+    &nbsp;&nbsp;├─ <span style="color:#a6e3a1">question_objective</span> → <span style="color:#89dceb">Objective</span> → Topics &nbsp;<em style="color:#6c7086">← objective test</em><br>
+    &nbsp;&nbsp;└─ <span style="color:#a6e3a1">concept_question</span> → <span style="color:#f9e2af">Concept</span> → Topics → Domains &nbsp;<em style="color:#6c7086">← content tagging / study aid</em>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Could concept_question replace question_topic?</h3>
+  <div style="padding:14px;border-radius:8px;background:rgba(243,139,168,0.06);border:1px solid rgba(243,139,168,0.25)">
+    <p style="margin:0 0 8px;font-size:13px">Technically the chain <code>question → concept_question → concept → topic_concept → topic → domain</code> could work, but:</p>
+    <ul style="margin:0;font-size:12px;padding-left:20px;line-height:1.8">
+      <li>Requires every question to be tagged to a concept — not always true</li>
+      <li>Requires every concept to be in exactly one topic — not true (concepts can span topics)</li>
+      <li>Adds two extra joins to the hottest query path (exam generation)</li>
+      <li>Breaks if a question is multi-concept or concept-less</li>
+    </ul>
+    <p style="margin:8px 0 0;font-size:12px;color:#f38ba8"><strong>Don't do this.</strong> question_topic is the right direct link for assessment.</p>
+  </div>
+</div>
+
+<div style="margin-top:16px;padding:14px 16px;border-radius:8px;background:rgba(203,166,247,0.08);border:1px solid rgba(203,166,247,0.3)">
+  <p style="margin:0 0 4px;font-weight:600;color:#cba6f7">Where this leaves concept_question</p>
+  <p style="margin:0;font-size:13px">It's a <strong>content organisation tag</strong> — useful for admin curriculum mapping and potentially surfacing "related questions" on a concept page (filtered by course context from navigation). It does not drive assessment. No course_id needed on the pivot — the navigational <code>$course_id</code> scopes it at query time.</p>
+</div>

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Domain;
 use App\Models\Lesson;
 use App\Models\Product;
-use App\Models\Topic;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;

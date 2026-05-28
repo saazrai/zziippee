@@ -10,6 +10,7 @@ use RuntimeException;
 class OpenAIProvider implements AIProviderInterface
 {
     private string $streamAccumulator = '';
+
     private string $streamPartialBuffer = '';
 
     public function generate(string $prompt, array $options = []): string
@@ -98,7 +99,7 @@ class OpenAIProvider implements AIProviderInterface
             $streamPayload['response_format'] = ['type' => 'json_object'];
         }
 
-        $client = new StreamingHttpClient();
+        $client = new StreamingHttpClient;
         $timeout = (int) data_get($config, 'timeout', 90);
 
         $this->streamAccumulator = '';
@@ -109,7 +110,7 @@ class OpenAIProvider implements AIProviderInterface
             json_encode($streamPayload),
             [
                 'Content-Type: application/json',
-                'Authorization: Bearer ' . $apiKey,
+                'Authorization: Bearer '.$apiKey,
                 'X-OpenAI-Client: zziippee-laravel',
             ],
             $timeout,

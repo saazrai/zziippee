@@ -81,6 +81,7 @@ class StoreGeneratedStudyNoteRequest extends FormRequest
             $quizBlocks = array_values(array_filter($blocks, static fn ($block) => ($block['type'] ?? null) === 'quiz'));
             if (count($quizBlocks) !== 1) {
                 $validator->errors()->add('blocks', 'Study note must contain exactly one quiz block.');
+
                 return;
             }
 
@@ -92,6 +93,7 @@ class StoreGeneratedStudyNoteRequest extends FormRequest
             $quizQuestions = $quizBlocks[0]['content']['questions'] ?? [];
             if (! is_array($quizQuestions) || count($quizQuestions) < 3 || count($quizQuestions) > 5) {
                 $validator->errors()->add('blocks', 'Quiz block must contain 3 to 5 questions.');
+
                 return;
             }
 
@@ -111,6 +113,7 @@ class StoreGeneratedStudyNoteRequest extends FormRequest
 
                 if (! is_array($correctOptions) || count($correctOptions) < 1) {
                     $validator->errors()->add($path, 'Each quiz question must include at least one correct option.');
+
                     continue;
                 }
 

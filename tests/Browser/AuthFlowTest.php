@@ -14,7 +14,7 @@ use Tests\DuskTestCase;
 
 class AuthFlowTest extends DuskTestCase
 {
-    public function test_A1_guest_sees_login_page_with_form_fields(): void
+    public function test_a1_guest_sees_login_page_with_form_fields(): void
     {
         $this->browse(function (Browser $browser) {
             $this->clearBrowserSession($browser);
@@ -27,7 +27,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A2_valid_credentials_login_and_redirect_to_dashboard(): void
+    public function test_a2_valid_credentials_login_and_redirect_to_dashboard(): void
     {
         $user = $this->createVerifiedUserWithConsent();
 
@@ -52,7 +52,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A3_invalid_password_shows_error_and_stays_on_login(): void
+    public function test_a3_invalid_password_shows_error_and_stays_on_login(): void
     {
         $user = $this->createVerifiedUserWithConsent();
 
@@ -68,7 +68,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A4_forgot_password_page_renders(): void
+    public function test_a4_forgot_password_page_renders(): void
     {
         $this->browse(function (Browser $browser) {
             $this->clearBrowserSession($browser);
@@ -79,7 +79,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A5_password_reset_link_can_be_requested_from_ui(): void
+    public function test_a5_password_reset_link_can_be_requested_from_ui(): void
     {
         $user = User::factory()->create();
 
@@ -93,7 +93,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A6_register_page_renders(): void
+    public function test_a6_register_page_renders(): void
     {
         $this->browse(function (Browser $browser) {
             $this->clearBrowserSession($browser);
@@ -105,7 +105,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A7_registration_validation_errors_are_shown(): void
+    public function test_a7_registration_validation_errors_are_shown(): void
     {
         $this->browse(function (Browser $browser) {
             $this->clearBrowserSession($browser);
@@ -119,7 +119,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A8_password_confirmation_screen_renders_for_authenticated_user(): void
+    public function test_a8_password_confirmation_screen_renders_for_authenticated_user(): void
     {
         $user = $this->createVerifiedUserWithConsent();
 
@@ -132,7 +132,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A9_invalid_password_is_rejected_on_confirmation(): void
+    public function test_a9_invalid_password_is_rejected_on_confirmation(): void
     {
         $user = $this->createVerifiedUserWithConsent();
 
@@ -146,7 +146,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A10_email_verification_prompt_renders_for_unverified_user(): void
+    public function test_a10_email_verification_prompt_renders_for_unverified_user(): void
     {
         $user = $this->createUnverifiedUserWithConsent();
 
@@ -158,7 +158,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A11_user_can_verify_email_with_signed_link(): void
+    public function test_a11_user_can_verify_email_with_signed_link(): void
     {
         $user = $this->createUnverifiedUserWithConsent();
 
@@ -178,7 +178,7 @@ class AuthFlowTest extends DuskTestCase
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
     }
 
-    public function test_A12_user_can_resend_verification_email(): void
+    public function test_a12_user_can_resend_verification_email(): void
     {
         $user = $this->createUnverifiedUserWithConsent();
 
@@ -192,7 +192,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A13_user_can_change_password_from_settings(): void
+    public function test_a13_user_can_change_password_from_settings(): void
     {
         $user = $this->createVerifiedUserWithConsent();
 
@@ -212,7 +212,7 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A14_user_can_delete_account_from_profile_settings(): void
+    public function test_a14_user_can_delete_account_from_profile_settings(): void
     {
         $user = $this->createVerifiedUserWithConsent();
 
@@ -255,14 +255,14 @@ class AuthFlowTest extends DuskTestCase
         });
     }
 
-    public function test_A15_google_oauth_redirect_endpoint_responds_with_redirect(): void
+    public function test_a15_google_oauth_redirect_endpoint_responds_with_redirect(): void
     {
         $response = $this->get('/auth/social/google/redirect');
 
         $response->assertRedirect();
     }
 
-    public function test_A16_google_oauth_callback_with_valid_auth_redirects_to_dashboard(): void
+    public function test_a16_google_oauth_callback_with_valid_auth_redirects_to_dashboard(): void
     {
         $socialUser = Mockery::mock(SocialiteUserContract::class);
         $socialUser->shouldReceive('getEmail')->andReturn('google-a16@example.com');
@@ -283,7 +283,7 @@ class AuthFlowTest extends DuskTestCase
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
-    public function test_A17_google_oauth_callback_with_error_redirects_to_login(): void
+    public function test_a17_google_oauth_callback_with_error_redirects_to_login(): void
     {
         $response = $this->get('/auth/social/google/callback?error=access_denied');
 
@@ -291,7 +291,7 @@ class AuthFlowTest extends DuskTestCase
         $response->assertSessionHas('error');
     }
 
-    public function test_A18_logout_works_and_user_becomes_guest(): void
+    public function test_a18_logout_works_and_user_becomes_guest(): void
     {
         $user = $this->createVerifiedUserWithConsent();
 
@@ -347,4 +347,3 @@ class AuthFlowTest extends DuskTestCase
         $browser->driver->manage()->deleteAllCookies();
     }
 }
-

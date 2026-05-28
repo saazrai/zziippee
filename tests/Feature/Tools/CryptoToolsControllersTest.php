@@ -579,4 +579,3 @@ test('ecc verify rejects invalid signature encoding', function () {
     ]);
     $res->assertStatus(422)->assertJsonPath('success', false);
 });
-

@@ -10,10 +10,9 @@ use App\Models\ExamSetting;
 use App\Models\Product;
 use App\Models\Question;
 use App\Models\User;
-use App\Services\ExamQuestionSelectionService;
 use App\Services\ExamPolicyResolver;
+use App\Services\ExamQuestionSelectionService;
 use App\Services\ExamScoringService;
-use App\Services\QuestionPoolService;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -23,7 +22,6 @@ class LinearPracticeEngine implements ExamEngineInterface
         private readonly ExamPolicyResolver $policyResolver,
         private readonly ExamScoringService $scoringService,
         private readonly ExamQuestionSelectionService $selectionService,
-        private readonly QuestionPoolService $pool,
     ) {}
 
     public function startAttempt(ExamSetting $setting, User $user, Product $product): ExamState
@@ -37,9 +35,9 @@ class LinearPracticeEngine implements ExamEngineInterface
                 ->where('status', 'published')
                 ->where(function ($q) use ($product) {
                     $q->whereHas('concepts.topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
-                      ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
-                      ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $product->course_id))
-                      ->orWhereHas('domains', fn ($q) => $q->where('course_id', $product->course_id));
+                        ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                        ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                        ->orWhereHas('domains', fn ($q) => $q->where('course_id', $product->course_id));
                 })
                 ->inRandomOrder()
                 ->limit($limit)
@@ -120,9 +118,9 @@ class LinearPracticeEngine implements ExamEngineInterface
                 ->where('status', 'published')
                 ->where(function ($q) use ($product) {
                     $q->whereHas('concepts.topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
-                      ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
-                      ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $product->course_id))
-                      ->orWhereHas('domains', fn ($q) => $q->where('course_id', $product->course_id));
+                        ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                        ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                        ->orWhereHas('domains', fn ($q) => $q->where('course_id', $product->course_id));
                 });
             if (! empty($answeredIds)) {
                 $query->whereNotIn('id', $answeredIds);
@@ -406,4 +404,3 @@ class LinearPracticeEngine implements ExamEngineInterface
         ];
     }
 }
-

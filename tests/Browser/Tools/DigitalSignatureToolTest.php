@@ -9,7 +9,7 @@ class DigitalSignatureToolTest extends DuskTestCase
 {
     // ── Group 1: Page / UI rendering ─────────────────────────────────
 
-    public function test_DD7_1_page_loads_at_digital_signature_url(): void
+    public function test_d_d7_1_page_loads_at_digital_signature_url(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -17,7 +17,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_2_digital_signature_lab_heading_visible(): void
+    public function test_d_d7_2_digital_signature_lab_heading_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -26,7 +26,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_3_generate_key_pair_button_visible(): void
+    public function test_d_d7_3_generate_key_pair_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -35,7 +35,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_4_key_size_button_1024_visible(): void
+    public function test_d_d7_4_key_size_button_1024_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -44,7 +44,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_5_key_size_button_2048_visible(): void
+    public function test_d_d7_5_key_size_button_2048_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -53,7 +53,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_6_key_size_button_4096_visible(): void
+    public function test_d_d7_6_key_size_button_4096_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -62,7 +62,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_7_sender_sign_message_section_visible(): void
+    public function test_d_d7_7_sender_sign_message_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -71,7 +71,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_8_receiver_verify_signature_section_visible(): void
+    public function test_d_d7_8_receiver_verify_signature_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -82,7 +82,7 @@ class DigitalSignatureToolTest extends DuskTestCase
 
     // ── Group 2: Key generation ───────────────────────────────────────
 
-    public function test_DD7_9_generate_key_pair_produces_pem_keys(): void
+    public function test_d_d7_9_generate_key_pair_produces_pem_keys(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -94,7 +94,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_10_generated_public_key_has_pem_header(): void
+    public function test_d_d7_10_generated_public_key_has_pem_header(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -106,7 +106,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_11_generated_private_key_has_pem_header(): void
+    public function test_d_d7_11_generated_private_key_has_pem_header(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -118,7 +118,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_12_success_toast_shows_bit_key_pair_generated(): void
+    public function test_d_d7_12_success_toast_shows_bit_key_pair_generated(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -130,7 +130,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_13_use_in_receiver_panel_button_visible_after_gen(): void
+    public function test_d_d7_13_use_in_receiver_panel_button_visible_after_gen(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -142,7 +142,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_14_use_in_sender_panel_button_visible_after_gen(): void
+    public function test_d_d7_14_use_in_sender_panel_button_visible_after_gen(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -154,7 +154,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_15_receiver_public_key_autofilled_after_generation(): void
+    public function test_d_d7_15_receiver_public_key_autofilled_after_generation(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -171,7 +171,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_16_sender_private_key_autofilled_after_generation(): void
+    public function test_d_d7_16_sender_private_key_autofilled_after_generation(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -188,7 +188,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_17_1024_bit_key_generation_works(): void
+    public function test_d_d7_17_1024_bit_key_generation_works(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -204,7 +204,7 @@ class DigitalSignatureToolTest extends DuskTestCase
 
     // ── Group 3: Sender – sign section ───────────────────────────────
 
-    public function test_DD7_18_sign_message_button_visible(): void
+    public function test_d_d7_18_sign_message_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -213,7 +213,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_19_sha256_algorithm_visible_in_sender(): void
+    public function test_d_d7_19_sha256_algorithm_visible_in_sender(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -222,7 +222,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_20_sha384_algorithm_visible_in_sender(): void
+    public function test_d_d7_20_sha384_algorithm_visible_in_sender(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -231,7 +231,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_21_sha512_algorithm_visible_in_sender(): void
+    public function test_d_d7_21_sha512_algorithm_visible_in_sender(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -240,7 +240,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_22_sign_message_produces_base64_signature(): void
+    public function test_d_d7_22_sign_message_produces_base64_signature(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -257,13 +257,13 @@ class DigitalSignatureToolTest extends DuskTestCase
                 const el = document.querySelector('.ds-error-banner p');
                 return el ? el.textContent.trim() : '';
             ")[0] ?? '';
-            $this->assertTrue($err === '', 'Sign failed with error: ' . $err);
+            $this->assertTrue($err === '', 'Sign failed with error: '.$err);
             $browser->waitForText('DIGITAL SIGNATURE (BASE64)', 30);
             $this->assertTrue(true);
         });
     }
 
-    public function test_DD7_23_signature_base64_result_visible(): void
+    public function test_d_d7_23_signature_base64_result_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -280,7 +280,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_24_send_to_receiver_button_visible_after_signing(): void
+    public function test_d_d7_24_send_to_receiver_button_visible_after_signing(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -299,7 +299,7 @@ class DigitalSignatureToolTest extends DuskTestCase
 
     // ── Group 4: Tamper flow ──────────────────────────────────────────
 
-    public function test_DD7_25_tamper_message_button_visible(): void
+    public function test_d_d7_25_tamper_message_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -308,7 +308,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_26_tamper_button_flashes_tampered(): void
+    public function test_d_d7_26_tamper_button_flashes_tampered(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -329,7 +329,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_27_tamper_warning_text_visible_after_tamper(): void
+    public function test_d_d7_27_tamper_warning_text_visible_after_tamper(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -352,7 +352,7 @@ class DigitalSignatureToolTest extends DuskTestCase
 
     // ── Group 5: Receiver – verify section ───────────────────────────
 
-    public function test_DD7_28_verify_signature_button_visible(): void
+    public function test_d_d7_28_verify_signature_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -361,7 +361,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_29_verify_valid_signature_shows_valid_result(): void
+    public function test_d_d7_29_verify_valid_signature_shows_valid_result(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -384,7 +384,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_30_valid_signature_shows_check_valid_signature_text(): void
+    public function test_d_d7_30_valid_signature_shows_check_valid_signature_text(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -407,7 +407,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_31_both_hashes_match_text_visible_on_valid(): void
+    public function test_d_d7_31_both_hashes_match_text_visible_on_valid(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -431,7 +431,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_32_hash_of_received_message_label_visible(): void
+    public function test_d_d7_32_hash_of_received_message_label_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -454,7 +454,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_33_hash_decrypted_from_signature_label_visible(): void
+    public function test_d_d7_33_hash_decrypted_from_signature_label_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -479,7 +479,7 @@ class DigitalSignatureToolTest extends DuskTestCase
 
     // ── Group 6: Tamper → verify fails ───────────────────────────────
 
-    public function test_DD7_34_tamper_then_verify_shows_invalid_signature(): void
+    public function test_d_d7_34_tamper_then_verify_shows_invalid_signature(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -514,7 +514,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_35_invalid_signature_shows_x_invalid_signature_text(): void
+    public function test_d_d7_35_invalid_signature_shows_x_invalid_signature_text(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -551,7 +551,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_36_hashes_differ_text_visible_on_invalid(): void
+    public function test_d_d7_36_hashes_differ_text_visible_on_invalid(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -589,7 +589,7 @@ class DigitalSignatureToolTest extends DuskTestCase
 
     // ── Group 7: Visualizer and copy/download ────────────────────────
 
-    public function test_DD7_37_visualizer_sender_signing_section_visible(): void
+    public function test_d_d7_37_visualizer_sender_signing_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -610,7 +610,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_38_visualizer_receiver_verifying_section_visible(): void
+    public function test_d_d7_38_visualizer_receiver_verifying_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -631,7 +631,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_39_transmit_badge_visible_in_visualizer(): void
+    public function test_d_d7_39_transmit_badge_visible_in_visualizer(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -649,7 +649,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_40_copy_signature_button_visible_after_signing(): void
+    public function test_d_d7_40_copy_signature_button_visible_after_signing(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -673,7 +673,7 @@ class DigitalSignatureToolTest extends DuskTestCase
 
     // ── Group 8: Algorithm variants ──────────────────────────────────
 
-    public function test_DD7_41_sha384_sign_and_verify_flow(): void
+    public function test_d_d7_41_sha384_sign_and_verify_flow(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -697,7 +697,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_42_sha512_sign_and_verify_flow(): void
+    public function test_d_d7_42_sha512_sign_and_verify_flow(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -721,7 +721,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_43_use_in_receiver_panel_flashes_sent_to_receiver(): void
+    public function test_d_d7_43_use_in_receiver_panel_flashes_sent_to_receiver(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -736,7 +736,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_44_use_in_sender_panel_flashes_sent_to_sender(): void
+    public function test_d_d7_44_use_in_sender_panel_flashes_sent_to_sender(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -751,7 +751,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_45_send_to_receiver_fills_receiver_textarea(): void
+    public function test_d_d7_45_send_to_receiver_fills_receiver_textarea(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -778,7 +778,7 @@ class DigitalSignatureToolTest extends DuskTestCase
 
     // ── Group 9: End-to-end flows ─────────────────────────────────────
 
-    public function test_DD7_46_full_sign_and_verify_workflow(): void
+    public function test_d_d7_46_full_sign_and_verify_workflow(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -804,7 +804,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_47_3072_bit_key_generation_works(): void
+    public function test_d_d7_47_3072_bit_key_generation_works(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -815,7 +815,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_48_download_signature_button_visible_after_signing(): void
+    public function test_d_d7_48_download_signature_button_visible_after_signing(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -837,7 +837,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_49_tamper_changes_sender_message(): void
+    public function test_d_d7_49_tamper_changes_sender_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -870,7 +870,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_50_key_size_3072_button_visible(): void
+    public function test_d_d7_50_key_size_3072_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -879,7 +879,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_51_copy_public_key_button_visible_after_generation(): void
+    public function test_d_d7_51_copy_public_key_button_visible_after_generation(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -896,7 +896,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_52_copy_private_key_button_visible_after_generation(): void
+    public function test_d_d7_52_copy_private_key_button_visible_after_generation(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -913,7 +913,7 @@ class DigitalSignatureToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD7_53_full_tamper_and_verify_failure_workflow(): void
+    public function test_d_d7_53_full_tamper_and_verify_failure_workflow(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/digital-signature')
@@ -954,9 +954,9 @@ class DigitalSignatureToolTest extends DuskTestCase
     {
         $browser->script("
             const btn = Array.from(document.querySelectorAll('button'))
-                .find(b => (b.textContent || '').trim() === " . json_encode($text) . "
-                    || (b.textContent || '').includes(" . json_encode($text) . "));
-            if (!btn) throw new Error('Button not found: ' + " . json_encode($text) . ");
+                .find(b => (b.textContent || '').trim() === ".json_encode($text)."
+                    || (b.textContent || '').includes(".json_encode($text)."));
+            if (!btn) throw new Error('Button not found: ' + ".json_encode($text).");
             btn.scrollIntoView({ block: 'center' });
             btn.click();
         ");
@@ -977,8 +977,8 @@ class DigitalSignatureToolTest extends DuskTestCase
 
     private function setTextarea(Browser $browser, string $placeholderFragment, string $value): void
     {
-        $browser->script("
-            const needle = " . json_encode(strtolower($placeholderFragment)) . ";
+        $browser->script('
+            const needle = '.json_encode(strtolower($placeholderFragment)).";
             let ta = Array.from(document.querySelectorAll('textarea')).find(t => {
                 const ph = (t.getAttribute('placeholder') || '').toLowerCase();
                 return ph.includes(needle)
@@ -989,8 +989,8 @@ class DigitalSignatureToolTest extends DuskTestCase
                     .find(s => (s.textContent || '').includes('Sender - Sign Message'));
                 ta = senderPanel ? senderPanel.querySelector('textarea') : null;
             }
-            if (!ta) throw new Error('Textarea not found: ' + " . json_encode($placeholderFragment) . ");
-            ta.value = " . json_encode($value) . ";
+            if (!ta) throw new Error('Textarea not found: ' + ".json_encode($placeholderFragment).');
+            ta.value = '.json_encode($value).";
             ta.dispatchEvent(new Event('input', { bubbles: true }));
             ta.dispatchEvent(new Event('change', { bubbles: true }));
             if (needle.includes('message to sign')) {
@@ -1012,8 +1012,8 @@ class DigitalSignatureToolTest extends DuskTestCase
         $browser->waitUsing($seconds, 100, function () use ($browser, $needle): bool {
             $found = $browser->script("
                 return Array.from(document.querySelectorAll('textarea'))
-                    .some(ta => (ta.value || '').includes(" . json_encode($needle) . "));
-            ")[0] ?? false;
+                    .some(ta => (ta.value || '').includes(".json_encode($needle).'));
+            ')[0] ?? false;
 
             return (bool) $found;
         });

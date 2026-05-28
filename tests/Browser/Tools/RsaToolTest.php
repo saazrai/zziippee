@@ -30,8 +30,8 @@ class RsaToolTest extends DuskTestCase
     {
         $browser->script("
             const btn = Array.from(document.querySelectorAll('button'))
-                .find(b => (b.textContent||'').trim().includes(" . json_encode($text) . "));
-            if (!btn) throw new Error('Button not found: ' + " . json_encode($text) . ");
+                .find(b => (b.textContent||'').trim().includes(".json_encode($text)."));
+            if (!btn) throw new Error('Button not found: ' + ".json_encode($text).");
             btn.scrollIntoView({ block: 'center' });
             btn.click();
         ");
@@ -41,37 +41,37 @@ class RsaToolTest extends DuskTestCase
     {
         $browser->script("
             const card = Array.from(document.querySelectorAll('div, section, article'))
-                .find(el => (el.textContent||'').includes(" . json_encode($cardTitle) . "));
-            if (!card) throw new Error('Card not found: ' + " . json_encode($cardTitle) . ");
+                .find(el => (el.textContent||'').includes(".json_encode($cardTitle)."));
+            if (!card) throw new Error('Card not found: ' + ".json_encode($cardTitle).");
             const btn = Array.from(card.querySelectorAll('button'))
-                .find(b => (b.textContent||'').includes(" . json_encode($buttonText) . "));
-            if (!btn) throw new Error('Button not found: ' + " . json_encode($buttonText) . ");
+                .find(b => (b.textContent||'').includes(".json_encode($buttonText)."));
+            if (!btn) throw new Error('Button not found: ' + ".json_encode($buttonText).');
             btn.click();
-        ");
+        ');
     }
 
     private function clickButtonInKeySection(Browser $browser, string $sectionLabel, string $buttonText): void
     {
         $browser->script("
             const label = Array.from(document.querySelectorAll('label'))
-                .find(el => (el.textContent||'').includes(" . json_encode($sectionLabel) . "));
-            if (!label) throw new Error('Section not found: ' + " . json_encode($sectionLabel) . ");
+                .find(el => (el.textContent||'').includes(".json_encode($sectionLabel)."));
+            if (!label) throw new Error('Section not found: ' + ".json_encode($sectionLabel).");
             const section = label.closest('div.space-y-2');
-            if (!section) throw new Error('Section container not found for: ' + " . json_encode($sectionLabel) . ");
+            if (!section) throw new Error('Section container not found for: ' + ".json_encode($sectionLabel).");
             const btn = Array.from(section.querySelectorAll('button'))
-                .find(b => (b.textContent||'').includes(" . json_encode($buttonText) . "));
-            if (!btn) throw new Error('Button not found in section: ' + " . json_encode($buttonText) . ");
+                .find(b => (b.textContent||'').includes(".json_encode($buttonText)."));
+            if (!btn) throw new Error('Button not found in section: ' + ".json_encode($buttonText).');
             btn.click();
-        ");
+        ');
     }
 
     private function setTextareaByPlaceholder(Browser $browser, string $fragment, string $value): void
     {
         $browser->script("
             const ta = Array.from(document.querySelectorAll('textarea'))
-                .find(t => (t.getAttribute('placeholder')||'').includes(" . json_encode($fragment) . "));
-            if (!ta) throw new Error('Textarea not found: ' + " . json_encode($fragment) . ");
-            ta.value = " . json_encode($value) . ";
+                .find(t => (t.getAttribute('placeholder')||'').includes(".json_encode($fragment)."));
+            if (!ta) throw new Error('Textarea not found: ' + ".json_encode($fragment).');
+            ta.value = '.json_encode($value).";
             ta.dispatchEvent(new Event('input', { bubbles: true }));
             ta.dispatchEvent(new Event('change', { bubbles: true }));
         ");
@@ -82,8 +82,8 @@ class RsaToolTest extends DuskTestCase
         $browser->waitUsing($seconds, 100, function () use ($browser, $needle): bool {
             $found = $browser->script("
                 return Array.from(document.querySelectorAll('textarea'))
-                    .some(ta => (ta.value || '').includes(" . json_encode($needle) . "));
-            ")[0] ?? false;
+                    .some(ta => (ta.value || '').includes(".json_encode($needle).'));
+            ')[0] ?? false;
 
             return (bool) $found;
         });
@@ -91,7 +91,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 1: Page Load / UI (1-7) ────────────────────────────────────────
 
-    public function test_DD1_1_page_loads_at_correct_path(): void
+    public function test_d_d1_1_page_loads_at_correct_path(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -99,7 +99,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_2_heading_rsa_encryption_lab_visible(): void
+    public function test_d_d1_2_heading_rsa_encryption_lab_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -108,7 +108,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_3_key_generation_card_title_visible(): void
+    public function test_d_d1_3_key_generation_card_title_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -117,7 +117,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_4_sender_encrypt_card_title_visible(): void
+    public function test_d_d1_4_sender_encrypt_card_title_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -126,7 +126,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_5_receiver_decrypt_card_title_visible(): void
+    public function test_d_d1_5_receiver_decrypt_card_title_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -135,7 +135,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_6_signer_card_title_visible(): void
+    public function test_d_d1_6_signer_card_title_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -144,7 +144,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_7_verifier_card_title_visible(): void
+    public function test_d_d1_7_verifier_card_title_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -155,7 +155,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 2: Key Size Buttons (8-13) ─────────────────────────────────────
 
-    public function test_DD1_8_key_size_1024_button_visible(): void
+    public function test_d_d1_8_key_size_1024_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -164,7 +164,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_9_key_size_2048_button_visible(): void
+    public function test_d_d1_9_key_size_2048_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -173,7 +173,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_10_key_size_3072_button_visible(): void
+    public function test_d_d1_10_key_size_3072_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -182,7 +182,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_11_key_size_4096_button_visible(): void
+    public function test_d_d1_11_key_size_4096_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -191,7 +191,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_12_key_size_recommendation_text_visible(): void
+    public function test_d_d1_12_key_size_recommendation_text_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -200,7 +200,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_13_click_1024_key_size_button(): void
+    public function test_d_d1_13_click_1024_key_size_button(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -212,7 +212,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 3: Key Generation (14-21) ──────────────────────────────────────
 
-    public function test_DD1_14_generate_key_pair_button_visible(): void
+    public function test_d_d1_14_generate_key_pair_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -221,7 +221,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_15_generate_keys_produces_success_toast(): void
+    public function test_d_d1_15_generate_keys_produces_success_toast(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -231,7 +231,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_16_generate_keys_toast_mentions_2048(): void
+    public function test_d_d1_16_generate_keys_toast_mentions_2048(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -241,7 +241,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_17_generated_public_key_starts_with_begin_public_key(): void
+    public function test_d_d1_17_generated_public_key_starts_with_begin_public_key(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -252,7 +252,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_18_generated_private_key_starts_with_begin_private_key(): void
+    public function test_d_d1_18_generated_private_key_starts_with_begin_private_key(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -263,7 +263,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_19_public_key_x509_pem_label_visible(): void
+    public function test_d_d1_19_public_key_x509_pem_label_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -273,7 +273,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_20_private_key_pkcs8_pem_label_visible(): void
+    public function test_d_d1_20_private_key_pkcs8_pem_label_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -283,7 +283,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_21_copy_button_for_public_key_visible(): void
+    public function test_d_d1_21_copy_button_for_public_key_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -295,7 +295,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 4: Key Generation Actions (22-28) ───────────────────────────────
 
-    public function test_DD1_22_download_button_for_public_key_visible(): void
+    public function test_d_d1_22_download_button_for_public_key_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -305,7 +305,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_23_use_in_sender_panel_button_visible(): void
+    public function test_d_d1_23_use_in_sender_panel_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -315,7 +315,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_24_use_in_receiver_panel_button_visible(): void
+    public function test_d_d1_24_use_in_receiver_panel_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -325,7 +325,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_25_use_in_signer_panel_button_visible(): void
+    public function test_d_d1_25_use_in_signer_panel_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -335,7 +335,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_26_use_in_verifier_panel_button_visible(): void
+    public function test_d_d1_26_use_in_verifier_panel_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -345,7 +345,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_27_click_copy_public_key_flashes_copied(): void
+    public function test_d_d1_27_click_copy_public_key_flashes_copied(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -363,7 +363,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_28_click_copy_private_key_flashes_copied(): void
+    public function test_d_d1_28_click_copy_private_key_flashes_copied(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -383,7 +383,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 5: Key Size Variants (29-32) ────────────────────────────────────
 
-    public function test_DD1_29_generate_1024_bit_toast_message(): void
+    public function test_d_d1_29_generate_1024_bit_toast_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -394,7 +394,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_30_generate_4096_bit_toast_message(): void
+    public function test_d_d1_30_generate_4096_bit_toast_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -405,7 +405,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_31_generated_key_fills_sender_public_key(): void
+    public function test_d_d1_31_generated_key_fills_sender_public_key(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -416,12 +416,13 @@ class RsaToolTest extends DuskTestCase
                     return Array.from(document.querySelectorAll('textarea'))
                         .filter(ta => (ta.value||'').includes('BEGIN PUBLIC KEY')).length;
                 ");
+
                 return ($values[0] ?? 0) >= 1;
             }, 'Public key not filled in sender textarea');
         });
     }
 
-    public function test_DD1_32_click_different_key_sizes_works(): void
+    public function test_d_d1_32_click_different_key_sizes_works(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -435,7 +436,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 6: Sender Panel Inputs (33-38) ──────────────────────────────────
 
-    public function test_DD1_33_sender_panel_description_visible(): void
+    public function test_d_d1_33_sender_panel_description_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -444,7 +445,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_34_sender_public_key_placeholder_present(): void
+    public function test_d_d1_34_sender_public_key_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -453,7 +454,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_35_sender_plaintext_placeholder_present(): void
+    public function test_d_d1_35_sender_plaintext_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -462,7 +463,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_36_oaep_recommended_button_visible_in_sender(): void
+    public function test_d_d1_36_oaep_recommended_button_visible_in_sender(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -471,7 +472,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_37_pkcs1_button_visible_in_sender(): void
+    public function test_d_d1_37_pkcs1_button_visible_in_sender(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -480,7 +481,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_38_encrypt_message_button_visible(): void
+    public function test_d_d1_38_encrypt_message_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -491,7 +492,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 7: Encrypt Validation (39-43) ───────────────────────────────────
 
-    public function test_DD1_39_encrypt_without_message_shows_error(): void
+    public function test_d_d1_39_encrypt_without_message_shows_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -502,7 +503,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_40_encrypt_without_public_key_shows_error(): void
+    public function test_d_d1_40_encrypt_without_public_key_shows_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -514,7 +515,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_41_encrypt_with_invalid_pem_shows_format_error(): void
+    public function test_d_d1_41_encrypt_with_invalid_pem_shows_format_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -527,7 +528,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_42_sender_oaep_info_text_visible(): void
+    public function test_d_d1_42_sender_oaep_info_text_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -536,7 +537,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_43_sender_pkcs1_button_clickable(): void
+    public function test_d_d1_43_sender_pkcs1_button_clickable(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -548,7 +549,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 8: Encryption Flow (44-51) ──────────────────────────────────────
 
-    public function test_DD1_44_encrypt_with_oaep_shows_ciphertext_label(): void
+    public function test_d_d1_44_encrypt_with_oaep_shows_ciphertext_label(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -561,7 +562,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_45_encrypt_result_ciphertext_textarea_not_empty(): void
+    public function test_d_d1_45_encrypt_result_ciphertext_textarea_not_empty(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -575,12 +576,13 @@ class RsaToolTest extends DuskTestCase
                     return Array.from(document.querySelectorAll('textarea'))
                         .filter(ta => (ta.value||'').length > 50).length;
                 ");
+
                 return ($count[0] ?? 0) > 0;
             }, 'Ciphertext textarea is empty');
         });
     }
 
-    public function test_DD1_46_encrypt_result_shows_copy_button(): void
+    public function test_d_d1_46_encrypt_result_shows_copy_button(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -593,7 +595,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_47_encrypt_result_shows_send_to_receiver_button(): void
+    public function test_d_d1_47_encrypt_result_shows_send_to_receiver_button(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -606,7 +608,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_48_send_to_receiver_flashes_sent_to_receiver(): void
+    public function test_d_d1_48_send_to_receiver_flashes_sent_to_receiver(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -621,7 +623,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_49_send_to_receiver_fills_ciphertext(): void
+    public function test_d_d1_49_send_to_receiver_fills_ciphertext(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -633,12 +635,13 @@ class RsaToolTest extends DuskTestCase
             $this->clickButtonByText($browser, 'Send to Receiver');
             $browser->waitUsing(10, 200, function () use ($browser) {
                 $val = $browser->value('textarea[placeholder="Ciphertext will auto-fill after Send, or paste manually…"]');
-                return !empty($val);
+
+                return ! empty($val);
             }, 'Ciphertext not filled in receiver panel');
         });
     }
 
-    public function test_DD1_50_encrypt_with_pkcs1_shows_ciphertext_label(): void
+    public function test_d_d1_50_encrypt_with_pkcs1_shows_ciphertext_label(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -652,7 +655,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_51_step_visualizer_sender_encrypting_appears(): void
+    public function test_d_d1_51_step_visualizer_sender_encrypting_appears(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -668,7 +671,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 9: Receiver Panel (52-59) ───────────────────────────────────────
 
-    public function test_DD1_52_receiver_card_description_visible(): void
+    public function test_d_d1_52_receiver_card_description_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -677,7 +680,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_53_receiver_ciphertext_placeholder_present(): void
+    public function test_d_d1_53_receiver_ciphertext_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -686,7 +689,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_54_receiver_private_key_placeholder_present(): void
+    public function test_d_d1_54_receiver_private_key_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -699,7 +702,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_55_receiver_oaep_button_visible(): void
+    public function test_d_d1_55_receiver_oaep_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -708,7 +711,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_56_decrypt_message_button_visible(): void
+    public function test_d_d1_56_decrypt_message_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -717,7 +720,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_57_successful_decrypt_shows_decrypted_badge(): void
+    public function test_d_d1_57_successful_decrypt_shows_decrypted_badge(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -734,7 +737,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_58_successful_decrypt_shows_sub_message(): void
+    public function test_d_d1_58_successful_decrypt_shows_sub_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -751,7 +754,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_59_successful_decrypt_shows_decrypted_plaintext_label(): void
+    public function test_d_d1_59_successful_decrypt_shows_decrypted_plaintext_label(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -770,7 +773,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 10: Tamper Ciphertext (60-63) ───────────────────────────────────
 
-    public function test_DD1_60_tamper_ciphertext_button_visible_in_receiver(): void
+    public function test_d_d1_60_tamper_ciphertext_button_visible_in_receiver(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -779,7 +782,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_61_tamper_button_enabled_after_send_to_receiver(): void
+    public function test_d_d1_61_tamper_button_enabled_after_send_to_receiver(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -795,12 +798,13 @@ class RsaToolTest extends DuskTestCase
                         .find(b => b.textContent.includes('Tamper Ciphertext'));
                     return btn ? btn.disabled : true;
                 ");
+
                 return $disabled[0] === false;
             }, 'Tamper Ciphertext button is still disabled');
         });
     }
 
-    public function test_DD1_62_tamper_ciphertext_shows_flipped_message(): void
+    public function test_d_d1_62_tamper_ciphertext_shows_flipped_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -817,7 +821,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_63_tamper_then_decrypt_shows_failed(): void
+    public function test_d_d1_63_tamper_then_decrypt_shows_failed(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -838,7 +842,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 11: Signer Panel (64-69) ────────────────────────────────────────
 
-    public function test_DD1_64_signer_panel_description_visible(): void
+    public function test_d_d1_64_signer_panel_description_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -847,7 +851,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_65_sign_message_placeholder_present(): void
+    public function test_d_d1_65_sign_message_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -856,7 +860,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_66_oaep_raw_rsa_button_visible_in_signer(): void
+    public function test_d_d1_66_oaep_raw_rsa_button_visible_in_signer(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -865,7 +869,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_67_pkcs1_standard_button_visible_in_signer(): void
+    public function test_d_d1_67_pkcs1_standard_button_visible_in_signer(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -874,7 +878,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_68_sign_message_button_visible(): void
+    public function test_d_d1_68_sign_message_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -883,7 +887,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_69_successful_sign_shows_signature_base64_label(): void
+    public function test_d_d1_69_successful_sign_shows_signature_base64_label(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -898,7 +902,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 12: Sign Validation (70-72) ─────────────────────────────────────
 
-    public function test_DD1_70_sign_without_message_shows_error(): void
+    public function test_d_d1_70_sign_without_message_shows_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -909,7 +913,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_71_sign_without_private_key_shows_error(): void
+    public function test_d_d1_71_sign_without_private_key_shows_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -921,7 +925,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_72_sign_with_invalid_pem_shows_format_error(): void
+    public function test_d_d1_72_sign_with_invalid_pem_shows_format_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -943,7 +947,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 13: Sign Flow (73-76) ───────────────────────────────────────────
 
-    public function test_DD1_73_sign_result_signature_textarea_not_empty(): void
+    public function test_d_d1_73_sign_result_signature_textarea_not_empty(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -957,12 +961,13 @@ class RsaToolTest extends DuskTestCase
                     return Array.from(document.querySelectorAll('textarea'))
                         .filter(ta => (ta.value||'').length > 50).length;
                 ");
+
                 return ($count[0] ?? 0) > 0;
             }, 'Signature textarea is empty');
         });
     }
 
-    public function test_DD1_74_sign_result_shows_copy_button(): void
+    public function test_d_d1_74_sign_result_shows_copy_button(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -975,7 +980,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_75_sign_result_shows_send_to_verifier_button(): void
+    public function test_d_d1_75_sign_result_shows_send_to_verifier_button(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -988,7 +993,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_76_send_to_verifier_flashes_sent_to_verifier(): void
+    public function test_d_d1_76_send_to_verifier_flashes_sent_to_verifier(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -1005,7 +1010,7 @@ class RsaToolTest extends DuskTestCase
 
     // ── Group 14: Verifier Panel (77-82) ──────────────────────────────────────
 
-    public function test_DD1_77_verifier_signature_placeholder_present(): void
+    public function test_d_d1_77_verifier_signature_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -1014,7 +1019,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_78_verify_signature_button_visible(): void
+    public function test_d_d1_78_verify_signature_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -1023,7 +1028,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_79_tamper_signature_button_visible(): void
+    public function test_d_d1_79_tamper_signature_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -1032,7 +1037,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_80_sign_send_verify_shows_valid_signature(): void
+    public function test_d_d1_80_sign_send_verify_shows_valid_signature(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -1049,7 +1054,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_81_tamper_signature_then_verify_shows_invalid(): void
+    public function test_d_d1_81_tamper_signature_then_verify_shows_invalid(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')
@@ -1068,7 +1073,7 @@ class RsaToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD1_82_sign_verify_visualization_heading_appears(): void
+    public function test_d_d1_82_sign_verify_visualization_heading_appears(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/rsa')

@@ -39,7 +39,7 @@ beforeEach(function () {
         'email' => 'user@example.com',
         'is_active' => true,
     ]);
-    });
+});
 
 test('unauthenticated users cannot access question types admin', function () {
     $response = $this->get(route('admin.master.question-types.index'));

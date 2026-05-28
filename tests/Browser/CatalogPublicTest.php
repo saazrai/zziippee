@@ -187,7 +187,7 @@ class CatalogPublicTest extends DuskTestCase
             ]
         );
 
-        $this->browse(function (Browser $browser) use ($inactiveVendor) {
+        $this->browse(function (Browser $browser) {
             $browser->visit('/catalog')
                 ->waitForText('Certification Prep Catalog', 10)
                 ->assertSee('B Test Product')

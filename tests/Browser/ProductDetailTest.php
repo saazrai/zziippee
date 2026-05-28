@@ -15,7 +15,7 @@ use Tests\DuskTestCase;
 
 class ProductDetailTest extends DuskTestCase
 {
-    public function test_D1_product_detail_page_renders(): void
+    public function test_d1_product_detail_page_renders(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Detail Render', 'ccskv5-d1-'.uniqid(), true);
@@ -36,7 +36,7 @@ class ProductDetailTest extends DuskTestCase
         });
     }
 
-    public function test_D2_enrolled_user_sees_enrollment_state(): void
+    public function test_d2_enrolled_user_sees_enrollment_state(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Enrolled State', 'ccskv5-d2-'.uniqid(), true);
@@ -58,7 +58,7 @@ class ProductDetailTest extends DuskTestCase
         });
     }
 
-    public function test_D3_non_enrolled_user_sees_checkout_cta(): void
+    public function test_d3_non_enrolled_user_sees_checkout_cta(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 CTA', 'ccskv5-d3-'.uniqid(), true);
@@ -77,7 +77,7 @@ class ProductDetailTest extends DuskTestCase
         });
     }
 
-    public function test_D4_course_details_content_visible_on_product_detail(): void
+    public function test_d4_course_details_content_visible_on_product_detail(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Course Details', 'ccskv5-d4-'.uniqid(), true);
@@ -93,7 +93,7 @@ class ProductDetailTest extends DuskTestCase
         });
     }
 
-    public function test_D5_inactive_product_returns_404(): void
+    public function test_d5_inactive_product_returns_404(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Inactive', 'ccskv5-d5-'.uniqid(), false);
@@ -106,7 +106,7 @@ class ProductDetailTest extends DuskTestCase
         });
     }
 
-    public function test_D6_breadcrumb_navigation_back_to_certifications(): void
+    public function test_d6_breadcrumb_navigation_back_to_certifications(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Breadcrumb', 'ccskv5-d6-'.uniqid(), true);
@@ -189,4 +189,3 @@ class ProductDetailTest extends DuskTestCase
         $browser->driver->manage()->deleteAllCookies();
     }
 }
-

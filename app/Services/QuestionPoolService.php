@@ -36,9 +36,9 @@ class QuestionPoolService
             ->where('status', 'published')
             ->where(function ($q) use ($conceptIds, $topicIds, $objectiveIds, $domainId) {
                 $q->whereHas('concepts', fn ($q) => $q->whereIn('concepts.id', $conceptIds))
-                  ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
-                  ->orWhereHas('objectives', fn ($q) => $q->whereIn('objectives.id', $objectiveIds))
-                  ->orWhereHas('domains', fn ($q) => $q->where('domains.id', $domainId));
+                    ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
+                    ->orWhereHas('objectives', fn ($q) => $q->whereIn('objectives.id', $objectiveIds))
+                    ->orWhereHas('domains', fn ($q) => $q->where('domains.id', $domainId));
             })
             ->distinct()
             ->get();
@@ -61,8 +61,8 @@ class QuestionPoolService
             ->where('status', 'published')
             ->where(function ($q) use ($conceptIds, $topicIds, $objectiveId) {
                 $q->whereHas('concepts', fn ($q) => $q->whereIn('concepts.id', $conceptIds))
-                  ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
-                  ->orWhereHas('objectives', fn ($q) => $q->where('objectives.id', $objectiveId));
+                    ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
+                    ->orWhereHas('objectives', fn ($q) => $q->where('objectives.id', $objectiveId));
             })
             ->distinct()
             ->get();
@@ -99,9 +99,9 @@ class QuestionPoolService
             ->where('status', 'published')
             ->where(function ($q) use ($conceptIds, $topicIds, $objectiveIds, $domainId) {
                 $q->whereHas('concepts', fn ($q) => $q->whereIn('concepts.id', $conceptIds))
-                  ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
-                  ->orWhereHas('objectives', fn ($q) => $q->whereIn('objectives.id', $objectiveIds))
-                  ->orWhereHas('domains', fn ($q) => $q->where('domains.id', $domainId));
+                    ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
+                    ->orWhereHas('objectives', fn ($q) => $q->whereIn('objectives.id', $objectiveIds))
+                    ->orWhereHas('domains', fn ($q) => $q->where('domains.id', $domainId));
             });
 
         if (! empty($excludeIds)) {
@@ -141,9 +141,9 @@ class QuestionPoolService
             ->where('status', 'published')
             ->where(function ($q) use ($conceptIds, $topicIds, $objectiveIds, $domainIds) {
                 $q->whereHas('concepts', fn ($q) => $q->whereIn('concepts.id', $conceptIds))
-                  ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
-                  ->orWhereHas('objectives', fn ($q) => $q->whereIn('objectives.id', $objectiveIds))
-                  ->orWhereHas('domains', fn ($q) => $q->whereIn('domains.id', $domainIds));
+                    ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
+                    ->orWhereHas('objectives', fn ($q) => $q->whereIn('objectives.id', $objectiveIds))
+                    ->orWhereHas('domains', fn ($q) => $q->whereIn('domains.id', $domainIds));
             });
 
         if (! empty($excludeIds)) {

@@ -49,4 +49,3 @@ test('rsa generate returns requested key size including 1024 bits', function () 
         expect($privateDetails['bits'] ?? null)->toBe($keySize);
     }
 });
-

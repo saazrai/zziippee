@@ -19,7 +19,7 @@ use Tests\DuskTestCase;
 
 class AdminOrderEnrollmentTest extends DuskTestCase
 {
-    public function test_J1_order_listing_renders(): void
+    public function test_j1_order_listing_renders(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createCommerceFixture('J1', 'paid');
@@ -34,7 +34,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_J2_order_detail_renders(): void
+    public function test_j2_order_detail_renders(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createCommerceFixture('J2', 'pending');
@@ -50,7 +50,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_J3_order_status_update(): void
+    public function test_j3_order_status_update(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createCommerceFixture('J3', 'pending');
@@ -64,7 +64,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_J4_order_search_works(): void
+    public function test_j4_order_search_works(): void
     {
         $admin = $this->createAdminUser();
         $target = $this->createCommerceFixture('J4A', 'paid');
@@ -79,7 +79,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_J5_order_filter_by_status(): void
+    public function test_j5_order_filter_by_status(): void
     {
         $admin = $this->createAdminUser();
         $paid = $this->createCommerceFixture('J5P', 'paid');
@@ -94,7 +94,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_K1_enrollment_listing_renders(): void
+    public function test_k1_enrollment_listing_renders(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createCommerceFixture('K1', 'paid', 'active');
@@ -110,7 +110,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_K2_enrollment_detail_renders(): void
+    public function test_k2_enrollment_detail_renders(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createCommerceFixture('K2', 'paid', 'active');
@@ -126,7 +126,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_K3_update_enrollment_status(): void
+    public function test_k3_update_enrollment_status(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createCommerceFixture('K3', 'paid', 'active');
@@ -140,7 +140,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_K4_revoke_enrollment(): void
+    public function test_k4_revoke_enrollment(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createCommerceFixture('K4', 'paid', 'active');
@@ -154,7 +154,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_K5_reactivate_enrollment(): void
+    public function test_k5_reactivate_enrollment(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createCommerceFixture('K5', 'paid', 'revoked');
@@ -168,7 +168,7 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         });
     }
 
-    public function test_K6_filter_by_enrollment_status(): void
+    public function test_k6_filter_by_enrollment_status(): void
     {
         $admin = $this->createAdminUser();
         $active = $this->createCommerceFixture('K6A', 'paid', 'active');
@@ -311,4 +311,3 @@ class AdminOrderEnrollmentTest extends DuskTestCase
         $browser->driver->manage()->deleteAllCookies();
     }
 }
-

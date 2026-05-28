@@ -77,7 +77,7 @@ it('is idempotent for exact duplicate imports', function () {
         'topic_number' => (string) $topicA->order,
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$row]));
     $import->collection(new Collection([$row]));
 
@@ -111,7 +111,7 @@ it('creates a new version when content changes with same uuid', function () {
         'topic_number' => (string) $topicA->order,
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$baseRow]));
     $import->collection(new Collection([$editedRow]));
 
@@ -141,7 +141,7 @@ it('does not mutate topics when duplicate hash is skipped', function () {
         'topic_number' => (string) $topicC->order,
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$rowWithLessonAndTopic]));
     $import->collection(new Collection([$rowWithOnlyTopicC]));
 
@@ -167,7 +167,7 @@ it('resolves topic by topic_number and course_code', function () {
         'topics' => '',
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$row]));
 
     $question = Question::first();
@@ -188,7 +188,7 @@ it('maps usage column to usageables through usages table', function () {
         'usage' => 'exam',
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$row]));
 
     $question = Question::first();
@@ -215,7 +215,7 @@ it('attaches usage for duplicate hash rows without creating a new question', fun
         'usage' => 'exam',
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$baseRow]));
     $import->collection(new Collection([$sameHashRowWithUsage]));
 
@@ -231,14 +231,14 @@ it('parses options with smart/curly quotes copied from Word or AI tools', functi
     // U+2018/U+2019 are the curly single quotes that Word, PDFs, and AI tools produce.
     // They look identical to straight quotes on screen but break the regex.
     $row = importRow([
-        'type_id'       => $seed['questionType']->id,
+        'type_id' => $seed['questionType']->id,
         'difficulty_id' => $seed['difficulty']->id,
-        'bloom_id'      => $seed['bloom']->id,
-        'options'       => "[\u{2018}Threat modeling\u{2019}, \u{2018}Impact assessment\u{2019}, \u{2018}Vulnerability analysis\u{2019}, \u{2018}Control analysis\u{2019}]",
+        'bloom_id' => $seed['bloom']->id,
+        'options' => "[\u{2018}Threat modeling\u{2019}, \u{2018}Impact assessment\u{2019}, \u{2018}Vulnerability analysis\u{2019}, \u{2018}Control analysis\u{2019}]",
         'correct_options' => "[\u{2018}Threat modeling\u{2019}]",
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$row]));
 
     $question = Question::first();
@@ -260,14 +260,14 @@ it('parses options with low-9 and high-reversed-9 Unicode quote variants', funct
     // locale-specific keyboards and some text editors. Our previous fix only normalised
     // U+2018/U+2019, leaving ‚ unnormalised and causing the regex to capture garbage.
     $row = importRow([
-        'type_id'       => $seed['questionType']->id,
+        'type_id' => $seed['questionType']->id,
         'difficulty_id' => $seed['difficulty']->id,
-        'bloom_id'      => $seed['bloom']->id,
-        'options'       => "[\u{201A}Identify data ownership\u{2019}, \u{201A}Determine data sensitivity\u{2019}, \u{201A}Assess business impact\u{2019}, \u{201A}Apply appropriate protection\u{2019}]",
+        'bloom_id' => $seed['bloom']->id,
+        'options' => "[\u{201A}Identify data ownership\u{2019}, \u{201A}Determine data sensitivity\u{2019}, \u{201A}Assess business impact\u{2019}, \u{201A}Apply appropriate protection\u{2019}]",
         'correct_options' => "[\u{201A}Identify data ownership\u{2019}]",
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$row]));
 
     $question = Question::first();
@@ -288,14 +288,14 @@ it('parses options in unquoted comma-separated bracket format', function () {
     // Some AI tools output [A, B, C, D] with no surrounding quotes per item.
     // The regex path finds nothing; the comma-split fallback must handle it.
     $row = importRow([
-        'type_id'       => $seed['questionType']->id,
+        'type_id' => $seed['questionType']->id,
         'difficulty_id' => $seed['difficulty']->id,
-        'bloom_id'      => $seed['bloom']->id,
-        'options'       => '[Identify data ownership, Determine data sensitivity, Assess business impact, Apply appropriate protection]',
+        'bloom_id' => $seed['bloom']->id,
+        'options' => '[Identify data ownership, Determine data sensitivity, Assess business impact, Apply appropriate protection]',
         'correct_options' => '[Identify data ownership]',
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$row]));
 
     $question = Question::first();
@@ -317,14 +317,14 @@ it('preserves apostrophes within option text without splitting at them', functio
     // used as the item delimiter. The lazy regex closes the match at the apostrophe,
     // truncating the item. Splitting on the ', ' inter-item boundary instead avoids this.
     $row = importRow([
-        'type_id'       => $seed['questionType']->id,
+        'type_id' => $seed['questionType']->id,
         'difficulty_id' => $seed['difficulty']->id,
-        'bloom_id'      => $seed['bloom']->id,
-        'options'       => "['The owner\u{2019}s responsibility', 'The custodian\u{2019}s role', 'It\u{2019}s a policy matter', 'The data steward\u{2019}s duty']",
+        'bloom_id' => $seed['bloom']->id,
+        'options' => "['The owner\u{2019}s responsibility', 'The custodian\u{2019}s role', 'It\u{2019}s a policy matter', 'The data steward\u{2019}s duty']",
         'correct_options' => "['The owner\u{2019}s responsibility']",
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$row]));
 
     $question = Question::first();
@@ -345,14 +345,14 @@ it('parses options when a non-breaking space or BOM precedes the bracket', funct
     // str_starts_with('[') then returns false and the whole string falls through
     // to the newline-split, producing a single-element array with the raw string.
     $row = importRow([
-        'type_id'       => $seed['questionType']->id,
+        'type_id' => $seed['questionType']->id,
         'difficulty_id' => $seed['difficulty']->id,
-        'bloom_id'      => $seed['bloom']->id,
-        'options'       => "\u{00A0}['Identify data ownership', 'Determine data sensitivity', 'Assess business impact', 'Apply appropriate protection']",
+        'bloom_id' => $seed['bloom']->id,
+        'options' => "\u{00A0}['Identify data ownership', 'Determine data sensitivity', 'Assess business impact', 'Apply appropriate protection']",
         'correct_options' => "\u{00A0}['Identify data ownership']",
     ]);
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$row]));
 
     $question = Question::first();
@@ -380,7 +380,7 @@ it('maps usage from non-standard usage-like column key', function () {
     unset($row['usage']);
     $row['Question Usage'] = 'exam';
 
-    $import = new QuestionsImport();
+    $import = new QuestionsImport;
     $import->collection(new Collection([$row]));
 
     $question = Question::first();

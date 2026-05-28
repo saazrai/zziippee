@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Security;
 
-use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\User;

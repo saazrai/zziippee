@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Course extends BaseModel
 {
     use HasQuestions;
+
     protected $fillable = [
         'vendor_id',
         'name',
@@ -42,10 +43,12 @@ class Course extends BaseModel
 
     /**
      * Get the domains for the course.
+     *
+     * @return HasMany<Domain, $this>
      */
     public function domains(): HasMany
     {
-        return $this->hasMany(Domain::class)->with('topics');
+        return $this->hasMany(Domain::class);
     }
 
     /**
@@ -81,7 +84,7 @@ class Course extends BaseModel
     }
 
     /**
-      * Resolve URLs using the SEO-friendly slug, with code/id fallback for legacy URLs.
+     * Resolve URLs using the SEO-friendly slug, with code/id fallback for legacy URLs.
      */
     public function getRouteKeyName(): string
     {
@@ -89,7 +92,7 @@ class Course extends BaseModel
     }
 
     /**
-      * Resolve route bindings by slug, with code/id fallback for legacy URLs.
+     * Resolve route bindings by slug, with code/id fallback for legacy URLs.
      */
     public function resolveRouteBinding($value, $field = null)
     {

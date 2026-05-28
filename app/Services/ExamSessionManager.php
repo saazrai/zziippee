@@ -35,4 +35,3 @@ class ExamSessionManager
         $this->session->forget($this->key($product));
     }
 }
-

@@ -1,0 +1,98 @@
+<h2>Three Approaches to Question Mapping</h2>
+<p class="subtitle">Click to select your preferred approach</p>
+
+<div class="options">
+
+  <!-- Option A: Concept-only -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Concept-Only Bridge</h3>
+      <p style="font-size:12px;color:#6c7086;margin:2px 0 8px">concept_question is the single mapping — domain &amp; objective always derived</p>
+      <div style="font-family:monospace;font-size:10px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px;margin-bottom:8px;line-height:1.8">
+        Question → concept_question → Concept<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ topic_concept<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Topic → domain_id<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ objective_id
+      </div>
+      <div class="pros-cons" style="font-size:12px">
+        <div class="pros"><h4>Pros</h4><ul>
+          <li>Single tagging action</li>
+          <li>Domain/objective always consistent</li>
+          <li>Clean mental model</li>
+        </ul></div>
+        <div class="cons"><h4>Cons</h4><ul>
+          <li>Every question <em>must</em> have a concept</li>
+          <li>Can't map directly to a domain/topic if concept isn't defined yet</li>
+          <li>Questions spanning multiple domains are ambiguous</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option B: Polymorphic -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)" style="border-color:rgba(203,166,247,0.5)">
+    <div class="letter" style="background:rgba(203,166,247,0.15);color:#cba6f7">B ★</div>
+    <div class="content">
+      <h3>Polymorphic question_curriculable <span style="font-size:12px;color:#cba6f7">(Recommended)</span></h3>
+      <p style="font-size:12px;color:#6c7086;margin:2px 0 8px">One flexible table — map a question to any level: Concept, Topic, Objective, Domain, or Course</p>
+      <div style="font-family:monospace;font-size:10px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px;margin-bottom:8px;line-height:1.8">
+        question_curriculable<br>
+        ├─ question_id<br>
+        ├─ curriculable_id &nbsp;&nbsp;<span style="color:#6c7086">// polymorphic FK</span><br>
+        ├─ curriculable_type &nbsp;<span style="color:#cba6f7">// Concept|Topic|Objective|Domain|Course</span><br>
+        ├─ sort_order, priority, is_core, notes<br>
+        └─ timestamps<br><br>
+        <span style="color:#a6e3a1">// Tag to a concept (most common)</span><br>
+        {question_id:1, curriculable_type:'Concept', curriculable_id:42}<br>
+        <span style="color:#a6e3a1">// Or directly to a domain (bulk/legacy import)</span><br>
+        {question_id:1, curriculable_type:'Domain', curriculable_id:7}
+      </div>
+      <div class="pros-cons" style="font-size:12px">
+        <div class="pros"><h4>Pros</h4><ul>
+          <li>One table replaces 3–5 pivot tables</li>
+          <li>Map at whatever granularity makes sense</li>
+          <li>Import questions at domain level first, refine to concept later</li>
+          <li>Future-proof: add new entity types with no schema change</li>
+          <li>Questions spanning multiple domains handled naturally</li>
+        </ul></div>
+        <div class="cons"><h4>Cons</h4><ul>
+          <li>No DB-level FK constraint on curriculable_id</li>
+          <li>Exam generation query more complex (union across levels)</li>
+          <li>Resolution rules needed (how to determine domain when mapped at concept level)</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option C: Hybrid -->
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Hybrid: Concept Primary + Direct Override</h3>
+      <p style="font-size:12px;color:#6c7086;margin:2px 0 8px">concept_question is the default path; question_topic/objective kept as optional overrides</p>
+      <div style="font-family:monospace;font-size:10px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px;margin-bottom:8px;line-height:1.8">
+        Question<br>
+        ├─ concept_question → Concept (primary, derives domain+obj)<br>
+        └─ question_topic → Topic &nbsp;&nbsp;&nbsp;<span style="color:#6c7086">// override only when needed</span>
+      </div>
+      <div class="pros-cons" style="font-size:12px">
+        <div class="pros"><h4>Pros</h4><ul>
+          <li>Concept-first by default</li>
+          <li>Escape hatch for edge cases</li>
+          <li>Familiar schema</li>
+        </ul></div>
+        <div class="cons"><h4>Cons</h4><ul>
+          <li>Two tables to maintain (still some dual work)</li>
+          <li>Unclear precedence when both exist</li>
+          <li>Complexity without full flexibility of polymorphic</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:20px;padding:14px 16px;border-radius:8px;background:rgba(203,166,247,0.08);border:1px solid rgba(203,166,247,0.3);font-size:13px">
+  <strong style="color:#cba6f7">Why B wins:</strong> It handles the import workflow gracefully — tag at domain level initially, progressively refine to concepts. A service layer resolves domain context from whatever level is mapped, encapsulating the query complexity in one place. All current pivot tables (question_topic, question_objective, concept_question) collapse into one.
+</div>

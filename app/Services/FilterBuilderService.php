@@ -61,7 +61,7 @@ class FilterBuilderService
      * @param  string  $statusColumn  The status column name (default: 'status')
      */
     public function applyStatusFilter(Builder $query, ?string $status, string $statusColumn = 'status'): Builder
-     {
+    {
         if ($status === null || $status === '' || $status === 'all') {
             return $query;
         }

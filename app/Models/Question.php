@@ -195,5 +195,4 @@ class Question extends BaseModel implements Auditable
     {
         return $this->morphOne(Image::class, 'imageable');
     }
-
 }

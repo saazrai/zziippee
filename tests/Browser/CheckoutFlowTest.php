@@ -15,7 +15,7 @@ use Tests\DuskTestCase;
 
 class CheckoutFlowTest extends DuskTestCase
 {
-    public function test_E1_guest_redirected_to_login_on_checkout(): void
+    public function test_e1_guest_redirected_to_login_on_checkout(): void
     {
         $product = $this->createCcskProduct('CCSKv5 Checkout Guest', 'ccskv5-e1-'.uniqid(), true);
 
@@ -26,7 +26,7 @@ class CheckoutFlowTest extends DuskTestCase
         });
     }
 
-    public function test_E2_checkout_page_renders_with_product_info(): void
+    public function test_e2_checkout_page_renders_with_product_info(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Checkout Render', 'ccskv5-e2-'.uniqid(), true);
@@ -45,7 +45,7 @@ class CheckoutFlowTest extends DuskTestCase
         });
     }
 
-    public function test_E3_price_selector_changes_selected_plan(): void
+    public function test_e3_price_selector_changes_selected_plan(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Plan Select', 'ccskv5-e3-'.uniqid(), true);
@@ -76,7 +76,7 @@ class CheckoutFlowTest extends DuskTestCase
         });
     }
 
-    public function test_E4_free_product_enrollment_works(): void
+    public function test_e4_free_product_enrollment_works(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Free', 'ccskv5-e4-'.uniqid(), true);
@@ -97,7 +97,7 @@ class CheckoutFlowTest extends DuskTestCase
         });
     }
 
-    public function test_E5_enrolled_user_redirected_to_library(): void
+    public function test_e5_enrolled_user_redirected_to_library(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Enrolled Checkout', 'ccskv5-e5-'.uniqid(), true);
@@ -117,7 +117,7 @@ class CheckoutFlowTest extends DuskTestCase
         });
     }
 
-    public function test_E6_inactive_product_returns_404_on_checkout(): void
+    public function test_e6_inactive_product_returns_404_on_checkout(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Inactive Checkout', 'ccskv5-e6-'.uniqid(), false);
@@ -130,7 +130,7 @@ class CheckoutFlowTest extends DuskTestCase
         });
     }
 
-    public function test_E7_coming_soon_product_returns_404(): void
+    public function test_e7_coming_soon_product_returns_404(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 Coming Soon', 'ccskv5-e7-'.uniqid(), true);
@@ -220,4 +220,3 @@ class CheckoutFlowTest extends DuskTestCase
         $browser->pause(300);
     }
 }
-

@@ -4,8 +4,6 @@ namespace Tests\Feature\Security;
 
 use App\Helpers\PIIRedaction;
 use App\Http\Services\PayPalGateway;
-use App\Models\Order;
-use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

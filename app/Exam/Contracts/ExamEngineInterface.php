@@ -25,4 +25,3 @@ interface ExamEngineInterface
      */
     public function finalize(ExamState $state): array;
 }
-

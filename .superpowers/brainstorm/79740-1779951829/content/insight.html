@@ -1,0 +1,61 @@
+<h2>Architecture Insight: The Problem Dissolves</h2>
+<p class="subtitle">Concepts are never standalone — the navigational context provides course scope for free</p>
+
+<div class="section">
+  <h3>Navigation Path = Built-in Course Context</h3>
+  <div style="font-family:monospace;font-size:13px;line-height:2.2;padding:16px;background:var(--bg-secondary,#1e1e2e);border-radius:8px;border:1px solid var(--border,#333)">
+    <span style="color:#cba6f7">Course</span> (CISSP)
+    &nbsp;→ <span style="color:#89b4fa">Domain</span> (Security &amp; Risk Management, 16%)
+    &nbsp;→ <span style="color:#89dceb">Topic</span> (Risk Management Concepts)
+    &nbsp;→ <span style="color:#f9e2af">Concept</span> <em style="color:#6c7086">"Risk Management"</em>
+    <br><br>
+    <span style="color:#6c7086">// By the time we reach a Concept, we already know:</span><br>
+    <span style="color:#a6e3a1">$course_id</span> = CISSP<br>
+    <span style="color:#a6e3a1">$domain_id</span> = Security &amp; Risk Mgmt (with weight_percentage)<br>
+    <span style="color:#a6e3a1">$topic_id</span> = Risk Management Concepts
+  </div>
+</div>
+
+<div class="section">
+  <h3>What Concept Pages Show</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+
+    <div style="padding:14px;border-radius:8px;background:rgba(166,227,161,0.06);border:1px solid rgba(166,227,161,0.25)">
+      <div class="label" style="color:#a6e3a1">Study Notes</div>
+      <p style="margin:8px 0 0;font-size:12px">From <code>concept_study_note</code><br>StudyNotes already have <code>topic_id</code> — implicitly course-scoped.<br><strong>No changes needed.</strong></p>
+    </div>
+
+    <div style="padding:14px;border-radius:8px;background:rgba(137,180,250,0.06);border:1px solid rgba(137,180,250,0.25)">
+      <div class="label" style="color:#89b4fa">Practice Questions</div>
+      <p style="margin:8px 0 0;font-size:12px">Selected via <strong>Domain</strong> (weighted) or <strong>Objective</strong> (via Topics).<br><code>concept_question</code> is a content-tagging tool, not a question selector.<br><strong>No course_id needed on pivot.</strong></p>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <h3>How to Handle the Same Concept Across Courses</h3>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    <div style="padding:12px;border-radius:8px;background:var(--bg-secondary,#1e1e2e);border:1px solid var(--border,#333)">
+      <div class="label">Shared concept, same name</div>
+      <p style="margin:6px 0 0;font-size:12px">One row in <code>concepts</code> table: <em>"Risk Management"</em><br>Linked to CISSP Topic AND Security+ Topic via <code>topic_concept</code></p>
+    </div>
+    <div style="padding:12px;border-radius:8px;background:var(--bg-secondary,#1e1e2e);border:1px solid var(--border,#333)">
+      <div class="label">Different questions per course</div>
+      <p style="margin:6px 0 0;font-size:12px">Questions already scoped by <code>question_topic → topic → domain → course</code>.<br>Filter using <code>$course_id</code> from navigation at query time.</p>
+    </div>
+    <div style="padding:12px;border-radius:8px;background:var(--bg-secondary,#1e1e2e);border:1px solid var(--border,#333)">
+      <div class="label">Shared questions across courses</div>
+      <p style="margin:6px 0 0;font-size:12px">A question tagged to multiple courses' topics naturally appears in Domain/Objective pools for each course. Works automatically.</p>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:20px;padding:14px 16px;border-radius:8px;background:rgba(203,166,247,0.08);border:1px solid rgba(203,166,247,0.3)">
+  <p style="margin:0 0 6px;font-weight:600;color:#cba6f7">Remaining design question</p>
+  <p style="margin:0;font-size:13px">The <code>concept_question</code> pivot exists today — if questions aren't selected via concepts, what is it for? Three possibilities:<br><br>
+  <strong>A)</strong> Admin content tagging only (which questions relate to this concept — curriculum management)<br>
+  <strong>B)</strong> Supplementary "related questions" shown on the concept page (not assessment, just study aids)<br>
+  <strong>C)</strong> Not needed — remove it<br><br>
+  The answer determines whether <code>concept_question</code> stays, gets repurposed, or goes away.</p>
+</div>

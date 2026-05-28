@@ -30,12 +30,14 @@ class StudyNoteStreamResponse
             header('Connection: keep-alive');
             header('X-Accel-Buffering: disabled');
 
-            while (ob_get_level() > 0) { ob_end_flush(); }
+            while (ob_get_level() > 0) {
+                ob_end_flush();
+            }
             ob_implicit_flush(true);
 
             try {
                 $generationService->streamForGeneration($validated, function (string $event, array $data) {
-                    echo "event: {$event}\ndata: " . json_encode($data) . "\n\n";
+                    echo "event: {$event}\ndata: ".json_encode($data)."\n\n";
                     flush();
                 });
             } catch (Throwable $e) {

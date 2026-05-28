@@ -12,7 +12,6 @@ use App\Models\Question;
 use App\Models\QuestionType;
 use App\Models\Topic;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -89,15 +88,15 @@ class QuestionController extends Controller
             'questions' => $questions,
             'courses' => Course::orderBy('name')->get(),
             'questionTypes' => QuestionType::orderBy('name')->get(),
-             'filters' => [
-                     'course_id' => $request->get('course_id'),
-                     'domain_id' => $request->get('domain_id'),
-                     'lesson_id' => $request->get('lesson_id'),
-                     'topic_id' => $request->get('topic_id'),
-                     'type_id' => $request->get('type_id'),
-                     'status' => $request->get('status'),
-                     'per_page' => (int) $perPage,
-                  ],
+            'filters' => [
+                'course_id' => $request->get('course_id'),
+                'domain_id' => $request->get('domain_id'),
+                'lesson_id' => $request->get('lesson_id'),
+                'topic_id' => $request->get('topic_id'),
+                'type_id' => $request->get('type_id'),
+                'status' => $request->get('status'),
+                'per_page' => (int) $perPage,
+            ],
         ]);
     }
 
@@ -217,21 +216,21 @@ class QuestionController extends Controller
      * @return JsonResponse
      */
     public function lessonsByDomain(Request $request)
-     {
-         $courseId = $request->integer('course_id');
-         if (! $courseId && $request->filled('domain_id')) {
-             $courseId = Domain::query()
-                 ->whereKey($request->integer('domain_id'))
-                 ->value('course_id');
-         }
+    {
+        $courseId = $request->integer('course_id');
+        if (! $courseId && $request->filled('domain_id')) {
+            $courseId = Domain::query()
+                ->whereKey($request->integer('domain_id'))
+                ->value('course_id');
+        }
 
-         $lessons = Lesson::query()
-             ->when($courseId, fn ($q) => $q->where('course_id', $courseId))
-             ->orderBy('number')
-             ->get(['id', 'number', 'name']);
+        $lessons = Lesson::query()
+            ->when($courseId, fn ($q) => $q->where('course_id', $courseId))
+            ->orderBy('number')
+            ->get(['id', 'number', 'name']);
 
         return response()->json($lessons);
-     }
+    }
 
     /**
      * Get topics for a specific lesson.

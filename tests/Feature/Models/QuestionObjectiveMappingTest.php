@@ -2,6 +2,7 @@
 
 use App\Models\Objective;
 use App\Models\Question;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -61,5 +62,5 @@ test('duplicate objective attachments are prevented', function () {
     $question->objectives()->attach($objective);
 
     expect(fn () => $question->objectives()->attach($objective))
-        ->toThrow(\Illuminate\Database\QueryException::class);
+        ->toThrow(QueryException::class);
 });

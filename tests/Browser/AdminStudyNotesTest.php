@@ -22,7 +22,7 @@ use Tests\DuskTestCase;
 
 class AdminStudyNotesTest extends DuskTestCase
 {
-    public function test_N1_study_notes_index_renders(): void
+    public function test_n1_study_notes_index_renders(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createStudyNoteFixture('N1');
@@ -37,7 +37,7 @@ class AdminStudyNotesTest extends DuskTestCase
         });
     }
 
-    public function test_N2_study_notes_create_renders(): void
+    public function test_n2_study_notes_create_renders(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createStudyNoteFixture('N2');
@@ -52,7 +52,7 @@ class AdminStudyNotesTest extends DuskTestCase
         });
     }
 
-    public function test_N3_generate_study_notes_flow(): void
+    public function test_n3_generate_study_notes_flow(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createCisspGenerationFixture() ?? $this->createStudyNoteFixture('N3');
@@ -76,7 +76,7 @@ class AdminStudyNotesTest extends DuskTestCase
         });
     }
 
-    public function test_N4_study_notes_workspace_renders(): void
+    public function test_n4_study_notes_workspace_renders(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createStudyNoteFixture('N4');
@@ -90,7 +90,7 @@ class AdminStudyNotesTest extends DuskTestCase
         });
     }
 
-    public function test_N5_edit_study_note_renders(): void
+    public function test_n5_edit_study_note_renders(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createStudyNoteFixture('N5');
@@ -106,7 +106,7 @@ class AdminStudyNotesTest extends DuskTestCase
         });
     }
 
-    public function test_N6_show_study_note_renders(): void
+    public function test_n6_show_study_note_renders(): void
     {
         $admin = $this->createAdminUser();
         $fixture = $this->createStudyNoteFixture('N6');
@@ -319,4 +319,3 @@ class AdminStudyNotesTest extends DuskTestCase
         $browser->driver->manage()->deleteAllCookies();
     }
 }
-

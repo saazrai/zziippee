@@ -87,7 +87,7 @@ Broadcast::channel('purchase-notifications', function ($user) {
 Broadcast::channel('import.{userId}', function ($user, $userId) {
     if (! $user || ! $user->hasAnyRole(['super-admin', 'admin', 'moderator'])) {
         return false;
-     }
+    }
 
     return (int) $user->id === (int) $userId;
 });

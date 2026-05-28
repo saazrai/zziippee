@@ -18,7 +18,7 @@ use Tests\DuskTestCase;
 
 class AdminProductTest extends DuskTestCase
 {
-    public function test_I1_product_listing_renders(): void
+    public function test_i1_product_listing_renders(): void
     {
         $admin = $this->createAdminUser();
         $product = $this->createProductFixture('I1 Product', 'i1-product-'.uniqid(), true);
@@ -33,7 +33,7 @@ class AdminProductTest extends DuskTestCase
         });
     }
 
-    public function test_I2_create_product_form_renders(): void
+    public function test_i2_create_product_form_renders(): void
     {
         $admin = $this->createAdminUser();
 
@@ -48,7 +48,7 @@ class AdminProductTest extends DuskTestCase
         });
     }
 
-    public function test_I3_create_product_success(): void
+    public function test_i3_create_product_success(): void
     {
         $admin = $this->createAdminUser();
         $name = 'I3 Created Product '.uniqid();
@@ -64,7 +64,7 @@ class AdminProductTest extends DuskTestCase
         });
     }
 
-    public function test_I4_edit_product_form_renders(): void
+    public function test_i4_edit_product_form_renders(): void
     {
         $admin = $this->createAdminUser();
         $product = $this->createProductFixture('I4 Product', 'i4-product-'.uniqid(), true);
@@ -79,7 +79,7 @@ class AdminProductTest extends DuskTestCase
         });
     }
 
-    public function test_I5_update_product_success(): void
+    public function test_i5_update_product_success(): void
     {
         $admin = $this->createAdminUser();
         $product = $this->createProductFixture('I5 Product', 'i5-product-'.uniqid(), true);
@@ -96,7 +96,7 @@ class AdminProductTest extends DuskTestCase
         });
     }
 
-    public function test_I6_toggle_product_status(): void
+    public function test_i6_toggle_product_status(): void
     {
         $admin = $this->createAdminUser();
         $product = $this->createProductFixture('I6 Product', 'i6-product-'.uniqid(), true);
@@ -112,7 +112,7 @@ class AdminProductTest extends DuskTestCase
         });
     }
 
-    public function test_I7_delete_product_guard_with_enrollments(): void
+    public function test_i7_delete_product_guard_with_enrollments(): void
     {
         $admin = $this->createAdminUser();
         $product = $this->createProductFixture('I7 Guarded Product', 'i7-product-'.uniqid(), true);
@@ -139,7 +139,7 @@ class AdminProductTest extends DuskTestCase
         });
     }
 
-    public function test_I8_product_validation_errors(): void
+    public function test_i8_product_validation_errors(): void
     {
         $admin = $this->createAdminUser();
 
@@ -153,13 +153,13 @@ class AdminProductTest extends DuskTestCase
         });
     }
 
-    public function test_I9_product_search_works(): void
+    public function test_i9_product_search_works(): void
     {
         $admin = $this->createAdminUser();
         $match = $this->createProductFixture('I9 Search Hit', 'i9-hit-'.uniqid(), true);
         $other = $this->createProductFixture('I9 Other Product', 'i9-other-'.uniqid(), true);
 
-        $this->browse(function (Browser $browser) use ($admin, $match, $other) {
+        $this->browse(function (Browser $browser) use ($admin, $match) {
             $this->clearBrowserSession($browser);
             $browser->loginAs($admin)
                 ->visit('/admin/products')
@@ -170,13 +170,13 @@ class AdminProductTest extends DuskTestCase
         });
     }
 
-    public function test_I10_product_filter_by_status(): void
+    public function test_i10_product_filter_by_status(): void
     {
         $admin = $this->createAdminUser();
         $active = $this->createProductFixture('I10 Active Product', 'i10-active-'.uniqid(), true);
         $inactive = $this->createProductFixture('I10 Inactive Product', 'i10-inactive-'.uniqid(), false);
 
-        $this->browse(function (Browser $browser) use ($admin, $active, $inactive) {
+        $this->browse(function (Browser $browser) use ($admin, $active) {
             $this->clearBrowserSession($browser);
             $browser->loginAs($admin)
                 ->visit('/admin/products?status=active')
@@ -290,4 +290,3 @@ class AdminProductTest extends DuskTestCase
         $browser->driver->manage()->deleteAllCookies();
     }
 }
-

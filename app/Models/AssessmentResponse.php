@@ -48,4 +48,3 @@ class AssessmentResponse extends BaseModel
         return $this->morphTo();
     }
 }
-

@@ -1,0 +1,83 @@
+<h2>Naming Options for the Polymorphic Relationship</h2>
+<p class="subtitle">Pick the naming convention — it ripples through table names, column names, and Eloquent method names</p>
+
+<div class="options" data-multiselect>
+
+  <div class="option" data-choice="mappable" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>mappable</h3>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px;margin:6px 0;line-height:1.8">
+        <span style="color:#6c7086">// Tables</span><br>
+        question_mappings<br>
+        study_note_mappings<br><br>
+        <span style="color:#6c7086">// Columns</span><br>
+        mappable_type | mappable_id<br><br>
+        <span style="color:#6c7086">// Eloquent</span><br>
+        $question->mappable() <span style="color:#6c7086">// → Concept|Topic|…</span><br>
+        $concept->mappedQuestions()
+      </div>
+      <p style="margin:0;font-size:12px;color:#6c7086">Generic, standard Laravel convention. Widely understood. Doesn't describe the domain.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="scopeable" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>scopeable</h3>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px;margin:6px 0;line-height:1.8">
+        <span style="color:#6c7086">// Tables</span><br>
+        question_scopes<br>
+        study_note_scopes<br><br>
+        <span style="color:#6c7086">// Columns</span><br>
+        scopeable_type | scopeable_id<br><br>
+        <span style="color:#6c7086">// Eloquent</span><br>
+        $question->scopeable() <span style="color:#6c7086">// → Concept|Topic|…</span><br>
+        $concept->scopedQuestions()
+      </div>
+      <p style="margin:0;font-size:12px;color:#6c7086">Implies the entity scopes/filters what the question belongs to. Clashes with Laravel's built-in <code>scope</code> query scopes.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="placeable" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>placeable</h3>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px;margin:6px 0;line-height:1.8">
+        <span style="color:#6c7086">// Tables</span><br>
+        question_placements<br>
+        study_note_placements<br><br>
+        <span style="color:#6c7086">// Columns</span><br>
+        placeable_type | placeable_id<br><br>
+        <span style="color:#6c7086">// Eloquent</span><br>
+        $question->placeable() <span style="color:#6c7086">// → Concept|Topic|…</span><br>
+        $concept->placedQuestions()
+      </div>
+      <p style="margin:0;font-size:12px;color:#6c7086">Conveys "where in the curriculum this content lives." Natural language. No naming conflicts.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="catalogueable" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>catalogueable</h3>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px;margin:6px 0;line-height:1.8">
+        <span style="color:#6c7086">// Tables</span><br>
+        question_catalogue<br>
+        study_note_catalogue<br><br>
+        <span style="color:#6c7086">// Columns</span><br>
+        catalogueable_type | catalogueable_id<br><br>
+        <span style="color:#6c7086">// Eloquent</span><br>
+        $question->catalogueable()<br>
+        $concept->cataloguedQuestions()
+      </div>
+      <p style="margin:0;font-size:12px;color:#6c7086">Strong domain meaning — questions are catalogued into the curriculum. Long column names.</p>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:20px;padding:14px 16px;border-radius:8px;background:rgba(137,180,250,0.08);border:1px solid rgba(137,180,250,0.3);font-size:13px">
+  <strong style="color:#89b4fa">Bonus option worth considering:</strong> Unify both tables into <strong>one</strong>.<br><br>
+  Since both Questions and StudyNotes map to the same curriculum entities, a single <code>content_placements</code> table can hold both — with an extra <code>content_type</code> column (Question | StudyNote). Two polymorphic axes: <em>what content</em> + <em>where in curriculum</em>. One table to query, one index to maintain. More complex to reason about but very DRY.
+</div>

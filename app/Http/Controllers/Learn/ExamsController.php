@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Learn;
 
-use App\Exam\Factories\ExamEngineFactory;
 use App\Exam\DTO\ExamState;
+use App\Exam\Engines\LinearPracticeEngine;
+use App\Exam\Factories\ExamEngineFactory;
 use App\Http\Controllers\Controller;
 use App\Models\Assessment;
 use App\Models\AssessmentResponse;
@@ -18,10 +19,10 @@ use App\Services\ExamStatePersistenceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -122,8 +123,7 @@ class ExamsController extends Controller
         ExamSetting $examSetting,
         ExamSessionManager $sessionManager,
         ExamEngineFactory $engineFactory
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $course = $product->course()->firstOrFail();
         if ($examSetting->course_id !== $course->id || ! $examSetting->is_active) {
             return redirect()->route('learn.exams.index', $product->slug);
@@ -160,8 +160,7 @@ class ExamsController extends Controller
         int $assessment,
         ExamSessionManager $sessionManager,
         ExamEngineFactory $engineFactory
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $attempt = Assessment::query()
             ->where('id', $assessment)
             ->where('user_id', auth()->id())
@@ -190,7 +189,7 @@ class ExamsController extends Controller
         }
         $resumeState = $resume->toSessionArray();
         $resumeState['policy'] = $this->policyResolver->resolveFromState($resumeState, $setting);
-        $resume = \App\Exam\DTO\ExamState::fromSessionArray($resumeState);
+        $resume = ExamState::fromSessionArray($resumeState);
 
         $sessionManager->persist($product, $resume);
         $this->statePersistence->syncAssessmentState($attempt->id, (int) auth()->id(), $resume->toSessionArray());
@@ -292,8 +291,7 @@ class ExamsController extends Controller
         ExamSessionManager $sessionManager,
         ExamEngineFactory $engineFactory,
         ExamStateGuardService $stateGuard
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $state = $sessionManager->load($product)?->toSessionArray();
         if (! $state) {
             return response()->json(['message' => 'Exam session not found.'], 422);
@@ -305,7 +303,7 @@ class ExamsController extends Controller
                 (int) ($state['exam_setting_id'] ?? 0),
                 count($state['question_ids'] ?? [])
             );
-            $sessionManager->persist($product, \App\Exam\DTO\ExamState::fromSessionArray($state));
+            $sessionManager->persist($product, ExamState::fromSessionArray($state));
         }
 
         if ((int) ($state['assessment_id'] ?? 0) !== $assessment) {
@@ -313,6 +311,7 @@ class ExamsController extends Controller
                 'state_assessment_id' => (int) ($state['assessment_id'] ?? 0),
             ]);
             $sessionManager->clear($product);
+
             return response()->json(['message' => 'Exam session mismatch. Refresh and retry.'], 422);
         }
 
@@ -386,7 +385,7 @@ class ExamsController extends Controller
             if ($reviewIndex !== null && $reviewIndex >= $currentIndex) {
                 return response()->json(['message' => 'Invalid review index for current exam state.'], 422);
             }
-            $engine = $examSetting ? $engineFactory->forSetting($examSetting) : app(\App\Exam\Engines\LinearPracticeEngine::class);
+            $engine = $examSetting ? $engineFactory->forSetting($examSetting) : app(LinearPracticeEngine::class);
             $engineState = ExamState::fromSessionArray($state);
             $updatedState = $engine->updateReviewedResponse($engineState, [
                 'response_id' => $validated['response_id'] ?? null,
@@ -413,7 +412,7 @@ class ExamsController extends Controller
             return response()->json(['message' => 'Skipping questions is disabled for this exam type.'], 422);
         }
 
-        $engine = $examSetting ? $engineFactory->forSetting($examSetting) : app(\App\Exam\Engines\LinearPracticeEngine::class);
+        $engine = $examSetting ? $engineFactory->forSetting($examSetting) : app(LinearPracticeEngine::class);
         $engineState = ExamState::fromSessionArray($state);
         $engineState = $engine->submitResponse($engineState, [
             'selected_options' => $validated['selected_options'] ?? [],
@@ -442,7 +441,7 @@ class ExamsController extends Controller
             }
         }
 
-        $sessionManager->persist($product, \App\Exam\DTO\ExamState::fromSessionArray($state));
+        $sessionManager->persist($product, ExamState::fromSessionArray($state));
         $this->statePersistence->syncAssessmentState((int) $state['assessment_id'], (int) auth()->id(), $state);
         $isDone = $state['current_index'] >= count($state['question_ids']);
         if ($isWeightedSelection) {
@@ -453,7 +452,7 @@ class ExamsController extends Controller
                 $lastIndex = max(0, count($state['question_ids']) - 1);
                 $state['current_index'] = $lastIndex;
                 $state = $stateGuard->bumpStateVersion($state);
-                $sessionManager->persist($product, \App\Exam\DTO\ExamState::fromSessionArray($state));
+                $sessionManager->persist($product, ExamState::fromSessionArray($state));
                 $this->statePersistence->syncAssessmentState((int) $state['assessment_id'], (int) auth()->id(), $state);
 
                 $reviewQuestionId = $state['question_ids'][$lastIndex] ?? null;
@@ -515,6 +514,7 @@ class ExamsController extends Controller
 
         if (! $attempt) {
             $this->logExamIntegrityEvent('pause_not_found', $product, $assessment);
+
             return response()->json(['message' => 'Assessment not found.'], 404);
         }
         $serverStateVersion = Schema::hasColumn('assessments', 'state_version')
@@ -574,6 +574,7 @@ class ExamsController extends Controller
 
         if (! $attempt) {
             $this->logExamIntegrityEvent('end_not_found', $product, $assessment);
+
             return response()->json(['message' => 'Assessment not found.'], 404);
         }
         $serverStateVersion = Schema::hasColumn('assessments', 'state_version')
@@ -623,8 +624,7 @@ class ExamsController extends Controller
         Product $product,
         int $assessment,
         ExamSessionManager $sessionManager
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $validated = $request->validate([
             'elapsed' => ['required', 'integer', 'min:0'],
         ]);
@@ -638,6 +638,7 @@ class ExamsController extends Controller
 
         if (! $attempt) {
             $this->logExamIntegrityEvent('heartbeat_not_found', $product, $assessment);
+
             return response()->json(['message' => 'Assessment not found.'], 404);
         }
 
@@ -654,7 +655,7 @@ class ExamsController extends Controller
         $state = $sessionManager->load($product)?->toSessionArray();
         if (is_array($state) && (int) ($state['assessment_id'] ?? 0) === $attempt->id) {
             $state['total_elapsed'] = max((int) ($state['total_elapsed'] ?? 0), $safeElapsed);
-            $sessionManager->persist($product, \App\Exam\DTO\ExamState::fromSessionArray($state));
+            $sessionManager->persist($product, ExamState::fromSessionArray($state));
             $this->statePersistence->syncAssessmentState($attempt->id, (int) auth()->id(), $state);
         }
 
@@ -1051,9 +1052,9 @@ class ExamsController extends Controller
                 ->where('status', 'published')
                 ->where(function ($q) use ($course) {
                     $q->whereHas('concepts.topics.objective.domain', fn ($q) => $q->where('course_id', $course->id))
-                      ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $course->id))
-                      ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $course->id))
-                      ->orWhereHas('domains', fn ($q) => $q->where('course_id', $course->id));
+                        ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $course->id))
+                        ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $course->id))
+                        ->orWhereHas('domains', fn ($q) => $q->where('course_id', $course->id));
                 });
             if (! empty($answeredQuestionIds)) {
                 $query->whereNotIn('id', $answeredQuestionIds);

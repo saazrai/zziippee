@@ -80,4 +80,3 @@ class ExamPolicyResolver
         return array_merge($defaultPolicy, $statePolicy);
     }
 }
-

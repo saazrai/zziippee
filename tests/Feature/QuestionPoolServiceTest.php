@@ -7,9 +7,9 @@ use App\Models\Objective;
 use App\Models\Question;
 use App\Models\Topic;
 use App\Services\QuestionPoolService;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 function setupCurriculum(): array
 {
@@ -19,6 +19,7 @@ function setupCurriculum(): array
     $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $concept = Concept::factory()->create();
     $topic->concepts()->attach($concept->id, ['order' => 1, 'is_core' => false]);
+
     return compact('course', 'domain', 'objective', 'topic', 'concept');
 }
 

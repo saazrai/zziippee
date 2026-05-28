@@ -4,7 +4,6 @@ namespace Tests\Browser;
 
 use App\Models\Enrollment;
 use App\Models\Product;
-use App\Models\ProductPrice;
 use App\Models\User;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -143,5 +142,5 @@ class StorefrontEnrollmentTest extends DuskTestCase
                 ->press('Enroll')
                 ->assertPathStartsWith('/order-status/');
         });
-     }
+    }
 }

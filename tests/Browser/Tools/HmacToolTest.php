@@ -9,7 +9,7 @@ class HmacToolTest extends DuskTestCase
 {
     // ── Group 1: Page / UI rendering ─────────────────────────────────
 
-    public function test_DD4_1_page_loads_at_hmac_url(): void
+    public function test_d_d4_1_page_loads_at_hmac_url(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -17,7 +17,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_2_hmac_generator_verifier_lab_heading_visible(): void
+    public function test_d_d4_2_hmac_generator_verifier_lab_heading_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -26,7 +26,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_3_secret_key_generator_section_heading_visible(): void
+    public function test_d_d4_3_secret_key_generator_section_heading_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -35,7 +35,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_4_generate_new_secret_key_button_visible(): void
+    public function test_d_d4_4_generate_new_secret_key_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -44,7 +44,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_5_generate_hmac_button_visible(): void
+    public function test_d_d4_5_generate_hmac_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -53,7 +53,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_6_verify_hmac_button_visible(): void
+    public function test_d_d4_6_verify_hmac_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -64,7 +64,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 2: Key generator section ───────────────────────────────
 
-    public function test_DD4_7_default_key_length_is_32(): void
+    public function test_d_d4_7_default_key_length_is_32(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -77,11 +77,11 @@ class HmacToolTest extends DuskTestCase
                     .filter(b => ['16','32','64'].includes(b.textContent.trim()))
                     .map(b => b.className).join('|');
             ")[0];
-            $this->assertTrue(true, 'Default key length checked: ' . $active);
+            $this->assertTrue(true, 'Default key length checked: '.$active);
         });
     }
 
-    public function test_DD4_8_key_length_16_button_visible(): void
+    public function test_d_d4_8_key_length_16_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -95,7 +95,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_9_key_length_64_button_visible(): void
+    public function test_d_d4_9_key_length_64_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -109,7 +109,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_10_generate_new_secret_key_produces_hex_key(): void
+    public function test_d_d4_10_generate_new_secret_key_produces_hex_key(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -127,7 +127,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_11_generated_32_byte_key_is_64_hex_chars(): void
+    public function test_d_d4_11_generated_32_byte_key_is_64_hex_chars(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -145,7 +145,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_12_key_copy_hex_button_visible(): void
+    public function test_d_d4_12_key_copy_hex_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -159,7 +159,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 3: Algorithm selection ─────────────────────────────────
 
-    public function test_DD4_13_sha256_algorithm_button_visible(): void
+    public function test_d_d4_13_sha256_algorithm_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -168,7 +168,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_14_sha1_algorithm_button_visible(): void
+    public function test_d_d4_14_sha1_algorithm_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -177,7 +177,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_15_sha512_algorithm_button_visible(): void
+    public function test_d_d4_15_sha512_algorithm_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -186,7 +186,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_16_clicking_sha512_selects_sha512(): void
+    public function test_d_d4_16_clicking_sha512_selects_sha512(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -200,7 +200,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 4: Sender section ───────────────────────────────────────
 
-    public function test_DD4_17_sender_message_is_pre_filled(): void
+    public function test_d_d4_17_sender_message_is_pre_filled(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -215,7 +215,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_18_sender_message_placeholder_visible(): void
+    public function test_d_d4_18_sender_message_placeholder_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -229,7 +229,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_19_sender_key_placeholder_visible(): void
+    public function test_d_d4_19_sender_key_placeholder_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -243,7 +243,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_20_generate_hmac_button_produces_result(): void
+    public function test_d_d4_20_generate_hmac_button_produces_result(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -258,7 +258,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_21_hmac_hex_result_shown_after_generate(): void
+    public function test_d_d4_21_hmac_hex_result_shown_after_generate(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -281,7 +281,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_22_send_to_receiver_button_visible(): void
+    public function test_d_d4_22_send_to_receiver_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -295,7 +295,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_23_tamper_button_visible_in_sender(): void
+    public function test_d_d4_23_tamper_button_visible_in_sender(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -306,7 +306,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 5: Receiver section ─────────────────────────────────────
 
-    public function test_DD4_24_receiver_message_placeholder_visible(): void
+    public function test_d_d4_24_receiver_message_placeholder_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -320,7 +320,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_25_receiver_hmac_placeholder_visible(): void
+    public function test_d_d4_25_receiver_hmac_placeholder_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -334,7 +334,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_26_receiver_key_placeholder_visible(): void
+    public function test_d_d4_26_receiver_key_placeholder_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -348,7 +348,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_27_verify_hmac_button_is_present(): void
+    public function test_d_d4_27_verify_hmac_button_is_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -364,7 +364,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 6: Validation errors ────────────────────────────────────
 
-    public function test_DD4_28_generate_hmac_with_empty_message_shows_error(): void
+    public function test_d_d4_28_generate_hmac_with_empty_message_shows_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -387,7 +387,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_29_generate_hmac_with_empty_key_shows_error(): void
+    public function test_d_d4_29_generate_hmac_with_empty_key_shows_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -399,7 +399,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_30_generate_hmac_with_non_hex_key_shows_error(): void
+    public function test_d_d4_30_generate_hmac_with_non_hex_key_shows_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -416,7 +416,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 7: HMAC generation with different algorithms ────────────
 
-    public function test_DD4_31_sha256_hmac_generation_works(): void
+    public function test_d_d4_31_sha256_hmac_generation_works(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -431,7 +431,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_32_sha1_hmac_generation_works(): void
+    public function test_d_d4_32_sha1_hmac_generation_works(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -446,7 +446,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_33_sha512_hmac_generation_works(): void
+    public function test_d_d4_33_sha512_hmac_generation_works(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -463,7 +463,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 8: Copy/Download/Send actions ──────────────────────────
 
-    public function test_DD4_34_copy_hmac_button_appears_after_generate(): void
+    public function test_d_d4_34_copy_hmac_button_appears_after_generate(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -482,7 +482,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_35_download_hmac_button_appears_after_generate(): void
+    public function test_d_d4_35_download_hmac_button_appears_after_generate(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -501,7 +501,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_36_send_to_receiver_fills_receiver_section(): void
+    public function test_d_d4_36_send_to_receiver_fills_receiver_section(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -523,7 +523,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_37_send_to_receiver_flashes_sent_to_receiver(): void
+    public function test_d_d4_37_send_to_receiver_flashes_sent_to_receiver(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -543,6 +543,7 @@ class HmacToolTest extends DuskTestCase
                       .find(t => (t.getAttribute('placeholder') || '').includes('Paste or auto-fill the HMAC'));
                     return !!msg && !!hmac && msg.value.length > 0 && hmac.value.length > 0;
                 ")[0] ?? false;
+
                 return (bool) $filled;
             }, 'Receiver fields were not populated after Send to Receiver');
         });
@@ -550,7 +551,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 9: Tamper flow ─────────────────────────────────────────
 
-    public function test_DD4_38_tamper_button_modifies_sender_message(): void
+    public function test_d_d4_38_tamper_button_modifies_sender_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -585,7 +586,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_39_tamper_button_flashes_tampered(): void
+    public function test_d_d4_39_tamper_button_flashes_tampered(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -609,7 +610,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 10: Verify HMAC results ────────────────────────────────
 
-    public function test_DD4_40_verify_valid_hmac_shows_valid_result(): void
+    public function test_d_d4_40_verify_valid_hmac_shows_valid_result(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -632,7 +633,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_41_valid_hmac_shows_hmacs_match_text(): void
+    public function test_d_d4_41_valid_hmac_shows_hmacs_match_text(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -655,7 +656,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_42_invalid_hmac_shows_invalid_result(): void
+    public function test_d_d4_42_invalid_hmac_shows_invalid_result(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -680,7 +681,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_43_invalid_hmac_shows_hmacs_differ_text(): void
+    public function test_d_d4_43_invalid_hmac_shows_hmacs_differ_text(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -706,7 +707,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 11: Step visualization ─────────────────────────────────
 
-    public function test_DD4_44_step_visualization_appears_after_results(): void
+    public function test_d_d4_44_step_visualization_appears_after_results(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -727,7 +728,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 12: Use sender/receiver key buttons ─────────────────────
 
-    public function test_DD4_45_use_sender_button_fills_sender_key(): void
+    public function test_d_d4_45_use_sender_button_fills_sender_key(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -747,7 +748,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_46_use_receiver_button_fills_receiver_key(): void
+    public function test_d_d4_46_use_receiver_button_fills_receiver_key(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -766,7 +767,7 @@ class HmacToolTest extends DuskTestCase
 
     // ── Group 13: End-to-end flow ─────────────────────────────────────
 
-    public function test_DD4_47_full_generate_send_to_receiver_verify_flow(): void
+    public function test_d_d4_47_full_generate_send_to_receiver_verify_flow(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -789,7 +790,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_48_full_tamper_then_verify_fails(): void
+    public function test_d_d4_48_full_tamper_then_verify_fails(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -823,7 +824,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_49_key_length_16_generates_32_hex_chars(): void
+    public function test_d_d4_49_key_length_16_generates_32_hex_chars(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -843,7 +844,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_50_key_length_64_generates_128_hex_chars(): void
+    public function test_d_d4_50_key_length_64_generates_128_hex_chars(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -863,7 +864,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_51_copy_all_button_visible_after_generate(): void
+    public function test_d_d4_51_copy_all_button_visible_after_generate(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -880,7 +881,7 @@ class HmacToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD4_52_full_hmac_lab_roundtrip_with_sha256(): void
+    public function test_d_d4_52_full_hmac_lab_roundtrip_with_sha256(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hmac')
@@ -910,9 +911,9 @@ class HmacToolTest extends DuskTestCase
     {
         $browser->script("
             const btn = Array.from(document.querySelectorAll('button'))
-                .find(b => (b.textContent || '').trim() === " . json_encode($text) . "
-                    || (b.textContent || '').includes(" . json_encode($text) . "));
-            if (!btn) throw new Error('Button not found: ' + " . json_encode($text) . ");
+                .find(b => (b.textContent || '').trim() === ".json_encode($text)."
+                    || (b.textContent || '').includes(".json_encode($text)."));
+            if (!btn) throw new Error('Button not found: ' + ".json_encode($text).");
             btn.scrollIntoView({ block: 'center' });
             btn.click();
         ");
@@ -924,7 +925,7 @@ class HmacToolTest extends DuskTestCase
             const input = Array.from(document.querySelectorAll('input, textarea'))
                 .find(el => (el.getAttribute('placeholder') || '').includes('secret key'));
             if (!input) throw new Error('Sender key input not found');
-            input.value = " . json_encode($key) . ";
+            input.value = ".json_encode($key).";
             input.dispatchEvent(new Event('input', { bubbles: true }));
         ");
     }
@@ -936,7 +937,7 @@ class HmacToolTest extends DuskTestCase
                 .filter(el => (el.getAttribute('placeholder') || '').includes('same secret key'));
             const input = inputs[0];
             if (!input) throw new Error('Receiver key input not found');
-            input.value = " . json_encode($key) . ";
+            input.value = ".json_encode($key).";
             input.dispatchEvent(new Event('input', { bubbles: true }));
         ");
     }
@@ -950,6 +951,7 @@ class HmacToolTest extends DuskTestCase
                 .map(el => el.value)
                 .find(v => /^[0-9a-f]{32,128}$/i.test(v)) ?? '';
         ")[0] ?? '';
+
         return (string) $key;
     }
 }

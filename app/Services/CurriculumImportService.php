@@ -11,6 +11,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class CurriculumImportService
 {
     private ?bool $objectivesHasNumber = null;
+
     private ?string $objectivesNumberColumnType = null;
 
     /**
@@ -317,6 +318,7 @@ class CurriculumImportService
             }
             $progress(['message' => "Processed Lessons row {$index}", 'processed' => 1]);
         }
+
         return [['created' => $created, 'updated' => $updated, 'processed' => $processed], $lessonMap];
     }
 
@@ -565,6 +567,7 @@ class CurriculumImportService
             }
             $progress(['message' => "Processed Topics row {$index}", 'processed' => 1]);
         }
+
         return ['created' => $created, 'updated' => $updated, 'processed' => $processed, 'topicIdMap' => $topicIdMap];
     }
 
@@ -621,6 +624,7 @@ class CurriculumImportService
             $domainDeleteQuery->whereNotIn('id', $importedDomainIds);
         }
         $deletedDomains = $domainDeleteQuery->update(['deleted_at' => now()]);
+
         return ['domains' => $deletedDomains, 'objectives' => $deletedObjectives, 'lessons' => $deletedLessons, 'topics' => $deletedTopics];
     }
 
@@ -669,6 +673,7 @@ class CurriculumImportService
                 $map[$normalized] = $col;
             }
         }
+
         return $map;
     }
 
@@ -685,6 +690,7 @@ class CurriculumImportService
                 return $row[$headerMap[$key]];
             }
         }
+
         return $row[$fallbackCol] ?? null;
     }
 
@@ -723,6 +729,7 @@ class CurriculumImportService
             return $domainMaps['byNumber'][$domainNumber];
         }
         $byName = mb_strtolower(trim($domainRef));
+
         return $domainMaps['byName'][$byName] ?? null;
     }
 

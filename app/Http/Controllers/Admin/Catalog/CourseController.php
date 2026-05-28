@@ -18,8 +18,11 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class CourseController extends Controller
 {
     private ?bool $objectivesHasNumber = null;
+
     private ?string $objectivesNumberColumnType = null;
+
     private ?bool $topicsHasObjectiveCode = null;
+
     private ?bool $topicsHasObjectiveId = null;
 
     /**
@@ -773,8 +776,7 @@ class CourseController extends Controller
         array $objectiveCodeMap,
         array $lessonCodeMap,
         array $topicIdMap
-    ): array
-    {
+    ): array {
         $deletedObjectives = 0;
         $deletedLessons = 0;
         $deletedTopics = 0;
@@ -783,6 +785,7 @@ class CourseController extends Controller
             $codes = array_values(array_unique($objectiveCodeMap[$domainId] ?? []));
             if (empty($codes)) {
                 $deletedObjectives += DB::table('objectives')->where('domain_id', $domainId)->delete();
+
                 continue;
             }
 
@@ -924,6 +927,7 @@ class CourseController extends Controller
         }
 
         $byName = mb_strtolower(trim($domainRef));
+
         return $domainMaps['byName'][$byName] ?? null;
     }
 

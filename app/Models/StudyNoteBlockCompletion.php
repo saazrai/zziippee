@@ -18,7 +18,7 @@ class StudyNoteBlockCompletion extends Model
         'is_correct',
         'selected_answer',
         'attempts',
-     ];
+    ];
 
     protected $casts = [
         'is_completed' => 'boolean',
@@ -27,7 +27,7 @@ class StudyNoteBlockCompletion extends Model
         'is_correct' => 'boolean',
         'selected_answer' => 'array',
         'attempts' => 'integer',
-     ];
+    ];
 
     public function user(): BelongsTo
     {
@@ -42,34 +42,34 @@ class StudyNoteBlockCompletion extends Model
     public function markCompleted(array $data = []): void
     {
         $this->update([
-             'is_completed' => true,
-             'completed_at' => now(),
-             'completion_time' => $data['completion_time'] ?? null,
-             'is_correct' => $data['is_correct'] ?? null,
-             'selected_answer' => $data['selected_answer'] ?? null,
-         ]);
-     }
+            'is_completed' => true,
+            'completed_at' => now(),
+            'completion_time' => $data['completion_time'] ?? null,
+            'is_correct' => $data['is_correct'] ?? null,
+            'selected_answer' => $data['selected_answer'] ?? null,
+        ]);
+    }
 
     public function incrementAttempt(): void
     {
-         $this->increment('attempts');
-     }
+        $this->increment('attempts');
+    }
 
     public static function getOrCreateForUser(int $userId, int $blockId): self
     {
         return static::firstOrCreate([
-             'user_id' => $userId,
-             'study_note_block_id' => $blockId,
-         ]);
-     }
+            'user_id' => $userId,
+            'study_note_block_id' => $blockId,
+        ]);
+    }
 
     public static function getCompletedBlockIds(int $userId, int $studyNoteId): array
     {
         return static::join('study_note_blocks', 'study_note_block_completions.study_note_block_id', '=', 'study_note_blocks.id')
-             ->where('study_note_block_completions.user_id', $userId)
-             ->where('study_note_blocks.study_note_id', $studyNoteId)
-             ->where('study_note_block_completions.is_completed', true)
-             ->pluck('study_note_blocks.id')
-             ->toArray();
-     }
+            ->where('study_note_block_completions.user_id', $userId)
+            ->where('study_note_blocks.study_note_id', $studyNoteId)
+            ->where('study_note_block_completions.is_completed', true)
+            ->pluck('study_note_blocks.id')
+            ->toArray();
+    }
 }

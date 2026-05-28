@@ -150,7 +150,6 @@ class OrderController extends Controller
         ]);
     }
 
-
     /**
      * List user's orders.
      */

@@ -7,7 +7,7 @@ use Tests\DuskTestCase;
 
 class PrivacyComplianceTest extends DuskTestCase
 {
-    public function test_Y11_guest_can_accept_cookie_banner(): void
+    public function test_y11_guest_can_accept_cookie_banner(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->driver->manage()->deleteAllCookies();
@@ -41,4 +41,3 @@ class PrivacyComplianceTest extends DuskTestCase
         });
     }
 }
-

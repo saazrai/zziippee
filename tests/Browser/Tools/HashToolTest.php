@@ -9,7 +9,7 @@ class HashToolTest extends DuskTestCase
 {
     // ── Group 1: Page / UI rendering ─────────────────────────────────
 
-    public function test_DD9_1_page_loads_at_hash_url(): void
+    public function test_d_d9_1_page_loads_at_hash_url(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -17,7 +17,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_2_hash_generator_heading_visible(): void
+    public function test_d_d9_2_hash_generator_heading_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -26,7 +26,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_3_multi_file_hash_tab_visible(): void
+    public function test_d_d9_3_multi_file_hash_tab_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -35,7 +35,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_4_text_hash_tab_visible(): void
+    public function test_d_d9_4_text_hash_tab_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -44,7 +44,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_5_select_all_button_visible(): void
+    public function test_d_d9_5_select_all_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -58,7 +58,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_6_what_is_hashing_educational_section_visible(): void
+    public function test_d_d9_6_what_is_hashing_educational_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -69,7 +69,7 @@ class HashToolTest extends DuskTestCase
 
     // ── Group 2: Tab switching ────────────────────────────────────────
 
-    public function test_DD9_7_file_tab_visible_by_default(): void
+    public function test_d_d9_7_file_tab_visible_by_default(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -78,7 +78,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_8_clicking_text_hash_tab_switches_view(): void
+    public function test_d_d9_8_clicking_text_hash_tab_switches_view(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -90,7 +90,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_9_clicking_multi_file_tab_switches_back(): void
+    public function test_d_d9_9_clicking_multi_file_tab_switches_back(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -106,7 +106,7 @@ class HashToolTest extends DuskTestCase
 
     // ── Group 3: Algorithm selection ─────────────────────────────────
 
-    public function test_DD9_10_no_algorithms_selected_by_default(): void
+    public function test_d_d9_10_no_algorithms_selected_by_default(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -120,7 +120,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_11_md5_algorithm_label_visible(): void
+    public function test_d_d9_11_md5_algorithm_label_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -129,7 +129,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_12_sha256_algorithm_label_visible(): void
+    public function test_d_d9_12_sha256_algorithm_label_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -138,7 +138,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_13_sha512_algorithm_label_visible(): void
+    public function test_d_d9_13_sha512_algorithm_label_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -147,7 +147,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_14_sha3_256_algorithm_label_visible(): void
+    public function test_d_d9_14_sha3_256_algorithm_label_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -156,7 +156,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_15_sha224_algorithm_label_visible(): void
+    public function test_d_d9_15_sha224_algorithm_label_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -165,7 +165,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_16_select_all_button_selects_algorithms(): void
+    public function test_d_d9_16_select_all_button_selects_algorithms(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -183,7 +183,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_17_select_all_button_text_changes_to_deselect_all(): void
+    public function test_d_d9_17_select_all_button_text_changes_to_deselect_all(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -195,7 +195,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_18_deselect_all_removes_all_selections(): void
+    public function test_d_d9_18_deselect_all_removes_all_selections(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -216,7 +216,7 @@ class HashToolTest extends DuskTestCase
 
     // ── Group 4: File tab – button states ────────────────────────────
 
-    public function test_DD9_19_calculate_hash_file_button_disabled_without_algorithms(): void
+    public function test_d_d9_19_calculate_hash_file_button_disabled_without_algorithms(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -231,7 +231,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_20_calculate_hash_button_text_is_calculate_hash(): void
+    public function test_d_d9_20_calculate_hash_button_text_is_calculate_hash(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -242,7 +242,7 @@ class HashToolTest extends DuskTestCase
 
     // ── Group 5: Text tab ─────────────────────────────────────────────
 
-    public function test_DD9_21_text_hash_tab_shows_calculate_in_brackets(): void
+    public function test_d_d9_21_text_hash_tab_shows_calculate_in_brackets(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -254,7 +254,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_22_text_input_accepts_value(): void
+    public function test_d_d9_22_text_input_accepts_value(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -275,7 +275,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_23_text_hash_calculates_with_md5_selected(): void
+    public function test_d_d9_23_text_hash_calculates_with_md5_selected(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -296,7 +296,7 @@ class HashToolTest extends DuskTestCase
 
     // ── Group 6: Text hash – result assertions ────────────────────────
 
-    public function test_DD9_24_hash_results_heading_visible_after_calculate(): void
+    public function test_d_d9_24_hash_results_heading_visible_after_calculate(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -313,7 +313,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_25_md5_result_is_32_hex_characters(): void
+    public function test_d_d9_25_md5_result_is_32_hex_characters(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -337,7 +337,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_26_sha256_result_is_64_hex_characters(): void
+    public function test_d_d9_26_sha256_result_is_64_hex_characters(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -361,7 +361,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_27_sha512_result_is_128_hex_characters(): void
+    public function test_d_d9_27_sha512_result_is_128_hex_characters(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -385,7 +385,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_28_sha1_result_is_40_hex_characters(): void
+    public function test_d_d9_28_sha1_result_is_40_hex_characters(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -409,7 +409,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_29_sha384_result_is_96_hex_characters(): void
+    public function test_d_d9_29_sha384_result_is_96_hex_characters(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -427,7 +427,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_30_multiple_algorithms_show_multiple_results(): void
+    public function test_d_d9_30_multiple_algorithms_show_multiple_results(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -452,7 +452,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_31_copy_all_button_visible_in_results(): void
+    public function test_d_d9_31_copy_all_button_visible_in_results(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -469,7 +469,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_32_clear_results_button_visible_in_results(): void
+    public function test_d_d9_32_clear_results_button_visible_in_results(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -486,7 +486,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_33_clear_results_removes_hash_output(): void
+    public function test_d_d9_33_clear_results_removes_hash_output(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -507,7 +507,7 @@ class HashToolTest extends DuskTestCase
 
     // ── Group 7: Educational sidebar ─────────────────────────────────
 
-    public function test_DD9_34_algorithm_comparison_section_visible(): void
+    public function test_d_d9_34_algorithm_comparison_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -516,7 +516,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_35_consistency_guarantee_section_visible(): void
+    public function test_d_d9_35_consistency_guarantee_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -525,7 +525,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_36_security_notes_section_visible(): void
+    public function test_d_d9_36_security_notes_section_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -536,7 +536,7 @@ class HashToolTest extends DuskTestCase
 
     // ── Group 8: SHA-3 and additional ─────────────────────────────────
 
-    public function test_DD9_37_sha3_256_produces_hash_result(): void
+    public function test_d_d9_37_sha3_256_produces_hash_result(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -553,7 +553,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_38_sha3_512_produces_hash_result(): void
+    public function test_d_d9_38_sha3_512_produces_hash_result(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -570,7 +570,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_39_sha224_produces_hash_result(): void
+    public function test_d_d9_39_sha224_produces_hash_result(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -587,7 +587,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_40_different_inputs_produce_different_md5_hashes(): void
+    public function test_d_d9_40_different_inputs_produce_different_md5_hashes(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -624,7 +624,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_41_select_all_then_calculate_shows_multiple_results(): void
+    public function test_d_d9_41_select_all_then_calculate_shows_multiple_results(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -648,7 +648,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_42_md5_hash_of_empty_string_is_known_value(): void
+    public function test_d_d9_42_md5_hash_of_empty_string_is_known_value(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -673,7 +673,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_43_sha256_hash_of_hello_world_is_known_value(): void
+    public function test_d_d9_43_sha256_hash_of_hello_world_is_known_value(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -697,7 +697,7 @@ class HashToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD9_44_full_text_hash_workflow_md5_and_sha256(): void
+    public function test_d_d9_44_full_text_hash_workflow_md5_and_sha256(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/hash')
@@ -732,8 +732,8 @@ class HashToolTest extends DuskTestCase
     {
         $browser->script("
             const btn = Array.from(document.querySelectorAll('button'))
-                .find(b => (b.textContent || '').includes(" . json_encode($text) . "));
-            if (!btn) throw new Error('Button not found: ' + " . json_encode($text) . ");
+                .find(b => (b.textContent || '').includes(".json_encode($text)."));
+            if (!btn) throw new Error('Button not found: ' + ".json_encode($text).");
             btn.scrollIntoView({ block: 'center' });
             btn.click();
         ");
@@ -743,9 +743,9 @@ class HashToolTest extends DuskTestCase
     {
         $browser->script("
             const card = Array.from(document.querySelectorAll('[role=\"button\"]'))
-                .find(el => (el.textContent || '').includes(" . json_encode($name) . "));
+                .find(el => (el.textContent || '').includes(".json_encode($name).'));
             if (card) card.click();
-        ");
+        ');
     }
 
     private function setTextareaValue(Browser $browser, string $value): void
@@ -753,7 +753,7 @@ class HashToolTest extends DuskTestCase
         $browser->script("
             const ta = document.querySelector('textarea');
             if (ta) {
-                ta.value = " . json_encode($value) . ";
+                ta.value = ".json_encode($value).";
                 ta.dispatchEvent(new Event('input', { bubbles: true }));
             }
         ");

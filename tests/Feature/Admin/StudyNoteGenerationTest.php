@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Exceptions\AIGenerationException;
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
@@ -247,7 +248,7 @@ test('generate returns 422 when ai generation fails', function () {
     $this->mock(StudyNoteGenerationService::class, function ($mock) {
         $mock->shouldReceive('generatePreview')
             ->once()
-            ->andThrow(new \App\Exceptions\AIGenerationException('AI failed', 'detail', 'prompt', 'raw'));
+            ->andThrow(new AIGenerationException('AI failed', 'detail', 'prompt', 'raw'));
     });
 
     $token = csrf_token();
@@ -405,4 +406,3 @@ function validGeneratedPayload(int $topicId): array
         ],
     ];
 }
-

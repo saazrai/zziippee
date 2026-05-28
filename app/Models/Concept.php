@@ -28,6 +28,4 @@ class Concept extends BaseModel
             ->withPivot('order', 'is_core')
             ->withTimestamps();
     }
-
-
 }

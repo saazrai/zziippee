@@ -9,7 +9,7 @@ class BcryptToolTest extends DuskTestCase
 {
     // ── Group 1: Page / UI rendering ─────────────────────────────────
 
-    public function test_DD3_1_page_loads_at_bcrypt_url(): void
+    public function test_d_d3_1_page_loads_at_bcrypt_url(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -17,7 +17,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_2_heading_bcrypt_tools_visible(): void
+    public function test_d_d3_2_heading_bcrypt_tools_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -26,7 +26,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_3_generate_hash_section_heading_visible(): void
+    public function test_d_d3_3_generate_hash_section_heading_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -35,7 +35,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_4_verify_hash_section_heading_visible(): void
+    public function test_d_d3_4_verify_hash_section_heading_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -44,7 +44,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_5_password_input_has_correct_placeholder(): void
+    public function test_d_d3_5_password_input_has_correct_placeholder(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -53,7 +53,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_6_verify_hash_input_has_placeholder(): void
+    public function test_d_d3_6_verify_hash_input_has_placeholder(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -62,7 +62,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_7_verify_password_input_has_placeholder(): void
+    public function test_d_d3_7_verify_password_input_has_placeholder(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -71,7 +71,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_8_cost_factor_label_shows_current_value(): void
+    public function test_d_d3_8_cost_factor_label_shows_current_value(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -82,7 +82,7 @@ class BcryptToolTest extends DuskTestCase
 
     // ── Group 2: Cost factor controls ────────────────────────────────
 
-    public function test_DD3_9_default_cost_factor_is_12(): void
+    public function test_d_d3_9_default_cost_factor_is_12(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -91,7 +91,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_10_cost_description_for_12_shows_high_security(): void
+    public function test_d_d3_10_cost_description_for_12_shows_high_security(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -100,7 +100,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_11_decrement_button_decreases_cost_by_one(): void
+    public function test_d_d3_11_decrement_button_decreases_cost_by_one(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -112,7 +112,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_12_increment_button_increases_cost_by_one(): void
+    public function test_d_d3_12_increment_button_increases_cost_by_one(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -124,7 +124,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_13_cost_cannot_go_below_minimum_4(): void
+    public function test_d_d3_13_cost_cannot_go_below_minimum_4(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -139,7 +139,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_14_cost_cannot_exceed_maximum_15(): void
+    public function test_d_d3_14_cost_cannot_exceed_maximum_15(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -154,7 +154,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_15_cost_4_shows_extremely_fast_description(): void
+    public function test_d_d3_15_cost_4_shows_extremely_fast_description(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -171,7 +171,7 @@ class BcryptToolTest extends DuskTestCase
 
     // ── Group 3: Generate hash – input & button states ────────────────
 
-    public function test_DD3_16_generate_button_disabled_when_password_empty(): void
+    public function test_d_d3_16_generate_button_disabled_when_password_empty(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -187,7 +187,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_17_generate_button_enabled_when_password_entered(): void
+    public function test_d_d3_17_generate_button_enabled_when_password_entered(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -205,7 +205,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_18_password_field_accepts_alphanumeric(): void
+    public function test_d_d3_18_password_field_accepts_alphanumeric(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -221,7 +221,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_19_password_field_accepts_special_characters(): void
+    public function test_d_d3_19_password_field_accepts_special_characters(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -239,7 +239,7 @@ class BcryptToolTest extends DuskTestCase
 
     // ── Group 4: Generate hash – API result ───────────────────────────
 
-    public function test_DD3_20_generated_hash_label_appears_after_generation(): void
+    public function test_d_d3_20_generated_hash_label_appears_after_generation(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -253,7 +253,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_21_generated_hash_starts_with_dollar_2y(): void
+    public function test_d_d3_21_generated_hash_starts_with_dollar_2y(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -271,7 +271,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_22_generated_hash_has_correct_bcrypt_format(): void
+    public function test_d_d3_22_generated_hash_has_correct_bcrypt_format(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -289,7 +289,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_23_generated_hash_contains_cost_factor_in_output(): void
+    public function test_d_d3_23_generated_hash_contains_cost_factor_in_output(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -307,7 +307,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_24_copy_button_appears_after_hash_generated(): void
+    public function test_d_d3_24_copy_button_appears_after_hash_generated(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -328,7 +328,7 @@ class BcryptToolTest extends DuskTestCase
 
     // ── Group 5: Hash anatomy ─────────────────────────────────────────
 
-    public function test_DD3_25_hash_anatomy_section_appears_after_generation(): void
+    public function test_d_d3_25_hash_anatomy_section_appears_after_generation(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -342,7 +342,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_26_hash_anatomy_shows_version_identifier_section(): void
+    public function test_d_d3_26_hash_anatomy_shows_version_identifier_section(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -356,7 +356,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_27_hash_anatomy_shows_cost_factor_section(): void
+    public function test_d_d3_27_hash_anatomy_shows_cost_factor_section(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -370,7 +370,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_28_hash_anatomy_shows_salt_section(): void
+    public function test_d_d3_28_hash_anatomy_shows_salt_section(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -384,7 +384,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_29_hash_anatomy_shows_hash_section(): void
+    public function test_d_d3_29_hash_anatomy_shows_hash_section(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -399,7 +399,7 @@ class BcryptToolTest extends DuskTestCase
 
     // ── Group 6: Verify hash ──────────────────────────────────────────
 
-    public function test_DD3_30_verify_button_disabled_when_inputs_empty(): void
+    public function test_d_d3_30_verify_button_disabled_when_inputs_empty(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -415,7 +415,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_31_verify_correct_password_shows_check_match(): void
+    public function test_d_d3_31_verify_correct_password_shows_check_match(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -438,7 +438,7 @@ class BcryptToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD3_32_full_generate_and_verify_roundtrip(): void
+    public function test_d_d3_32_full_generate_and_verify_roundtrip(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/bcrypt')
@@ -446,7 +446,7 @@ class BcryptToolTest extends DuskTestCase
                 ->waitForText('BCrypt Tools', 15)
                 ->assertSee('BCrypt Tools');
 
-            $password = 'RoundtripDusk' . uniqid('', true);
+            $password = 'RoundtripDusk'.uniqid('', true);
 
             $this->setInputByPlaceholder($browser, 'Enter password to hash', $password);
             $this->clickButtonByText($browser, 'Generate Hash');
@@ -478,9 +478,9 @@ class BcryptToolTest extends DuskTestCase
     {
         $browser->script("
             const el = Array.from(document.querySelectorAll('input, textarea'))
-                .find(e => (e.getAttribute('placeholder') || '').includes(" . json_encode($placeholder) . "));
-            if (!el) throw new Error('Input not found: ' + " . json_encode($placeholder) . ");
-            el.value = " . json_encode($value) . ";
+                .find(e => (e.getAttribute('placeholder') || '').includes(".json_encode($placeholder)."));
+            if (!el) throw new Error('Input not found: ' + ".json_encode($placeholder).');
+            el.value = '.json_encode($value).";
             el.dispatchEvent(new Event('input', { bubbles: true }));
             el.dispatchEvent(new Event('change', { bubbles: true }));
         ");
@@ -490,8 +490,8 @@ class BcryptToolTest extends DuskTestCase
     {
         $browser->script("
             const btn = Array.from(document.querySelectorAll('button'))
-                .find(b => b.textContent.trim().includes(" . json_encode($text) . "));
-            if (!btn) throw new Error('Button not found: ' + " . json_encode($text) . ");
+                .find(b => b.textContent.trim().includes(".json_encode($text)."));
+            if (!btn) throw new Error('Button not found: ' + ".json_encode($text).");
             btn.scrollIntoView({ block: 'center' });
             btn.click();
         ");

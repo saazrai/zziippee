@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Domain extends BaseModel
 {
-    use SoftDeletes, HasQuestions;
+    use HasQuestions, SoftDeletes;
 
     protected $table = 'domains';
 

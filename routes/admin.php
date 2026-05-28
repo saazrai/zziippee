@@ -32,6 +32,7 @@ use App\Http\Controllers\Admin\StudyNoteGenerationController;
 use App\Http\Controllers\Admin\System\LogController;
 use App\Http\Controllers\Admin\UserController;
 use App\Models\Course;
+use App\Models\PBQ;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -55,7 +56,7 @@ Route::get('/', function () {
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 // PBQ visual builder (protected by auth + AdminAccess via web.php)
-Route::get('pbq-builder/{pbq?}', function (?\App\Models\PBQ $pbq = null) {
+Route::get('pbq-builder/{pbq?}', function (?PBQ $pbq = null) {
     return Inertia::render('Admin/PBQBuilder', ['pbq' => $pbq]);
 })->name('pbq-builder');
 

@@ -13,9 +13,9 @@ class AesToolTest extends DuskTestCase
     {
         $browser->script("
             const el = Array.from(document.querySelectorAll('input, textarea'))
-                .find(e => (e.getAttribute('placeholder') || '').includes(" . json_encode($fragment) . "));
-            if (!el) throw new Error('Input not found: ' + " . json_encode($fragment) . ");
-            el.value = " . json_encode($value) . ";
+                .find(e => (e.getAttribute('placeholder') || '').includes(".json_encode($fragment)."));
+            if (!el) throw new Error('Input not found: ' + ".json_encode($fragment).');
+            el.value = '.json_encode($value).";
             el.dispatchEvent(new Event('input', { bubbles: true }));
             el.dispatchEvent(new Event('change', { bubbles: true }));
         ");
@@ -25,9 +25,9 @@ class AesToolTest extends DuskTestCase
     {
         $browser->script("
             const el = Array.from(document.querySelectorAll('textarea'))
-                .find(e => (e.getAttribute('placeholder') || '').includes(" . json_encode($fragment) . "));
-            if (!el) throw new Error('Textarea not found: ' + " . json_encode($fragment) . ");
-            el.value = " . json_encode($value) . ";
+                .find(e => (e.getAttribute('placeholder') || '').includes(".json_encode($fragment)."));
+            if (!el) throw new Error('Textarea not found: ' + ".json_encode($fragment).');
+            el.value = '.json_encode($value).";
             el.dispatchEvent(new Event('input', { bubbles: true }));
             el.dispatchEvent(new Event('change', { bubbles: true }));
         ");
@@ -37,8 +37,8 @@ class AesToolTest extends DuskTestCase
     {
         $browser->script("
             const btn = Array.from(document.querySelectorAll('button'))
-                .find(b => (b.textContent || '').trim().includes(" . json_encode($text) . "));
-            if (!btn) throw new Error('Button not found: ' + " . json_encode($text) . ");
+                .find(b => (b.textContent || '').trim().includes(".json_encode($text)."));
+            if (!btn) throw new Error('Button not found: ' + ".json_encode($text).");
             btn.scrollIntoView({ block: 'center' });
             btn.click();
         ");
@@ -54,7 +54,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 1: Page Load / UI (1-6) ────────────────────────────────────────
 
-    public function test_DD2_1_page_loads_at_correct_path(): void
+    public function test_d_d2_1_page_loads_at_correct_path(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -62,7 +62,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_2_heading_aes_encryption_lab_visible(): void
+    public function test_d_d2_2_heading_aes_encryption_lab_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -71,7 +71,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_3_encrypt_card_title_visible(): void
+    public function test_d_d2_3_encrypt_card_title_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -80,7 +80,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_4_decrypt_card_title_visible(): void
+    public function test_d_d2_4_decrypt_card_title_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -89,7 +89,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_5_page_description_text_visible(): void
+    public function test_d_d2_5_page_description_text_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -98,7 +98,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_6_encrypt_panel_description_visible(): void
+    public function test_d_d2_6_encrypt_panel_description_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -109,7 +109,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 2: Key Size Selection (7-11) ───────────────────────────────────
 
-    public function test_DD2_7_key_size_128_bit_button_visible(): void
+    public function test_d_d2_7_key_size_128_bit_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -118,7 +118,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_8_key_size_192_bit_button_visible(): void
+    public function test_d_d2_8_key_size_192_bit_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -127,7 +127,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_9_key_size_256_bit_button_visible(): void
+    public function test_d_d2_9_key_size_256_bit_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -136,7 +136,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_10_clicking_192_bit_button_works(): void
+    public function test_d_d2_10_clicking_192_bit_button_works(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -146,7 +146,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_11_clicking_256_then_128_works(): void
+    public function test_d_d2_11_clicking_256_then_128_works(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -159,7 +159,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 3: Mode Selection (12-17) ──────────────────────────────────────
 
-    public function test_DD2_12_cbc_mode_button_visible(): void
+    public function test_d_d2_12_cbc_mode_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -168,7 +168,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_13_gcm_mode_button_visible(): void
+    public function test_d_d2_13_gcm_mode_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -177,7 +177,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_14_ctr_mode_button_visible(): void
+    public function test_d_d2_14_ctr_mode_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -186,7 +186,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_15_ecb_mode_button_visible(): void
+    public function test_d_d2_15_ecb_mode_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -195,7 +195,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_16_ecb_warning_appears_when_ecb_selected(): void
+    public function test_d_d2_16_ecb_warning_appears_when_ecb_selected(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -206,7 +206,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_17_ecb_warning_details_text(): void
+    public function test_d_d2_17_ecb_warning_details_text(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -219,7 +219,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 4: Padding Section (18-21) ─────────────────────────────────────
 
-    public function test_DD2_18_pkcs7_padding_button_visible(): void
+    public function test_d_d2_18_pkcs7_padding_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -228,7 +228,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_19_none_padding_button_visible(): void
+    public function test_d_d2_19_none_padding_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -237,7 +237,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_20_ctr_mode_sets_none_padding_note(): void
+    public function test_d_d2_20_ctr_mode_sets_none_padding_note(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -248,7 +248,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_21_clicking_gcm_mode_works(): void
+    public function test_d_d2_21_clicking_gcm_mode_works(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -260,7 +260,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 5: Encryptor Inputs (22-27) ────────────────────────────────────
 
-    public function test_DD2_22_plaintext_textarea_placeholder_present(): void
+    public function test_d_d2_22_plaintext_textarea_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -269,7 +269,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_23_key_input_placeholder_present(): void
+    public function test_d_d2_23_key_input_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -278,7 +278,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_24_iv_input_placeholder_present(): void
+    public function test_d_d2_24_iv_input_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -287,7 +287,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_25_can_type_into_plaintext_textarea(): void
+    public function test_d_d2_25_can_type_into_plaintext_textarea(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -297,7 +297,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_26_decrypt_ciphertext_placeholder_present(): void
+    public function test_d_d2_26_decrypt_ciphertext_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -306,7 +306,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_27_decrypt_key_placeholder_present(): void
+    public function test_d_d2_27_decrypt_key_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -317,7 +317,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 6: Generate Key / IV Buttons (28-33) ────────────────────────────
 
-    public function test_DD2_28_generate_key_button_visible(): void
+    public function test_d_d2_28_generate_key_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -326,7 +326,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_29_generate_key_populates_key_input(): void
+    public function test_d_d2_29_generate_key_populates_key_input(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -338,12 +338,13 @@ class AesToolTest extends DuskTestCase
             ");
             $browser->waitUsing(10, 200, function () use ($browser) {
                 $value = $browser->value('input[placeholder="Paste or generate key…"]');
-                return !empty($value);
+
+                return ! empty($value);
             }, 'Key was not generated');
         });
     }
 
-    public function test_DD2_30_generate_key_128_bit_yields_32_hex_chars(): void
+    public function test_d_d2_30_generate_key_128_bit_yields_32_hex_chars(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -356,12 +357,13 @@ class AesToolTest extends DuskTestCase
             ");
             $browser->waitUsing(10, 200, function () use ($browser) {
                 $value = $browser->value('input[placeholder="Paste or generate key…"]');
+
                 return strlen($value) === 32;
             }, 'Key length is not 32 hex chars for 128-bit');
         });
     }
 
-    public function test_DD2_31_generate_key_256_bit_yields_64_hex_chars(): void
+    public function test_d_d2_31_generate_key_256_bit_yields_64_hex_chars(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -374,12 +376,13 @@ class AesToolTest extends DuskTestCase
             ");
             $browser->waitUsing(10, 200, function () use ($browser) {
                 $value = $browser->value('input[placeholder="Paste or generate key…"]');
+
                 return strlen($value) === 64;
             }, 'Key length is not 64 hex chars for 256-bit');
         });
     }
 
-    public function test_DD2_32_generate_iv_populates_iv_input(): void
+    public function test_d_d2_32_generate_iv_populates_iv_input(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -391,12 +394,13 @@ class AesToolTest extends DuskTestCase
             ");
             $browser->waitUsing(10, 200, function () use ($browser) {
                 $value = $browser->value('input[placeholder="Paste or generate IV…"]');
-                return !empty($value);
+
+                return ! empty($value);
             }, 'IV was not generated');
         });
     }
 
-    public function test_DD2_33_generated_iv_is_32_hex_chars(): void
+    public function test_d_d2_33_generated_iv_is_32_hex_chars(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -408,6 +412,7 @@ class AesToolTest extends DuskTestCase
             ");
             $browser->waitUsing(10, 200, function () use ($browser) {
                 $value = $browser->value('input[placeholder="Paste or generate IV…"]');
+
                 return strlen($value) === 32;
             }, 'IV length is not 32 hex chars');
         });
@@ -415,7 +420,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 7: Encrypt Button Validation (34-37) ────────────────────────────
 
-    public function test_DD2_34_encrypt_button_visible_on_load(): void
+    public function test_d_d2_34_encrypt_button_visible_on_load(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -428,7 +433,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_35_encrypt_without_plaintext_shows_error(): void
+    public function test_d_d2_35_encrypt_without_plaintext_shows_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -439,7 +444,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_36_encrypt_without_key_shows_error(): void
+    public function test_d_d2_36_encrypt_without_key_shows_error(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -451,7 +456,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_37_output_format_base64_button_visible(): void
+    public function test_d_d2_37_output_format_base64_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -462,7 +467,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 8: Encryption Result (38-44) ───────────────────────────────────
 
-    public function test_DD2_38_encrypt_shows_ciphertext_base64_label(): void
+    public function test_d_d2_38_encrypt_shows_ciphertext_base64_label(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -474,12 +479,13 @@ class AesToolTest extends DuskTestCase
                     const out = areas.find(ta => ta.readOnly && ta.value.length > 10);
                     return out ? out.value : '';
                 ");
-                return !empty($value[0]);
+
+                return ! empty($value[0]);
             }, 'Ciphertext output did not appear');
         });
     }
 
-    public function test_DD2_39_encrypt_result_textarea_not_empty(): void
+    public function test_d_d2_39_encrypt_result_textarea_not_empty(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -491,12 +497,13 @@ class AesToolTest extends DuskTestCase
                         .map(ta => ta.value)
                         .filter(v => v.length > 10);
                 ");
+
                 return count($areas[0]) > 0;
             }, 'Ciphertext textarea is empty');
         });
     }
 
-    public function test_DD2_40_encrypt_shows_copy_button_for_ciphertext(): void
+    public function test_d_d2_40_encrypt_shows_copy_button_for_ciphertext(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -507,7 +514,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_41_encrypt_shows_send_to_decryptor_button(): void
+    public function test_d_d2_41_encrypt_shows_send_to_decryptor_button(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -518,7 +525,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_42_encrypt_shows_success_message(): void
+    public function test_d_d2_42_encrypt_shows_success_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -529,7 +536,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_43_encrypt_hex_output_shows_hex_label(): void
+    public function test_d_d2_43_encrypt_hex_output_shows_hex_label(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -547,7 +554,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_44_encrypt_visualizer_encrypting_section_appears(): void
+    public function test_d_d2_44_encrypt_visualizer_encrypting_section_appears(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -560,7 +567,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 9: Send to Decryptor (45-48) ───────────────────────────────────
 
-    public function test_DD2_45_send_to_decryptor_fills_ciphertext(): void
+    public function test_d_d2_45_send_to_decryptor_fills_ciphertext(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -570,12 +577,13 @@ class AesToolTest extends DuskTestCase
             $this->clickButtonByText($browser, 'Send to Decrypt');
             $browser->waitUsing(10, 300, function () use ($browser) {
                 $val = $browser->value('textarea[placeholder="Ciphertext auto-fills after Send, or paste manually…"]');
-                return !empty($val);
+
+                return ! empty($val);
             }, 'Ciphertext not filled in decrypt panel');
         });
     }
 
-    public function test_DD2_46_send_to_decryptor_fills_key(): void
+    public function test_d_d2_46_send_to_decryptor_fills_key(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -585,12 +593,13 @@ class AesToolTest extends DuskTestCase
             $this->clickButtonByText($browser, 'Send to Decrypt');
             $browser->waitUsing(10, 300, function () use ($browser) {
                 $val = $browser->value('input[placeholder="Same key as encryption…"]');
-                return !empty($val);
+
+                return ! empty($val);
             }, 'Key not filled in decrypt panel');
         });
     }
 
-    public function test_DD2_47_send_to_decryptor_fills_iv(): void
+    public function test_d_d2_47_send_to_decryptor_fills_iv(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -600,12 +609,13 @@ class AesToolTest extends DuskTestCase
             $this->clickButtonByText($browser, 'Send to Decrypt');
             $browser->waitUsing(10, 300, function () use ($browser) {
                 $val = $browser->value('input[placeholder="Same IV as encryption…"]');
-                return !empty($val);
+
+                return ! empty($val);
             }, 'IV not filled in decrypt panel');
         });
     }
 
-    public function test_DD2_48_send_to_decryptor_shows_success_message(): void
+    public function test_d_d2_48_send_to_decryptor_shows_success_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -620,7 +630,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 10: Decryptor Inputs (49-52) ───────────────────────────────────
 
-    public function test_DD2_49_decrypt_panel_card_title_visible(): void
+    public function test_d_d2_49_decrypt_panel_card_title_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -629,7 +639,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_50_decrypt_description_text_visible(): void
+    public function test_d_d2_50_decrypt_description_text_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -638,7 +648,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_51_decrypt_button_visible(): void
+    public function test_d_d2_51_decrypt_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -651,7 +661,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_52_decrypt_iv_placeholder_present(): void
+    public function test_d_d2_52_decrypt_iv_placeholder_present(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -662,7 +672,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 11: Tamper Flow (53-57) ────────────────────────────────────────
 
-    public function test_DD2_53_tamper_button_visible_in_decrypt_panel(): void
+    public function test_d_d2_53_tamper_button_visible_in_decrypt_panel(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -671,7 +681,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_54_tamper_button_enabled_after_send(): void
+    public function test_d_d2_54_tamper_button_enabled_after_send(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -685,12 +695,13 @@ class AesToolTest extends DuskTestCase
                         .find(b => b.textContent.includes('Tamper'));
                     return btn ? btn.disabled : true;
                 ");
+
                 return $disabled[0] === false;
             }, 'Tamper button is still disabled after send');
         });
     }
 
-    public function test_DD2_55_tamper_button_click_shows_ciphertext_tampered(): void
+    public function test_d_d2_55_tamper_button_click_shows_ciphertext_tampered(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -705,7 +716,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_56_tamper_shows_one_byte_flipped_message(): void
+    public function test_d_d2_56_tamper_shows_one_byte_flipped_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -720,7 +731,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_57_tamper_error_message_mentions_gcm(): void
+    public function test_d_d2_57_tamper_error_message_mentions_gcm(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -737,7 +748,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 12: Decrypt Result (58-63) ──────────────────────────────────────
 
-    public function test_DD2_58_successful_decrypt_shows_decrypted_badge(): void
+    public function test_d_d2_58_successful_decrypt_shows_decrypted_badge(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -752,7 +763,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_59_successful_decrypt_shows_decrypted_plaintext_label(): void
+    public function test_d_d2_59_successful_decrypt_shows_decrypted_plaintext_label(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -767,7 +778,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_60_successful_decrypt_shows_success_sub_message(): void
+    public function test_d_d2_60_successful_decrypt_shows_success_sub_message(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -782,7 +793,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_61_decrypted_plaintext_matches_original(): void
+    public function test_d_d2_61_decrypted_plaintext_matches_original(): void
     {
         $original = 'MatchMePlease';
         $this->browse(function (Browser $browser) use ($original) {
@@ -798,7 +809,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_62_decrypt_shows_copy_button_for_plaintext(): void
+    public function test_d_d2_62_decrypt_shows_copy_button_for_plaintext(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -813,7 +824,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_63_decrypt_step_visualizer_shows_decrypting_section(): void
+    public function test_d_d2_63_decrypt_step_visualizer_shows_decrypting_section(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -830,7 +841,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 13: Output Format / Misc (64-67) ────────────────────────────────
 
-    public function test_DD2_64_output_format_hex_button_visible(): void
+    public function test_d_d2_64_output_format_hex_button_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -839,7 +850,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_65_transmit_ciphertext_badge_visible_after_encrypt(): void
+    public function test_d_d2_65_transmit_ciphertext_badge_visible_after_encrypt(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -850,7 +861,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_66_step_by_step_visualization_heading_visible(): void
+    public function test_d_d2_66_step_by_step_visualization_heading_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -861,7 +872,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_67_decrypt_panel_description_visible(): void
+    public function test_d_d2_67_decrypt_panel_description_visible(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -872,7 +883,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 14: ECB Mode (68-70) ────────────────────────────────────────────
 
-    public function test_DD2_68_ecb_mode_hides_iv_field_in_encrypt(): void
+    public function test_d_d2_68_ecb_mode_hides_iv_field_in_encrypt(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -882,13 +893,14 @@ class AesToolTest extends DuskTestCase
                 $found = $browser->script("
                     return !!document.querySelector('input[placeholder=\"Paste or generate IV…\"]');
                 ");
+
                 return $found[0] === false;
             }, 'IV field is still present in ECB mode');
             $browser->assertMissing('input[placeholder="Paste or generate IV…"]');
         });
     }
 
-    public function test_DD2_69_ecb_mode_hides_iv_field_in_decrypt(): void
+    public function test_d_d2_69_ecb_mode_hides_iv_field_in_decrypt(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -902,7 +914,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_70_ecb_mode_warning_mentions_prefer_cbc_or_gcm(): void
+    public function test_d_d2_70_ecb_mode_warning_mentions_prefer_cbc_or_gcm(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -915,7 +927,7 @@ class AesToolTest extends DuskTestCase
 
     // ── Group 15: End-to-End (71-76) ──────────────────────────────────────────
 
-    public function test_DD2_71_end_to_end_cbc_128_encrypt_decrypt(): void
+    public function test_d_d2_71_end_to_end_cbc_128_encrypt_decrypt(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -932,7 +944,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_72_end_to_end_cbc_256_encrypt_decrypt(): void
+    public function test_d_d2_72_end_to_end_cbc_256_encrypt_decrypt(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -952,7 +964,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_73_end_to_end_gcm_128_encrypt_decrypt(): void
+    public function test_d_d2_73_end_to_end_gcm_128_encrypt_decrypt(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -972,7 +984,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_74_end_to_end_ctr_128_encrypt_decrypt(): void
+    public function test_d_d2_74_end_to_end_ctr_128_encrypt_decrypt(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -992,7 +1004,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_75_tamper_cbc_then_decrypt_shows_failed(): void
+    public function test_d_d2_75_tamper_cbc_then_decrypt_shows_failed(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')
@@ -1009,7 +1021,7 @@ class AesToolTest extends DuskTestCase
         });
     }
 
-    public function test_DD2_76_tamper_gcm_then_decrypt_fails_authentication(): void
+    public function test_d_d2_76_tamper_gcm_then_decrypt_fails_authentication(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/tools/aes')

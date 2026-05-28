@@ -67,7 +67,6 @@ class StudyNoteBlockController extends Controller
         return response()->json($this->blockService->duplicate($block), 201);
     }
 
-
     public function uploadImage(Request $request, StudyNote $studyNote): JsonResponse
     {
         return $this->storeUploadedImage($request);

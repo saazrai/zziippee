@@ -15,7 +15,7 @@ use Tests\DuskTestCase;
 
 class StorefrontCertificationsTest extends DuskTestCase
 {
-    public function test_C1_guest_redirected_to_login_on_certifications(): void
+    public function test_c1_guest_redirected_to_login_on_certifications(): void
     {
         $this->browse(function (Browser $browser) {
             $this->clearBrowserSession($browser);
@@ -25,7 +25,7 @@ class StorefrontCertificationsTest extends DuskTestCase
         });
     }
 
-    public function test_C2_authenticated_user_sees_product_cards(): void
+    public function test_c2_authenticated_user_sees_product_cards(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $suffix = uniqid();
@@ -42,7 +42,7 @@ class StorefrontCertificationsTest extends DuskTestCase
         });
     }
 
-    public function test_C3_certifications_cards_show_active_prices(): void
+    public function test_c3_certifications_cards_show_active_prices(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $productName = 'CCSKv5 Price Check';
@@ -76,7 +76,7 @@ class StorefrontCertificationsTest extends DuskTestCase
         });
     }
 
-    public function test_C4_non_enrolled_product_shows_view_enroll_button(): void
+    public function test_c4_non_enrolled_product_shows_view_enroll_button(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $this->createCcskProduct('CCSKv5 ViewEnroll', 'ccskv5-c4-'.uniqid());
@@ -90,7 +90,7 @@ class StorefrontCertificationsTest extends DuskTestCase
         });
     }
 
-    public function test_C5_enrolled_product_shows_start_learning_button(): void
+    public function test_c5_enrolled_product_shows_start_learning_button(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $product = $this->createCcskProduct('CCSKv5 StartLearning', 'ccskv5-c5-'.uniqid());
@@ -111,7 +111,7 @@ class StorefrontCertificationsTest extends DuskTestCase
         });
     }
 
-    public function test_C6_clicking_product_cta_opens_detail_page(): void
+    public function test_c6_clicking_product_cta_opens_detail_page(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $productName = 'CCSKv5 Clickable';
@@ -134,7 +134,7 @@ class StorefrontCertificationsTest extends DuskTestCase
         });
     }
 
-    public function test_C7_only_active_products_are_listed(): void
+    public function test_c7_only_active_products_are_listed(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $suffix = uniqid();
@@ -151,7 +151,7 @@ class StorefrontCertificationsTest extends DuskTestCase
         });
     }
 
-    public function test_C8_vendor_filter_displays_selected_vendor_products_only(): void
+    public function test_c8_vendor_filter_displays_selected_vendor_products_only(): void
     {
         $user = $this->createVerifiedUserWithConsent();
         $suffix = uniqid();
@@ -162,7 +162,7 @@ class StorefrontCertificationsTest extends DuskTestCase
         Product::factory()->create([
             'name' => 'C8 Product A',
             'is_active' => true,
-            'course_id' => \App\Models\Course::factory()->create([
+            'course_id' => Course::factory()->create([
                 'vendor_id' => $vendorA->id,
                 'name' => "C8 Course A {$suffix}",
                 'slug' => "c8-course-a-{$suffix}",
@@ -174,7 +174,7 @@ class StorefrontCertificationsTest extends DuskTestCase
         Product::factory()->create([
             'name' => 'C8 Product B',
             'is_active' => true,
-            'course_id' => \App\Models\Course::factory()->create([
+            'course_id' => Course::factory()->create([
                 'vendor_id' => $vendorB->id,
                 'name' => "C8 Course B {$suffix}",
                 'slug' => "c8-course-b-{$suffix}",
@@ -261,4 +261,3 @@ class StorefrontCertificationsTest extends DuskTestCase
         $browser->driver->manage()->deleteAllCookies();
     }
 }
-

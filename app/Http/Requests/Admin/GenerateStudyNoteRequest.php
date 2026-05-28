@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\AIProviderSetting;
 use Illuminate\Foundation\Http\FormRequest;
 use Spatie\Permission\Models\Permission;
 
@@ -41,11 +42,11 @@ class GenerateStudyNoteRequest extends FormRequest
             'level' => ['sometimes', 'in:advanced'],
             'mode' => ['sometimes', 'in:exam_focused'],
             'provider' => ['nullable', function ($attribute, $value, $fail) {
-             $allowed = \App\Models\AIProviderSetting::where('is_enabled', true)->pluck('provider')->all();
-             if (!empty($value) && !in_array($value, $allowed)) {
-                 $fail('The selected provider is not enabled.');
-             }
-         },],
+                $allowed = AIProviderSetting::where('is_enabled', true)->pluck('provider')->all();
+                if (! empty($value) && ! in_array($value, $allowed)) {
+                    $fail('The selected provider is not enabled.');
+                }
+            }, ],
             'model' => ['nullable', 'string', 'max:100'],
             'prompt' => ['nullable', 'string'],
         ];

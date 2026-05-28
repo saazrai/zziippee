@@ -1,0 +1,61 @@
+<h2>Two Distinct Question Selection Paths</h2>
+<p class="subtitle">Assessment and Study serve different purposes — the architecture should reflect that</p>
+
+<div class="section">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+    <div style="padding:16px;border-radius:8px;background:rgba(137,180,250,0.08);border:2px solid rgba(137,180,250,0.4)">
+      <div class="label" style="color:#89b4fa">Assessment Path (Formal)</div>
+      <p style="margin:8px 0 4px;font-weight:600">After Objective</p>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px;margin-bottom:8px">
+        Objective → question_objective → Questions
+      </div>
+      <p style="margin:8px 0 4px;font-weight:600">After Domain / Full Course</p>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px">
+        Domain.weight_percentage →<br>
+        Questions weighted proportionally<br>
+        via question_topic → topic → domain
+      </div>
+      <p style="margin:10px 0 0;font-size:12px;color:#6c7086">Questions scoped to course <strong>implicitly</strong> through Topic → Domain → Course chain</p>
+    </div>
+
+    <div style="padding:16px;border-radius:8px;background:rgba(166,227,161,0.08);border:2px solid rgba(166,227,161,0.4)">
+      <div class="label" style="color:#a6e3a1">Study Path (Practice)</div>
+      <p style="margin:8px 0 4px;font-weight:600">While Studying a Concept</p>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px;margin-bottom:8px">
+        Concept → concept_question → Questions<br>
+        <span style="color:#f38ba8">← NO course scope here today</span>
+      </div>
+      <p style="margin:8px 0 4px;font-weight:600">Study Materials</p>
+      <div style="font-family:monospace;font-size:11px;background:rgba(0,0,0,0.2);border-radius:4px;padding:8px">
+        Concept → concept_study_note → StudyNotes<br>
+        StudyNote.topic_id → course scope ✓
+      </div>
+      <p style="margin:10px 0 0;font-size:12px;color:#6c7086">This is where the scoping gap lives — questions under a concept bleed across all courses</p>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <h3>What this tells us</h3>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    <div style="padding:12px;border-radius:8px;background:var(--bg-secondary,#1e1e2e);border:1px solid var(--border,#333)">
+      <div class="label">Assessment</div>
+      <p style="margin:6px 0 0;font-size:12px">Already correctly scoped by course via Objective → Topic → Domain → Course. <strong>No changes needed here.</strong></p>
+    </div>
+    <div style="padding:12px;border-radius:8px;background:var(--bg-secondary,#1e1e2e);border:1px solid var(--border,#333)">
+      <div class="label">concept_question</div>
+      <p style="margin:6px 0 0;font-size:12px">Used for <strong>study/practice</strong> within a concept. Needs course scoping so CISSP students don't see Security+-level questions on the same concept.</p>
+    </div>
+    <div style="padding:12px;border-radius:8px;background:var(--bg-secondary,#1e1e2e);border:1px solid var(--border,#333)">
+      <div class="label">concept_study_note</div>
+      <p style="margin:6px 0 0;font-size:12px">StudyNotes already have <code>topic_id</code> FK — implicitly course-scoped. <strong>Probably fine as-is.</strong></p>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:20px;padding:14px 16px;border-radius:8px;background:rgba(249,226,175,0.08);border:1px solid rgba(249,226,175,0.3)">
+  <p style="margin:0 0 6px;font-weight:600;color:#f9e2af">Question before proposing revised approaches:</p>
+  <p style="margin:0;font-size:13px">When a student is studying a concept (e.g., "Risk Management") in the study hub — are concept-linked practice questions shown to them? Or are concepts purely structural (organise study notes + curriculum) and questions only ever surfaced via Objective/Domain assessment paths?</p>
+</div>
