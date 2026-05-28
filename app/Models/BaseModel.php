@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\BloomFactory;
+use Database\Factories\ConceptFactory;
 use Database\Factories\CourseFactory;
 use Database\Factories\CourseLevelFactory;
 use Database\Factories\DifficultyLevelFactory;
@@ -80,6 +81,7 @@ class BaseModel extends Model
             QuestionType::class => new QuestionTypeFactory,
             DifficultyLevel::class => new DifficultyLevelFactory,
             Bloom::class => new BloomFactory,
+            Concept::class => new ConceptFactory,
             Course::class => new CourseFactory,
             CourseLevel::class => new CourseLevelFactory,
             Domain::class => new DomainFactory,
