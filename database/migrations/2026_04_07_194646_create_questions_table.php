@@ -80,15 +80,6 @@ return new class extends Migration
 
             $table->index(['import_run_id', 'row_number']);
         });
-
-        if (Schema::hasTable('concept_question')) {
-            Schema::table('concept_question', function (Blueprint $table) {
-                $table->foreign('question_id')
-                    ->references('id')
-                    ->on('questions')
-                    ->cascadeOnDelete();
-            });
-        }
     }
 
     /**
@@ -96,12 +87,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (Schema::hasTable('concept_question')) {
-            Schema::table('concept_question', function (Blueprint $table) {
-                $table->dropForeign(['question_id']);
-            });
-        }
-
         Schema::dropIfExists('question_import_errors');
         Schema::dropIfExists('question_import_runs');
         DB::statement('DROP INDEX IF EXISTS questions_active_hash_unique');
