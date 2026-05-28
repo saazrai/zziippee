@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use App\Traits\HasQuestions;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Topic extends BaseModel
 {
+    use HasQuestions;
+
     protected $table = 'topics';
 
     protected $fillable = [
-        'domain_id',
         'objective_id',
         'name',
         'code',
@@ -40,11 +42,6 @@ class Topic extends BaseModel
         $this->attributes['order'] = $value;
     }
 
-    public function domain(): BelongsTo
-    {
-        return $this->belongsTo(Domain::class);
-    }
-
     public function objective(): BelongsTo
     {
         return $this->belongsTo(Objective::class);
@@ -54,12 +51,6 @@ class Topic extends BaseModel
     {
         return $this->belongsToMany(Lesson::class, 'lesson_topic')
             ->withPivot('order', 'is_core')
-            ->withTimestamps();
-    }
-
-    public function questions(): BelongsToMany
-    {
-        return $this->belongsToMany(Question::class, 'question_topic')
             ->withTimestamps();
     }
 

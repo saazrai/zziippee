@@ -50,3 +50,25 @@ it('question can be mapped to multiple levels simultaneously', function () {
 
     expect(DB::table('questionables')->where('question_id', $question->id)->count())->toBe(2);
 });
+
+it('topic can resolve its domain through objective', function () {
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->create(['course_id' => $course->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
+
+    expect($topic->objective->domain->id)->toBe($domain->id);
+});
+
+it('can attach a question to a topic via questionables', function () {
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->create(['course_id' => $course->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
+    $question = Question::factory()->create();
+
+    $topic->questions()->attach($question->id, ['sort_order' => 0, 'priority' => 0, 'is_core' => false]);
+
+    expect($topic->questions)->toHaveCount(1);
+    expect($question->fresh()->topics->first()->id)->toBe($topic->id);
+});
