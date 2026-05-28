@@ -47,6 +47,13 @@ class Topic extends BaseModel
         return $this->belongsTo(Objective::class);
     }
 
+    public function concepts(): BelongsToMany
+    {
+        return $this->belongsToMany(Concept::class, 'topic_concept')
+            ->withPivot('order', 'is_core')
+            ->withTimestamps();
+    }
+
     public function lessons(): BelongsToMany
     {
         return $this->belongsToMany(Lesson::class, 'lesson_topic')
