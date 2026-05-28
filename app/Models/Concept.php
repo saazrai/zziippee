@@ -3,13 +3,12 @@
 namespace App\Models;
 
 use App\Traits\HasQuestions;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Concept extends BaseModel
 {
-    use HasUuids, HasQuestions, SoftDeletes;
+    use HasQuestions, SoftDeletes;
 
     protected $table = 'concepts';
 

@@ -13,15 +13,22 @@ return new class extends Migration
     {
         Schema::create('concepts', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('topic_id')->nullable();
             $table->string('name');
             $table->string('code')->nullable();
-            $table->unsignedTinyInteger('order')->default(0);
-            $table->string('category')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
+            $table->softDeletes();
+        });
 
-            $table->foreign('topic_id')->references('id')->on('topics')->cascadeOnDelete();
+        Schema::create('topic_concept', function (Blueprint $table) {
+            $table->foreignId('topic_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('concept_id')->constrained()->cascadeOnDelete();
+            $table->unsignedTinyInteger('order')->default(0);
+            $table->boolean('is_core')->default(false);
+            $table->timestamps();
+
+            $table->unique(['topic_id', 'concept_id']);
+            $table->index(['topic_id', 'order']);
         });
     }
 
@@ -30,6 +37,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('topic_concept');
         Schema::dropIfExists('concepts');
     }
 };

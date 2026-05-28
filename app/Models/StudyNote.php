@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -61,18 +60,6 @@ class StudyNote extends Model
     public function blocks(): HasMany
     {
         return $this->hasMany(StudyNoteBlock::class, 'study_note_id', 'study_note_id');
-    }
-
-    /**
-     * Many-to-many relationship with Concepts
-     */
-    public function concepts(): BelongsToMany
-    {
-        return $this->belongsToMany(Concept::class, 'concept_study_note', 'study_note_id', 'concept_id')
-            ->withPivot('sort_order', 'priority', 'is_required', 'notes', 'added_at', 'order_token')
-            ->withTimestamps()
-            ->orderByPivot('sort_order')
-            ->orderByPivot('priority');
     }
 
     public function scopeActive($query)

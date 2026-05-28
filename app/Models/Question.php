@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use OwenIt\Auditing\Auditable as Auditing;
 use OwenIt\Auditing\Contracts\Auditable;
 
@@ -105,16 +107,68 @@ class Question extends BaseModel implements Auditable
         return $query->usage('knowledge');
     }
 
-    public function topics()
+    public function concepts(): MorphToMany
     {
-        return $this->belongsToMany(Topic::class, 'question_topic')
+        return $this->morphedByMany(Concept::class, 'questionable')
+            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
             ->withTimestamps();
     }
 
-    public function objectives()
+    public function topics(): MorphToMany
     {
-        return $this->belongsToMany(Objective::class, 'question_objective')
+        return $this->morphedByMany(Topic::class, 'questionable')
+            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
             ->withTimestamps();
+    }
+
+    public function objectives(): MorphToMany
+    {
+        return $this->morphedByMany(Objective::class, 'questionable')
+            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
+            ->withTimestamps();
+    }
+
+    public function domains(): MorphToMany
+    {
+        return $this->morphedByMany(Domain::class, 'questionable')
+            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
+            ->withTimestamps();
+    }
+
+    public function courses(): MorphToMany
+    {
+        return $this->morphedByMany(Course::class, 'questionable')
+            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
+            ->withTimestamps();
+    }
+
+    /**
+     * All topics via direct mappings plus topics reached through concept mappings.
+     * Requires concepts and concepts.topics to be eager-loaded for performance.
+     */
+    public function allTopics(): Collection
+    {
+        $direct = $this->topics ?? collect();
+        $viaConcepts = ($this->concepts ?? collect())
+            ->flatMap(fn ($concept) => $concept->topics ?? collect());
+
+        return $direct->merge($viaConcepts)->unique('id')->values();
+    }
+
+    /**
+     * All courses this question belongs to, resolved via questionables hierarchy.
+     */
+    public function getCoursesAttribute(): Collection
+    {
+        return Course::query()
+            ->whereHas('domains.objectives.topics.concepts.questions', fn ($q) => $q->where('questions.id', $this->id))
+            ->orWhereHas('domains.objectives.topics.questions', fn ($q) => $q->where('questions.id', $this->id))
+            ->orWhereHas('domains.objectives.questions', fn ($q) => $q->where('questions.id', $this->id))
+            ->orWhereHas('domains.questions', fn ($q) => $q->where('questions.id', $this->id))
+            ->orWhereHas('questions', fn ($q) => $q->where('questions.id', $this->id))
+            ->distinct()
+            ->orderBy('code')
+            ->get();
     }
 
     public function usages()
@@ -137,32 +191,9 @@ class Question extends BaseModel implements Auditable
         return $this->belongsTo(QuestionType::class, 'type_id');
     }
 
-    /**
-     * Get domains through topics -> lessons -> domain relationship
-     */
-    public function domain()
-    {
-        return $this->topics()
-            ->join('lesson_topic', 'topics.id', '=', 'lesson_topic.topic_id')
-            ->join('lessons', 'lesson_topic.lesson_id', '=', 'lessons.id')
-            ->join('domains', 'lessons.domain_id', '=', 'domains.id')
-            ->select('domains.*');
-    }
-
-    public function getCoursesAttribute()
-      {
-        return Course::join('topics', 'topics.id', '=', 'question_topic.topic_id')
-                 ->join('domains', 'domains.id', '=', 'topics.domain_id')
-                 ->join('question_topic', 'question_topic.topic_id', '=', 'topics.id')
-                 ->where('question_topic.question_id', $this->id)
-                 ->distinct()
-                 ->orderBy('courses.code')
-                 ->get();
-      }
-
-
     public function image()
     {
         return $this->morphOne(Image::class, 'imageable');
     }
+
 }
