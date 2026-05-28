@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\ExamQuestionSelectionService;
 use App\Services\ExamPolicyResolver;
 use App\Services\ExamScoringService;
+use App\Services\QuestionPoolService;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -21,7 +22,8 @@ class LinearPracticeEngine implements ExamEngineInterface
     public function __construct(
         private readonly ExamPolicyResolver $policyResolver,
         private readonly ExamScoringService $scoringService,
-        private readonly ExamQuestionSelectionService $selectionService
+        private readonly ExamQuestionSelectionService $selectionService,
+        private readonly QuestionPoolService $pool,
     ) {}
 
     public function startAttempt(ExamSetting $setting, User $user, Product $product): ExamState
@@ -33,7 +35,12 @@ class LinearPracticeEngine implements ExamEngineInterface
             ? $this->selectionService->selectWeightedQuestionIds((int) $product->course_id, $weightedDomains, $limit)
             : Question::query()
                 ->where('status', 'published')
-                ->whereHas('topics.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                ->where(function ($q) use ($product) {
+                    $q->whereHas('concepts.topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                      ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                      ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                      ->orWhereHas('domains', fn ($q) => $q->where('course_id', $product->course_id));
+                })
                 ->inRandomOrder()
                 ->limit($limit)
                 ->pluck('id')
@@ -111,7 +118,12 @@ class LinearPracticeEngine implements ExamEngineInterface
         if ($remainingCount > 0) {
             $query = Question::query()
                 ->where('status', 'published')
-                ->whereHas('topics.domain', fn ($q) => $q->where('course_id', $product->course_id));
+                ->where(function ($q) use ($product) {
+                    $q->whereHas('concepts.topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                      ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                      ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $product->course_id))
+                      ->orWhereHas('domains', fn ($q) => $q->where('course_id', $product->course_id));
+                });
             if (! empty($answeredIds)) {
                 $query->whereNotIn('id', $answeredIds);
             }
@@ -150,7 +162,7 @@ class LinearPracticeEngine implements ExamEngineInterface
             return null;
         }
 
-        $question = Question::query()->with(['type:id,name', 'difficulty:id,name', 'bloom:id,name', 'topics:id,name'])->find($questionId);
+        $question = Question::query()->with(['type:id,name', 'difficulty:id,name', 'bloom:id,name'])->find($questionId);
         if (! $question) {
             return null;
         }
@@ -162,7 +174,7 @@ class LinearPracticeEngine implements ExamEngineInterface
             'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
             'difficulty' => $question->difficulty ? ['id' => $question->difficulty->id, 'name' => $question->difficulty->name] : null,
             'bloom' => $question->bloom ? ['id' => $question->bloom->id, 'name' => $question->bloom->name] : null,
-            'topics' => $question->topics->map(fn ($t) => ['id' => $t->id, 'name' => $t->name])->values()->all(),
+            'topics' => [],
             'options' => $question->options,
             'expected_selection_count' => max(1, count(is_array($question->correct_options) ? $question->correct_options : [])),
         ];
