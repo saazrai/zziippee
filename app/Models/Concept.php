@@ -30,10 +30,5 @@ class Concept extends BaseModel
             ->withTimestamps();
     }
 
-    public function studyNotes(): BelongsToMany
-    {
-        return $this->belongsToMany(StudyNote::class, 'concept_study_note')
-            ->withPivot('sort_order', 'priority', 'is_required', 'notes', 'added_at')
-            ->withTimestamps();
-    }
+
 }
