@@ -3,10 +3,11 @@
 namespace App\Services;
 
 use App\Models\Domain;
-use App\Models\Question;
 
 class ExamQuestionSelectionService
 {
+    public function __construct(private readonly QuestionPoolService $pool) {}
+
     /**
      * @return array<int, array{id:int, weight:int}>
      */
@@ -39,7 +40,7 @@ class ExamQuestionSelectionService
             $domainId = (int) ($quota['id'] ?? 0);
             $count = max(0, (int) ($quota['count'] ?? 0));
             for ($i = 0; $i < $count; $i++) {
-                $questionId = $this->selectRandomQuestionIdForDomain($domainId, $selected);
+                $questionId = $this->pool->randomIdForDomain($domainId, $selected);
                 if ($questionId === null) {
                     break;
                 }
@@ -48,7 +49,7 @@ class ExamQuestionSelectionService
         }
 
         while (count($selected) < $limit) {
-            $questionId = $this->selectRandomCourseQuestionId($courseId, $selected);
+            $questionId = $this->pool->randomIdForCourse($courseId, $selected);
             if ($questionId === null) {
                 break;
             }
@@ -113,52 +114,18 @@ class ExamQuestionSelectionService
     public function selectNextWeightedQuestionId(int $courseId, array $weightedDomains, array $excludedQuestionIds): ?int
     {
         if (empty($weightedDomains)) {
-            return $this->selectRandomCourseQuestionId($courseId, $excludedQuestionIds);
+            return $this->pool->randomIdForCourse($courseId, $excludedQuestionIds);
         }
 
         $pickedDomainId = $this->pickDomainByWeight($weightedDomains);
         if ($pickedDomainId !== null) {
-            $query = Question::query()
-                ->where('status', 'published')
-                ->whereHas('topics', fn ($q) => $q->where('domain_id', $pickedDomainId));
-            if (! empty($excludedQuestionIds)) {
-                $query->whereNotIn('id', $excludedQuestionIds);
-            }
-            $domainQuestionId = $query->inRandomOrder()->value('id');
-            if ($domainQuestionId) {
-                return (int) $domainQuestionId;
+            $domainQuestionId = $this->pool->randomIdForDomain($pickedDomainId, $excludedQuestionIds);
+            if ($domainQuestionId !== null) {
+                return $domainQuestionId;
             }
         }
 
-        return $this->selectRandomCourseQuestionId($courseId, $excludedQuestionIds);
-    }
-
-    private function selectRandomQuestionIdForDomain(int $domainId, array $excludedQuestionIds): ?int
-    {
-        $query = Question::query()
-            ->where('status', 'published')
-            ->whereHas('topics', fn ($q) => $q->where('domain_id', $domainId));
-        if (! empty($excludedQuestionIds)) {
-            $query->whereNotIn('id', $excludedQuestionIds);
-        }
-
-        $questionId = $query->inRandomOrder()->value('id');
-
-        return $questionId ? (int) $questionId : null;
-    }
-
-    private function selectRandomCourseQuestionId(int $courseId, array $excludedQuestionIds): ?int
-    {
-        $query = Question::query()
-            ->where('status', 'published')
-            ->whereHas('topics.domain', fn ($q) => $q->where('course_id', $courseId));
-        if (! empty($excludedQuestionIds)) {
-            $query->whereNotIn('id', $excludedQuestionIds);
-        }
-
-        $questionId = $query->inRandomOrder()->value('id');
-
-        return $questionId ? (int) $questionId : null;
+        return $this->pool->randomIdForCourse($courseId, $excludedQuestionIds);
     }
 
     private function pickDomainByWeight(array $weightedDomains): ?int
@@ -184,4 +151,3 @@ class ExamQuestionSelectionService
         return (int) ($weightedDomains[array_key_last($weightedDomains)]['id'] ?? 0) ?: null;
     }
 }
-
