@@ -102,14 +102,14 @@ class QuestionPoolService
                   ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
                   ->orWhereHas('objectives', fn ($q) => $q->whereIn('objectives.id', $objectiveIds))
                   ->orWhereHas('domains', fn ($q) => $q->where('domains.id', $domainId));
-            })
-            ->distinct();
+            });
 
         if (! empty($excludeIds)) {
             $query->whereNotIn('id', $excludeIds);
         }
 
-        $id = $query->inRandomOrder()->value('id');
+        $ids = $query->distinct()->pluck('id');
+        $id = $ids->isNotEmpty() ? $ids->shuffle()->first() : null;
 
         return $id !== null ? (int) $id : null;
     }
@@ -144,14 +144,14 @@ class QuestionPoolService
                   ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
                   ->orWhereHas('objectives', fn ($q) => $q->whereIn('objectives.id', $objectiveIds))
                   ->orWhereHas('domains', fn ($q) => $q->whereIn('domains.id', $domainIds));
-            })
-            ->distinct();
+            });
 
         if (! empty($excludeIds)) {
             $query->whereNotIn('id', $excludeIds);
         }
 
-        $id = $query->inRandomOrder()->value('id');
+        $ids = $query->distinct()->pluck('id');
+        $id = $ids->isNotEmpty() ? $ids->shuffle()->first() : null;
 
         return $id !== null ? (int) $id : null;
     }

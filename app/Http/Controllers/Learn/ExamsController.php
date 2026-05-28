@@ -61,7 +61,10 @@ class ExamsController extends Controller
             ->with(['assessmentResponses' => fn ($q) => $q
                 ->where('questionable_type', Question::class)
                 ->orderBy('id')
-                ->with('questionable.topics.objective', 'questionable.topics.domain'),
+                ->with([
+                    'questionable.concepts.topics.objective.domain',
+                    'questionable.topics.objective.domain',
+                ]),
             ])
             ->where('user_id', auth()->id())
             ->where('product_id', $product->id)
@@ -677,7 +680,7 @@ class ExamsController extends Controller
 
         foreach ($assessment->assessmentResponses as $response) {
             if ($response->questionable instanceof Question) {
-                $response->questionable->loadMissing('topics.objective', 'topics.domain');
+                $response->questionable->loadMissing('concepts.topics.objective.domain', 'topics.objective.domain');
             }
         }
         $summaries = $this->buildPerformanceSummaries($assessment->assessmentResponses);
@@ -686,7 +689,10 @@ class ExamsController extends Controller
             ->with(['assessmentResponses' => fn ($q) => $q
                 ->where('questionable_type', Question::class)
                 ->orderBy('id')
-                ->with('questionable.topics.objective', 'questionable.topics.domain'),
+                ->with([
+                    'questionable.concepts.topics.objective.domain',
+                    'questionable.topics.objective.domain',
+                ]),
             ])
             ->where('user_id', auth()->id())
             ->where('product_id', $product->id)
@@ -734,7 +740,7 @@ class ExamsController extends Controller
     public function review(Product $product, int $exam): RedirectResponse|Response
     {
         $assessment = Assessment::query()
-            ->with(['assessmentResponses' => fn ($q) => $q->orderBy('id')->with('questionable.type', 'questionable.difficulty', 'questionable.bloom', 'questionable.topics'), 'examSetting.examType'])
+            ->with(['assessmentResponses' => fn ($q) => $q->orderBy('id')->with(['questionable.type', 'questionable.difficulty', 'questionable.bloom', 'questionable.concepts.topics', 'questionable.topics']), 'examSetting.examType'])
             ->where('id', $exam)
             ->where('user_id', auth()->id())
             ->where('product_id', $product->id)
@@ -767,7 +773,7 @@ class ExamsController extends Controller
                         'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
                         'difficulty' => $question->difficulty ? ['id' => $question->difficulty->id, 'name' => $question->difficulty->name] : null,
                         'bloom' => $question->bloom ? ['id' => $question->bloom->id, 'name' => $question->bloom->name] : null,
-                        'topics' => $question->topics->map(fn ($t) => ['id' => $t->id, 'name' => $t->name])->values()->all(),
+                        'topics' => $question->allTopics()->map(fn ($t) => ['id' => $t->id, 'name' => $t->name])->values()->all(),
                         'options' => $question->options ?? [],
                         'correct_options' => $question->correct_options ?? [],
                         'justifications' => $question->justifications ?? [],
@@ -794,7 +800,7 @@ class ExamsController extends Controller
     {
         $question = Cache::remember("exam:question:{$questionId}", 1800, function () use ($questionId) {
             return Question::query()
-                ->with(['type:id,name', 'difficulty:id,name', 'bloom:id,name', 'topics:id,name'])
+                ->with(['type:id,name', 'difficulty:id,name', 'bloom:id,name'])
                 ->find($questionId);
         });
 
@@ -809,7 +815,7 @@ class ExamsController extends Controller
             'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
             'difficulty' => $question->difficulty ? ['id' => $question->difficulty->id, 'name' => $question->difficulty->name] : null,
             'bloom' => $question->bloom ? ['id' => $question->bloom->id, 'name' => $question->bloom->name] : null,
-            'topics' => $question->topics->map(fn ($t) => ['id' => $t->id, 'name' => $t->name])->values()->all(),
+            'topics' => [],
             'options' => $question->options,
             'expected_selection_count' => max(1, count(is_array($question->correct_options) ? $question->correct_options : [])),
         ];
@@ -1043,7 +1049,12 @@ class ExamsController extends Controller
         if ($remainingCount > 0) {
             $query = Question::query()
                 ->where('status', 'published')
-                ->whereHas('topics.domain', fn ($q) => $q->where('course_id', $course->id));
+                ->where(function ($q) use ($course) {
+                    $q->whereHas('concepts.topics.objective.domain', fn ($q) => $q->where('course_id', $course->id))
+                      ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $course->id))
+                      ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $course->id))
+                      ->orWhereHas('domains', fn ($q) => $q->where('course_id', $course->id));
+                });
             if (! empty($answeredQuestionIds)) {
                 $query->whereNotIn('id', $answeredQuestionIds);
             }
@@ -1097,7 +1108,7 @@ class ExamsController extends Controller
                 continue;
             }
 
-            foreach ($question->topics as $topic) {
+            foreach ($question->allTopics() as $topic) {
                 $topicKey = (string) $topic->id;
                 if (! isset($topicStats[$topicKey])) {
                     $topicStats[$topicKey] = [
@@ -1133,7 +1144,7 @@ class ExamsController extends Controller
                     }
                 }
 
-                $domain = $topic->domain;
+                $domain = $objective?->domain;
                 if ($domain) {
                     $domainKey = (string) $domain->id;
                     if (! isset($domainStats[$domainKey])) {
