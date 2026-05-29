@@ -27,7 +27,7 @@ class LearnController extends Controller
 
         $totalStudyNotes = Schema::hasTable('study_notes')
              ? DB::table('study_notes')->whereIn('topic_id', function ($q) use ($domainIds) {
-                 $q->select('id')->from('topics')->whereIn('domain_id', $domainIds);
+                 $q->select('id')->from('topics')->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds);
              })->count()
              : 0;
 
@@ -96,8 +96,9 @@ class LearnController extends Controller
 
         $lessonIdsByDomain = DB::table('lesson_topic')
             ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
-            ->whereIn('topics.domain_id', $domains->pluck('id'))
-            ->select('topics.domain_id', 'lesson_topic.lesson_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
+            ->select('objectives.domain_id', 'lesson_topic.lesson_id')
             ->distinct()
             ->get()
             ->groupBy('domain_id')
@@ -107,7 +108,8 @@ class LearnController extends Controller
 
         $topics = DB::table('lesson_topic')
             ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
-            ->whereIn('topics.domain_id', $domains->pluck('id'))
+             ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
             ->orderBy('lesson_topic.order')
             ->select(
                 'lesson_topic.lesson_id',
@@ -150,7 +152,7 @@ class LearnController extends Controller
                                 'code' => null,
                                 'slug' => $topic->slug,
                                 'study_notes' => $notes->map(fn ($n) => [
-                                    'study_note_id' => $n->study_note_id,
+                                    'id' => $n->id,
                                     'title' => $n->title,
                                 ])->values()->all(),
                             ];

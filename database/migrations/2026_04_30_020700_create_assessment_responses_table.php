@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('assessment_responses', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('assessment_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('assessment_id')->constrained()->cascadeOnDelete();
 
             // Polymorphic relationship to questions (Question, KnowledgeCheck, etc.)
             $table->string('questionable_type');

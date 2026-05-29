@@ -63,7 +63,7 @@
                                          <ul v-if="topic.study_notes?.length" class="ml-3 space-y-1.5 text-sm text-gray-600 dark:text-gray-400">
                                              <li
                                                  v-for="(sn, idx) in topic.study_notes"
-                                                 :key="sn.study_note_id || idx"
+                                                 :key="sn.id || idx"
                                                  class="flex items-center gap-2"
                                              >
                                                  <svg class="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

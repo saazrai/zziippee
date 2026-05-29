@@ -99,6 +99,6 @@ class StudyNoteBlockController extends Controller
 
     private function ensureOwnership(StudyNote $studyNote, StudyNoteBlock $block): void
     {
-        abort_unless($block->study_note_id === $studyNote->study_note_id, 404);
+        abort_unless($block->study_note_id === $studyNote->id, 404);
     }
 }

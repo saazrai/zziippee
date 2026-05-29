@@ -11,8 +11,7 @@ return new class extends Migration
     {
         Schema::create('study_note_blocks', function (Blueprint $table) {
             $table->id();
-            $table->uuid('study_note_id');
-            $table->foreign('study_note_id')->references('study_note_id')->on('study_notes')->cascadeOnDelete();
+            $table->foreignUuid('study_note_id')->constrained()->cascadeOnDelete();
             $table->index('study_note_id');
 
             $table->enum('type', [

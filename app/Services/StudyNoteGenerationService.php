@@ -76,7 +76,6 @@ class StudyNoteGenerationService
         return DB::transaction(function () use ($validated, $creatorId) {
             $studyNotePayload = $validated['study_note'];
             $studyNote = StudyNote::create([
-                'study_note_id' => (string) Str::uuid(),
                 'topic_id' => $validated['topic_id'],
                 'title' => $studyNotePayload['title'],
                 'level' => $studyNotePayload['level'],
@@ -98,7 +97,7 @@ class StudyNoteGenerationService
                 }
 
                 return [
-                    'study_note_id' => $studyNote->study_note_id,
+                    'study_note_id' => $studyNote->id,
                     'type' => $block['type'],
                     // Bulk insert bypasses Eloquent casts/mutators, so JSON encode explicitly.
                     'content' => json_encode($content, JSON_UNESCAPED_UNICODE),

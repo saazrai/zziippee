@@ -83,14 +83,15 @@ class CourseOutlineService
 
         return DB::table('lesson_topic')
             ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+						->join('objectives', 'objectives.id', '=', 'topics.objective_id')
             ->whereIn('lesson_topic.lesson_id', $lessonIds)
-            ->whereIn('topics.domain_id', $domains->pluck('id'))
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
             ->where('is_active', true)
             ->orderBy('lesson_topic.order')
             ->orderBy('topics.name')
             ->get([
                 'topics.id',
-                'topics.domain_id',
+                'objectives.domain_id as domain_id',
                 'lesson_topic.lesson_id',
                 'topics.name',
                 'topics.slug',
@@ -122,7 +123,7 @@ class CourseOutlineService
         }
 
         return $query
-            ->get(['study_note_id', 'topic_id', 'title', 'updated_at'])
+            ->get(['id', 'topic_id', 'title', 'updated_at'])
             ->unique('topic_id')
             ->keyBy('topic_id');
     }
@@ -152,7 +153,7 @@ class CourseOutlineService
                                 'code' => $topic->slug,
                                 'slug' => $topic->slug,
                                 'study_notes' => $latest ? [[
-                                    'study_note_id' => $latest->study_note_id,
+                                    'id' => $latest->id,
                                     'title' => $latest->title,
                                 ]] : [],
                             ];
@@ -192,17 +193,18 @@ class CourseOutlineService
 
             $topics = DB::table('lesson_topic')
                 ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+							->join('objectives', 'objectives.id', '=', 'topics.objective_id')
                 ->whereIn('lesson_topic.lesson_id', $lessonIds)
-                ->whereIn('topics.domain_id', $domainIds)
+                ->whereIn('objectives.domain_id', $domainIds)
                 ->where('is_active', true)
                 ->orderBy('lesson_topic.order')
                 ->orderBy('topics.name')
-                ->get(['topics.id', 'topics.domain_id', 'lesson_topic.lesson_id', 'topics.name', 'topics.slug']);
+                ->get(['topics.id', 'objectives.domain_id as domain_id', 'lesson_topic.lesson_id', 'topics.name', 'topics.slug']);
 
             $latestNotesByTopic = DB::table('study_notes')
                 ->whereIn('topic_id', $topics->pluck('id')->all())
                 ->orderByDesc('updated_at')
-                ->get(['study_note_id', 'topic_id', 'title', 'updated_at'])
+                ->get(['id', 'topic_id', 'title', 'updated_at'])
                 ->unique('topic_id')
                 ->keyBy('topic_id');
 
@@ -237,7 +239,7 @@ class CourseOutlineService
                                     'code' => $topic->slug,
                                     'slug' => $topic->slug,
                                     'has_study_note' => (bool) $latest,
-                                    'latest_study_note_id' => $latest?->study_note_id,
+                                    'latest_study_note_id' => $latest?->id,
                                     'latest_study_note_title' => $latest?->title,
                                     'latest_study_note_updated_at' => $latest?->updated_at,
                                 ];

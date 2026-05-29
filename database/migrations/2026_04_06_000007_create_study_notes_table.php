@@ -14,7 +14,7 @@ return new class extends Migration
         }
 
         Schema::create('study_notes', function (Blueprint $table) {
-            $table->uuid('study_note_id')->primary()->default(DB::raw('gen_random_uuid()'));
+            $table->uuid('id')->primary()->default(DB::raw('gen_random_uuid()'));
             $table->string('slug', 255)->nullable()->unique();
             $table->string('title');
             $table->text('description')->nullable();

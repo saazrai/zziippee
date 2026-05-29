@@ -23,7 +23,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -106,7 +105,6 @@ class ExamsController extends Controller
             'historicalSummary' => $historicalSummary,
             'userExams' => $userExams->map(fn ($attempt) => [
                 'id' => $attempt->id,
-                'uuid' => $attempt->uuid,
                 'status' => $attempt->status,
                 'score' => (float) ($attempt->score ?? 0),
                 'correct_answers' => (int) ($attempt->correct_answers ?? 0),
@@ -150,14 +148,14 @@ class ExamsController extends Controller
         $engine = $engineFactory->forSetting($examSetting);
         $state = $engine->startAttempt($examSetting, auth()->user(), $product);
         $sessionManager->persist($product, $state);
-        $this->statePersistence->syncAssessmentState((int) $state->assessmentId, (int) auth()->id(), $state->toSessionArray());
+        $this->statePersistence->syncAssessmentState($state->assessmentId, auth()->id(), $state->toSessionArray());
 
         return redirect()->route('learn.exams.take', $product->slug);
     }
 
     public function resume(
         Product $product,
-        int $assessment,
+        $assessment,
         ExamSessionManager $sessionManager,
         ExamEngineFactory $engineFactory
     ): RedirectResponse {
@@ -206,7 +204,7 @@ class ExamsController extends Controller
 
         $course = $product->course()->firstOrFail();
         $assessmentAttempt = isset($state['assessment_id'])
-            ? Assessment::query()->find((int) $state['assessment_id'])
+            ? Assessment::query()->find($state['assessment_id'])
             : null;
         $examSetting = isset($state['exam_setting_id']) ? ExamSetting::query()->with('examType')->find((int) $state['exam_setting_id']) : null;
         $policy = $this->policyResolver->resolveFromState($state, $examSetting);
@@ -315,7 +313,7 @@ class ExamsController extends Controller
             return response()->json(['message' => 'Exam session mismatch. Refresh and retry.'], 422);
         }
 
-        $assessmentAttempt = Assessment::query()->find((int) $state['assessment_id']);
+        $assessmentAttempt = Assessment::query()->find($state['assessment_id']);
         $examSetting = isset($state['exam_setting_id']) ? ExamSetting::query()->with('examType')->find((int) $state['exam_setting_id']) : null;
         $policy = $this->policyResolver->resolveFromState($state, $examSetting);
         $durationLimitSeconds = $this->resolveDurationLimitSeconds($state, $assessmentAttempt);
@@ -398,7 +396,7 @@ class ExamsController extends Controller
             }
             $state = $updatedState->toSessionArray();
             $sessionManager->persist($product, ExamState::fromSessionArray($state));
-            $this->statePersistence->syncAssessmentState((int) $state['assessment_id'], (int) auth()->id(), $state);
+            $this->statePersistence->syncAssessmentState($state['assessment_id'], (int) auth()->id(), $state);
 
             return response()->json([
                 'updated' => true,
@@ -442,7 +440,7 @@ class ExamsController extends Controller
         }
 
         $sessionManager->persist($product, ExamState::fromSessionArray($state));
-        $this->statePersistence->syncAssessmentState((int) $state['assessment_id'], (int) auth()->id(), $state);
+        $this->statePersistence->syncAssessmentState($state['assessment_id'], (int) auth()->id(), $state);
         $isDone = $state['current_index'] >= count($state['question_ids']);
         if ($isWeightedSelection) {
             $isDone = $isDone || $state['current_index'] >= $targetQuestionCount;
@@ -453,7 +451,7 @@ class ExamsController extends Controller
                 $state['current_index'] = $lastIndex;
                 $state = $stateGuard->bumpStateVersion($state);
                 $sessionManager->persist($product, ExamState::fromSessionArray($state));
-                $this->statePersistence->syncAssessmentState((int) $state['assessment_id'], (int) auth()->id(), $state);
+                $this->statePersistence->syncAssessmentState($state['assessment_id'], (int) auth()->id(), $state);
 
                 $reviewQuestionId = $state['question_ids'][$lastIndex] ?? null;
                 $reviewQuestion = $reviewQuestionId === 0
@@ -709,7 +707,6 @@ class ExamsController extends Controller
             'exam_type_name' => $assessment->examSetting?->examType?->name,
             'assessment' => [
                 'id' => $assessment->id,
-                'uuid' => $assessment->uuid,
                 'status' => $assessment->status,
                 'score' => (float) ($assessment->score ?? 0),
                 'correct_answers' => (int) ($assessment->correct_answers ?? 0),
@@ -791,7 +788,6 @@ class ExamsController extends Controller
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'assessment' => [
                 'id' => $assessment->id,
-                'uuid' => $assessment->uuid,
                 'responses' => $responses,
             ],
         ]);
@@ -926,7 +922,6 @@ class ExamsController extends Controller
         $maxDurationSeconds = ((int) (ExamSetting::query()->find($examSettingId)?->duration_minutes ?? 60)) * 60;
 
         $payload = [
-            'uuid' => (string) Str::uuid(),
             'user_id' => auth()->id(),
             'product_id' => $product->id,
             'exam_setting_id' => $examSettingId > 0 ? $examSettingId : null,

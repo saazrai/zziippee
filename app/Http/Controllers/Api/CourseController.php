@@ -30,12 +30,12 @@ class CourseController extends Controller
     {
         $course = $product->course()->firstOrFail();
         $domains = Domain::where('course_id', $course->id)->orderBy('number')->orderBy('name')->get();
-        $lessons = Lesson::whereIn('domain_id', $domains->pluck('id'))
+        $lessons = Lesson::whereHas('topics.objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))
             ->orderBy('number')
             ->orderBy('code')
             ->get()
-            ->groupBy('domain_id');
-        $topics = Topic::whereIn('domain_id', $domains->pluck('id'))->orderBy('order')->get()->groupBy('lesson_id');
+            ->groupBy(fn ($l) => $l->topics->first()?->objective?->domain_id ?? 0);
+        $topics = Topic::whereHas('objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))->orderBy('order')->get()->groupBy('lesson_id');
 
         return [
             'id' => $course->id,
@@ -74,7 +74,7 @@ class CourseController extends Controller
      */
     public function certificationsIndex(): Response
     {
-        $products = Product::with(['course:id,name,slug,code,vendor_id,exam_duration_minutes', 'course.vendor:id,name,code,logo_url', 'activePrices'])
+        $products = Product::with(['course:id,name,slug,code,vendor_id', 'course.examSetting:id,course_id,duration_minutes,passing_percentage,question_count', 'course.vendor:id,name,code,logo_url', 'activePrices'])
             ->where('is_active', true)
             ->orderBy('created_at', 'desc')
             ->paginate(12);
@@ -97,7 +97,6 @@ class CourseController extends Controller
     {
         $courses = Course::where('is_active', true)
             ->with(['vendor:id,name,code'])
-            ->orderBy('sort_order')
             ->orderBy('name')
             ->paginate(12);
 
@@ -196,7 +195,7 @@ class CourseController extends Controller
                 ->with('error', 'Purchase is required to access this course.');
         }
 
-        $course->load(['vendor:id,name,code', 'domains' => function ($q) {
+        $course->load(['vendor:id,name,code', 'examSetting:id,course_id,duration_minutes,passing_percentage,question_count', 'domains' => function ($q) {
             $q->with('topics')
                 ->orderBy('number')
                 ->orderBy('name');
@@ -223,16 +222,16 @@ class CourseController extends Controller
         $domainIds = $course->domains->pluck('id');
 
         $totalLessons = Schema::hasTable('lessons')
-            ? DB::table('lessons')->whereIn('domain_id', $domainIds)->count()
+            ? DB::table('lesson_topic')->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds)->distinct()->count('lesson_topic.lesson_id')
             : 0;
         $totalTopics = Schema::hasTable('topics')
-            ? DB::table('topics')->whereIn('domain_id', $domainIds)->count()
+            ? DB::table('topics')->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds)->count()
             : 0;
 
         $totalStudyNotes = Schema::hasTable('study_notes')
             ? DB::table('study_notes')
                 ->join('topics', 'topics.id', '=', 'study_notes.topic_id')
-                ->whereIn('topics.domain_id', $domainIds)
+                ->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds)
                 ->count()
             : 0;
         $totalVideos = Schema::hasTable('videos')
@@ -307,12 +306,12 @@ class CourseController extends Controller
                 ->get();
         }
 
-        $topicLookup = Topic::whereIn('domain_id', $domains->pluck('id'))->get()->keyBy('id');
+        $topicLookup = Topic::whereHas('objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))->get()->keyBy('id');
         $studyNotesData = $notes->map(function ($note) use ($topicLookup) {
             $topic = $topicLookup->get($note->topic_id);
 
             return [
-                'id' => $note->study_note_id ?? $note->id ?? null,
+                'id' => $note->id,
                 'level' => 'Beginner',
                 'topic' => [
                     'id' => $topic?->id,
@@ -325,7 +324,7 @@ class CourseController extends Controller
         })->values();
 
         if ($studyNotesData->isEmpty()) {
-            $studyNotesData = Topic::whereIn('domain_id', $domains->pluck('id'))
+            $studyNotesData = Topic::whereHas('objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))
                 ->limit(60)
                 ->get()
                 ->map(fn ($topic) => [
@@ -335,7 +334,7 @@ class CourseController extends Controller
                         'id' => $topic->id,
                         'name' => $topic->name,
                         'code' => $topic->code ?? $topic->name,
-                        'domain' => ['id' => $topic->domain_id, 'name' => optional($domains->firstWhere('id', $topic->domain_id))->name],
+                        'domain' => $topic->domain ? ['id' => $topic->domain->id, 'name' => $topic->domain->name] : null,
                     ],
                     'user_progress' => null,
                 ]);
@@ -352,13 +351,13 @@ class CourseController extends Controller
             'course' => $coursePayload,
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'stats' => [
-                'totalTopics' => Topic::whereIn('domain_id', $domains->pluck('id'))->count(),
+                'totalTopics' => Topic::whereHas('objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))->count(),
                 'completedTopics' => 0,
                 'inProgressTopics' => 0,
                 'averageScore' => 0,
                 'completionPercentage' => 0,
             ],
-            'nextTopic' => Topic::whereIn('domain_id', $domains->pluck('id'))->orderBy('id')->first(),
+            'nextTopic' => Topic::whereHas('objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))->orderBy('id')->first(),
             'recentActivity' => [],
             'studyNotes' => $studyNotes,
         ]);
@@ -438,7 +437,7 @@ class CourseController extends Controller
     public function resourcesFlashcards(Request $request, Product $product): Response
     {
         $course = $product->course()->firstOrFail();
-        $lessons = Lesson::whereHas('domain', fn ($q) => $q->where('course_id', $course->id))
+        $lessons = Lesson::whereHas('domains', fn ($q) => $q->where('domains.course_id', $course->id))
             ->with(['topics:id,name'])
             ->limit(24)
             ->get();

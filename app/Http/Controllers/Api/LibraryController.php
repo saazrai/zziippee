@@ -106,12 +106,12 @@ class LibraryController extends Controller
         $domainIds = $course->domains->pluck('id');
 
         $totalLessons = Schema::hasTable('lessons')
-            ? DB::table('lessons')->whereIn('domain_id', $domainIds)->count()
+            ? DB::table('lesson_topic')->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds)->distinct()->count('lesson_topic.lesson_id')
             : 0;
 
         $totalStudyNotes = Schema::hasTable('study_notes')
             ? DB::table('study_notes')->whereIn('topic_id', function ($q) use ($domainIds) {
-                $q->select('id')->from('topics')->whereIn('domain_id', $domainIds);
+                $q->select('id')->from('topics')->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds);
             })->count()
             : 0;
         $totalVideos = Schema::hasTable('videos')
@@ -178,7 +178,7 @@ class LibraryController extends Controller
 
         // Find topic by ID
         $topic = DB::table('topics')
-            ->whereIn('domain_id', $domainIds)
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds)
             ->where('id', $topicId)
             ->first();
 
@@ -203,9 +203,9 @@ class LibraryController extends Controller
 
         // Get next/previous topics
         $allTopics = DB::table('topics')
-            ->whereIn('domain_id', $domainIds)
-            ->select('id', 'slug', 'name')
-            ->orderBy('domain_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds)
+            ->select('topics.id', 'topics.slug', 'topics.name')
+            ->orderBy('objectives.domain_id')
             ->orderBy('lesson_id')
             ->orderBy('order')
             ->get();
@@ -352,12 +352,12 @@ class LibraryController extends Controller
     {
         $course = $product->course()->firstOrFail();
         $domains = Domain::where('course_id', $course->id)->orderBy('number')->orderBy('name')->get();
-        $lessons = Lesson::whereIn('domain_id', $domains->pluck('id'))
+        $lessons = Lesson::whereHas('topics.objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))
             ->orderBy('number')
             ->orderBy('code')
             ->get()
-            ->groupBy('domain_id');
-        $topics = Topic::whereIn('domain_id', $domains->pluck('id'))->orderBy('order')->get()->groupBy('lesson_id');
+            ->groupBy(fn ($l) => $l->topics->first()?->objective?->domain_id ?? 0);
+        $topics = Topic::whereHas('objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))->orderBy('order')->get()->groupBy('lesson_id');
 
         $topicIds = $topics->flatten()->pluck('id')->unique()->values()->all();
         $studyNotesByTopic = collect();
@@ -385,7 +385,7 @@ class LibraryController extends Controller
                             'code' => $topic->code,
                             'slug' => $topic->slug,
                             'study_notes' => $notes->map(fn ($n) => [
-                                'study_note_id' => $n->study_note_id,
+                                'id' => $n->id,
                                 'title' => $n->title,
                             ])->values()->all(),
                         ];

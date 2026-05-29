@@ -41,7 +41,8 @@ class StudyNoteController extends Controller
 
         $noteStatsByCourse = StudyNote::query()
             ->join('topics', 'topics.id', '=', 'study_notes.topic_id')
-            ->join('domains', 'domains.id', '=', 'topics.domain_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+             ->join('domains', 'domains.id', '=', 'objectives.domain_id')
             ->selectRaw('domains.course_id, count(*) as total_notes')
             ->groupBy('domains.course_id')
             ->pluck('total_notes', 'course_id');
@@ -163,7 +164,6 @@ class StudyNoteController extends Controller
         $topic = Topic::findOrFail($validated['topic_id']);
 
         $studyNote = StudyNote::create([
-            'study_note_id' => (string) Str::uuid(),
             'topic_id' => $topic->id,
             'level' => $validated['level'],
             'title' => $topic->name.' - Study Note',

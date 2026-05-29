@@ -19,15 +19,11 @@ class StudyNote extends Model
 
     protected $table = 'study_notes';
 
-    protected $primaryKey = 'study_note_id';
 
-    public $incrementing = false;
 
-    protected $keyType = 'string';
 
     protected $fillable = [
         'topic_id',
-        'study_note_id',
         'slug',
         'title',
         'description',
@@ -49,7 +45,7 @@ class StudyNote extends Model
 
     public function getRouteKeyName(): string
     {
-        return 'study_note_id';
+        return 'id';
     }
 
     public function topic(): BelongsTo
@@ -59,7 +55,7 @@ class StudyNote extends Model
 
     public function blocks(): HasMany
     {
-        return $this->hasMany(StudyNoteBlock::class, 'study_note_id', 'study_note_id');
+        return $this->hasMany(StudyNoteBlock::class);
     }
 
     public function scopeActive($query)

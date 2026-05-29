@@ -174,7 +174,7 @@
             <label :class="['block text-sm font-medium mb-2', isDarkMode ? 'text-gray-200' : 'text-gray-700']">Content Blocks</label>
             <BlockEditor
               :blocks="blocks"
-              :study-note-id="studyNote.study_note_id"
+              :study-note-id="studyNote.id"
               @update:blocks="(nextBlocks) => blocks = nextBlocks"
             />
           </div>
@@ -362,7 +362,7 @@ const addObjective = () => { form.learn_objectives.push('') }
 const removeObjective = (index) => { form.learn_objectives.splice(index, 1) }
 
 function submit() {
-  form.patch(route('admin.content.study-notes.update', props.studyNote.study_note_id))
+  form.patch(route('admin.content.study-notes.update', props.studyNote.id))
 }
 </script>
 

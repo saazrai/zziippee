@@ -20,7 +20,7 @@
         </div>
         <div class="flex gap-2">
           <Link
-            :href="route('admin.content.study-notes.edit', studyNote.study_note_id || studyNote.id)"
+            :href="route('admin.content.study-notes.edit', studyNote.id)"
             class="px-4 py-2 rounded-md transition-colors flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
           >
             <Edit class="h-4 w-4" />
@@ -325,12 +325,12 @@ const stringifyContent = (content) => {
 const hasBlocks = Array.isArray(props.studyNote?.blocks) && props.studyNote.blocks.length > 0
 
 const toggleStatus = () => {
-  router.patch(route('admin.content.study-notes.status.toggle', props.studyNote.study_note_id || props.studyNote.id), {}, { preserveScroll: true })
+  router.patch(route('admin.content.study-notes.status.toggle', props.studyNote.id), {}, { preserveScroll: true })
 }
 
 const confirmDelete = () => {
   if (confirm('Are you sure you want to delete this study note? This action cannot be undone.')) {
-    router.delete(route('admin.content.study-notes.destroy', props.studyNote.study_note_id || props.studyNote.id))
+    router.delete(route('admin.content.study-notes.destroy', props.studyNote.id))
   }
 }
 </script>

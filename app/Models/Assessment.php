@@ -10,8 +10,10 @@ class Assessment extends BaseModel
 {
     use SoftDeletes;
 
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
-        'uuid',
         'user_id',
         'product_id',
         'exam_setting_id',
@@ -31,7 +33,6 @@ class Assessment extends BaseModel
     ];
 
     protected $casts = [
-        'uuid' => 'string',
         'metadata' => 'array',
         'score' => 'float',
         'state_version' => 'integer',

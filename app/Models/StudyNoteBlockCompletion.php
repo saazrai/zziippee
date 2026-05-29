@@ -63,11 +63,11 @@ class StudyNoteBlockCompletion extends Model
         ]);
     }
 
-    public static function getCompletedBlockIds(int $userId, int $studyNoteId): array
+    public static function getCompletedBlockIds(int $userId, string $studyNoteId): array
     {
         return static::join('study_note_blocks', 'study_note_block_completions.study_note_block_id', '=', 'study_note_blocks.id')
             ->where('study_note_block_completions.user_id', $userId)
-            ->where('study_note_blocks.study_note_id', $studyNoteId)
+            ->where('study_note_blocks.id', $studyNoteId)
             ->where('study_note_block_completions.is_completed', true)
             ->pluck('study_note_blocks.id')
             ->toArray();

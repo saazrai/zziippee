@@ -50,9 +50,9 @@ const handleTopicSelect = (topicId, topic) => {
 }
 
 const regenerateBlock = async (block) => {
-  if (!props.studyNote?.study_note_id || !block?.id) return
+  if (!props.studyNote?.id || !block?.id) return
   const { data } = await axios.post(route('admin.content.study-notes.blocks.regenerate', {
-    studyNote: props.studyNote.study_note_id,
+    studyNote: props.studyNote.id,
     block: block.id,
   }))
 
@@ -66,19 +66,19 @@ const regenerateBlock = async (block) => {
 }
 
 const toggleBlockActive = async (block) => {
-  if (!props.studyNote?.study_note_id || !block?.id) return
+  if (!props.studyNote?.id || !block?.id) return
   await axios.patch(route('admin.content.study-notes.blocks.update', {
-    studyNote: props.studyNote.study_note_id,
+    studyNote: props.studyNote.id,
     block: block.id,
   }), { is_active: !block.is_active })
   router.reload({ only: ['blocks', 'studyNote'] })
 }
 
 const deleteBlock = async (block) => {
-  if (!props.studyNote?.study_note_id || !block?.id) return
+  if (!props.studyNote?.id || !block?.id) return
   if (!window.confirm('Delete this block? This cannot be undone.')) return
   await axios.delete(route('admin.content.study-notes.blocks.destroy', {
-    studyNote: props.studyNote.study_note_id,
+    studyNote: props.studyNote.id,
     block: block.id,
   }))
   router.reload({ only: ['blocks', 'studyNote'] })
@@ -282,7 +282,7 @@ const cleanedList = (field) => {
 }
 
 const saveBlockEdit = async (block) => {
-  if (!props.studyNote?.study_note_id || !block?.id) return
+  if (!props.studyNote?.id || !block?.id) return
 
   if (!editForm.value) {
     editError.value = 'Nothing to save.'
@@ -355,7 +355,7 @@ const saveBlockEdit = async (block) => {
 
   editError.value = ''
   await axios.patch(route('admin.content.study-notes.blocks.update', {
-    studyNote: props.studyNote.study_note_id,
+    studyNote: props.studyNote.id,
     block: block.id,
   }), {
     content: cleanedContent,
@@ -378,10 +378,10 @@ const getImageDraft = (block) => {
 }
 
 const saveImageBlock = async (block) => {
-  if (!props.studyNote?.study_note_id || !block?.id) return
+  if (!props.studyNote?.id || !block?.id) return
   const draft = getImageDraft(block)
   await axios.patch(route('admin.content.study-notes.blocks.update', {
-    studyNote: props.studyNote.study_note_id,
+    studyNote: props.studyNote.id,
     block: block.id,
   }), {
     content: {
@@ -420,7 +420,7 @@ const uploadImageForDraft = async (event, block) => {
 }
 
 const insertManualBlock = async (sortOrder, type = 'text') => {
-  if (!props.studyNote?.study_note_id) return
+  if (!props.studyNote?.id) return
   const payload = type === 'image'
     ? {
       type: 'image',
@@ -437,7 +437,7 @@ const insertManualBlock = async (sortOrder, type = 'text') => {
 
   try {
     const { data } = await axios.post(route('admin.content.study-notes.blocks.store', {
-      studyNote: props.studyNote.study_note_id,
+      studyNote: props.studyNote.id,
     }), payload)
     if (type === 'image' && data?.id) {
       editingBlockId.value = data.id
@@ -621,7 +621,7 @@ const imageBlockSrc = (block) => {
               </Link>
               <Link
                 v-if="studyNote"
-                :href="route('admin.content.study-notes.edit', studyNote.study_note_id || studyNote.id)"
+                :href="route('admin.content.study-notes.edit', studyNote.id)"
                 class="px-3 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm"
               >
                 Edit Full Note

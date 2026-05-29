@@ -71,7 +71,7 @@ class StudyNoteBlock extends Model
 
     public function studyNote(): BelongsTo
     {
-        return $this->belongsTo(StudyNote::class, 'study_note_id', 'study_note_id');
+        return $this->belongsTo(StudyNote::class);
     }
 
     public function completions(): HasMany

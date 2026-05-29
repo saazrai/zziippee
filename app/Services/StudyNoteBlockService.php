@@ -19,7 +19,7 @@ class StudyNoteBlockService
     public function store(StudyNote $studyNote, array $payload): StudyNoteBlock
     {
         return DB::transaction(function () use ($studyNote, $payload) {
-            $payload['study_note_id'] = $studyNote->study_note_id;
+            $payload['study_note_id'] = $studyNote->id;
             $maxSortOrder = ($studyNote->blocks()->max('sort_order') ?? -1);
 
             if (! array_key_exists('sort_order', $payload) || $payload['sort_order'] === null) {

@@ -714,8 +714,7 @@ const props = defineProps<{
     passing_percentage: number;
     exam_type_name: string | null;
     assessment: {
-        id: number;
-        uuid: string;
+        id: string;
         status: string;
         score: number;
         correct_answers: number;
