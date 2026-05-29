@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasQuestions;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -14,7 +15,7 @@ class Concept extends BaseModel
 
     protected $fillable = [
         'name',
-        'code',
+        'slug',
         'is_active',
     ];
 
@@ -22,10 +23,33 @@ class Concept extends BaseModel
         'is_active' => 'boolean',
     ];
 
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            set: fn (string $value) => [
+                'name' => $value,
+                'slug' => str()->slug($value),
+            ]
+        );
+    }
+
     public function topics(): BelongsToMany
     {
         return $this->belongsToMany(Topic::class, 'topic_concept')
-            ->withPivot('order', 'is_core')
+            ->withPivot('order')
             ->withTimestamps();
+    }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field !== null) {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        if (is_numeric($value)) {
+            return static::query()->where('id', $value)->firstOrFail();
+        }
+
+        return static::query()->where('slug', $value)->firstOrFail();
     }
 }

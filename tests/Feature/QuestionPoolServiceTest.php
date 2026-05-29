@@ -18,7 +18,7 @@ function setupCurriculum(): array
     $objective = Objective::factory()->create(['domain_id' => $domain->id]);
     $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $concept = Concept::factory()->create();
-    $topic->concepts()->attach($concept->id, ['order' => 1, 'is_core' => false]);
+    $topic->concepts()->attach($concept->id, ['order' => 1]);
 
     return compact('course', 'domain', 'objective', 'topic', 'concept');
 }

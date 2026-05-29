@@ -10,7 +10,6 @@ trait HasQuestions
     public function questions(): MorphToMany
     {
         return $this->morphToMany(Question::class, 'questionable')
-            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
             ->withTimestamps();
     }
 }

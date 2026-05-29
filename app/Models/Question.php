@@ -110,35 +110,30 @@ class Question extends BaseModel implements Auditable
     public function concepts(): MorphToMany
     {
         return $this->morphedByMany(Concept::class, 'questionable')
-            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
             ->withTimestamps();
     }
 
     public function topics(): MorphToMany
     {
         return $this->morphedByMany(Topic::class, 'questionable')
-            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
             ->withTimestamps();
     }
 
     public function objectives(): MorphToMany
     {
         return $this->morphedByMany(Objective::class, 'questionable')
-            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
             ->withTimestamps();
     }
 
     public function domains(): MorphToMany
     {
         return $this->morphedByMany(Domain::class, 'questionable')
-            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
             ->withTimestamps();
     }
 
     public function courses(): MorphToMany
     {
         return $this->morphedByMany(Course::class, 'questionable')
-            ->withPivot('sort_order', 'priority', 'is_core', 'notes')
             ->withTimestamps();
     }
 

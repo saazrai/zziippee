@@ -20,7 +20,6 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->unsignedSmallInteger('order')->default(0);
-            $table->boolean('is_core')->default(true);
 
             $table->timestamps();
 

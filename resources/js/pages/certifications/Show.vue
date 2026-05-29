@@ -15,7 +15,7 @@ interface ProductPrice {
 }
 
 interface Props {
-    course: Course & { image_url?: string | null };
+    course: Course & { logo_path?: string | null };
     product?: {
         id: number;
         name: string;
@@ -260,7 +260,7 @@ defineOptions({ layout: MainLayout });
              <aside class="sticky top-20">
                  <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
                      <div class="relative h-36">
-                         <img v-if="course.image_url" class="w-full h-full object-cover" :alt="course.name" :src="course.image_url" />
+                         <img v-if="course.logo_path" class="w-full h-full object-cover" :alt="course.name" :src="course.logo_path" />
                          <div v-else class="w-full h-full bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
                              <span class="material-symbols-outlined text-white/50 text-5xl">security</span>
                          </div>

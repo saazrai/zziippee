@@ -17,7 +17,7 @@ it('can attach a question to a concept via questionables', function () {
     $objective = Objective::factory()->create(['domain_id' => $domain->id]);
     $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $concept = Concept::factory()->create();
-    $topic->concepts()->attach($concept->id, ['order' => 1, 'is_core' => false]);
+    $topic->concepts()->attach($concept->id, ['order' => 1]);
     $question = Question::factory()->create();
 
     $concept->questions()->attach($question->id, ['sort_order' => 1, 'priority' => 0, 'is_core' => true]);
@@ -43,7 +43,7 @@ it('question can be mapped to multiple levels simultaneously', function () {
     $objective = Objective::factory()->create(['domain_id' => $domain->id]);
     $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $concept = Concept::factory()->create();
-    $topic->concepts()->attach($concept->id, ['order' => 1, 'is_core' => false]);
+    $topic->concepts()->attach($concept->id, ['order' => 1]);
     $question = Question::factory()->create();
 
     $concept->questions()->attach($question->id, ['sort_order' => 0, 'priority' => 0, 'is_core' => true]);

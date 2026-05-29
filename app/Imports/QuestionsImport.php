@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\Bloom;
 use App\Models\Lesson;
+use App\Models\Objective;
 use App\Models\Question;
 use App\Models\QuestionType;
 use App\Models\Topic;
@@ -46,6 +47,10 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
     private array $ambiguousLessonCodes = [];
 
+    private array $conceptIdByHierarchy = [];
+
+    private array $objectiveIdByCode = [];
+
     private bool $supportsLessonTopicLookup = false;
 
     public function __construct(
@@ -59,6 +64,13 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                 ->mapWithKeys(fn (Topic $topic): array => [strtoupper(trim((string) $topic->code)) => $topic->id])
                 ->all();
         }
+
+        $this->objectiveIdByCode = Objective::query()
+            ->select(['id', 'code'])
+            ->whereNotNull('code')
+            ->get()
+            ->mapWithKeys(fn (Objective $objective): array => [strtoupper(trim((string) $objective->code)) => $objective->id])
+            ->all();
 
         $topicRows = Topic::query()
             ->select(['topics.id', 'topics.order', 'courses.code as course_code'])
@@ -74,6 +86,50 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                 continue;
             }
             $this->topicIdByCourseAndNumber[$courseCode.'|'.$topicNumber] = (int) $topicRow->id;
+        }
+
+        // Build concept lookup by hierarchy: "COURSE|3.1.11.1" → concept_id
+        // The concept_number encodes objective_code.topic_positional_rank.concept_order.
+        // Positional rank uses the same sort-by-topics.order algorithm as importConceptsSheet().
+        $topicRankByObjAndId = [];
+        $objTopicCount = [];
+        foreach (
+            DB::table('topics')
+                ->select(['id', 'objective_id', 'order'])
+                ->orderBy('objective_id')
+                ->orderBy('order')
+                ->get() as $t
+        ) {
+            $objId = (int) $t->objective_id;
+            $objTopicCount[$objId] = ($objTopicCount[$objId] ?? 0) + 1;
+            $topicRankByObjAndId[$objId.':'.(int) $t->id] = $objTopicCount[$objId];
+        }
+
+        foreach (
+            DB::table('concepts')
+                ->select([
+                    'concepts.id',
+                    'topic_concept.order as concept_order',
+                    'topics.id as topic_id',
+                    'topics.objective_id',
+                    'objectives.number as objective_number',
+                    'courses.code as course_code',
+                ])
+                ->join('topic_concept', 'topic_concept.concept_id', '=', 'concepts.id')
+                ->join('topics', 'topics.id', '=', 'topic_concept.topic_id')
+                ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+                ->join('domains', 'domains.id', '=', 'objectives.domain_id')
+                ->join('courses', 'courses.id', '=', 'domains.course_id')
+                ->whereNotNull('objectives.number')
+                ->get() as $row
+        ) {
+            $topicRank = $topicRankByObjAndId[$row->objective_id.':'.$row->topic_id] ?? null;
+            if ($topicRank === null) {
+                continue;
+            }
+            $normalizedCourse = strtoupper((string) preg_replace('/[^a-z0-9]/i', '', (string) $row->course_code));
+            $key = $normalizedCourse.'|'.strtoupper($row->objective_number.'.'.$topicRank.'.'.$row->concept_order);
+            $this->conceptIdByHierarchy[$key] = (int) $row->id;
         }
 
         $this->typeIdByCode = QuestionType::query()
@@ -202,8 +258,12 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                     'status' => $preparedRow['status'],
                 ]);
 
-                if (! empty($preparedRow['topic_ids'])) {
-                    $question->topics()->sync($preparedRow['topic_ids']);
+                if (! empty($preparedRow['questionable_ids'])) {
+                    match ($preparedRow['questionable_level']) {
+                        'concept' => $question->concepts()->sync($preparedRow['questionable_ids']),
+                        'topic' => $question->topics()->sync($preparedRow['questionable_ids']),
+                        'objective' => $question->objectives()->sync($preparedRow['questionable_ids']),
+                    };
                 }
                 if (! empty($preparedRow['usage_ids'])) {
                     $question->usages()->syncWithoutDetaching($preparedRow['usage_ids']);
@@ -383,7 +443,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             return null;
         }
 
-        $topicIds = $this->resolveTopicIds($row, $rowIndex);
+        $questionable = $this->resolveQuestionable($row, $rowIndex);
         $usageIds = $this->resolveUsageIds($row, $rowIndex);
         $justifications = self::decodeField($row['justifications'] ?? '');
         $settings = $this->decodeSettings($row['settings'] ?? []);
@@ -411,9 +471,51 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             'justifications' => $justifications,
             'settings' => $settings,
             'status' => $status,
-            'topic_ids' => $topicIds,
+            'questionable_level' => $questionable['level'],
+            'questionable_ids' => $questionable['ids'],
             'usage_ids' => $usageIds,
         ];
+    }
+
+    private function resolveQuestionable(mixed $row, int $rowIndex): array
+    {
+        $conceptNumber = trim((string) ($row['concept_number'] ?? ''));
+        if ($conceptNumber !== '') {
+            $rawCourseCode = trim((string) ($row['course_code'] ?? ''));
+            if ($rawCourseCode === '') {
+                $this->addError($rowIndex, "course_code is required when concept_number '{$conceptNumber}' is provided.");
+
+                return ['level' => null, 'ids' => []];
+            }
+            $normalizedCourse = strtoupper((string) preg_replace('/[^a-z0-9]/i', '', $rawCourseCode));
+            $key = $normalizedCourse.'|'.strtoupper($conceptNumber);
+            if (! isset($this->conceptIdByHierarchy[$key])) {
+                $this->addError($rowIndex, "Concept number '{$conceptNumber}' was not found.");
+
+                return ['level' => null, 'ids' => []];
+            }
+
+            return ['level' => 'concept', 'ids' => [$this->conceptIdByHierarchy[$key]]];
+        }
+
+        $topicIds = $this->resolveTopicIds($row, $rowIndex);
+        if (! empty($topicIds)) {
+            return ['level' => 'topic', 'ids' => $topicIds];
+        }
+
+        $objectiveNumber = trim((string) ($row['objective_number'] ?? ''));
+        if ($objectiveNumber !== '') {
+            $key = strtoupper($objectiveNumber);
+            if (! isset($this->objectiveIdByCode[$key])) {
+                $this->addError($rowIndex, "Objective number '{$objectiveNumber}' was not found.");
+
+                return ['level' => null, 'ids' => []];
+            }
+
+            return ['level' => 'objective', 'ids' => [$this->objectiveIdByCode[$key]]];
+        }
+
+        return ['level' => null, 'ids' => []];
     }
 
     private function resolveTopicIds(mixed $row, int $rowIndex): array

@@ -25,6 +25,7 @@ class CurriculumImportService
             $objectivesSheet = $spreadsheet->getSheetByName('Objectives');
             $lessonsSheet = $spreadsheet->getSheetByName('Lessons');
             $topicsSheet = $spreadsheet->getSheetByName('Topics');
+            $conceptsSheet = $spreadsheet->getSheetByName('Concepts');
 
             if (! $domainsSheet) {
                 throw new \RuntimeException('Domains sheet is required.');
@@ -49,6 +50,10 @@ class CurriculumImportService
                 ? $this->importTopicsSheet($domainMaps, $topicsSheet->toArray(null, true, true, true), $progress)
                 : ['created' => 0, 'updated' => 0, 'processed' => 0, 'topicIdMap' => []];
 
+            $conceptStats = $conceptsSheet
+                ? $this->importConceptsSheet($conceptsSheet->toArray(null, true, true, true), $progress)
+                : ['created' => 0, 'updated' => 0, 'processed' => 0];
+
             $deleted = ['domains' => 0, 'objectives' => 0, 'lessons' => 0, 'topics' => 0];
             if ($deleteMissing) {
                 $deleted = $this->deleteMissingCurriculumRecords(
@@ -69,6 +74,7 @@ class CurriculumImportService
                     'created' => $topicStats['created'],
                     'updated' => $topicStats['updated'],
                 ],
+                'concepts' => $conceptStats,
                 'deleted' => $deleted,
             ];
         });
@@ -349,7 +355,7 @@ class CurriculumImportService
             if ($topicName === '') {
                 $topicName = trim((string) ($this->pickCell($row, $headerMap, ['name', 'topic'], 'B')));
             }
-            $topicCode = trim((string) ($this->pickCell($row, $headerMap, ['code', 'topic_code', 'topic_slug'], 'D')));
+            $topicCode = trim((string) ($this->pickCell($row, $headerMap, ['code', 'topic_code', 'topic_slug', 'topic_number'], 'D')));
             $objectiveRef = trim((string) ($this->pickCell($row, $headerMap, ['objective_number', 'objective_code', 'objective', 'objective_id'], 'E')));
             if (
                 $this->normalizeHeader($topicName) === 'name'
@@ -548,7 +554,6 @@ class CurriculumImportService
                 if ($existingPivot) {
                     DB::table('lesson_topic')->where('id', $existingPivot->id)->update([
                         'order' => $order,
-                        'is_core' => true,
                         'updated_at' => now(),
                     ]);
                 } else {
@@ -556,7 +561,6 @@ class CurriculumImportService
                         'lesson_id' => (int) $lesson->id,
                         'topic_id' => $topicId,
                         'order' => $order,
-                        'is_core' => true,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
@@ -569,6 +573,126 @@ class CurriculumImportService
         }
 
         return ['created' => $created, 'updated' => $updated, 'processed' => $processed, 'topicIdMap' => $topicIdMap];
+    }
+
+    /**
+     * @param  array<int,array<string,mixed>>  $rows
+     * @param  callable(array<string,mixed>):void  $progress
+     * @return array{created:int,updated:int,processed:int}
+     */
+    private function importConceptsSheet(array $rows, callable $progress): array
+    {
+        $created = $updated = $processed = 0;
+        $headerMap = $this->headerMap($rows);
+
+        // objectives.number stores the dotted code e.g. "1.1" → build a lookup by that.
+        // Use the FIRST (lowest) id per number: topics are linked to the first objective inserted
+        // for each number, and later duplicates (data corruption) must not shadow it.
+        $objectiveIdByNumber = DB::table('objectives')
+            ->select(['id', 'number'])
+            ->whereNotNull('number')
+            ->orderBy('id')
+            ->get()
+            ->reduce(function (array $carry, $row): array {
+                $key = strtoupper(trim((string) $row->number));
+                if (! array_key_exists($key, $carry)) {
+                    $carry[$key] = (int) $row->id;
+                }
+
+                return $carry;
+            }, []);
+
+        // Rank each topic within its objective (1, 2, 3…) sorted by topics.order ASC
+        // key: "objective_id:rank" → topic_id
+        $topicByObjRank = [];
+        $objTopicCount = [];
+        foreach (
+            DB::table('topics')
+                ->select(['id', 'objective_id', 'order'])
+                ->orderBy('objective_id')
+                ->orderBy('order')
+                ->get() as $t
+        ) {
+            $objId = (int) $t->objective_id;
+            $objTopicCount[$objId] = ($objTopicCount[$objId] ?? 0) + 1;
+            $topicByObjRank[$objId.':'.$objTopicCount[$objId]] = (int) $t->id;
+        }
+
+        $conceptOrderByTopic = []; // topic_id → running order counter
+
+        foreach ($rows as $index => $row) {
+            if ($this->isHeaderRow($row)) {
+                continue;
+            }
+
+            $topicNumber = strtoupper(trim((string) ($this->pickCell($row, $headerMap, ['topic_number', 'topic_code', 'topic'], 'A') ?? '')));
+            $name = trim((string) ($this->pickCell($row, $headerMap, ['name', 'concept_name', 'concept', 'number', 'concept_number'], 'B') ?? ''));
+
+            if ($name === '') {
+                continue;
+            }
+
+            $topicId = null;
+            if ($topicNumber !== '') {
+                // topic_number "1.1.1" → objective_number "1.1", rank 1 within that objective
+                $parts = explode('.', $topicNumber);
+                if (count($parts) >= 2) {
+                    $objectiveNumber = implode('.', array_slice($parts, 0, -1));
+                    $topicRank = (int) end($parts);
+                    $objectiveId = $objectiveIdByNumber[$objectiveNumber] ?? null;
+                    if ($objectiveId && $topicRank > 0) {
+                        $topicId = $topicByObjRank[$objectiveId.':'.$topicRank] ?? null;
+                    }
+                }
+            }
+            $processed++;
+
+            $slug = str()->slug($name);
+            $existing = DB::table('concepts')->where('slug', $slug)->whereNull('deleted_at')->first();
+            if ($existing) {
+                DB::table('concepts')->where('id', $existing->id)->update(['name' => $name, 'updated_at' => now()]);
+                $conceptId = (int) $existing->id;
+                $updated++;
+            } else {
+                $conceptId = (int) DB::table('concepts')->insertGetId([
+                    'name' => $name,
+                    'slug' => $slug,
+                    'is_active' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                $created++;
+            }
+
+            if ($topicId) {
+                $conceptOrderByTopic[$topicId] = ($conceptOrderByTopic[$topicId] ?? 0) + 1;
+                $conceptOrder = $conceptOrderByTopic[$topicId];
+
+                $pivotExists = DB::table('topic_concept')
+                    ->where('topic_id', $topicId)
+                    ->where('concept_id', $conceptId)
+                    ->exists();
+
+                if (! $pivotExists) {
+                    DB::table('topic_concept')->insert([
+                        'topic_id' => $topicId,
+                        'concept_id' => $conceptId,
+                        'order' => $conceptOrder,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                } else {
+                    DB::table('topic_concept')
+                        ->where('topic_id', $topicId)
+                        ->where('concept_id', $conceptId)
+                        ->update(['order' => $conceptOrder, 'updated_at' => now()]);
+                }
+            }
+
+            $progress(['message' => "Processed Concepts row {$index}", 'processed' => 1]);
+        }
+
+        return ['created' => $created, 'updated' => $updated, 'processed' => $processed];
     }
 
     /** @param array<int,int> $importedDomainIds @param array<int,array<int,string>> $objectiveCodeMap @param array<int,array<int,string>> $lessonCodeMap @param array<int,array<int,int>> $topicIdMap @param array{objectives:bool,lessons:bool,topics:bool} $availableSheets */
@@ -636,6 +760,7 @@ class CurriculumImportService
             'number', 'name', 'code', 'slug', 'description',
             'lesson_id', 'lesson_number', 'objective_id', 'objective_number',
             'objective_code', 'exam_ref', 'weight_percentage', 'weight_percent', 'weightage', 'weight',
+            'topic_number', 'topic_code', 'concept_number', 'concept_code',
         ];
 
         $bestHeaderRow = null;
@@ -714,6 +839,7 @@ class CurriculumImportService
             'number', 'name', 'code', 'slug', 'description',
             'lesson_id', 'lesson_number', 'objective_id', 'objective_number',
             'objective_code', 'exam_ref',
+            'topic_number', 'topic_code', 'concept_number', 'concept_code',
         ];
 
         $matches = array_intersect($values, $headerTokens);

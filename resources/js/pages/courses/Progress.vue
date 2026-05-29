@@ -20,7 +20,7 @@ interface Domain {
 
 interface Props {
     course: Course & {
-        image_url?: string | null;
+        logo_path?: string | null;
         domains?: Domain[];
      };
     enrollment: Enrollment & {
@@ -57,9 +57,9 @@ const formatDate = (dateString: string): string => {
              <!-- Hero Section -->
              <div class="relative bg-white dark:bg-gray-800 overflow-hidden">
                  <!-- Course Image Banner -->
-                 <div v-if="course.image_url" class="h-48 md:h-64 w-full overflow-hidden">
+                 <div v-if="course.logo_path" class="h-48 md:h-64 w-full overflow-hidden">
                      <img
-                         :src="course.image_url"
+                         :src="course.logo_path"
                          :alt="course.name"
                          class="w-full h-full object-cover"
                      />

@@ -10,7 +10,7 @@ interface CourseEnrollment {
         name: string;
         slug?: string;
         description?: string;
-        image_url?: string | null;
+        logo_path?: string | null;
         vendor?: {
             id: number;
             name: string;
@@ -113,10 +113,10 @@ const formatDate = (dateString: string): string => {
                     >
                         <div class="flex items-start gap-4 min-w-0">
                             <div
-                                v-if="enrollment.course.image_url"
+                                v-if="enrollment.course.logo_path"
                                 class="w-20 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 dark:bg-gray-700"
                             >
-                                <img :src="enrollment.course.image_url" :alt="enrollment.course.name" class="w-full h-full object-cover" />
+                                <img :src="enrollment.course.logo_path" :alt="enrollment.course.name" class="w-full h-full object-cover" />
                             </div>
                             <div
                                 v-else

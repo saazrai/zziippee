@@ -33,7 +33,6 @@ import {
     Shapes,
     Brain,
     ChevronLeft,
-    Bell,
     LogOut,
     User,
     ChevronDown,
@@ -47,6 +46,7 @@ import {
     CreditCard,
     Receipt,
     LayoutDashboard,
+    Layers,
 } from 'lucide-vue-next'
 
 // No props needed for the layout
@@ -127,19 +127,6 @@ const directThemeToggle = (event) => {
 }
 
 
-// WebSocket connection state for admin
-const isConnected = ref(false)
-const onlineUsersCount = ref(0)
-const recentPurchases = ref([])
-const activeQuizAttempts = ref([])
-// const systemAlerts = ref([])
-
-// Echo connection references for admin
-let adminChannel = null
-let presenceChannel = null
-let purchaseChannel = null
-let quizChannel = null
-
 // Menu structure with icons
 const menuItems = computed(() => [
     {
@@ -167,6 +154,7 @@ const menuItems = computed(() => [
         items: [
             { title: 'Vendors', href: safeRoute('admin.catalog.vendors.index'), icon: Building2 },
             { title: 'Courses', href: safeRoute('admin.catalog.courses.index'), icon: GraduationCap },
+            { title: 'Concepts', href: safeRoute('admin.catalog.concepts.index'), icon: Layers },
         ],
      },
     {
@@ -314,372 +302,6 @@ const handleSidebarScroll = () => {
     }
 }
 
-const showNotifications = ref(false)
-const notifications = ref([])
-
-// WebSocket connection management for admin
-const connectToAdminWebSocket = () => {
-    // Attempting to connect AdminLayout WebSocket...
-    
-    if (!window.Echo) {
-        // Echo not available
-        return
-    }
-
-    // Check Echo connection state
-    if (window.Echo.connector && window.Echo.connector.pusher) {
-        const state = window.Echo.connector.pusher.connection.state
-        // Echo connection state: checking...
-        
-        if (state !== 'connected') {
-            // Echo not connected, waiting for connection...
-            
-            // Wait for connection before proceeding
-            window.Echo.connector.pusher.connection.bind('connected', () => {
-                // Echo connected, setting up admin channels...
-                setupAdminChannels()
-            })
-            
-            // Try to connect if not already connecting
-            if (state === 'disconnected' || state === 'unavailable') {
-                window.Echo.connector.pusher.connect()
-            }
-            
-            return
-        }
-    }
-
-    // If already connected, setup channels immediately
-    setupAdminChannels()
-}
-
-const setupAdminChannels = () => {
-    try {
-        // Setting up admin channels...
-        
-        // Join admin presence channel
-        presenceChannel = window.Echo.join('online-users')
-            .here((users) => {
-                // Admin presence channel connected
-                onlineUsersCount.value = users.length
-                isConnected.value = true
-                
-                // Dispatch custom event for LiveMonitor
-                window.dispatchEvent(new CustomEvent('admin-online-users-updated', {
-                    detail: { users: users, count: users.length }
-                }))
-            })
-            .joining((user) => {
-                // User joined
-                onlineUsersCount.value++
-                
-                // Dispatch custom event for components to listen
-                window.dispatchEvent(new CustomEvent('admin-user-joined', {
-                    detail: { user: user }
-                }))
-                
-                // Sync with server-side cache system
-                fetch('/admin/realtime/sync-user-online', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    },
-                    body: JSON.stringify({
-                        user_id: user.id,
-                        action: 'join'
-                    })
-                })
-                .then(response => {
-                    // Sync join response received
-                    if (!response.ok) {
-                        return response.text().then(() => {
-                            // Sync join failed
-                        })
-                    }
-                    return response.json()
-                })
-                .then(data => {
-                    if (data) {
-                        // Sync join success
-                    }
-                })
-                .catch(() => {
-                    // Failed to sync user online status (join)
-                })
-                
-                // Broadcast to other admin users
-                window.Echo.private('admin-dashboard')
-                    .whisper('user-joined', {
-                        user: user,
-                        timestamp: new Date().toISOString()
-                    })
-            })
-            .leaving((user) => {
-                // User left
-                onlineUsersCount.value = Math.max(0, onlineUsersCount.value - 1)
-                
-                // Dispatch custom event for components to listen
-                window.dispatchEvent(new CustomEvent('admin-user-left', {
-                    detail: { user: user }
-                }))
-                
-                // Sync with server-side cache system
-                fetch('/admin/realtime/sync-user-online', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    },
-                    body: JSON.stringify({
-                        user_id: user.id,
-                        action: 'leave'
-                    })
-                })
-                .then(response => {
-                    // Sync leave response received
-                    if (!response.ok) {
-                        return response.text().then(() => {
-                            // Sync leave failed
-                        })
-                    }
-                    return response.json()
-                })
-                .then(data => {
-                    if (data) {
-                        // Sync leave success
-                    }
-                })
-                .catch(() => {
-                    // Failed to sync user online status (leave)
-                })
-                
-                // Broadcast to other admin users
-                window.Echo.private('admin-dashboard')
-                    .whisper('user-left', {
-                        user: user,
-                        timestamp: new Date().toISOString()
-                    })
-            })
-            .error(() => {
-                // Admin presence channel error
-                isConnected.value = false
-            })
-
-        // Listen to admin dashboard channel
-        adminChannel = window.Echo.private('admin-dashboard')
-            .listen('UserOnlineStatusChanged', (event) => {
-                // Dispatch custom event for LiveMonitor
-                window.dispatchEvent(new CustomEvent('admin-user-online', {
-                    detail: event
-                }))
-            })
-            .listen('PurchaseMade', (e) => {
-                recentPurchases.value.unshift({
-                    id: e.purchase.id,
-                    user: e.user.name,
-                    product: e.product.name,
-                    amount: e.purchase.amount,
-                    time: 'Just now'
-                })
-                
-                notifications.value.unshift({
-                    id: Date.now(),
-                    title: 'New Purchase',
-                    message: `${e.user.name} purchased ${e.product.name}`,
-                    time: 'Just now',
-                    type: 'purchase'
-                })
-                
-                // Keep only latest 10 purchases
-                if (recentPurchases.value.length > 10) {
-                    recentPurchases.value = recentPurchases.value.slice(0, 10)
-                }
-                
-                // Dispatch custom event for LiveMonitor
-                window.dispatchEvent(new CustomEvent('admin-purchase-made', {
-                    detail: e
-                }))
-            })
-            .listen('UserActivityUpdate', (e) => {
-                // Dispatch custom event for LiveMonitor
-                window.dispatchEvent(new CustomEvent('admin-user-activity', {
-                    detail: e
-                }))
-            })
-
-        // Listen to quiz attempts channel
-        quizChannel = window.Echo.private('quiz-attempts')
-            .listen('QuizAttemptStarted', (e) => {
-                activeQuizAttempts.value.unshift({
-                    id: e.assessment.id,
-                    user: e.user.name,
-                    quiz: e.assessment.title,
-                    questions: e.assessment.question_count,
-                    time: 'Just now'
-                })
-                
-                notifications.value.unshift({
-                    id: Date.now(),
-                    title: 'Quiz Started',
-                    message: `${e.user.name} started ${e.assessment.title}`,
-                    time: 'Just now',
-                    type: 'quiz'
-                })
-                
-                // Keep only latest 10 attempts
-                if (activeQuizAttempts.value.length > 10) {
-                    activeQuizAttempts.value = activeQuizAttempts.value.slice(0, 10)
-                }
-                
-                // Dispatch custom event for LiveMonitor
-                window.dispatchEvent(new CustomEvent('admin-quiz-started', {
-                    detail: e
-                }))
-            })
-            .listen('QuizAttemptCompleted', (e) => {
-                // Remove from active attempts
-                activeQuizAttempts.value = activeQuizAttempts.value.filter(
-                    attempt => attempt.id !== e.assessment.id
-                )
-                
-                notifications.value.unshift({
-                    id: Date.now(),
-                    title: 'Quiz Completed',
-                    message: `${e.user.name} completed ${e.assessment.title} (Score: ${e.score}%)`,
-                    time: 'Just now',
-                    type: 'quiz'
-                })
-            })
-
-        // Listen to purchase notifications channel
-        purchaseChannel = window.Echo.private('purchase-notifications')
-            .listen('PurchaseMade', () => {
-                // Additional purchase processing if needed
-            })
-
-        // Admin channels setup complete
-
-    } catch {
-        // Failed to setup admin channels
-        isConnected.value = false
-    }
-}
-
-const disconnectFromAdminWebSocket = () => {
-    try {
-        if (presenceChannel) {
-            window.Echo.leave('online-users')
-            presenceChannel = null
-        }
-        
-        if (adminChannel) {
-            window.Echo.leave('admin-dashboard')
-            adminChannel = null
-        }
-        
-        if (quizChannel) {
-            window.Echo.leave('quiz-attempts')
-            quizChannel = null
-        }
-        
-        if (purchaseChannel) {
-            window.Echo.leave('purchase-notifications')
-            purchaseChannel = null
-        }
-        
-        isConnected.value = false
-    } catch {
-        // Error disconnecting from Admin WebSocket
-    }
-}
-
-// Connection health check
-const checkWebSocketHealth = () => {
-    if (!window.Echo || !window.Echo.connector || !window.Echo.connector.pusher) {
-        // Echo WebSocket not initialized
-        return false
-    }
-    
-    const state = window.Echo.connector.pusher.connection.state
-    // WebSocket Health Check
-    
-    return state === 'connected'
-}
-
-// Periodic health check
-let healthCheckInterval = null
-
-const startHealthCheck = () => {
-    healthCheckInterval = setInterval(() => {
-        const healthy = checkWebSocketHealth()
-        isConnected.value = healthy
-        
-        if (!healthy && window.Echo && window.Echo.connector && window.Echo.connector.pusher) {
-            const state = window.Echo.connector.pusher.connection.state
-            if (state === 'disconnected' || state === 'unavailable') {
-                // Auto-reconnecting WebSocket...
-                window.Echo.connector.pusher.connect()
-            }
-        }
-    }, 30000) // Check every 30 seconds
-}
-
-const stopHealthCheck = () => {
-    if (healthCheckInterval) {
-        clearInterval(healthCheckInterval)
-        healthCheckInterval = null
-    }
-}
-
-// Expose method to get current online users for LiveMonitor
-window.getAdminOnlineUsers = () => {
-    if (presenceChannel && presenceChannel.members) {
-        const users = Object.values(presenceChannel.members.members)
-        // Providing online users to dashboard
-        return users
-    }
-    return []
-}
-
-// Simulate user activity for demo purposes
-const simulateUserActivity = () => {
-    if (presenceChannel && presenceChannel.members) {
-        const users = Object.values(presenceChannel.members.members)
-        
-        users.forEach((user, index) => {
-            // Simulate random activity every 30-120 seconds
-            setTimeout(() => {
-                const activities = [
-                    { action: 'page_view', description: 'Viewed Dashboard', page: '/dashboard' },
-                    { action: 'page_view', description: 'Viewed Course List', page: '/learn' },
-                    { action: 'click', description: 'Started Quiz', page: '/learn/course/quiz' },
-                    { action: 'navigation', description: 'Navigated to Study Notes', page: '/learn/course/study-notes' },
-                    { action: 'file_download', description: 'Downloaded Resource', page: '/learn/course/resources' },
-                ]
-                
-                const randomActivity = activities[Math.floor(Math.random() * activities.length)]
-                
-                // Dispatch activity update
-                window.dispatchEvent(new CustomEvent('admin-user-activity', {
-                    detail: {
-                        user: user,
-                        activity: randomActivity,
-                        timestamp: new Date()
-                    }
-                }))
-            }, (index + 1) * 30000 + Math.random() * 90000) // Stagger activities
-        })
-    }
-}
-
-// Start activity simulation after a delay
-setTimeout(() => {
-    simulateUserActivity()
-    // Repeat every 2 minutes
-    setInterval(simulateUserActivity, 120000)
-}, 5000)
-
 // Watch for URL changes to ensure active group is open
 watch(() => page.url, () => {
     const activeGroup = getActiveGroup()
@@ -720,52 +342,9 @@ onMounted(async () => {
         sidebarRef.value.addEventListener('scroll', handleSidebarScroll)
     }
     
-    // Setup connection status monitoring
-    if (window.Echo && window.Echo.connector && window.Echo.connector.pusher) {
-        window.Echo.connector.pusher.connection.bind('connected', () => {
-            // AdminLayout detected Echo connection
-            isConnected.value = true
-        })
-
-        window.Echo.connector.pusher.connection.bind('disconnected', () => {
-            // AdminLayout detected Echo disconnection
-            isConnected.value = false
-        })
-
-        window.Echo.connector.pusher.connection.bind('error', () => {
-            // AdminLayout Echo error detected
-            isConnected.value = false
-            
-            // Notify user about connection issues
-            notifications.value.unshift({
-                id: Date.now(),
-                title: 'Connection Issue',
-                message: 'WebSocket connection lost. Real-time features may not work properly.',
-                time: 'Just now',
-                type: 'system'
-            })
-        })
-    }
-    
-    // Connect to Admin WebSocket with retry logic
-    const attemptConnection = () => {
-        if (window.Echo) {
-            connectToAdminWebSocket()
-        } else {
-            // Echo not ready, retrying in 500ms...
-            setTimeout(attemptConnection, 500)
-        }
-    }
-    
-    setTimeout(attemptConnection, 100)
-    
-    // Start health check
-    startHealthCheck()
 })
 
 onBeforeUnmount(() => {
-    // Stop health check
-    stopHealthCheck()
     
     // Cleanup theme observer
     if (themeObserver) {
@@ -783,8 +362,6 @@ onBeforeUnmount(() => {
         sidebarRef.value.removeEventListener('scroll', handleSidebarScroll)
     }
     
-    // Disconnect from Admin WebSocket
-    disconnectFromAdminWebSocket()
 })
 </script>
 
@@ -893,72 +470,7 @@ onBeforeUnmount(() => {
         <!-- Main area (offset by sidebar width 260px + left margin 12px + gap 12px = 284px) -->
         <div class="ml-[284px] flex flex-col min-h-screen">
             <!-- Transparent sticky header -->
-            <header class="admin-topbar sticky top-0 z-40 h-16 flex items-center justify-between px-6 theme-transition">
-                <!-- Left: WebSocket status -->
-                <div class="flex items-center gap-4">
-                    <div :class="[
-                        'flex items-center gap-2 px-3 py-1 rounded-full transition-colors duration-300',
-                        isDark ? 'bg-gray-700' : 'bg-white/80 shadow-sm'
-                    ]">
-                        <div :class="[
-                            'w-2 h-2 rounded-full transition-colors',
-                            isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'
-                        ]"></div>
-                        <span :class="['text-xs', isDark ? 'text-gray-300' : 'text-gray-600']">
-                            {{ isConnected ? 'Live' : 'Offline' }}
-                        </span>
-                        <span v-if="isConnected && onlineUsersCount > 0" :class="['text-xs', isDark ? 'text-gray-400' : 'text-gray-500']">
-                            ({{ onlineUsersCount }} online)
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Right: controls -->
-                <div class="flex items-center gap-2">
-                    <!-- Notifications -->
-                    <DropdownMenu v-model:open="showNotifications">
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" class="relative rounded-full">
-                                <Bell :class="['h-5 w-5', isDark ? 'text-white' : 'text-gray-600']" />
-                                <span v-if="notifications.length > 0"
-                                    class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
-                                    {{ notifications.length > 9 ? '9+' : notifications.length }}
-                                </span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" class="w-80">
-                            <DropdownMenuLabel class="flex items-center justify-between">
-                                <span>Real-time Notifications</span>
-                                <div :class="['w-2 h-2 rounded-full', isConnected ? 'bg-green-500' : 'bg-red-500']"></div>
-                            </DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <div v-if="notifications.length === 0" class="p-3 text-center text-sm text-muted-foreground">
-                                No new notifications
-                            </div>
-                            <DropdownMenuItem v-for="notification in notifications.slice(0, 5)" :key="notification.id"
-                                class="flex flex-col items-start gap-1 p-3">
-                                <div class="flex items-center gap-2 w-full">
-                                    <div :class="[
-                                        'w-2 h-2 rounded-full',
-                                        notification.type === 'purchase' ? 'bg-green-500' :
-                                        notification.type === 'quiz' ? 'bg-blue-500' :
-                                        notification.type === 'user' ? 'bg-yellow-500' : 'bg-gray-500'
-                                    ]"></div>
-                                    <span class="text-sm font-medium flex-1">{{ notification.title }}</span>
-                                </div>
-                                <span class="text-xs text-muted-foreground ml-4">{{ notification.message || notification.time }}</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator v-if="notifications.length > 0" />
-                            <DropdownMenuItem
-                                v-if="safeRoute('admin.monitoring.live') !== '#'"
-                                class="justify-center"
-                            >
-                                <Link :href="safeRoute('admin.monitoring.live')" class="text-sm">
-                                    View Live Monitor
-                                </Link>
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+            <header class="admin-topbar sticky top-0 z-40 h-16 flex items-center justify-end px-6 theme-transition">
 
                     <!-- Dark Mode Toggle -->
                     <Button variant="ghost" size="icon" class="rounded-full" @click="directThemeToggle($event)">

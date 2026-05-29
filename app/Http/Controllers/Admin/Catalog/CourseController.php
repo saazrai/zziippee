@@ -38,7 +38,6 @@ class CourseController extends Controller
 
         $query = Course::query()
             ->with(['vendor:id,name,code', 'courseLevel:id,name,code'])
-            ->orderBy('sort_order')
             ->orderBy('name');
 
         // Apply filters using FilterBuilderService
@@ -89,18 +88,13 @@ class CourseController extends Controller
             'code' => 'required|string|max:20|unique:courses,code',
             'slug' => 'nullable|string|max:255|unique:courses,slug',
             'description' => 'nullable|string',
-            'image_url' => 'nullable|url|max:2048',
+            'logo_path' => 'nullable|url|max:2048',
             'course_level_id' => 'required|exists:course_levels,id',
-            'exam_duration_minutes' => 'nullable|integer|min:1',
-            'passing_score' => 'nullable|integer|min:0|max:100',
-            'total_questions' => 'nullable|integer|min:1',
-            'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'boolean',
         ]);
 
         $validated['code'] = strtoupper($validated['code']);
         $validated['slug'] = $validated['slug'] ?? \Str::slug($validated['name']);
-        $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $request->boolean('is_active', true);
 
         Course::create($validated);
@@ -148,12 +142,8 @@ class CourseController extends Controller
             'code' => 'required|string|max:20|unique:courses,code,'.$course->id,
             'slug' => 'nullable|string|max:255|unique:courses,slug,'.$course->id,
             'description' => 'nullable|string',
-            'image_url' => 'nullable|url|max:2048',
+            'logo_path' => 'nullable|url|max:2048',
             'course_level_id' => 'required|exists:course_levels,id',
-            'exam_duration_minutes' => 'nullable|integer|min:1',
-            'passing_score' => 'nullable|integer|min:0|max:100',
-            'total_questions' => 'nullable|integer|min:1',
-            'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'boolean',
         ]);
 
@@ -614,7 +604,8 @@ class CourseController extends Controller
             $domainId = $resolvedDomainId ?: DB::table('topics')
                 ->join('lesson_topic', 'lesson_topic.topic_id', '=', 'topics.id')
                 ->where('lesson_topic.lesson_id', (int) $lesson->id)
-                ->value('topics.domain_id');
+                  ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+                ->value('objectives.domain_id');
             if (! $domainId) {
                 $domainId = array_values($domainMaps['byNumber'])[0] ?? null;
             }
@@ -742,7 +733,6 @@ class CourseController extends Controller
                     ->where('id', $existingPivot->id)
                     ->update([
                         'order' => $order,
-                        'is_core' => true,
                         'updated_at' => now(),
                     ]);
             } else {
@@ -750,7 +740,6 @@ class CourseController extends Controller
                     'lesson_id' => (int) $lesson->id,
                     'topic_id' => $topicId,
                     'order' => $order,
-                    'is_core' => true,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -951,11 +940,11 @@ class CourseController extends Controller
      */
     private function transformCourseRow(Course $course): array
     {
-        $course->loadMissing(['vendor:id,name,code', 'courseLevel:id,name,code']);
+        $course->loadMissing(['vendor:id,name,code', 'courseLevel:id,name,code', 'examSetting:id,course_id,duration_minutes,passing_percentage,question_count']);
         $data = $course->only([
-            'id', 'name', 'slug', 'code', 'description', 'image_url',
+            'id', 'name', 'slug', 'code', 'description', 'logo_path',
             'exam_duration_minutes', 'passing_score', 'total_questions',
-            'is_active', 'sort_order', 'vendor_id', 'course_level_id',
+            'is_active', 'vendor_id', 'course_level_id',
         ]);
         $data['vendor'] = $course->vendor;
         $data['level'] = $course->courseLevel?->code
@@ -1020,7 +1009,8 @@ class CourseController extends Controller
         $lessonRows = DB::table('lessons')
             ->leftJoin('lesson_topic', 'lesson_topic.lesson_id', '=', 'lessons.id')
             ->leftJoin('topics', 'topics.id', '=', 'lesson_topic.topic_id')
-            ->leftJoin('domains', 'domains.id', '=', 'topics.domain_id')
+						->leftJoin('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->leftJoin('domains', 'domains.id', '=', 'objectives.domain_id')
             ->where('lessons.course_id', $course->id)
             ->orderBy('lessons.number')
             ->orderBy('lessons.order')

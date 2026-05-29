@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\HasQuestions;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Course extends BaseModel
 {
@@ -16,22 +17,36 @@ class Course extends BaseModel
         'slug',
         'code',
         'description',
-        'image_url',
+        'logo_path',
         'course_level_id',
-        'exam_duration_minutes',
-        'passing_score',
-        'total_questions',
         'is_active',
-        'sort_order',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
-        'exam_duration_minutes' => 'integer',
-        'passing_score' => 'integer',
-        'total_questions' => 'integer',
-        'sort_order' => 'integer',
     ];
+
+    protected $appends = ['exam_duration_minutes', 'passing_score', 'total_questions'];
+
+    public function getExamDurationMinutesAttribute(): ?int
+    {
+        return $this->relationLoaded('examSetting') ? $this->examSetting?->duration_minutes : null;
+    }
+
+    public function getPassingScoreAttribute(): ?int
+    {
+        return $this->relationLoaded('examSetting') ? $this->examSetting?->passing_percentage : null;
+    }
+
+    public function getTotalQuestionsAttribute(): ?int
+    {
+        return $this->relationLoaded('examSetting') ? $this->examSetting?->question_count : null;
+    }
+
+    public function examSetting(): HasOne
+    {
+        return $this->hasOne(ExamSetting::class);
+    }
 
     /**
      * Get the vendor that owns the course.

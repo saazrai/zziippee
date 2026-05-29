@@ -29,11 +29,7 @@ class CourseFactory extends Factory
             'slug' => str()->slug(fake()->unique()->words(3, true)),
             'code' => fake()->unique()->lexify('????'),
             'description' => fake()->paragraph(),
-            'exam_duration_minutes' => fake()->randomElement([120, 150, 180, 240]),
-            'passing_score' => fake()->numberBetween(60, 80),
-            'total_questions' => fake()->randomElement([100, 125, 150, 175]),
             'is_active' => true,
-            'sort_order' => fake()->numberBetween(0, 100),
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\HasQuestions;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class Topic extends BaseModel
 {
@@ -47,17 +48,22 @@ class Topic extends BaseModel
         return $this->belongsTo(Objective::class);
     }
 
+    public function domain(): Relation
+    {
+        return $this->hasOneThrough(Domain::class, Objective::class, 'id', 'id', 'objective_id', 'domain_id');
+    }
+
     public function concepts(): BelongsToMany
     {
         return $this->belongsToMany(Concept::class, 'topic_concept')
-            ->withPivot('order', 'is_core')
+            ->withPivot('order')
             ->withTimestamps();
     }
 
     public function lessons(): BelongsToMany
     {
         return $this->belongsToMany(Lesson::class, 'lesson_topic')
-            ->withPivot('order', 'is_core')
+            ->withPivot('order')
             ->withTimestamps();
     }
 

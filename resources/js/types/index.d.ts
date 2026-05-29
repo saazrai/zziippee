@@ -81,13 +81,12 @@ export interface Course {
     slug: string;
     code?: string;
     description?: string;
-    image_url?: string | null;
+    logo_path?: string | null;
     course_level_id: number;
-    exam_duration_minutes: number | null;
-    passing_score: number | null;
-    total_questions: number | null;
+    exam_duration_minutes?: number | null;
+    passing_score?: number | null;
+    total_questions?: number | null;
     is_active: boolean;
-    sort_order: number;
     vendor?: Vendor;
     domains?: Domain[];
     is_enrolled?: boolean;

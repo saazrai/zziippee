@@ -13,10 +13,6 @@ return new class extends Migration
             $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
             $table->unsignedBigInteger('questionable_id');
             $table->string('questionable_type');
-            $table->tinyInteger('sort_order')->default(0);
-            $table->tinyInteger('priority')->default(0);
-            $table->boolean('is_core')->default(false);
-            $table->text('notes')->nullable();
             $table->timestamps();
 
             $table->unique(['question_id', 'questionable_type', 'questionable_id'], 'questionables_unique');

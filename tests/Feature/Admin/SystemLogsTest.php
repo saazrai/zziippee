@@ -271,8 +271,7 @@ test('system logs handle security log entries', function () {
     );
 });
 
-test('system logs support real-time refresh', function () {
-    // This would test WebSocket or polling functionality if implemented
+test('system logs page loads', function () {
     $response = $this->actingAs($this->adminUser)
         ->get(route('admin.system.logs.index'));
 

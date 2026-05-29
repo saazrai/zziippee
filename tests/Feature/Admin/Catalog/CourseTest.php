@@ -104,9 +104,6 @@ test('admin users can create course', function () {
             'code' => 'ADVPHP',
             'description' => 'Learn advanced PHP concepts',
             'course_level_id' => $level->id,
-            'exam_duration_minutes' => 60,
-            'passing_score' => 70,
-            'total_questions' => 50,
             'is_active' => true,
             'sort_order' => 1,
         ]);
@@ -143,38 +140,6 @@ test('course creation validates course level exists', function () {
     $response->assertSessionHasErrors('course_level_id');
 });
 
-test('course creation validates exam duration', function () {
-    $vendor = Vendor::factory()->create();
-    $level = CourseLevel::factory()->create();
-
-    $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.catalog.courses.store'), [
-            'vendor_id' => $vendor->id,
-            'name' => 'Test',
-            'code' => 'TEST',
-            'course_level_id' => $level->id,
-            'exam_duration_minutes' => -1,
-        ]);
-
-    $response->assertSessionHasErrors('exam_duration_minutes');
-});
-
-test('course creation validates passing score range', function () {
-    $vendor = Vendor::factory()->create();
-    $level = CourseLevel::factory()->create();
-
-    $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.catalog.courses.store'), [
-            'vendor_id' => $vendor->id,
-            'name' => 'Test',
-            'code' => 'TEST',
-            'course_level_id' => $level->id,
-            'passing_score' => 150,
-        ]);
-
-    $response->assertSessionHasErrors('passing_score');
-});
-
 test('admin users can update course', function () {
     $vendor = Vendor::factory()->create();
     $level = CourseLevel::factory()->create();
@@ -189,9 +154,6 @@ test('admin users can update course', function () {
             'name' => 'Updated Course',
             'code' => 'UPDCRS',
             'course_level_id' => $level->id,
-            'exam_duration_minutes' => 90,
-            'passing_score' => 75,
-            'total_questions' => 100,
             'is_active' => true,
         ]);
 
@@ -201,7 +163,6 @@ test('admin users can update course', function () {
     $course->refresh();
     expect($course->name)->toEqual('Updated Course');
     expect($course->code)->toEqual('UPDCRS');
-    expect($course->exam_duration_minutes)->toEqual(90);
 });
 
 test('admin users can toggle course status', function () {

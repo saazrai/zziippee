@@ -16,20 +16,12 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('code', 20)->unique();
             $table->text('description')->nullable();
-            $table->unsignedSmallInteger('exam_duration_minutes')->nullable();
-            $table->unsignedSmallInteger('passing_score')->nullable();
-            $table->unsignedSmallInteger('total_questions')->nullable();
             $table->boolean('is_active')->default(true);
-            $table->unsignedSmallInteger('sort_order')->default(0);
-            $table->string('image_url')->nullable()->after('description');
-            $table->decimal('price', 10, 2)->nullable()->after('image_url');
-            $table->string('currency', 3)->default('USD')->after('price');
-            $table->boolean('is_paid')->default(false)->after('is_active');
+            $table->string('logo_path')->nullable();
             $table->timestamps();
 
             $table->index(['vendor_id', 'course_level_id']);
             $table->index('is_active');
-            $table->index('sort_order');
         });
 
     }

@@ -50,8 +50,8 @@ class ImportCurriculumJob implements ShouldQueue
                 }
             );
 
-            $created = $summary['domains']['created'] + $summary['objectives']['created'] + $summary['lessons']['created'] + $summary['topics']['created'];
-            $updated = $summary['domains']['updated'] + $summary['objectives']['updated'] + $summary['lessons']['updated'] + $summary['topics']['updated'];
+            $created = $summary['domains']['created'] + $summary['objectives']['created'] + $summary['lessons']['created'] + $summary['topics']['created'] + $summary['concepts']['created'];
+            $updated = $summary['domains']['updated'] + $summary['objectives']['updated'] + $summary['lessons']['updated'] + $summary['topics']['updated'] + $summary['concepts']['updated'];
             $deleted = $summary['deleted']['domains'] + $summary['deleted']['objectives'] + $summary['deleted']['lessons'] + $summary['deleted']['topics'];
 
             $run->update([

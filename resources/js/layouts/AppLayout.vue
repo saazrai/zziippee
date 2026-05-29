@@ -111,7 +111,7 @@ onBeforeUnmount(() => {
 
 // Watch for user changes (login/logout)
 watch(user, (newUser, oldUser) => {
-     // V1 Enhanced doesn't need complex WebSocket handling
+     // No complex WebSocket handling needed
     if (newUser && !oldUser) {
         console.log('User logged in')
      } else if (!newUser && oldUser) {

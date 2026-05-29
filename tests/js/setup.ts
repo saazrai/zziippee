@@ -7,7 +7,7 @@ export const mockInertiaPage = {
     url: '/test',
 };
 
-// Mock window.Echo for WebSocket tests
+// Mock window.Echo (broadcasting is disabled)
 Object.defineProperty(global.window, 'Echo', {
     value: {
         join: () => ({

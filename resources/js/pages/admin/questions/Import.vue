@@ -693,7 +693,7 @@ const applyImportEvent = (event) => {
     }
 };
 
-// Clean up WebSocket listener and polling on component destroy
+// Clean up SSE listener and polling on component destroy
 onUnmounted(() => {
     if (importStream) {
         importStream.close();

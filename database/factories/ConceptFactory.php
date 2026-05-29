@@ -16,7 +16,6 @@ class ConceptFactory extends Factory
     {
         return [
             'name' => fake()->unique()->words(3, true),
-            'code' => null,
             'is_active' => true,
         ];
     }

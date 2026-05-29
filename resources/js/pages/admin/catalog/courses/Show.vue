@@ -59,10 +59,6 @@
               </dd>
             </div>
             <div>
-              <dt :class="['text-sm font-medium', isDark ? 'text-gray-400' : 'text-gray-500']">Sort Order</dt>
-              <dd :class="['text-lg', isDark ? 'text-white' : 'text-gray-900']">{{ course.sort_order }}</dd>
-            </div>
-            <div>
               <dt :class="['text-sm font-medium', isDark ? 'text-gray-400' : 'text-gray-500']">Exam Duration</dt>
               <dd :class="['text-lg', isDark ? 'text-white' : 'text-gray-900']">
                 {{ course.exam_duration_minutes ? `${course.exam_duration_minutes} min` : '-' }}
@@ -241,7 +237,6 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
     exam_duration_minutes?: number
     passing_score?: number
     total_questions?: number
-    sort_order: number
     is_active: boolean
     vendor?: { id: number; name: string }
     domains?: Domain[]

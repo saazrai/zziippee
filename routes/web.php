@@ -4,7 +4,6 @@ use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Api\LibraryController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
-use App\Http\Controllers\BroadcastAuthController;
 use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
@@ -35,10 +34,6 @@ use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-
-// Override default broadcast authentication route - must be defined early
-Route::match(['get', 'post'], '/broadcasting/auth', [BroadcastAuthController::class, 'authenticate'])
-    ->middleware(['web', 'auth']);
 
 // Debug route to test auth
 Route::get('/debug/auth', function () {
@@ -166,7 +161,7 @@ Route::get('/pbq', function () {
 })->name('pbq.demo');
 
 Route::get('/', function () {
-    $products = Product::with(['course:id,name,code,vendor_id,exam_duration_minutes', 'course.vendor:id,name,code', 'activePrices'])
+    $products = Product::with(['course:id,name,code,vendor_id', 'course.examSetting:id,course_id,duration_minutes,passing_percentage,question_count', 'course.vendor:id,name,code', 'activePrices'])
         ->where('is_active', true)
         ->orderByDesc('created_at')
         ->limit(6)

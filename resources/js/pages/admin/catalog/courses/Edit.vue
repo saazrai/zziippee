@@ -144,7 +144,7 @@
                                  </label>
                                  <input
                                     id="course-image"
-                                    v-model="form.image_url"
+                                    v-model="form.logo_path"
                                     type="url"
                                      :class="[
                                         isDark
@@ -154,7 +154,7 @@
                                        ]"
                                     placeholder="https://example.com/course-image.jpg"
                                  />
-                                 <p v-if="form.errors.image_url" :class="['text-red-500 text-sm mt-1']">{{ form.errors.image_url || "" }}</p>
+                                 <p v-if="form.errors.logo_path" :class="['text-red-500 text-sm mt-1']">{{ form.errors.logo_path || "" }}</p>
                                  <p :class="[isDark ? 'text-gray-500' : 'text-gray-500']" class="text-xs mt-1">
                                     Enter a URL for the course image. Leave empty for default placeholder.
                                  </p>
@@ -190,104 +190,6 @@
                                      </option>
                                  </select>
                                  <p v-if="form.errors.course_level_id" :class="['text-red-500 text-sm mt-1']">{{ form.errors.course_level_id || "" }}</p>
-                             </div>
-
-                             <!-- Exam Duration -->
-                             <div>
-                                 <label
-                                     :for="`course-duration`"
-                                    class="block text-sm font-medium mb-2"
-                                     :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-                                 >
-                                    Exam Duration (minutes)
-                                 </label>
-                                 <input
-                                    id="course-duration"
-                                    v-model.number="form.exam_duration_minutes"
-                                    type="number"
-                                    min="1"
-                                     :class="[
-                                        isDark
-                                             ? 'bg-gray-700 border-gray-600 text-white'
-                                             : 'bg-white border-gray-300 text-gray-900',
-                                          'w-full rounded-md border px-3 py-2',
-                                       ]"
-                                    placeholder="e.g., 90"
-                                 />
-                                 <p v-if="form.errors.exam_duration_minutes" :class="['text-red-500 text-sm mt-1']">{{ form.errors.exam_duration_minutes || "" }}</p>
-                             </div>
-
-                             <!-- Passing Score -->
-                             <div>
-                                 <label
-                                     :for="`course-passing-score`"
-                                    class="block text-sm font-medium mb-2"
-                                     :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-                                 >
-                                    Passing Score (%)
-                                 </label>
-                                 <input
-                                    id="course-passing-score"
-                                    v-model.number="form.passing_score"
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                     :class="[
-                                        isDark
-                                             ? 'bg-gray-700 border-gray-600 text-white'
-                                             : 'bg-white border-gray-300 text-gray-900',
-                                          'w-full rounded-md border px-3 py-2',
-                                       ]"
-                                    placeholder="e.g., 70"
-                                 />
-                                 <p v-if="form.errors.passing_score" :class="['text-red-500 text-sm mt-1']">{{ form.errors.passing_score || "" }}</p>
-                             </div>
-
-                             <!-- Total Questions -->
-                             <div>
-                                 <label
-                                     :for="`course-questions`"
-                                    class="block text-sm font-medium mb-2"
-                                     :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-                                 >
-                                    Total Questions
-                                 </label>
-                                 <input
-                                    id="course-questions"
-                                    v-model.number="form.total_questions"
-                                    min="1"
-                                     :class="[
-                                        isDark
-                                             ? 'bg-gray-700 border-gray-600 text-white'
-                                             : 'bg-white border-gray-300 text-gray-900',
-                                          'w-full rounded-md border px-3 py-2',
-                                       ]"
-                                    placeholder="e.g., 100"
-                                 />
-                                 <p v-if="form.errors.total_questions" :class="['text-red-500 text-sm mt-1']">{{ form.errors.total_questions || "" }}</p>
-                             </div>
-
-                             <!-- Sort Order -->
-                             <div>
-                                 <label
-                                     :for="`course-sort`"
-                                    class="block text-sm font-medium mb-2"
-                                     :class="[isDark ? 'text-gray-300' : 'text-gray-700']"
-                                 >
-                                    Sort Order
-                                 </label>
-                                 <input
-                                    v-model.number="form.sort_order"
-                                    type="number"
-                                    min="0"
-                                     :class="[
-                                        isDark
-                                             ? 'bg-gray-700 border-gray-600 text-white'
-                                             : 'bg-white border-gray-300 text-gray-900',
-                                          'w-full rounded-md border px-3 py-2',
-                                       ]"
-                                 />
-                                 <p v-if="form.errors.sort_order" :class="['text-red-500 text-sm mt-1']">{{ form.errors.sort_order || "" }}</p>
                              </div>
 
                              <!-- Status -->
@@ -381,12 +283,8 @@ import { useTheme } from '@/composables/useTheme'
         name: string
         code: string
         description?: string
-        image_url?: string | null
+        logo_path?: string | null
         level: string
-        exam_duration_minutes?: number
-        passing_score?: number
-        total_questions?: number
-        sort_order: number
         is_active: boolean
         course_level?: { id: number; name: string; code: string }
      }
@@ -412,12 +310,8 @@ import { useTheme } from '@/composables/useTheme'
         name: '',
         code: '',
         description: '',
-        image_url: '',
+        logo_path: '',
         course_level_id: '',
-        exam_duration_minutes: null,
-        passing_score: null,
-        total_questions: null,
-        sort_order: 0,
         is_active: true,
      })
 
@@ -428,12 +322,8 @@ import { useTheme } from '@/composables/useTheme'
         form.name = props.course.name
         form.code = props.course.code
         form.description = props.course.description || ''
-        form.image_url = props.course.image_url || ''
+        form.logo_path = props.course.logo_path || ''
         form.course_level_id = props.course.course_level?.id || ''
-        form.exam_duration_minutes = props.course.exam_duration_minutes || null
-        form.passing_score = props.course.passing_score || null
-        form.total_questions = props.course.total_questions || null
-        form.sort_order = props.course.sort_order || 0
         form.is_active = Boolean(props.course.is_active)
 
        })

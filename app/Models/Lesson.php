@@ -28,10 +28,18 @@ class Lesson extends BaseModel
         return $this->belongsTo(Course::class);
     }
 
+    public function domains(): \Illuminate\Database\Eloquent\Relations\Relation
+    {
+        return $this->belongsToMany(Domain::class, 'lesson_topic')
+               ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+               ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+               ->select('domains.*');
+    }
+
     public function topics(): BelongsToMany
     {
         return $this->belongsToMany(Topic::class, 'lesson_topic')
-            ->withPivot('order', 'is_core')
+            ->withPivot('order')
             ->withTimestamps();
     }
 }
