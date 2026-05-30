@@ -14,42 +14,43 @@ class Concept extends BaseModel
     protected $table = 'concepts';
 
     protected $fillable = [
-        'name',
-        'slug',
-        'is_active',
-    ];
+         'name',
+         'slug',
+         'canonical_concept',
+         'is_active',
+     ];
 
     protected $casts = [
-        'is_active' => 'boolean',
-    ];
+         'is_active' => 'boolean',
+     ];
 
     protected function name(): Attribute
-    {
+      {
         return Attribute::make(
             set: fn (string $value) => [
-                'name' => $value,
-                'slug' => str()->slug($value),
-            ]
-        );
-    }
+                 'name' => $value,
+                 'slug' => str()->slug($value),
+             ]
+         );
+      }
 
     public function topics(): BelongsToMany
-    {
+      {
         return $this->belongsToMany(Topic::class, 'topic_concept')
-            ->withPivot('order')
-            ->withTimestamps();
-    }
+              ->withPivot('order')
+              ->withTimestamps();
+      }
 
     public function resolveRouteBinding($value, $field = null)
-    {
+      {
         if ($field !== null) {
             return parent::resolveRouteBinding($value, $field);
-        }
+          }
 
         if (is_numeric($value)) {
             return static::query()->where('id', $value)->firstOrFail();
-        }
+          }
 
         return static::query()->where('slug', $value)->firstOrFail();
-    }
+      }
 }
