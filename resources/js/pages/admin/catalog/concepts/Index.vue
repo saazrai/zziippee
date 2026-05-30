@@ -74,6 +74,7 @@
           <thead>
             <tr :class="[isDark ? 'bg-gray-750 border-b border-gray-700' : 'bg-gray-50 border-b border-gray-200']">
               <th :class="['px-6 py-3 text-left text-xs font-medium uppercase tracking-wider', isDark ? 'text-gray-400' : 'text-gray-500']">Name</th>
+               <th :class="['px-6 py-3 text-left text-xs font-medium uppercase tracking-wider', isDark ? 'text-gray-400' : 'text-gray-500']">Canonical Concept</th>
               <th :class="['px-6 py-3 text-left text-xs font-medium uppercase tracking-wider', isDark ? 'text-gray-400' : 'text-gray-500']">Courses</th>
               <th :class="['px-6 py-3 text-left text-xs font-medium uppercase tracking-wider', isDark ? 'text-gray-400' : 'text-gray-500']">Status</th>
               <th :class="['px-6 py-3 text-right text-xs font-medium uppercase tracking-wider', isDark ? 'text-gray-400' : 'text-gray-500']">Actions</th>
@@ -81,7 +82,7 @@
           </thead>
           <tbody :class="['divide-y', isDark ? 'divide-gray-700' : 'divide-gray-200']">
             <tr v-if="concepts.data.length === 0">
-              <td colspan="4" :class="['px-6 py-12 text-center text-sm', isDark ? 'text-gray-400' : 'text-gray-500']">
+              <td colspan="5" :class="['px-6 py-12 text-center text-sm', isDark ? 'text-gray-400' : 'text-gray-500']">
                 No concepts found.
               </td>
             </tr>
@@ -98,6 +99,12 @@
                   {{ concept.name }}
                 </Link>
                 <div :class="['text-xs mt-0.5', isDark ? 'text-gray-500' : 'text-gray-400']">{{ concept.slug }}</div>
+                <td class="px-6 py-4">
+                  <span :class="['text-sm', isDark ? 'text-gray-300' : 'text-gray-700']">
+                    {{ concept.canonical_concept || '—' }}
+                  </span>
+                </td>
+
               </td>
               <td class="px-6 py-4">
                 <span v-if="concept.course_codes" :class="['text-sm', isDark ? 'text-gray-300' : 'text-gray-700']">
@@ -169,6 +176,7 @@ interface Concept {
   id: number
   name: string
   slug: string
+  canonical_concept: string | null
   is_active: boolean
   course_codes: string
 }

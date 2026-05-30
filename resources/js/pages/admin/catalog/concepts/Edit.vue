@@ -51,6 +51,22 @@
                   />
                   <p v-if="createForm.errors.name" class="text-red-500 text-sm mt-1">{{ createForm.errors.name }}</p>
                 </div>
+                  <!-- Canonical Concept -->
+                  <div>
+                    <label
+                    for="concept-canonical"
+                     class="block text-sm font-medium mb-2"
+                    >
+                    Canonical Concept
+                    </label>
+                    <input
+                    id="concept-canonical"
+                    v-model="createForm.canonical_concept"
+                    type="text"
+                     class="w-full rounded-md border px-3 py-2 text-sm"
+                    placeholder="e.g., NIST-800-53-AC-1"
+                    />
+                  </div>
 
                 <!-- Active toggle -->
                 <div>
@@ -154,6 +170,24 @@
                 </code>
               </div>
 
+               <!-- Canonical Concept -->
+               <div>
+                 <label
+                  for="concept-canonical-edit"
+                   class="block text-sm font-medium mb-2"
+                  >
+                 Canonical Concept
+                  </label>
+                  <input
+                  id="concept-canonical-edit"
+                  v-model="canonicalConcept"
+                  type="text"
+                  @blur="saveCanonical"
+                  class="w-full rounded-md border px-3 py-2 text-sm"
+                placeholder="e.g., NIST-800-53-AC-1"
+                  />
+                </div>
+
               <!-- Active toggle -->
               <div>
                 <label :class="['block text-sm font-medium mb-2', isDark ? 'text-gray-300' : 'text-gray-700']">
@@ -245,7 +279,7 @@ interface CourseTree {
 }
 
 const props = defineProps<{
-  concept: { id: number; name: string; slug: string; is_active: boolean } | null
+  concept: { id: number; name: string; slug: string; canonical_concept: string | null; is_active: boolean } | null
   topicsTree: CourseTree[]
   selectedByCourse: Record<string, number | null>
 }>()
@@ -266,6 +300,7 @@ onUnmounted(() => observer?.disconnect())
 // ── Create mode ─────────────────────────────────────────────────────────────
 const createForm = useForm({
   name: '',
+  canonical_concept: '',
   is_active: true,
 })
 
@@ -278,8 +313,10 @@ const saving = ref(0)
 const lastSaved = ref<Date | null>(null)
 
 const savedName = ref(props.concept?.name ?? '')
+const savedCanonical = ref(props.concept?.canonical_concept ?? '')
 const name = ref(props.concept?.name ?? '')
 const slug = ref(props.concept?.slug ?? '')
+const canonicalConcept = ref(props.concept?.canonical_concept ?? '')
 const isActive = ref(props.concept?.is_active ?? true)
 
 const saveName = async () => {
@@ -295,7 +332,19 @@ const saveName = async () => {
   }
 }
 
-const saveActive = async () => {
+const saveCanonical = async () => {
+  if (canonicalConcept.value === savedCanonical.value || !canonicalConcept.value.trim()) return
+  saving.value++
+  try {
+    await axios.patch(route('admin.catalog.concepts.update-details', props.concept!.id), { canonical_concept: canonicalConcept.value })
+    savedCanonical.value = canonicalConcept.value
+    lastSaved.value = new Date()
+   } finally {
+    saving.value--
+   }
+ }
+
+ const saveActive = async () => {
   saving.value++
   try {
     await axios.patch(route('admin.catalog.concepts.update-details', props.concept!.id), { is_active: isActive.value })
