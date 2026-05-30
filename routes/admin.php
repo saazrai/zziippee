@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Catalog\CurriculumImportController;
 use App\Http\Controllers\Admin\Catalog\DomainController;
 use App\Http\Controllers\Admin\Catalog\PBQController;
 use App\Http\Controllers\Admin\Catalog\ConceptController;
+use App\Http\Controllers\Admin\Catalog\ConceptImportController;
 use App\Http\Controllers\Admin\Catalog\TopicController;
 use App\Http\Controllers\Admin\Catalog\VendorController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -109,6 +110,12 @@ Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->gr
     Route::post('concepts/{concept}/toggle-status', [ConceptController::class, 'toggleStatus'])->name('concepts.toggle-status');
     Route::patch('concepts/{concept}/details', [ConceptController::class, 'updateDetails'])->name('concepts.update-details');
     Route::patch('concepts/{concept}/assign-topic', [ConceptController::class, 'assignTopic'])->name('concepts.assign-topic');
+
+    // Concept Import
+    Route::get('courses/{course}/import-concepts', [ConceptController::class, 'importForm'])->name('courses.import-concepts');
+    Route::post('courses/{course}/import-concepts', [ConceptImportController::class, 'importAsync'])->name('courses.import-concepts.store');
+    Route::get('courses/{course}/import-concepts/status/{importId}', [ConceptImportController::class, 'status'])->name('courses.import-concepts.status');
+    Route::get('courses/{course}/import-concepts/stream/{importId}', [ConceptImportController::class, 'stream'])->name('courses.import-concepts.stream');
 
     // PBQ Management
     Route::get('pbqs/preview-window', [PBQController::class, 'previewWindow'])->name('pbqs.preview-window');

@@ -170,6 +170,14 @@ class ConceptController extends Controller
         return redirect()->back()->with('success', 'Concept status updated.');
     }
 
+
+    public function importForm(int $courseId): Response
+    {
+        return Inertia::render('Admin/Catalog/concepts/Import', [
+            'courseId' => $courseId,
+        ]);
+    }
+
     private function buildTopicsTree(): array
     {
         return Course::with([
