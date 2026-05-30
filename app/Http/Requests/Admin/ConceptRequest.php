@@ -15,6 +15,7 @@ class ConceptRequest extends FormRequest
     {
         return [
             'name'        => ['required', 'string', 'max:255'],
+            'canonical_concept' => ['nullable', 'string', 'max:255'],
             'is_active'   => ['boolean'],
             'topic_ids'   => ['nullable', 'array'],
             'topic_ids.*' => ['integer', 'exists:topics,id'],

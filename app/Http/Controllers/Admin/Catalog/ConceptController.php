@@ -76,6 +76,7 @@ class ConceptController extends Controller
     {
         $concept = Concept::create([
             'name'      => $request->input('name'),
+            'canonical_concept' => $request->input('canonical_concept'),
             'is_active' => $request->boolean('is_active', true),
         ]);
         $this->syncTopics($concept, $request->input('topic_ids', []));
@@ -104,6 +105,7 @@ class ConceptController extends Controller
     {
         $concept->update([
             'name'      => $request->input('name'),
+            'canonical_concept' => $request->input('canonical_concept'),
             'is_active' => $request->boolean('is_active', $concept->is_active),
         ]);
         $this->syncTopics($concept, $request->input('topic_ids', []));
@@ -115,6 +117,7 @@ class ConceptController extends Controller
     {
         $validated = $request->validate([
             'name'      => ['sometimes', 'required', 'string', 'max:255'],
+            'canonical_concept' => ['nullable', 'string', 'max:255'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
         $concept->update($validated);
