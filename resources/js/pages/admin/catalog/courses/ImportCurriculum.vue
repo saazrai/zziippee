@@ -67,6 +67,24 @@
             </button>
           </div>
         </form>
+
+        <div class="mt-6 border-t border-gray-200 pt-6 dark:border-gray-700">
+          <p class="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">Or sync directly from Google Sheets</p>
+          <div v-if="syncError" class="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300">
+            {{ syncError }}
+          </div>
+          <button
+            type="button"
+            :disabled="syncing || uploading"
+            class="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+            @click="syncFromSheets"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+            </svg>
+            {{ syncing ? 'Connecting...' : 'Sync from Google Sheets' }}
+          </button>
+        </div>
       </div>
     </div>
   </AdminLayout>
@@ -91,6 +109,8 @@ const progressMessages = ref<string[]>([])
 const importResult = ref({ created: 0, updated: 0, deleted: 0, errors: 0, processed: 0, total: 0 })
 let importStream: EventSource | null = null
 let pollInterval: ReturnType<typeof setInterval> | null = null
+const syncError = ref('')
+const syncing = ref(false)
 
 const showOverlay = computed(() => uploading.value || status.value === 'queued' || status.value === 'processing' || status.value === 'done')
 const progressPercent = computed(() => importResult.value.total > 0 ? Math.min(99, Math.round((importResult.value.processed / importResult.value.total) * 100)) : 5)
@@ -220,6 +240,37 @@ const uploadFile = async () => {
   })
   importId.value = response.data?.importId || ''
   setupEventListener()
+}
+
+const syncFromSheets = async () => {
+  const name = window.prompt('Google Sheet name to sync from:', props.course.code)
+  if (name === null) return
+
+  const sheetName = name.trim() || props.course.code
+  syncError.value = ''
+  syncing.value = true
+  uploading.value = true
+  status.value = 'queued'
+  errorMessages.value = []
+  progressMessages.value = [`[${new Date().toLocaleTimeString('en-US', { hour12: false })}] Connecting to Google Sheets: ${sheetName}`]
+
+  try {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+    const response = await axios.post(
+      route('admin.catalog.courses.sync-from-sheets', props.course),
+      { sheet_name: sheetName, delete_missing: deleteMissing.value ? '1' : '0' },
+      { headers: { 'X-CSRF-TOKEN': csrfToken } }
+    )
+    importId.value = response.data?.importId || ''
+    setupEventListener()
+  } catch (err: any) {
+    const msg = err?.response?.data?.message || 'Failed to connect to Google Sheets.'
+    syncError.value = msg
+    status.value = 'idle'
+    uploading.value = false
+  } finally {
+    syncing.value = false
+  }
 }
 
 onUnmounted(() => {
