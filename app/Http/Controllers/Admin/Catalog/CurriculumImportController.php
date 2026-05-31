@@ -113,21 +113,26 @@ class CurriculumImportController extends Controller
             return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
         }
 
-        CurriculumImportRun::create([
-            'id' => $importId,
-            'user_id' => $request->user()->id,
-            'course_id' => $course->id,
-            'delete_missing' => $request->boolean('delete_missing', false),
-            'status' => 'queued',
-            'progress' => 0,
-            'total_rows' => 400,
-            'original_filename' => $sheetName.' (Google Sheets)',
-            'stored_path' => $storedPath,
-            'file_extension' => 'xlsx',
-            'message' => 'Import queued.',
-        ]);
+        try {
+            CurriculumImportRun::create([
+                'id' => $importId,
+                'user_id' => $request->user()->id,
+                'course_id' => $course->id,
+                'delete_missing' => $request->boolean('delete_missing', false),
+                'status' => 'queued',
+                'progress' => 0,
+                'total_rows' => 400,
+                'original_filename' => $sheetName.' (Google Sheets)',
+                'stored_path' => $storedPath,
+                'file_extension' => 'xlsx',
+                'message' => 'Import queued.',
+            ]);
 
-        ImportCurriculumJob::dispatch($importId);
+            ImportCurriculumJob::dispatch($importId);
+        } catch (\Throwable $e) {
+            Storage::delete($storedPath);
+            throw $e;
+        }
 
         return response()->json([
             'importId' => $importId,
