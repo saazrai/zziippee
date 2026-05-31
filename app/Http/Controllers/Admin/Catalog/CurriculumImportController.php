@@ -75,36 +75,43 @@ class CurriculumImportController extends Controller
         try {
             $googleSheets = app(GoogleSheetsService::class);
             $spreadsheetId = $googleSheets->findSpreadsheetByName($sheetName);
+
+            $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts'];
+            $spreadsheet = new Spreadsheet();
+            $firstSheet = true;
+
+            foreach ($tabNames as $tabName) {
+                $rows = $googleSheets->readTab($spreadsheetId, $tabName);
+                if (empty($rows)) {
+                    continue;
+                }
+                if ($firstSheet) {
+                    $sheet = $spreadsheet->getActiveSheet();
+                    $sheet->setTitle($tabName);
+                    $firstSheet = false;
+                } else {
+                    $sheet = new Worksheet($spreadsheet, $tabName);
+                    $spreadsheet->addSheet($sheet);
+                }
+                $sheet->fromArray($rows, null, 'A1');
+            }
+
+            if ($firstSheet) {
+                return response()->json(['message' => 'No data found in the Google Sheets document. Ensure it has at least a Domains tab with data.'], 422);
+            }
+
+            $importId = (string) Str::uuid();
+            $storedPath = 'imports/curriculum/'.$importId.'.xlsx';
+
+            Storage::makeDirectory('imports/curriculum');
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save(Storage::path($storedPath));
+            $spreadsheet->disconnectWorksheets();
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
         }
-
-        $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts'];
-        $spreadsheet = new Spreadsheet();
-        $firstSheet = true;
-
-        foreach ($tabNames as $tabName) {
-            $rows = $googleSheets->readTab($spreadsheetId, $tabName);
-            if (empty($rows)) {
-                continue;
-            }
-            if ($firstSheet) {
-                $sheet = $spreadsheet->getActiveSheet();
-                $sheet->setTitle($tabName);
-                $firstSheet = false;
-            } else {
-                $sheet = new Worksheet($spreadsheet, $tabName);
-                $spreadsheet->addSheet($sheet);
-            }
-            $sheet->fromArray($rows, null, 'A1');
-        }
-
-        $importId = (string) Str::uuid();
-        $storedPath = 'imports/curriculum/'.$importId.'.xlsx';
-
-        Storage::makeDirectory('imports/curriculum');
-        $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
-        $writer->save(Storage::path($storedPath));
 
         CurriculumImportRun::create([
             'id' => $importId,

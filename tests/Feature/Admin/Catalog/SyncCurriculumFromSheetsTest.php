@@ -80,7 +80,8 @@ test('syncFromSheets queues job and returns importId', function () {
         'status' => 'queued',
     ]);
 
-    Queue::assertPushed(\App\Jobs\ImportCurriculumJob::class, fn ($job) => true);
+    Queue::assertPushed(\App\Jobs\ImportCurriculumJob::class, fn ($job) => $job->importId === $importId);
+    Storage::assertExists('imports/curriculum/'.$importId.'.xlsx');
 });
 
 test('syncFromSheets uses provided sheet_name over course code', function () {
@@ -93,6 +94,9 @@ test('syncFromSheets uses provided sheet_name over course code', function () {
             ->with('Custom Sheet Name')
             ->andReturn('spreadsheet-id-xyz');
 
+        $mock->shouldReceive('readTab')
+            ->with('spreadsheet-id-xyz', 'Domains')
+            ->andReturn([['Domain Number', 'Domain Name'], ['1', 'Security']]);
         $mock->shouldReceive('readTab')->andReturn([]);
     });
 

@@ -21,7 +21,7 @@ class ImportCurriculumJob implements ShouldQueue
 
     public int $timeout = 1800;
 
-    public function __construct(protected string $importId) {}
+    public function __construct(public string $importId) {}
 
     public function handle(CurriculumImportService $service): void
     {
