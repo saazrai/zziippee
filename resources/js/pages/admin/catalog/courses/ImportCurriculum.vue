@@ -79,7 +79,7 @@
             class="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
             @click="syncFromSheets"
           >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
             </svg>
             {{ syncing ? 'Connecting...' : 'Sync from Google Sheets' }}
@@ -150,6 +150,7 @@ const resetOverlay = () => {
   errorMessages.value = []
   progressMessages.value = []
   importResult.value = { created: 0, updated: 0, deleted: 0, errors: 0, processed: 0, total: 0 }
+  syncError.value = ''
   selectedFile.value = null
   if (fileInput.value) fileInput.value.value = ''
 }
@@ -248,6 +249,7 @@ const syncFromSheets = async () => {
 
   const sheetName = name.trim() || props.course.code
   syncError.value = ''
+  importResult.value = { created: 0, updated: 0, deleted: 0, errors: 0, processed: 0, total: 0 }
   syncing.value = true
   uploading.value = true
   status.value = 'queued'
@@ -263,8 +265,8 @@ const syncFromSheets = async () => {
     )
     importId.value = response.data?.importId || ''
     setupEventListener()
-  } catch (err: any) {
-    const msg = err?.response?.data?.message || 'Failed to connect to Google Sheets.'
+  } catch (err) {
+    const msg = (err as any)?.response?.data?.message || 'Failed to connect to Google Sheets.'
     syncError.value = msg
     status.value = 'idle'
     uploading.value = false
