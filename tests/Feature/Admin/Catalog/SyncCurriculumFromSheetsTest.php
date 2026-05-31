@@ -3,15 +3,17 @@
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
+use App\Jobs\ImportCurriculumJob;
 use App\Models\Course;
 use App\Models\User;
 use App\Services\GoogleSheetsService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->withoutMiddleware([CheckCookieConsent::class, CheckPrivacyConsent::class, CheckUserActive::class]);
@@ -32,7 +34,7 @@ test('syncFromSheets returns 422 when spreadsheet is not found', function () {
         $mock->shouldReceive('findSpreadsheetByName')
             ->once()
             ->with('SY0-701')
-            ->andThrow(new \RuntimeException("Google Sheets document 'SY0-701' not found in Drive."));
+            ->andThrow(new RuntimeException("Google Sheets document 'SY0-701' not found in Drive."));
     });
 
     $response = $this->actingAs($this->adminUser)
@@ -80,7 +82,7 @@ test('syncFromSheets queues job and returns importId', function () {
         'status' => 'queued',
     ]);
 
-    Queue::assertPushed(\App\Jobs\ImportCurriculumJob::class, fn ($job) => $job->importId === $importId);
+    Queue::assertPushed(ImportCurriculumJob::class, fn ($job) => $job->importId === $importId);
     Storage::assertExists('imports/curriculum/'.$importId.'.xlsx');
 });
 

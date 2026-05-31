@@ -83,7 +83,7 @@ class CourseOutlineService
 
         return DB::table('lesson_topic')
             ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
-						->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
             ->whereIn('lesson_topic.lesson_id', $lessonIds)
             ->whereIn('objectives.domain_id', $domains->pluck('id'))
             ->where('is_active', true)
@@ -193,7 +193,7 @@ class CourseOutlineService
 
             $topics = DB::table('lesson_topic')
                 ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
-							->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+                ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
                 ->whereIn('lesson_topic.lesson_id', $lessonIds)
                 ->whereIn('objectives.domain_id', $domainIds)
                 ->where('is_active', true)

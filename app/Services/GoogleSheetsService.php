@@ -4,13 +4,16 @@ namespace App\Services;
 
 use Google\Client;
 use Google\Service\Drive;
+use Google\Service\Exception;
 use Google\Service\Sheets;
 use RuntimeException;
 
 class GoogleSheetsService
 {
     private ?Client $googleClient = null;
+
     private ?Drive $driveService = null;
+
     private ?Sheets $sheetsService = null;
 
     public function findSpreadsheetByName(string $name): string
@@ -39,7 +42,7 @@ class GoogleSheetsService
             $response = $this->sheets()->spreadsheets_values->get($spreadsheetId, $tabName);
 
             return $response->getValues() ?? [];
-        } catch (\Google\Service\Exception $e) {
+        } catch (Exception $e) {
             if ($e->getCode() === 400 || $e->getCode() === 404) {
                 return [];
             }
@@ -72,7 +75,7 @@ class GoogleSheetsService
             );
         }
 
-        $client = new Client();
+        $client = new Client;
         $client->setAuthConfig($absolutePath);
         $client->setScopes([
             Sheets::SPREADSHEETS_READONLY,

@@ -19,9 +19,6 @@ class StudyNote extends Model
 
     protected $table = 'study_notes';
 
-
-
-
     protected $fillable = [
         'topic_id',
         'slug',

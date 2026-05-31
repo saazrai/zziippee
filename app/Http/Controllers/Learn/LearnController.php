@@ -108,7 +108,7 @@ class LearnController extends Controller
 
         $topics = DB::table('lesson_topic')
             ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
-             ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
             ->whereIn('objectives.domain_id', $domains->pluck('id'))
             ->orderBy('lesson_topic.order')
             ->select(

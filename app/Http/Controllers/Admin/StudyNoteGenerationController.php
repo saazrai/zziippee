@@ -120,7 +120,7 @@ class StudyNoteGenerationController
         $topic = Topic::query()
             ->where('slug', $topicSlug)
             ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
-         ->whereIn('objectives.domain_id', collect($course['domains'])->pluck('id'))
+            ->whereIn('objectives.domain_id', collect($course['domains'])->pluck('id'))
             ->firstOrFail();
 
         $selectedTopic = [

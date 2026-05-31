@@ -26,12 +26,9 @@ class ConceptController extends Controller
             $query->where('is_active', $request->input('status') === 'active');
         }
         if ($courseId = $request->integer('course_id', 0)) {
-            $query->whereHas('topics', fn ($q) =>
-                $q->whereHas('objective', fn ($q2) =>
-                    $q2->whereHas('domain', fn ($q3) =>
-                        $q3->where('course_id', $courseId)
-                    )
-                )
+            $query->whereHas('topics', fn ($q) => $q->whereHas('objective', fn ($q2) => $q2->whereHas('domain', fn ($q3) => $q3->where('course_id', $courseId)
+            )
+            )
             );
         }
 
@@ -50,6 +47,7 @@ class ConceptController extends Controller
                 ->values()
                 ->implode(', ');
             $concept->makeHidden('topics');
+
             return $concept;
         });
 
@@ -58,16 +56,16 @@ class ConceptController extends Controller
 
         return Inertia::render('Admin/Catalog/concepts/Index', [
             'concepts' => $concepts,
-            'courses'  => $courses,
-            'filters'  => $request->only(['search', 'status', 'course_id']),
+            'courses' => $courses,
+            'filters' => $request->only(['search', 'status', 'course_id']),
         ]);
     }
 
     public function create(): Response
     {
         return Inertia::render('Admin/Catalog/concepts/Edit', [
-            'concept'          => null,
-            'topicsTree'       => [],
+            'concept' => null,
+            'topicsTree' => [],
             'selectedByCourse' => [],
         ]);
     }
@@ -75,7 +73,7 @@ class ConceptController extends Controller
     public function store(ConceptRequest $request): RedirectResponse
     {
         $concept = Concept::create([
-            'name'      => $request->input('name'),
+            'name' => $request->input('name'),
             'canonical_concept' => $request->input('canonical_concept'),
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -95,8 +93,8 @@ class ConceptController extends Controller
         }
 
         return Inertia::render('Admin/Catalog/concepts/Edit', [
-            'concept'          => $concept,
-            'topicsTree'       => $this->buildTopicsTree(),
+            'concept' => $concept,
+            'topicsTree' => $this->buildTopicsTree(),
             'selectedByCourse' => $selectedByCourse,
         ]);
     }
@@ -104,7 +102,7 @@ class ConceptController extends Controller
     public function update(ConceptRequest $request, Concept $concept): RedirectResponse
     {
         $concept->update([
-            'name'      => $request->input('name'),
+            'name' => $request->input('name'),
             'canonical_concept' => $request->input('canonical_concept'),
             'is_active' => $request->boolean('is_active', $concept->is_active),
         ]);
@@ -116,11 +114,12 @@ class ConceptController extends Controller
     public function updateDetails(Request $request, Concept $concept): JsonResponse
     {
         $validated = $request->validate([
-            'name'      => ['sometimes', 'required', 'string', 'max:255'],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
             'canonical_concept' => ['nullable', 'string', 'max:255'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
         $concept->update($validated);
+
         return response()->json(['ok' => true, 'slug' => $concept->fresh()->slug]);
     }
 
@@ -128,7 +127,7 @@ class ConceptController extends Controller
     {
         $validated = $request->validate([
             'course_id' => ['required', 'integer', 'exists:courses,id'],
-            'topic_id'  => ['nullable', 'integer', 'exists:topics,id'],
+            'topic_id' => ['nullable', 'integer', 'exists:topics,id'],
         ]);
 
         // Get all topic IDs belonging to this course
@@ -170,7 +169,6 @@ class ConceptController extends Controller
         return redirect()->back()->with('success', 'Concept status updated.');
     }
 
-
     public function importForm(int $courseId): Response
     {
         return Inertia::render('Admin/Catalog/concepts/Import', [
@@ -181,23 +179,23 @@ class ConceptController extends Controller
     private function buildTopicsTree(): array
     {
         return Course::with([
-            'domains'                     => fn ($q) => $q->orderBy('number'),
-            'domains.objectives'          => fn ($q) => $q->orderBy('number')->orderBy('order'),
-            'domains.objectives.topics'   => fn ($q) => $q->select('topics.id', 'topics.name', 'topics.objective_id', 'topics.order')->orderBy('order'),
+            'domains' => fn ($q) => $q->orderBy('number'),
+            'domains.objectives' => fn ($q) => $q->orderBy('number')->orderBy('order'),
+            'domains.objectives.topics' => fn ($q) => $q->select('topics.id', 'topics.name', 'topics.objective_id', 'topics.order')->orderBy('order'),
         ])
             ->orderBy('name')
             ->get(['id', 'name'])
             ->map(fn ($course) => [
-                'id'      => $course->id,
-                'name'    => $course->name,
+                'id' => $course->id,
+                'name' => $course->name,
                 'domains' => $course->domains->map(fn ($domain) => [
-                    'id'         => $domain->id,
-                    'name'       => $domain->name,
+                    'id' => $domain->id,
+                    'name' => $domain->name,
                     'objectives' => $domain->objectives->map(fn ($obj) => [
-                        'id'     => $obj->id,
-                        'label'  => $obj->number ? "{$obj->number} — {$obj->code}" : $obj->code,
+                        'id' => $obj->id,
+                        'label' => $obj->number ? "{$obj->number} — {$obj->code}" : $obj->code,
                         'topics' => $obj->topics->map(fn ($topic) => [
-                            'id'   => $topic->id,
+                            'id' => $topic->id,
                             'name' => $topic->name,
                         ])->values()->all(),
                     ])->values()->all(),
@@ -207,7 +205,7 @@ class ConceptController extends Controller
 
     private function syncTopics(Concept $concept, array $topicIds): void
     {
-        $current  = $concept->topics()->pluck('topics.id')->toArray();
+        $current = $concept->topics()->pluck('topics.id')->toArray();
         $toDetach = array_diff($current, $topicIds);
         $toAttach = array_diff($topicIds, $current);
 

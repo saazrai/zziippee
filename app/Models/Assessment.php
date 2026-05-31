@@ -11,6 +11,7 @@ class Assessment extends BaseModel
     use SoftDeletes;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [

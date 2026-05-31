@@ -15,6 +15,7 @@ class CurriculumImportError extends BaseModel
         'message',
     ];
 
+    /** @return BelongsTo<CurriculumImportRun, $this> */
     public function run(): BelongsTo
     {
         return $this->belongsTo(CurriculumImportRun::class, 'import_run_id');

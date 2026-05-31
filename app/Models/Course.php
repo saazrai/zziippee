@@ -3,10 +3,25 @@
 namespace App\Models;
 
 use App\Traits\HasQuestions;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property int $id
+ * @property int $vendor_id
+ * @property string $name
+ * @property string $slug
+ * @property string|null $code
+ * @property string|null $description
+ * @property string|null $logo_path
+ * @property int|null $course_level_id
+ * @property bool $is_active
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class Course extends BaseModel
 {
     use HasQuestions;
@@ -26,6 +41,7 @@ class Course extends BaseModel
         'is_active' => 'boolean',
     ];
 
+    /** @var array<int, string> */
     protected $appends = ['exam_duration_minutes', 'passing_score', 'total_questions'];
 
     public function getExamDurationMinutesAttribute(): ?int
@@ -43,6 +59,7 @@ class Course extends BaseModel
         return $this->relationLoaded('examSetting') ? $this->examSetting?->question_count : null;
     }
 
+    /** @return HasOne<ExamSetting, $this> */
     public function examSetting(): HasOne
     {
         return $this->hasOne(ExamSetting::class);
@@ -50,6 +67,8 @@ class Course extends BaseModel
 
     /**
      * Get the vendor that owns the course.
+     *
+     * @return BelongsTo<Vendor, $this>
      */
     public function vendor(): BelongsTo
     {
@@ -68,6 +87,8 @@ class Course extends BaseModel
 
     /**
      * Get the enrollments for the course.
+     *
+     * @return HasMany<Enrollment, $this>
      */
     public function enrollments(): HasMany
     {
@@ -76,6 +97,8 @@ class Course extends BaseModel
 
     /**
      * Get the products for the course.
+     *
+     * @return HasMany<Product, $this>
      */
     public function products(): HasMany
     {
@@ -84,6 +107,8 @@ class Course extends BaseModel
 
     /**
      * Get PBQs that belong to this course.
+     *
+     * @return BelongsToMany<PBQ, $this>
      */
     public function pbqs()
     {
@@ -92,6 +117,8 @@ class Course extends BaseModel
 
     /**
      * Get the course level for this course.
+     *
+     * @return BelongsTo<CourseLevel, $this>
      */
     public function courseLevel(): BelongsTo
     {

@@ -604,7 +604,7 @@ class CourseController extends Controller
             $domainId = $resolvedDomainId ?: DB::table('topics')
                 ->join('lesson_topic', 'lesson_topic.topic_id', '=', 'topics.id')
                 ->where('lesson_topic.lesson_id', (int) $lesson->id)
-                  ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+                ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
                 ->value('objectives.domain_id');
             if (! $domainId) {
                 $domainId = array_values($domainMaps['byNumber'])[0] ?? null;
@@ -1009,7 +1009,7 @@ class CourseController extends Controller
         $lessonRows = DB::table('lessons')
             ->leftJoin('lesson_topic', 'lesson_topic.lesson_id', '=', 'lessons.id')
             ->leftJoin('topics', 'topics.id', '=', 'lesson_topic.topic_id')
-						->leftJoin('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->leftJoin('objectives', 'objectives.id', '=', 'topics.objective_id')
             ->leftJoin('domains', 'domains.id', '=', 'objectives.domain_id')
             ->where('lessons.course_id', $course->id)
             ->orderBy('lessons.number')

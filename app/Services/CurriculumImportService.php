@@ -298,6 +298,7 @@ class CurriculumImportService
                 'description' => $lessonDescription !== '' ? $lessonDescription : null,
                 'number' => $order,
                 'order' => $order,
+                'deleted_at' => null,
                 'updated_at' => now(),
             ];
             if ($existing) {
@@ -367,7 +368,7 @@ class CurriculumImportService
                 continue;
             }
 
-            $lessonQuery = DB::table('lessons')->where('course_id', $courseId);
+            $lessonQuery = DB::table('lessons')->where('course_id', $courseId)->whereNull('deleted_at');
             $resolvedDomainId = null;
             if ($domainRef !== '') {
                 $resolvedDomainId = $this->resolveDomainId($domainRef, $domainMaps);
@@ -648,31 +649,25 @@ class CurriculumImportService
             $processed++;
 
             $slug = str()->slug($name);
-             $canonicalConcept = trim((string) ($this->pickCell($row, $headerMap, ['canonical_concept', 'canonical', 'external_id'], 'C') ?? ''));
-             $conceptCode = trim((string) ($this->pickCell($row, $headerMap, ['code', 'concept_code', 'id', 'concept_id'], 'D') ?? ''));
-             $category = trim((string) ($this->pickCell($row, $headerMap, ['category', 'concept_category'], 'E') ?? ''));
+            $canonicalConcept = trim((string) ($this->pickCell($row, $headerMap, ['canonical_concept', 'canonical', 'external_id'], 'C') ?? ''));
             $existing = DB::table('concepts')->where('slug', $slug)->whereNull('deleted_at')->first();
             if ($existing) {
                 DB::table('concepts')->where('id', $existing->id)->update(array_filter([
-                      'name' => $name,
-                      'canonical_concept' => $canonicalConcept !== '' ? $canonicalConcept : null,
-                      'code' => $conceptCode !== '' ? $conceptCode : null,
-                      'category' => $category !== '' ? $category : null,
-                      'updated_at' => now(),
-                  ], fn ($v) => $v !== null));
+                    'name' => $name,
+                    'canonical_concept' => $canonicalConcept !== '' ? $canonicalConcept : null,
+                    'updated_at' => now(),
+                ], fn ($v) => $v !== null));
                 $conceptId = (int) $existing->id;
                 $updated++;
             } else {
-                 $conceptId = (int) DB::table('concepts')->insertGetId(array_filter([
-                      'name' => $name,
-                      'slug' => $slug,
-                      'canonical_concept' => $canonicalConcept !== '' ? $canonicalConcept : null,
-                      'code' => $conceptCode !== '' ? $conceptCode : null,
-                      'category' => $category !== '' ? $category : null,
-                      'is_active' => true,
-                      'created_at' => now(),
-                      'updated_at' => now(),
-                  ], fn ($v) => $v !== null));
+                $conceptId = (int) DB::table('concepts')->insertGetId(array_filter([
+                    'name' => $name,
+                    'slug' => $slug,
+                    'canonical_concept' => $canonicalConcept !== '' ? $canonicalConcept : null,
+                    'is_active' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ], fn ($v) => $v !== null));
 
                 $created++;
             }

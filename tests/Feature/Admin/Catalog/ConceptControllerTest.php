@@ -34,10 +34,10 @@ beforeEach(function () {
     $this->adminUser->assignRole('admin');
 
     // Minimal curriculum fixture: Course → Domain → Objective → Topic
-    $this->course    = Course::factory()->create();
-    $this->domain    = Domain::factory()->create(['course_id' => $this->course->id]);
+    $this->course = Course::factory()->create();
+    $this->domain = Domain::factory()->create(['course_id' => $this->course->id]);
     $this->objective = Objective::factory()->create(['domain_id' => $this->domain->id]);
-    $this->topic     = Topic::factory()->create(['objective_id' => $this->objective->id]);
+    $this->topic = Topic::factory()->create(['objective_id' => $this->objective->id]);
 });
 
 // 1. Index returns 200
@@ -60,7 +60,7 @@ test('create returns 200', function () {
 test('store creates concept and redirects', function () {
     $response = $this->actingAs($this->adminUser)
         ->post(route('admin.catalog.concepts.store'), [
-            'name'      => 'Access Control Basics',
+            'name' => 'Access Control Basics',
             'is_active' => true,
         ]);
 
@@ -68,8 +68,8 @@ test('store creates concept and redirects', function () {
     $response->assertSessionHas('success');
 
     $this->assertDatabaseHas('concepts', [
-        'name'      => 'Access Control Basics',
-        'slug'      => 'access-control-basics',
+        'name' => 'Access Control Basics',
+        'slug' => 'access-control-basics',
         'is_active' => true,
     ]);
 });
@@ -78,7 +78,7 @@ test('store creates concept and redirects', function () {
 test('store with topic_ids attaches topics via pivot', function () {
     $response = $this->actingAs($this->adminUser)
         ->post(route('admin.catalog.concepts.store'), [
-            'name'      => 'Encryption Fundamentals',
+            'name' => 'Encryption Fundamentals',
             'is_active' => true,
             'topic_ids' => [$this->topic->id],
         ]);
@@ -88,7 +88,7 @@ test('store with topic_ids attaches topics via pivot', function () {
     $concept = Concept::where('name', 'Encryption Fundamentals')->firstOrFail();
     $this->assertDatabaseHas('topic_concept', [
         'concept_id' => $concept->id,
-        'topic_id'   => $this->topic->id,
+        'topic_id' => $this->topic->id,
     ]);
 });
 
@@ -108,7 +108,7 @@ test('update changes name', function () {
 
     $response = $this->actingAs($this->adminUser)
         ->put(route('admin.catalog.concepts.update', $concept), [
-            'name'      => 'New Name',
+            'name' => 'New Name',
             'is_active' => true,
         ]);
 
@@ -122,8 +122,8 @@ test('update changes name', function () {
 
 // 7. Update syncs topics (detach removed, attach new)
 test('update syncs topics: detaches removed and attaches new', function () {
-    $topicA  = $this->topic;
-    $topicB  = Topic::factory()->create(['objective_id' => $this->objective->id]);
+    $topicA = $this->topic;
+    $topicB = Topic::factory()->create(['objective_id' => $this->objective->id]);
     $concept = Concept::factory()->create();
     // Start with topicA attached
     $concept->topics()->attach($topicA->id, ['order' => 1]);
@@ -131,18 +131,18 @@ test('update syncs topics: detaches removed and attaches new', function () {
     // Update: remove topicA, add topicB
     $this->actingAs($this->adminUser)
         ->put(route('admin.catalog.concepts.update', $concept), [
-            'name'      => $concept->name,
+            'name' => $concept->name,
             'is_active' => true,
             'topic_ids' => [$topicB->id],
         ]);
 
     $this->assertDatabaseMissing('topic_concept', [
         'concept_id' => $concept->id,
-        'topic_id'   => $topicA->id,
+        'topic_id' => $topicA->id,
     ]);
     $this->assertDatabaseHas('topic_concept', [
         'concept_id' => $concept->id,
-        'topic_id'   => $topicB->id,
+        'topic_id' => $topicB->id,
     ]);
 });
 

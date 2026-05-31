@@ -42,7 +42,7 @@ class StudyNoteController extends Controller
         $noteStatsByCourse = StudyNote::query()
             ->join('topics', 'topics.id', '=', 'study_notes.topic_id')
             ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
-             ->join('domains', 'domains.id', '=', 'objectives.domain_id')
+            ->join('domains', 'domains.id', '=', 'objectives.domain_id')
             ->selectRaw('domains.course_id, count(*) as total_notes')
             ->groupBy('domains.course_id')
             ->pluck('total_notes', 'course_id');

@@ -9,13 +9,13 @@ class ConceptImportError extends BaseModel
     protected $table = 'concept_import_errors';
 
     protected $fillable = [
-          'import_run_id',
-          'row_number',
-          'message',
-      ];
+        'import_run_id',
+        'row_number',
+        'message',
+    ];
 
     public function importRun(): BelongsTo
-      {
+    {
         return $this->belongsTo(ConceptImportRun::class, 'import_run_id');
-      }
+    }
 }

@@ -77,7 +77,7 @@ class CurriculumImportController extends Controller
             $spreadsheetId = $googleSheets->findSpreadsheetByName($sheetName);
 
             $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts'];
-            $spreadsheet = new Spreadsheet();
+            $spreadsheet = new Spreadsheet;
             $firstSheet = true;
 
             foreach ($tabNames as $tabName) {

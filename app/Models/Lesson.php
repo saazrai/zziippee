@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class Lesson extends BaseModel
 {
@@ -28,12 +29,12 @@ class Lesson extends BaseModel
         return $this->belongsTo(Course::class);
     }
 
-    public function domains(): \Illuminate\Database\Eloquent\Relations\Relation
+    public function domains(): Relation
     {
         return $this->belongsToMany(Domain::class, 'lesson_topic')
-               ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
-               ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
-               ->select('domains.*');
+            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->select('domains.*');
     }
 
     public function topics(): BelongsToMany
