@@ -107,7 +107,9 @@ class QuestionController extends Controller
      */
     public function import()
     {
-        return Inertia::render('admin/questions/Import');
+        return Inertia::render('admin/questions/Import', [
+            'courses' => Course::select('id', 'code', 'name')->orderBy('name')->get(),
+        ]);
     }
 
     /**

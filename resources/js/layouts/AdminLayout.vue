@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
         <div class="ml-[284px] flex flex-col min-h-screen">
             <!-- Transparent sticky header -->
             <header class="admin-topbar sticky top-0 z-40 h-16 flex items-center justify-end px-6 theme-transition">
-
+                <div class="flex items-center gap-2">
                     <!-- Dark Mode Toggle -->
                     <Button variant="ghost" size="icon" class="rounded-full" @click="directThemeToggle($event)">
                         <Sun v-if="isDark" class="h-5 w-5 text-white" />

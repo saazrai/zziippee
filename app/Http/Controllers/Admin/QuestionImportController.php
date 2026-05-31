@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Jobs\ImportQuestionsJob;
 use App\Models\QuestionImportRun;
+use App\Services\GoogleSheetsService;
+use Google\Service\Exception as GoogleException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class QuestionImportController
@@ -63,6 +67,86 @@ class QuestionImportController
                 'message' => $this->getUserFriendlyErrorMessage($e),
             ], 500);
         }
+    }
+
+    /**
+     * Sync questions from a Google Sheet.
+     */
+    public function syncFromSheets(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'spreadsheet_name' => ['required', 'string', 'max:255'],
+            'sheet_name' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $spreadsheetName = $request->input('spreadsheet_name');
+        $sheetName = $request->input('sheet_name') ?: 'MCQs';
+
+        try {
+            $googleSheets = app(GoogleSheetsService::class);
+            $spreadsheetId = $googleSheets->findSpreadsheetByName($spreadsheetName);
+            $rows = $googleSheets->readTab($spreadsheetId, $sheetName);
+
+            if (empty($rows)) {
+                return response()->json(['message' => 'No data found in the Google Sheet "'.$sheetName.'" in spreadsheet "'.$spreadsheetName.'".'], 422);
+            }
+
+            // count($rows) includes the header row; ≤1 means no question data below it.
+            if (count($rows) <= 1) {
+                return response()->json(['message' => 'The sheet "'.$sheetName.'" in "'.$spreadsheetName.'" has no question rows — only a header was found. Check the tab name or add data below the header row.'], 422);
+            }
+
+            $totalRows = count($rows) - 1;
+
+             // Build a single-sheet XLSX from the sheet data.
+            // Ensure the first row is treated as a heading row by keeping it intact.
+            $spreadsheet = new Spreadsheet;
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('questions');
+            $sheet->fromArray($rows, null, 'A1');
+
+            $importId = (string) Str::uuid();
+            $storedPath = 'imports/'.$importId.'.xlsx';
+
+            Storage::makeDirectory('imports');
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save(Storage::path($storedPath));
+            $spreadsheet->disconnectWorksheets();
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (GoogleException $e) {
+            return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Failed to process Google Sheets data: '.$e->getMessage()], 422);
+        }
+
+        try {
+            QuestionImportRun::create([
+                'id' => $importId,
+                'user_id' => $request->user()->id,
+                'status' => 'queued',
+                'progress' => 0,
+                'total_rows' => $totalRows,
+                'original_filename' => $spreadsheetName.' (Google Sheets → '.$sheetName.')',
+                'stored_path' => $storedPath,
+                'file_extension' => 'xlsx',
+                'message' => 'Import queued from Google Sheets.',
+            ]);
+
+            ImportQuestionsJob::dispatch($importId);
+        } catch (\Throwable $e) {
+            Storage::delete($storedPath);
+            throw $e;
+        }
+
+        return response()->json([
+            'importId' => $importId,
+            'message' => 'Questions import from Google Sheets queued.',
+        ]);
     }
 
     /**

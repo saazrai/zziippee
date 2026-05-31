@@ -231,6 +231,77 @@
                             </Button>
                         </div>
                     </form>
+
+                    <!-- Google Sheets Sync -->
+                    <div class="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-900/50">
+                        <h3 class="mb-4 flex items-center text-lg font-semibold text-gray-900 dark:text-white">
+                            <svg class="mr-2 h-5 w-5 text-gray-600 dark:text-gray-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+                            </svg>
+                            Sync from Google Sheets
+                        </h3>
+
+                        <div v-if="syncError" class="mb-4 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300">
+                            {{ syncError }}
+                        </div>
+
+                        <div class="space-y-4">
+                            <div v-if="props.courses.length">
+                                <label for="course-select" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    Course
+                                </label>
+                                <select
+                                    id="course-select"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-blue-400"
+                                    @change="(e) => { spreadsheetName = e.target.value; }"
+                                >
+                                    <option value="">— select a course —</option>
+                                    <option v-for="course in props.courses" :key="course.id" :value="course.code">
+                                        {{ course.name }} ({{ course.code }})
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="spreadsheet-name" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    Spreadsheet Name
+                                </label>
+                                <input
+                                    id="spreadsheet-name"
+                                    v-model="spreadsheetName"
+                                    type="text"
+                                    placeholder="e.g. CISSP (2024)"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-blue-400"
+                                />
+                            </div>
+
+                            <div>
+                                <label for="sheet-name" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    Sheet Name
+                                </label>
+                                <input
+                                    id="sheet-name"
+                                    v-model="sheetName"
+                                    type="text"
+                                    placeholder="MCQs"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-blue-400"
+                                />
+                            </div>
+
+                            <button
+                                type="button"
+                                :disabled="syncing || uploading || !spreadsheetName"
+                                class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                                @click="syncFromSheets"
+                            >
+                                <Loader2 v-if="syncing" class="mr-2 h-4 w-4 animate-spin" />
+                                <svg v-else class="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+                                </svg>
+                                {{ syncing ? 'Connecting...' : 'Sync from Google Sheets' }}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -341,6 +412,10 @@ import { route } from 'ziggy-js';
 import { AlertCircle, CheckCircle, ChevronLeft, Download, FileCheck, FileSpreadsheet, FileText, Loader2, Upload, X } from 'lucide-vue-next';
 import { computed, onUnmounted, ref } from 'vue';
 
+const props = defineProps({
+    courses: { type: Array, default: () => [] },
+});
+
 const { addToast } = useToast();
 
 // Reactive state
@@ -360,6 +435,12 @@ let importStream = null;
 let pollInterval = null;
 let idleTimer = null;
 let pollingStartedAt = null;
+
+// Google Sheets sync state
+const spreadsheetName = ref('');
+const sheetName = ref('');
+const syncing = ref(false);
+const syncError = ref('');
 
 // Computed values for overlay control
 const showOverlay = computed(() => uploading.value || status.value === 'queued' || status.value === 'processing' || status.value === 'done');
@@ -505,6 +586,36 @@ const dismissResults = () => {
     if (importStream) {
         importStream.close();
         importStream = null;
+    }
+};
+
+const syncFromSheets = async () => {
+    syncing.value = true;
+    syncError.value = '';
+    try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const response = await axios.post(
+            route('admin.content.questions.import.sync-from-sheets'),
+            {
+                spreadsheet_name: spreadsheetName.value,
+                sheet_name: sheetName.value || null,
+            },
+            { headers: { 'X-CSRF-TOKEN': csrfToken } },
+        );
+        importId.value = response.data?.importId || '';
+        if (!importId.value) {
+            syncError.value = 'Sync failed — server did not return an import ID.';
+            return;
+        }
+        status.value = 'queued';
+        addProgressMessage('Google Sheets sync queued for processing...', 'info');
+        setupEventListener();
+    } catch (error) {
+        const data = error?.response?.data;
+        const firstValidationError = data?.errors ? Object.values(data.errors).flat()[0] : null;
+        syncError.value = firstValidationError || data?.message || 'Failed to connect to Google Sheets.';
+    } finally {
+        syncing.value = false;
     }
 };
 

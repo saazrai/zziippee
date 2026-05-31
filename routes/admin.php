@@ -153,6 +153,7 @@ Route::prefix('content')->name('content.')->group(function () {
             ->name('import.store');
         Route::get('/import/stream/{importId}', [QuestionImportController::class, 'stream'])->name('import.stream');
         Route::get('/import/status/{importId}', [QuestionImportController::class, 'status'])->name('import.status');
+        Route::post('/import/sync-from-sheets', [QuestionImportController::class, 'syncFromSheets'])->name('import.sync-from-sheets');
         Route::get('/{question}/preview', [QuestionController::class, 'preview'])->name('preview');
         Route::get('/{question}', [QuestionController::class, 'show'])->name('show');
         Route::get('/{question}/edit', [QuestionController::class, 'edit'])->name('edit');

@@ -39,7 +39,11 @@ class GoogleSheetsService
     public function readTab(string $spreadsheetId, string $tabName): array
     {
         try {
-            $response = $this->sheets()->spreadsheets_values->get($spreadsheetId, $tabName);
+            // Append "!A:ZZ" so the API treats $tabName as a sheet name, not a cell
+            // reference. Without it, a name like "D2" is parsed as cell D2 in the
+            // default sheet instead of the tab named "D2".
+            $range = $tabName.'!A:ZZ';
+            $response = $this->sheets()->spreadsheets_values->get($spreadsheetId, $range);
 
             return $response->getValues() ?? [];
         } catch (Exception $e) {

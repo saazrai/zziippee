@@ -378,10 +378,18 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             $row['justifications'] = $row['explanation'];
         }
 
-        // bloom_code (e.g. "L2") -> bloom_id
-        if (empty($row['bloom_id']) && ! empty($row['bloom_code'])) {
-            $bloomCode = strtoupper(trim((string) $row['bloom_code']));
-            $row['bloom_id'] = $this->bloomIdByCode[$bloomCode] ?? null;
+        // bloom_code / bloom_level (e.g. "L2" or integer) → bloom_id
+        if (empty($row['bloom_id'])) {
+            $bloomRaw = $row['bloom_code'] ?? $row['bloom_level'] ?? null;
+            if (! empty($bloomRaw)) {
+                $bloomCode = strtoupper(trim((string) $bloomRaw));
+                $row['bloom_id'] = $this->bloomIdByCode[$bloomCode] ?? null;
+            }
+        }
+
+        // difficulty_level → difficulty_id
+        if (empty($row['difficulty_id']) && ! empty($row['difficulty_level'])) {
+            $row['difficulty_id'] = $row['difficulty_level'];
         }
 
         return $row;
