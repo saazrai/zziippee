@@ -65,7 +65,7 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
-        'sheets_credentials_path' => env('GOOGLE_SHEETS_CREDENTIALS', 'storage/app/google/zziippee-69097baa1fb9.json'),
+        'sheets_credentials_path' => env('GOOGLE_SHEETS_CREDENTIALS', 'storage/app/google/service-account.json'),
     ],
 
     'google_analytics' => [
