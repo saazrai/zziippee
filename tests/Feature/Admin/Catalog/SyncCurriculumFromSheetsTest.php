@@ -82,7 +82,7 @@ test('syncFromSheets queues job and returns importId', function () {
         'status' => 'queued',
     ]);
 
-    Queue::assertPushed(ImportCurriculumJob::class, fn ($job) => $job->importId === $importId);
+    Queue::assertPushed(ImportCurriculumJob::class, fn ($job) => $job->getImportId() === $importId);
     Storage::assertExists('imports/curriculum/'.$importId.'.xlsx');
 });
 
