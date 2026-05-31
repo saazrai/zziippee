@@ -36,6 +36,9 @@
                   <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-300" :style="{ width: `${progressPercent}%` }"></div>
                 </div>
                 <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ Math.round(progressPercent) }}% · {{ progressLabel }}</p>
+                <button type="button" class="mt-4 text-xs text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 underline" @click="resetOverlay">
+                  Dismiss
+                </button>
               </div>
 
               <div v-if="status === 'done'" class="mt-2 flex items-center justify-center gap-3">
