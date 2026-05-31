@@ -96,6 +96,7 @@ Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->gr
     Route::post('courses/{course}/import-curriculum', [CurriculumImportController::class, 'importAsync'])->name('courses.import-curriculum.store');
     Route::get('courses/{course}/import-curriculum/status/{importId}', [CurriculumImportController::class, 'status'])->name('courses.import-curriculum.status');
     Route::get('courses/{course}/import-curriculum/stream/{importId}', [CurriculumImportController::class, 'stream'])->name('courses.import-curriculum.stream');
+    Route::post('courses/{course}/sync-from-sheets', [CurriculumImportController::class, 'syncFromSheets'])->name('courses.sync-from-sheets');
     Route::resource('courses', CourseController::class);
     Route::post('courses/{course}/toggle-status', [CourseController::class, 'toggleStatus'])->name('courses.toggle');
     Route::resource('course-levels', CourseLevelController::class);

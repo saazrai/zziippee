@@ -6,10 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Jobs\ImportCurriculumJob;
 use App\Models\Course;
 use App\Models\CurriculumImportRun;
+use App\Services\GoogleSheetsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CurriculumImportController extends Controller
@@ -51,6 +56,75 @@ class CurriculumImportController extends Controller
         return response()->json([
             'importId' => $importId,
             'message' => 'Curriculum import queued.',
+        ]);
+    }
+
+    public function syncFromSheets(Request $request, Course $course): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'sheet_name' => ['nullable', 'string', 'max:255'],
+            'delete_missing' => ['nullable', 'boolean'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $sheetName = $request->input('sheet_name') ?: $course->code;
+
+        try {
+            $googleSheets = app(GoogleSheetsService::class);
+            $spreadsheetId = $googleSheets->findSpreadsheetByName($sheetName);
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts'];
+        $spreadsheet = new Spreadsheet();
+        $firstSheet = true;
+
+        foreach ($tabNames as $tabName) {
+            $rows = $googleSheets->readTab($spreadsheetId, $tabName);
+            if (empty($rows)) {
+                continue;
+            }
+            if ($firstSheet) {
+                $sheet = $spreadsheet->getActiveSheet();
+                $sheet->setTitle($tabName);
+                $firstSheet = false;
+            } else {
+                $sheet = new Worksheet($spreadsheet, $tabName);
+                $spreadsheet->addSheet($sheet);
+            }
+            $sheet->fromArray($rows, null, 'A1');
+        }
+
+        $importId = (string) Str::uuid();
+        $storedPath = 'imports/curriculum/'.$importId.'.xlsx';
+
+        Storage::makeDirectory('imports/curriculum');
+        $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+        $writer->save(Storage::path($storedPath));
+
+        CurriculumImportRun::create([
+            'id' => $importId,
+            'user_id' => $request->user()->id,
+            'course_id' => $course->id,
+            'delete_missing' => $request->boolean('delete_missing', false),
+            'status' => 'queued',
+            'progress' => 0,
+            'total_rows' => 400,
+            'original_filename' => $sheetName.' (Google Sheets)',
+            'stored_path' => $storedPath,
+            'file_extension' => 'xlsx',
+            'message' => 'Import queued.',
+        ]);
+
+        ImportCurriculumJob::dispatch($importId);
+
+        return response()->json([
+            'importId' => $importId,
+            'message' => 'Curriculum import from Google Sheets queued.',
         ]);
     }
 
