@@ -39,8 +39,11 @@ class GoogleSheetsService
             $response = $this->sheets()->spreadsheets_values->get($spreadsheetId, $tabName);
 
             return $response->getValues() ?? [];
-        } catch (\Exception) {
-            return [];
+        } catch (\Google\Service\Exception $e) {
+            if ($e->getCode() === 400 || $e->getCode() === 404) {
+                return [];
+            }
+            throw $e;
         }
     }
 
@@ -65,7 +68,7 @@ class GoogleSheetsService
 
         if (! $absolutePath || ! file_exists($absolutePath)) {
             throw new RuntimeException(
-                "Google service account credentials file not found at: {$credentialsPath}"
+                "Google service account credentials file not found at: {$absolutePath}"
             );
         }
 

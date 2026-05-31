@@ -5,8 +5,6 @@ use App\Http\Middleware\CheckUserActive;
 use App\Models\Course;
 use App\Models\User;
 use App\Services\GoogleSheetsService;
-use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
