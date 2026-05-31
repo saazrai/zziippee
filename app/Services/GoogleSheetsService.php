@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Services;
+
+use Google\Client;
+use Google\Service\Drive;
+use Google\Service\Sheets;
+use RuntimeException;
+
+class GoogleSheetsService
+{
+    private ?Client $googleClient = null;
+    private ?Drive $driveService = null;
+    private ?Sheets $sheetsService = null;
+
+    public function findSpreadsheetByName(string $name): string
+    {
+        $escapedName = str_replace("'", "\\'", $name);
+
+        $results = $this->drive()->files->listFiles([
+            'q' => "name='{$escapedName}' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false",
+            'fields' => 'files(id,name)',
+            'pageSize' => 1,
+        ]);
+
+        $files = $results->getFiles();
+
+        if (empty($files)) {
+            throw new RuntimeException("Google Sheets document '{$name}' not found in Drive.");
+        }
+
+        return $files[0]->getId();
+    }
+
+    /** @return array<int, array<int, mixed>> */
+    public function readTab(string $spreadsheetId, string $tabName): array
+    {
+        try {
+            $response = $this->sheets()->spreadsheets_values->get($spreadsheetId, $tabName);
+
+            return $response->getValues() ?? [];
+        } catch (\Exception) {
+            return [];
+        }
+    }
+
+    private function drive(): Drive
+    {
+        return $this->driveService ??= new Drive($this->client());
+    }
+
+    private function sheets(): Sheets
+    {
+        return $this->sheetsService ??= new Sheets($this->client());
+    }
+
+    private function client(): Client
+    {
+        if ($this->googleClient !== null) {
+            return $this->googleClient;
+        }
+
+        $credentialsPath = config('services.google.sheets_credentials_path');
+        $absolutePath = $credentialsPath ? base_path($credentialsPath) : null;
+
+        if (! $absolutePath || ! file_exists($absolutePath)) {
+            throw new RuntimeException(
+                "Google service account credentials file not found at: {$credentialsPath}"
+            );
+        }
+
+        $client = new Client();
+        $client->setAuthConfig($absolutePath);
+        $client->setScopes([
+            Sheets::SPREADSHEETS_READONLY,
+            Drive::DRIVE_READONLY,
+        ]);
+
+        return $this->googleClient = $client;
+    }
+}
