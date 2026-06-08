@@ -36,15 +36,11 @@ class DatabaseSeeder extends Seeder
             CourseLevelsSeeder::class,
         ]);
 
-        // Seed vendors/courses
+        // Seed master/lookup data
         $this->call([
-            VendorSeeder::class,            // Creates cybersecurity certification vendors
-            QuestionTypesSeeder::class,          // Creates question types
-            UsageSeeder::class,        // Creates question usage tags
-            CourseSeeder::class,            // Creates courses (depends on vendors)
-            ProductSeeder::class,           // Creates products with pricing (depends on courses)
-            ProductTypeSeeder::class,       // Creates product types
-            ProductTypeLinksSeeder::class,   // Links products to product types
+            QuestionTypesSeeder::class,
+            UsageSeeder::class,
+            ProductTypeSeeder::class,
         ]);
 
         // Seed PBQ assessments from public/data/pbq*.json files

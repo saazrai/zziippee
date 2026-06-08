@@ -7,11 +7,13 @@ use App\Http\Controllers\Admin\Catalog\ConceptController;
 use App\Http\Controllers\Admin\Catalog\ConceptImportController;
 use App\Http\Controllers\Admin\Catalog\CourseController;
 use App\Http\Controllers\Admin\Catalog\CourseLevelController;
+use App\Http\Controllers\Admin\Catalog\CourseImportController;
 use App\Http\Controllers\Admin\Catalog\CurriculumImportController;
 use App\Http\Controllers\Admin\Catalog\DomainController;
 use App\Http\Controllers\Admin\Catalog\PBQController;
 use App\Http\Controllers\Admin\Catalog\TopicController;
 use App\Http\Controllers\Admin\Catalog\VendorController;
+use App\Http\Controllers\Admin\Catalog\VendorImportController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\ExamSettingController;
@@ -25,6 +27,7 @@ use App\Http\Controllers\Admin\PaymentGatewayController;
 use App\Http\Controllers\Admin\PaymentTransactionController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\RefundController;
@@ -90,8 +93,14 @@ Route::prefix('master')->name('master.')->group(function () {
 
 // Certification Catalog (Products)
 Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->group(function () {
+    Route::post('vendors/sync-from-sheets', [VendorImportController::class, 'syncFromSheets'])->name('vendors.sync-from-sheets');
+    Route::get('vendors/import/status/{importId}', [VendorImportController::class, 'status'])->name('vendors.import-status');
+    Route::get('vendors/import/stream/{importId}', [VendorImportController::class, 'stream'])->name('vendors.import-stream');
     Route::resource('vendors', VendorController::class);
     Route::post('vendors/{vendor}/remove-logo', [VendorController::class, 'removeLogo'])->name('vendors.remove-logo');
+    Route::post('courses/sync-catalog', [CourseImportController::class, 'syncFromSheets'])->name('courses.sync-catalog');
+    Route::get('courses/sync-catalog/status/{importId}', [CourseImportController::class, 'status'])->name('courses.sync-catalog-status');
+    Route::get('courses/sync-catalog/stream/{importId}', [CourseImportController::class, 'stream'])->name('courses.sync-catalog-stream');
     Route::get('courses/{course}/import-curriculum', [CourseController::class, 'importCurriculum'])->name('courses.import-curriculum');
     Route::post('courses/{course}/import-curriculum', [CurriculumImportController::class, 'importAsync'])->name('courses.import-curriculum.store');
     Route::get('courses/{course}/import-curriculum/status/{importId}', [CurriculumImportController::class, 'status'])->name('courses.import-curriculum.status');
@@ -223,6 +232,9 @@ Route::prefix('products')->name('products.')->group(function () {
     Route::get('/', [ProductController::class, 'index'])->name('index');
     Route::get('/create', [ProductController::class, 'create'])->name('create');
     Route::post('/', [ProductController::class, 'store'])->name('store');
+    Route::post('/sync-catalog', [ProductImportController::class, 'syncFromSheets'])->name('sync-catalog');
+    Route::get('/sync-catalog/status/{importId}', [ProductImportController::class, 'status'])->name('sync-catalog-status');
+    Route::get('/sync-catalog/stream/{importId}', [ProductImportController::class, 'stream'])->name('sync-catalog-stream');
     Route::get('/{product}', [ProductController::class, 'show'])->name('show');
     Route::get('/{product}/edit', [ProductController::class, 'edit'])->name('edit');
     Route::put('/{product}', [ProductController::class, 'update'])->name('update');

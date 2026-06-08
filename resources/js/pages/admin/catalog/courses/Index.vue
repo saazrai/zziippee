@@ -1,6 +1,82 @@
 <template>
    <AdminLayout pageTitle="Courses">
      <div class="container mx-auto px-4 py-8">
+
+       <!-- Import overlay -->
+       <div
+         v-if="showOverlay"
+         class="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-black/40"
+       >
+         <div :class="['rounded-xl shadow-2xl p-8 w-full max-w-md mx-4', isDark ? 'bg-gray-900 border border-gray-700' : 'bg-white border border-gray-200']">
+           <div class="flex items-center gap-3 mb-4">
+             <Loader2 v-if="syncStatus !== 'done'" class="w-6 h-6 text-indigo-500 animate-spin" />
+             <CheckCircle v-else-if="importResult.errors === 0" class="w-6 h-6 text-green-500" />
+             <AlertCircle v-else class="w-6 h-6 text-yellow-500" />
+             <h2 :class="['text-lg font-semibold', isDark ? 'text-white' : 'text-gray-900']">
+               {{ syncStatus === 'done' ? 'Sync Complete' : 'Syncing Courses…' }}
+             </h2>
+           </div>
+
+           <!-- Progress bar -->
+           <div :class="['h-2 rounded-full overflow-hidden mb-4', isDark ? 'bg-gray-700' : 'bg-gray-200']">
+             <div
+               class="h-full bg-indigo-500 transition-all duration-500"
+               :style="{ width: syncProgress + '%' }"
+             />
+           </div>
+
+           <!-- Stats -->
+           <div v-if="syncStatus === 'done'" class="grid grid-cols-2 gap-2 mb-4 text-sm">
+             <div :class="['rounded-lg p-3 text-center', isDark ? 'bg-gray-800' : 'bg-gray-50']">
+               <div class="text-2xl font-bold text-green-500">{{ importResult.created }}</div>
+               <div :class="isDark ? 'text-gray-400' : 'text-gray-500'">Created</div>
+             </div>
+             <div :class="['rounded-lg p-3 text-center', isDark ? 'bg-gray-800' : 'bg-gray-50']">
+               <div class="text-2xl font-bold text-blue-500">{{ importResult.updated }}</div>
+               <div :class="isDark ? 'text-gray-400' : 'text-gray-500'">Updated</div>
+             </div>
+           </div>
+
+           <!-- Latest message -->
+           <p v-if="progressMessages.length" :class="['text-xs mb-4 truncate', isDark ? 'text-gray-400' : 'text-gray-500']">
+             {{ progressMessages[progressMessages.length - 1] }}
+           </p>
+
+           <!-- Errors -->
+           <div v-if="errorMessages.length" class="mb-4">
+             <p class="text-xs font-medium text-red-500 mb-1">Errors ({{ errorMessages.length }}):</p>
+             <ul class="text-xs text-red-400 space-y-0.5 max-h-28 overflow-y-auto">
+               <li v-for="(msg, i) in errorMessages" :key="i" class="truncate">{{ msg }}</li>
+             </ul>
+           </div>
+
+           <!-- Actions -->
+           <div class="flex gap-3">
+             <button
+               v-if="syncStatus === 'done'"
+               @click="reloadCourses"
+               class="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm font-medium"
+             >
+               Reload Courses
+             </button>
+             <button
+               v-if="syncStatus === 'done'"
+               @click="resetOverlay"
+               :class="['flex-1 px-4 py-2 rounded-md text-sm font-medium border', isDark ? 'border-gray-600 text-gray-300 hover:bg-gray-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50']"
+             >
+               Dismiss
+             </button>
+             <button
+               v-if="syncStatus !== 'done'"
+               @click="resetOverlay"
+               :class="['flex-1 px-4 py-2 rounded-md text-sm font-medium border', isDark ? 'border-gray-600 text-gray-300 hover:bg-gray-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50']"
+             >
+               Dismiss
+             </button>
+           </div>
+         </div>
+       </div>
+
        <!-- Header -->
        <div class="flex justify-between items-center mb-6">
          <div>
@@ -9,13 +85,32 @@
               Certification course management
             </p>
          </div>
-         <Link
-           :href="route('admin.catalog.courses.create')"
-            class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm font-medium"
+         <div class="flex items-center gap-2">
+           <button
+             @click="syncFromSheets"
+             :disabled="syncing"
+             :class="[
+               'px-4 py-2 rounded-md text-sm font-medium border transition-colors',
+               syncing
+                 ? 'opacity-50 cursor-not-allowed border-gray-300 text-gray-400'
+                 : isDark
+                   ? 'border-gray-600 text-gray-300 hover:bg-gray-700'
+                   : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+             ]"
            >
-            + New Course
-          </Link>
-        </div>
+             {{ syncing ? 'Syncing…' : 'Sync from Sheets' }}
+           </button>
+           <Link
+             :href="route('admin.catalog.courses.create')"
+             class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm font-medium"
+           >
+             + New Course
+           </Link>
+         </div>
+       </div>
+       <div v-if="syncError" class="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+         {{ syncError }}
+       </div>
 
         <!-- Filters -->
         <div :class="['rounded-lg p-4 mb-6 flex flex-wrap gap-4', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-sm']">
@@ -199,10 +294,13 @@
   </template>
 
   <script setup lang="ts">
-  import { ref, onMounted, onUnmounted } from 'vue'
+  import { ref, computed, onMounted, onUnmounted } from 'vue'
   import { Link, router } from '@inertiajs/vue3'
+  import { route } from 'ziggy-js'
   import AdminLayout from '@/layouts/AdminLayout.vue'
+  import { AlertCircle, CheckCircle, Loader2 } from 'lucide-vue-next'
   import { debounce } from 'lodash'
+  import axios from 'axios'
 
   interface Vendor {
     id: number
@@ -282,4 +380,109 @@
      }
 
   const debouncedSearch = debounce(applyFilters, 300)
+
+  // --- Sheets sync ---
+  const syncing = ref(false)
+  const syncStatus = ref<'idle' | 'queued' | 'processing' | 'done'>('idle')
+  const syncProgress = ref(0)
+  const syncError = ref('')
+  const importId = ref('')
+  const importResult = ref({ created: 0, updated: 0, processed: 0, total: 0, errors: 0 })
+  const errorMessages = ref<string[]>([])
+  const progressMessages = ref<string[]>([])
+  let importStream: EventSource | null = null
+  let pollInterval: ReturnType<typeof setInterval> | null = null
+
+  const showOverlay = computed(() =>
+    syncing.value || syncStatus.value === 'queued' || syncStatus.value === 'processing' || syncStatus.value === 'done'
+  )
+
+  function resetOverlay() {
+    syncing.value = false
+    syncStatus.value = 'idle'
+    syncProgress.value = 0
+    importId.value = ''
+    importResult.value = { created: 0, updated: 0, processed: 0, total: 0, errors: 0 }
+    errorMessages.value = []
+    progressMessages.value = []
+    importStream?.close()
+    importStream = null
+    if (pollInterval) { clearInterval(pollInterval); pollInterval = null }
+  }
+
+  function applyImportPayload(data: any) {
+    if (!data) return
+    syncProgress.value = data.progress ?? syncProgress.value
+    syncStatus.value = ['completed', 'failed'].includes(data.status) ? 'done' : data.status ?? syncStatus.value
+    if (data.message) progressMessages.value.push(data.message)
+    if (data.data) {
+      importResult.value = {
+        created: data.data.created ?? 0,
+        updated: data.data.updated ?? 0,
+        processed: data.data.processed ?? 0,
+        total: data.data.total ?? 0,
+        errors: data.data.errors ?? 0,
+      }
+      errorMessages.value = data.data.errorMessages ?? []
+    }
+  }
+
+  function setupEventSource(id: string) {
+    importStream = new EventSource(route('admin.catalog.courses.sync-catalog-stream', { importId: id }))
+    importStream.addEventListener('progress', (e: MessageEvent) => {
+      const payload = JSON.parse(e.data)
+      applyImportPayload(payload)
+      if (payload.status === 'completed' || payload.status === 'failed') {
+        importStream?.close()
+        importStream = null
+        syncing.value = false
+      }
+    })
+    importStream.onerror = () => {
+      importStream?.close()
+      importStream = null
+      pollInterval = setInterval(async () => {
+        try {
+          const res = await axios.get(route('admin.catalog.courses.sync-catalog-status', { importId: id }))
+          applyImportPayload(res.data)
+          if (res.data.status === 'completed' || res.data.status === 'failed') {
+            clearInterval(pollInterval!); pollInterval = null
+            syncing.value = false
+          }
+        } catch { /* keep polling */ }
+      }, 2000)
+    }
+  }
+
+  async function syncFromSheets() {
+    const name = window.prompt('Google Sheets spreadsheet name (leave blank for "Courses"):', 'Courses')
+    if (name === null) return
+
+    resetOverlay()
+    syncing.value = true
+    syncStatus.value = 'queued'
+    syncError.value = ''
+
+    try {
+      const res = await axios.post(route('admin.catalog.courses.sync-catalog'), {
+        sheet_name: name || 'Courses',
+      })
+      importId.value = res.data.importId
+      setupEventSource(res.data.importId)
+    } catch (err: any) {
+      syncing.value = false
+      syncStatus.value = 'idle'
+      syncError.value = 'Courses sync: ' + (err.response?.data?.message ?? err.message ?? 'Unknown error')
+    }
+  }
+
+  function reloadCourses() {
+    resetOverlay()
+    router.reload()
+  }
+
+  onUnmounted(() => {
+    importStream?.close()
+    if (pollInterval) clearInterval(pollInterval)
+  })
   </script>

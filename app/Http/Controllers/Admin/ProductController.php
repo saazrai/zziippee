@@ -75,7 +75,6 @@ class ProductController extends Controller
     {
         return Inertia::render('admin/products/Create', [
             'courses' => Course::where('is_active', true)
-                ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get(['id', 'name', 'code', 'vendor_id']),
         ]);
@@ -174,7 +173,6 @@ class ProductController extends Controller
         return Inertia::render('admin/products/Edit', [
             'product' => $product,
             'courses' => Course::where('is_active', true)
-                ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get(['id', 'name', 'code']),
             'productTypes' => ProductType::where('is_active', true)

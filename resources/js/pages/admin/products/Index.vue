@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3'
-import { ref, computed } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
+import { ref, computed, onUnmounted } from 'vue'
+import { route } from 'ziggy-js'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useTheme } from '@/composables/useTheme'
+import { AlertCircle, CheckCircle, Loader2 } from 'lucide-vue-next'
+import axios from 'axios'
 
 interface ProductPrice {
     id: number
@@ -93,11 +96,198 @@ const statusBadge = (product: Product) => {
     if (product.status === 'closed') return { label: 'Closed', cls: 'bg-red-900/40 text-red-400' }
     return { label: 'Active', cls: isDark.value ? 'bg-green-900/40 text-green-400' : 'bg-green-100 text-green-700' }
 }
+
+// Sync state
+const syncing = ref(false)
+const syncStatus = ref<'idle' | 'queued' | 'processing' | 'done'>('idle')
+const syncProgress = ref(0)
+const syncError = ref('')
+const importId = ref('')
+const importResult = ref({ created: 0, updated: 0, price_created: 0, price_updated: 0, processed: 0, total: 0, errors: 0 })
+const errorMessages = ref<string[]>([])
+let importStream: EventSource | null = null
+let pollInterval: ReturnType<typeof setInterval> | null = null
+
+const showOverlay = computed(() =>
+    syncing.value || syncStatus.value === 'queued' || syncStatus.value === 'processing' || syncStatus.value === 'done'
+)
+
+function resetOverlay() {
+    syncing.value = false
+    syncStatus.value = 'idle'
+    syncProgress.value = 0
+    syncError.value = ''
+    importId.value = ''
+    importResult.value = { created: 0, updated: 0, price_created: 0, price_updated: 0, processed: 0, total: 0, errors: 0 }
+    errorMessages.value = []
+    if (importStream) { importStream.close(); importStream = null }
+    if (pollInterval) { clearInterval(pollInterval); pollInterval = null }
+}
+
+function applySnapshot(data: Record<string, unknown>) {
+    syncProgress.value = (data.progress as number) ?? 0
+    syncStatus.value = (data.status as string) === 'completed' ? 'done'
+        : (data.status as string) === 'failed' ? 'done'
+        : (data.status as string) === 'processing' ? 'processing'
+        : 'queued'
+    const d = data.data as Record<string, unknown> ?? {}
+    importResult.value = {
+        created: (d.created as number) ?? 0,
+        updated: (d.updated as number) ?? 0,
+        price_created: (d.price_created as number) ?? 0,
+        price_updated: (d.price_updated as number) ?? 0,
+        processed: (d.processed as number) ?? 0,
+        total: (d.total as number) ?? 0,
+        errors: (d.errors as number) ?? 0,
+    }
+    errorMessages.value = (d.errorMessages as string[]) ?? []
+    if (data.status === 'failed') {
+        syncError.value = (data.message as string) ?? 'Import failed.'
+    }
+}
+
+function startPollFallback(id: string) {
+    if (pollInterval) return
+    pollInterval = setInterval(async () => {
+        try {
+            const res = await axios.get(route('admin.products.sync-catalog-status', { importId: id }))
+            applySnapshot(res.data)
+            if (res.data.status === 'completed' || res.data.status === 'failed') {
+                clearInterval(pollInterval!); pollInterval = null
+                syncing.value = false
+            }
+        } catch { /* ignore */ }
+    }, 2000)
+}
+
+function setupEventSource(id: string) {
+    importStream = new EventSource(route('admin.products.sync-catalog-stream', { importId: id }))
+    importStream.addEventListener('progress', (e: MessageEvent) => {
+        try {
+            const data = JSON.parse(e.data)
+            applySnapshot(data)
+            if (data.status === 'completed' || data.status === 'failed') {
+                importStream?.close(); importStream = null
+                syncing.value = false
+            }
+        } catch { /* ignore */ }
+    })
+    importStream.onerror = () => {
+        importStream?.close(); importStream = null
+        startPollFallback(id)
+    }
+}
+
+async function syncFromSheets() {
+    const sheetName = window.prompt('Google Sheets document name:', 'Products')
+    if (sheetName === null) return
+
+    resetOverlay()
+    syncing.value = true
+    syncStatus.value = 'queued'
+    syncError.value = ''
+
+    try {
+        const res = await axios.post(route('admin.products.sync-catalog'), { sheet_name: sheetName || 'Products' })
+        importId.value = res.data.importId
+        setupEventSource(res.data.importId)
+    } catch (err: unknown) {
+        syncing.value = false
+        syncStatus.value = 'idle'
+        if (axios.isAxiosError(err)) {
+            syncError.value = err.response?.data?.message ?? 'Failed to start import.'
+        } else {
+            syncError.value = 'Failed to start import.'
+        }
+    }
+}
+
+function reloadProducts() {
+    resetOverlay()
+    router.reload()
+}
+
+onUnmounted(() => {
+    importStream?.close()
+    if (pollInterval) clearInterval(pollInterval)
+})
 </script>
 
 <template>
     <AdminLayout>
         <Head title="Products" />
+
+        <!-- Import overlay -->
+        <Teleport to="body">
+            <div
+                v-if="showOverlay"
+                class="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-black/50"
+            >
+                <div :class="['w-full max-w-md mx-4 rounded-2xl p-6 shadow-2xl space-y-4', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200']">
+                    <!-- Header -->
+                    <div class="flex items-center gap-3">
+                        <Loader2 v-if="syncStatus !== 'done'" class="w-5 h-5 text-blue-500 animate-spin shrink-0" />
+                        <CheckCircle v-else-if="importResult.errors === 0" class="w-5 h-5 text-green-500 shrink-0" />
+                        <AlertCircle v-else class="w-5 h-5 text-yellow-500 shrink-0" />
+                        <h3 :class="['font-semibold text-base', isDark ? 'text-white' : 'text-gray-900']">
+                            {{ syncStatus === 'queued' ? 'Queued…' : syncStatus === 'processing' ? 'Importing Products…' : 'Import Complete' }}
+                        </h3>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div :class="['h-2 rounded-full overflow-hidden', isDark ? 'bg-gray-700' : 'bg-gray-100']">
+                        <div
+                            class="h-full bg-blue-500 transition-all duration-300"
+                            :style="{ width: syncProgress + '%' }"
+                        />
+                    </div>
+                    <p :class="['text-xs text-center', isDark ? 'text-gray-400' : 'text-gray-500']">{{ syncProgress }}%</p>
+
+                    <!-- Stats grid -->
+                    <div v-if="syncStatus === 'done'" class="grid grid-cols-2 gap-3 text-center text-sm">
+                        <div :class="['rounded-lg p-3', isDark ? 'bg-gray-700' : 'bg-gray-50']">
+                            <div :class="['text-xl font-bold text-green-500']">{{ importResult.created }}</div>
+                            <div :class="['text-xs mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500']">Products created</div>
+                        </div>
+                        <div :class="['rounded-lg p-3', isDark ? 'bg-gray-700' : 'bg-gray-50']">
+                            <div :class="['text-xl font-bold text-blue-500']">{{ importResult.updated }}</div>
+                            <div :class="['text-xs mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500']">Products updated</div>
+                        </div>
+                        <div :class="['rounded-lg p-3', isDark ? 'bg-gray-700' : 'bg-gray-50']">
+                            <div :class="['text-xl font-bold text-emerald-500']">{{ importResult.price_created }}</div>
+                            <div :class="['text-xs mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500']">Prices created</div>
+                        </div>
+                        <div :class="['rounded-lg p-3', isDark ? 'bg-gray-700' : 'bg-gray-50']">
+                            <div :class="['text-xl font-bold text-indigo-500']">{{ importResult.price_updated }}</div>
+                            <div :class="['text-xs mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500']">Prices updated</div>
+                        </div>
+                    </div>
+
+                    <!-- Errors -->
+                    <div v-if="errorMessages.length" class="space-y-1 max-h-32 overflow-y-auto">
+                        <p v-for="(msg, i) in errorMessages" :key="i" class="text-xs text-red-400 bg-red-900/20 rounded px-2 py-1">{{ msg }}</p>
+                    </div>
+
+                    <!-- Actions -->
+                    <div v-if="syncStatus === 'done'" class="flex gap-3">
+                        <button
+                            @click="reloadProducts"
+                            class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                        >Reload Products</button>
+                        <button
+                            @click="resetOverlay"
+                            :class="['px-4 py-2 rounded-lg text-sm font-medium transition-colors', isDark ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']"
+                        >Dismiss</button>
+                    </div>
+                    <div v-else class="flex justify-end">
+                        <button
+                            @click="resetOverlay"
+                            :class="['px-4 py-2 rounded-lg text-sm font-medium transition-colors', isDark ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']"
+                        >Dismiss</button>
+                    </div>
+                </div>
+            </div>
+        </Teleport>
 
         <div class="p-6 space-y-6">
             <!-- Header -->
@@ -106,15 +296,33 @@ const statusBadge = (product: Product) => {
                     <h1 :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">Products</h1>
                     <p :class="['text-sm mt-1', isDark ? 'text-gray-400' : 'text-gray-500']">Manage certification prep products and pricing</p>
                 </div>
-                <Link
-                    :href="route('admin.products.create')"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                    </svg>
-                    New Product
-                </Link>
+                <div class="flex items-center gap-2">
+                    <button
+                        @click="syncFromSheets"
+                        :disabled="syncing || syncStatus === 'queued' || syncStatus === 'processing'"
+                        :class="['inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed', isDark ? 'bg-emerald-700 hover:bg-emerald-600 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white']"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        Sync from Sheets
+                    </button>
+                    <Link
+                        :href="route('admin.products.create')"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        New Product
+                    </Link>
+                </div>
+            </div>
+
+            <!-- Sync error -->
+            <div v-if="syncError" class="flex items-center gap-2 px-4 py-3 rounded-lg bg-red-900/20 border border-red-700/40 text-red-400 text-sm">
+                <AlertCircle class="w-4 h-4 shrink-0" />
+                {{ syncError }}
             </div>
 
             <!-- Stats Cards -->

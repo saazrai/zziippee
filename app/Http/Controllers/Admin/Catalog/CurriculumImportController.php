@@ -109,7 +109,7 @@ class CurriculumImportController extends Controller
             $spreadsheet->disconnectWorksheets();
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
         }
 

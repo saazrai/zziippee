@@ -118,10 +118,8 @@ class QuestionImportController
             $spreadsheet->disconnectWorksheets();
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
-        } catch (GoogleException $e) {
+        } catch (\Throwable $e) {
             return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Failed to process Google Sheets data: '.$e->getMessage()], 422);
         }
 
         try {
