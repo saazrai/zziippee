@@ -50,6 +50,18 @@ class Product extends BaseModel
         return $this->belongsTo(Course::class);
     }
 
+    public function resolveChildRouteBinding($childType, $value, $field)
+    {
+        if ($childType === 'domain') {
+            $column = is_numeric($value) ? 'id' : 'slug';
+            return Domain::where('course_id', $this->course_id)
+                ->where($column, $value)
+                ->firstOrFail();
+        }
+
+        return parent::resolveChildRouteBinding($childType, $value, $field);
+    }
+
     public function prices(): HasMany
     {
         return $this->hasMany(ProductPrice::class);

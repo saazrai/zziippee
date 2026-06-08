@@ -105,6 +105,12 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             $topicRankByObjAndId[$objId.':'.(int) $t->id] = $objTopicCount[$objId];
         }
 
+        // Track alpha-only course codes (letters only, no digits) → full normalized codes.
+        // Used to build a fallback lookup so sheets that store "CISSP" still match "CISSP2024".
+        // Only added when the alpha code maps to exactly one full normalized course code.
+        $alphaToFull = [];   // alpha-code → full normalized code (null = ambiguous)
+        $seenFull = [];      // alpha-code → first full code seen (to detect dupes)
+
         foreach (
             DB::table('concepts')
                 ->select([
@@ -130,6 +136,32 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             $normalizedCourse = strtoupper((string) preg_replace('/[^a-z0-9]/i', '', (string) $row->course_code));
             $key = $normalizedCourse.'|'.strtoupper($row->objective_number.'.'.$topicRank.'.'.$row->concept_order);
             $this->conceptIdByHierarchy[$key] = (int) $row->id;
+
+            // Track alpha-only → full mapping for fallback (letters only, e.g. "CISSP" from "CISSP2024")
+            $alphaCode = strtoupper((string) preg_replace('/[^a-z]/i', '', (string) $row->course_code));
+            if ($alphaCode !== '' && $alphaCode !== $normalizedCourse) {
+                if (! isset($seenFull[$alphaCode])) {
+                    $seenFull[$alphaCode] = $normalizedCourse;
+                    $alphaToFull[$alphaCode] = $normalizedCourse;
+                } elseif ($seenFull[$alphaCode] !== $normalizedCourse) {
+                    $alphaToFull[$alphaCode] = null; // ambiguous — two different full codes share this alpha
+                }
+            }
+        }
+
+        // Build fallback lookup keyed by alpha-only course code for unambiguous cases.
+        foreach ($this->conceptIdByHierarchy as $key => $id) {
+            [$fullCourse, $conceptNum] = explode('|', $key, 2);
+            $alphaCode = strtoupper((string) preg_replace('/[^a-z]/i', '', $fullCourse));
+            if ($alphaCode === '' || $alphaCode === $fullCourse) {
+                continue; // no digits to strip, or already alpha-only
+            }
+            if (($alphaToFull[$alphaCode] ?? null) === $fullCourse) {
+                $fallbackKey = $alphaCode.'|'.$conceptNum;
+                if (! isset($this->conceptIdByHierarchy[$fallbackKey])) {
+                    $this->conceptIdByHierarchy[$fallbackKey] = $id;
+                }
+            }
         }
 
         $this->typeIdByCode = QuestionType::query()
@@ -223,6 +255,13 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                 $question = $existingByHash[$preparedRow['hash']] ?? null;
 
                 if ($question) {
+                    if (! empty($preparedRow['questionable_ids'])) {
+                        match ($preparedRow['questionable_level']) {
+                            'concept' => $question->concepts()->sync($preparedRow['questionable_ids']),
+                            'topic' => $question->topics()->sync($preparedRow['questionable_ids']),
+                            'objective' => $question->objectives()->sync($preparedRow['questionable_ids']),
+                        };
+                    }
                     if (! empty($preparedRow['usage_ids'])) {
                         $question->usages()->syncWithoutDetaching($preparedRow['usage_ids']);
                     }
@@ -274,6 +313,18 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         });
 
         $this->flushProgress('Processed chunk successfully.');
+    }
+
+    /**
+     * Strip Unicode invisible characters (BOM, NBSP, zero-width spaces) from a scalar field.
+     * PHP trim() only removes ASCII whitespace; Google Sheets / copy-paste can embed others.
+     */
+    private static function cleanScalar(mixed $value): string
+    {
+        $s = trim((string) $value);
+        $s = preg_replace('/^[\p{Z}\x{FEFF}\x{200B}-\x{200D}]+|[\p{Z}\x{FEFF}\x{200B}-\x{200D}]+$/u', '', $s) ?? $s;
+
+        return $s;
     }
 
     /**
@@ -487,9 +538,9 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
     private function resolveQuestionable(mixed $row, int $rowIndex): array
     {
-        $conceptNumber = trim((string) ($row['concept_number'] ?? ''));
+        $conceptNumber = self::cleanScalar($row['concept_number'] ?? '');
         if ($conceptNumber !== '') {
-            $rawCourseCode = trim((string) ($row['course_code'] ?? ''));
+            $rawCourseCode = self::cleanScalar($row['course_code'] ?? '');
             if ($rawCourseCode === '') {
                 $this->addError($rowIndex, "course_code is required when concept_number '{$conceptNumber}' is provided.");
 
@@ -498,7 +549,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             $normalizedCourse = strtoupper((string) preg_replace('/[^a-z0-9]/i', '', $rawCourseCode));
             $key = $normalizedCourse.'|'.strtoupper($conceptNumber);
             if (! isset($this->conceptIdByHierarchy[$key])) {
-                $this->addError($rowIndex, "Concept number '{$conceptNumber}' was not found.");
+                $this->addError($rowIndex, "Concept number '{$conceptNumber}' was not found (course '{$rawCourseCode}').");
 
                 return ['level' => null, 'ids' => []];
             }
@@ -543,7 +594,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             $resolvedTopicIds[] = $this->topicIdByCode[$normalizedTopicCode];
         }
 
-        $courseCode = strtoupper(trim((string) ($row['course_code'] ?? '')));
+        $courseCode = strtoupper(self::cleanScalar($row['course_code'] ?? ''));
         $topicNumberValue = $row['topic_number'] ?? $row['topic_order'] ?? $row['topic_no'] ?? null;
         $topicNumbers = self::decodeField($topicNumberValue);
         foreach ($topicNumbers as $topicNumber) {

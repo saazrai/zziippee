@@ -9,6 +9,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Learn\DomainsController;
 use App\Http\Controllers\Learn\ExamsController;
+use App\Http\Controllers\Learn\ObjectivesController;
 use App\Http\Controllers\Learn\FlashcardsController;
 use App\Http\Controllers\Learn\LearnController;
 use App\Http\Controllers\Learn\LessonsController;
@@ -263,11 +264,24 @@ Route::get('/learn/{product}', [LearnController::class, 'show'])
     ->name('learn.product');
 
 // Learn sub-pages (all require enrollment in the product)
-Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->group(function () {
+Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->scopeBindings()->group(function () {
     Route::get('study-notes', [StudyNotesController::class, 'index'])->name('learn.study-notes.index');
     Route::get('study-notes/{topicSlug}', [StudyNotesController::class, 'show'])->name('learn.study-notes.slug');
     Route::get('lessons', [LessonsController::class, 'index'])->name('learn.lessons.index');
+    Route::get('objectives', [ObjectivesController::class, 'index'])->name('learn.objectives.index');
+    Route::get('objectives/{objective}', [ObjectivesController::class, 'show'])->name('learn.objectives.test.show');
+    Route::post('objectives/{objective}/start', [ObjectivesController::class, 'start'])->name('learn.objectives.test.start');
+    Route::get('objectives/{objective}/quiz/{assessment}', [ObjectivesController::class, 'quiz'])->name('learn.objectives.test.quiz');
+    Route::post('objectives/{objective}/quiz/{assessment}/answer', [ObjectivesController::class, 'saveAnswer'])->name('learn.objectives.test.answer');
+    Route::post('objectives/{objective}/quiz/{assessment}/submit', [ObjectivesController::class, 'submit'])->name('learn.objectives.test.submit');
+    Route::get('objectives/{objective}/review/{assessment}', [ObjectivesController::class, 'review'])->name('learn.objectives.test.review');
     Route::get('domains', [DomainsController::class, 'index'])->name('learn.domains.index');
+    Route::get('domains/{domain}', [DomainsController::class, 'show'])->name('learn.domains.test.show');
+    Route::post('domains/{domain}/start', [DomainsController::class, 'start'])->name('learn.domains.test.start');
+    Route::get('domains/{domain}/quiz/{assessment}', [DomainsController::class, 'quiz'])->name('learn.domains.test.quiz');
+    Route::post('domains/{domain}/quiz/{assessment}/answer', [DomainsController::class, 'saveAnswer'])->name('learn.domains.test.answer');
+    Route::post('domains/{domain}/quiz/{assessment}/submit', [DomainsController::class, 'submit'])->name('learn.domains.test.submit');
+    Route::get('domains/{domain}/review/{assessment}', [DomainsController::class, 'review'])->name('learn.domains.test.review');
     Route::get('exams', [ExamsController::class, 'index'])->name('learn.exams.index');
     Route::post('exams/{examSetting}/start', [ExamsController::class, 'start'])->name('learn.exams.start');
     Route::get('exams/{assessment}/resume', [ExamsController::class, 'resume'])->name('learn.exams.resume.get');

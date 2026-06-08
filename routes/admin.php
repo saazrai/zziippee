@@ -35,6 +35,7 @@ use App\Http\Controllers\Admin\StudyNoteBlockController;
 use App\Http\Controllers\Admin\StudyNoteController;
 use App\Http\Controllers\Admin\StudyNoteGenerationController;
 use App\Http\Controllers\Admin\System\LogController;
+use App\Http\Controllers\Admin\SyncController;
 use App\Http\Controllers\Admin\UserController;
 use App\Models\Course;
 use App\Models\PBQ;
@@ -59,6 +60,9 @@ Route::get('/', function () {
 
 // Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+// Data Sync
+Route::get('/sync', [SyncController::class, 'index'])->name('sync.index');
 
 // PBQ visual builder (protected by auth + AdminAccess via web.php)
 Route::get('pbq-builder/{pbq?}', function (?PBQ $pbq = null) {

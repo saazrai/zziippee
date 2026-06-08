@@ -241,19 +241,30 @@ class LibraryController extends Controller
     public function domains(Product $product): Response
     {
         $course = $product->course()->firstOrFail();
-        $domains = Domain::where('course_id', $course->id)
-            ->with(['lessons' => fn ($q) => $q->orderBy('number')])
+        $domainModels = Domain::where('course_id', $course->id)
             ->orderBy('number')
             ->orderBy('name')
+            ->get();
+
+        $lessonsByDomain = Lesson::query()
+            ->join('lesson_topic', 'lesson_topic.lesson_id', '=', 'lessons.id')
+            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domainModels->pluck('id'))
+            ->select('lessons.*', 'objectives.domain_id')
+            ->orderBy('lessons.number')
+            ->distinct()
             ->get()
-            ->map(fn ($domain) => [
+            ->groupBy('domain_id');
+
+        $domains = $domainModels->map(fn ($domain) => [
                 'id' => $domain->id,
                 'number' => $domain->number,
                 'name' => $domain->name,
                 'slug' => $domain->slug,
                 'description' => $domain->description ?? null,
                 'questions_count' => 0,
-                'lessons' => $domain->lessons->map(fn ($l) => [
+                'lessons' => ($lessonsByDomain[$domain->id] ?? collect())->map(fn ($l) => [
                     'id' => $l->id,
                     'number' => $l->number,
                     'name' => $l->name,
@@ -263,7 +274,7 @@ class LibraryController extends Controller
             ->values()
             ->all();
 
-        return Inertia::render('learn/Domains/Index', [
+        return Inertia::render('learn/domains/Index', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'domains' => $domains,
@@ -352,12 +363,25 @@ class LibraryController extends Controller
     {
         $course = $product->course()->firstOrFail();
         $domains = Domain::where('course_id', $course->id)->orderBy('number')->orderBy('name')->get();
-        $lessons = Lesson::whereHas('topics.objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))
-            ->orderBy('number')
-            ->orderBy('code')
+        $lessons = Lesson::query()
+            ->join('lesson_topic', 'lesson_topic.lesson_id', '=', 'lessons.id')
+            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
+            ->select('lessons.*', 'objectives.domain_id')
+            ->orderBy('lessons.number')
+            ->orderBy('lessons.code')
+            ->distinct()
             ->get()
-            ->groupBy(fn ($l) => $l->topics->first()?->objective?->domain_id ?? 0);
-        $topics = Topic::whereHas('objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))->orderBy('order')->get()->groupBy('lesson_id');
+            ->groupBy('domain_id');
+        $topics = Topic::query()
+            ->join('lesson_topic', 'lesson_topic.topic_id', '=', 'topics.id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
+            ->select('topics.*', 'lesson_topic.lesson_id')
+            ->orderBy('lesson_topic.order')
+            ->get()
+            ->groupBy('lesson_id');
 
         $topicIds = $topics->flatten()->pluck('id')->unique()->values()->all();
         $studyNotesByTopic = collect();

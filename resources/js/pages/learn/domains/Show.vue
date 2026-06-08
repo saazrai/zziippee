@@ -122,12 +122,13 @@
                                         Ready to test your knowledge of this domain? Click below to start your test.
                                     </p>
                                     <form @submit.prevent="startTest" class="space-y-4">
-                                        <button type="submit" 
-                                                class="w-full inline-flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200">
+                                        <button type="submit"
+                                                :disabled="totalQuestions === 0"
+                                                class="w-full inline-flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600">
                                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
                                             </svg>
-                                            Start Domain Test
+                                            {{ totalQuestions === 0 ? 'No Questions Available' : 'Start Domain Test' }}
                                         </button>
                                     </form>
                                 </template>
@@ -231,10 +232,10 @@ export default {
     },
     methods: {
         startTest() {
-            this.$inertia.post(route('learn.domains.test.start', [this.product.slug, this.domain.slug]));
+            this.$inertia.post(this.route('learn.domains.test.start', [this.product.slug, this.domain.slug]));
         },
         retakeTest() {
-            this.$inertia.post(route('learn.domains.test.start', [this.product.slug, this.domain.slug]));
+            this.$inertia.post(this.route('learn.domains.test.start', [this.product.slug, this.domain.slug]));
         },
         getStatusText(status) {
             const statusMap = {

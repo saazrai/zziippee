@@ -27,7 +27,7 @@ class LearnController extends Controller
 
         $totalStudyNotes = Schema::hasTable('study_notes')
              ? DB::table('study_notes')->whereIn('topic_id', function ($q) use ($domainIds) {
-                 $q->select('id')->from('topics')->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds);
+                 $q->select('topics.id')->from('topics')->join('objectives', 'objectives.id', '=', 'topics.objective_id')->whereIn('objectives.domain_id', $domainIds);
              })->count()
              : 0;
 
@@ -187,7 +187,7 @@ class LearnController extends Controller
         return [
             'study-notes' => 'learn.study-notes.index',
             'lesson' => 'learn.lessons.index',
-            'domain' => 'learn.domains.index',
+            'practice-quiz' => 'learn.objectives.index',
             'exam' => 'learn.exams.index',
             'flashcards' => 'learn.resources.flashcards',
             'videos' => 'learn.resources.videos',

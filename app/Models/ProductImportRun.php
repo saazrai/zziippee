@@ -26,6 +26,7 @@ class ProductImportRun extends BaseModel
         'updated_count',
         'price_created_count',
         'price_updated_count',
+        'type_synced_count',
         'error_count',
         'progress',
         'original_filename',

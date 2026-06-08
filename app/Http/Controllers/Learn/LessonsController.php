@@ -34,9 +34,15 @@ class LessonsController extends Controller
             ->orderBy('name')
             ->get();
 
-        $lessons = Lesson::whereHas('topics.objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))
-            ->orderBy('number')
-            ->orderBy('code')
+        $lessons = Lesson::query()
+            ->join('lesson_topic', 'lesson_topic.lesson_id', '=', 'lessons.id')
+            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
+            ->select('lessons.*', 'objectives.domain_id')
+            ->orderBy('lessons.number')
+            ->orderBy('lessons.code')
+            ->distinct()
             ->get()
             ->groupBy('domain_id');
 

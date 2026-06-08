@@ -35,16 +35,17 @@ class ProductImportController extends Controller
 
             $productRows = $googleSheets->readTab($spreadsheetId, 'Products');
             $priceRows = $googleSheets->readTab($spreadsheetId, 'Prices');
+            $typeRows = $googleSheets->readTab($spreadsheetId, 'Types');
 
-            if (empty($productRows) && empty($priceRows)) {
+            if (empty($productRows) && empty($priceRows) && empty($typeRows)) {
                 return response()->json([
-                    'message' => 'No data found. Ensure the sheet has "Products" and/or "Prices" tabs with header and data rows.',
+                    'message' => 'No data found. Ensure the sheet has "Products", "Prices", and/or "Types" tabs with header and data rows.',
                 ], 422);
             }
 
-            if (count($productRows) <= 1 && count($priceRows) <= 1) {
+            if (count($productRows) <= 1 && count($priceRows) <= 1 && count($typeRows) <= 1) {
                 return response()->json([
-                    'message' => 'Both "Products" and "Prices" tabs contain only headers — no data rows found.',
+                    'message' => '"Products", "Prices", and "Types" tabs all contain only headers — no data rows found.',
                 ], 422);
             }
 
@@ -62,6 +63,12 @@ class ProductImportController extends Controller
                 $pricesSheet->fromArray($priceRows, null, 'A1');
             }
 
+            $typesSheet = $spreadsheet->createSheet();
+            $typesSheet->setTitle('Types');
+            if (! empty($typeRows)) {
+                $typesSheet->fromArray($typeRows, null, 'A1');
+            }
+
             $importId = (string) Str::uuid();
             $storedPath = 'imports/products/'.$importId.'.xlsx';
 
@@ -75,7 +82,7 @@ class ProductImportController extends Controller
             return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
         }
 
-        $totalRows = max(0, count($productRows) - 1) + max(0, count($priceRows) - 1);
+        $totalRows = max(0, count($productRows) - 1) + max(0, count($priceRows) - 1) + max(0, count($typeRows) - 1);
 
         try {
             ProductImportRun::create([
@@ -121,6 +128,7 @@ class ProductImportController extends Controller
                 'updated' => $run->updated_count,
                 'price_created' => $run->price_created_count,
                 'price_updated' => $run->price_updated_count,
+                'type_synced' => $run->type_synced_count,
                 'processed' => $run->processed_rows,
                 'total' => $run->total_rows,
                 'errors' => $run->error_count,

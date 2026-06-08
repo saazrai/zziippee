@@ -2,17 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Assessment extends BaseModel
 {
-    use SoftDeletes;
-
-    public $incrementing = false;
-
-    protected $keyType = 'string';
+    use HasUuids, SoftDeletes;
 
     protected $fillable = [
         'user_id',

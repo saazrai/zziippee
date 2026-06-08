@@ -205,7 +205,7 @@
                                  <div class="mt-5 space-y-2.5">
                                      <template v-if="isEnrolled">
                                          <Link
-                                             :href="route('learn.product', product.course?.slug || '')"
+                                             :href="route('learn.product', product.slug)"
                                              class="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
                                          >
                                              Start Learning

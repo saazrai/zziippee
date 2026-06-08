@@ -30,12 +30,25 @@ class CourseController extends Controller
     {
         $course = $product->course()->firstOrFail();
         $domains = Domain::where('course_id', $course->id)->orderBy('number')->orderBy('name')->get();
-        $lessons = Lesson::whereHas('topics.objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))
-            ->orderBy('number')
-            ->orderBy('code')
+        $lessons = Lesson::query()
+            ->join('lesson_topic', 'lesson_topic.lesson_id', '=', 'lessons.id')
+            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
+            ->select('lessons.*', 'objectives.domain_id')
+            ->orderBy('lessons.number')
+            ->orderBy('lessons.code')
+            ->distinct()
             ->get()
-            ->groupBy(fn ($l) => $l->topics->first()?->objective?->domain_id ?? 0);
-        $topics = Topic::whereHas('objective', fn ($q) => $q->whereIn('domain_id', $domains->pluck('id')))->orderBy('order')->get()->groupBy('lesson_id');
+            ->groupBy('domain_id');
+        $topics = Topic::query()
+            ->join('lesson_topic', 'lesson_topic.topic_id', '=', 'topics.id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
+            ->select('topics.*', 'lesson_topic.lesson_id')
+            ->orderBy('lesson_topic.order')
+            ->get()
+            ->groupBy('lesson_id');
 
         return [
             'id' => $course->id,
@@ -437,7 +450,14 @@ class CourseController extends Controller
     public function resourcesFlashcards(Request $request, Product $product): Response
     {
         $course = $product->course()->firstOrFail();
-        $lessons = Lesson::whereHas('domains', fn ($q) => $q->where('domains.course_id', $course->id))
+        $lessons = Lesson::query()
+            ->join('lesson_topic', 'lesson_topic.lesson_id', '=', 'lessons.id')
+            ->join('topics as lt', 'lt.id', '=', 'lesson_topic.topic_id')
+            ->join('objectives', 'objectives.id', '=', 'lt.objective_id')
+            ->join('domains', 'domains.id', '=', 'objectives.domain_id')
+            ->where('domains.course_id', $course->id)
+            ->select('lessons.*')
+            ->distinct()
             ->with(['topics:id,name'])
             ->limit(24)
             ->get();

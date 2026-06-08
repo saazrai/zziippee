@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Course;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\ProductType;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -13,16 +14,18 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class ProductImportService
 {
     /**
-     * Import products and prices from an xlsx file with two sheets.
+     * Import products, prices, and type associations from an xlsx file with three sheets.
      *
      * Sheet "Products" columns: course, name, short_description, description, starts_at, ends_at
-     * Sheet "Prices" columns: product, currency_code, plan, duration, price, discount_percent
+     * Sheet "Prices"   columns: product, currency_code, plan, duration, price, discount_percent
+     * Sheet "Types"    columns: product, type
      *
      * Products are upserted by course code (one product per course).
      * Prices are upserted by (product_id, plan, duration, currency_code).
+     * Types are synced (replaced) per product via the pivot table.
      *
      * @param  callable(array{processed:int,total:int,message:string}):void  $progress
-     * @return array{created:int,updated:int,price_created:int,price_updated:int,total:int,errors:list<array{row_number:int|null,message:string}>}
+     * @return array{created:int,updated:int,price_created:int,price_updated:int,type_synced:int,total:int,errors:list<array{row_number:int|null,message:string}>}
      */
     public function import(string $absolutePath, callable $progress): array
     {
@@ -33,6 +36,7 @@ class ProductImportService
 
         $productsSheet = null;
         $pricesSheet = null;
+        $typesSheet = null;
 
         foreach ($spreadsheetReloaded->getAllSheets() as $sheet) {
             $title = strtolower(trim($sheet->getTitle()));
@@ -40,11 +44,14 @@ class ProductImportService
                 $productsSheet = $sheet;
             } elseif ($title === 'prices') {
                 $pricesSheet = $sheet;
+            } elseif ($title === 'types') {
+                $typesSheet = $sheet;
             }
         }
 
         $productRows = $productsSheet ? $productsSheet->toArray(null, true, true, false) : [];
         $priceRows = $pricesSheet ? $pricesSheet->toArray(null, true, true, false) : [];
+        $typeRows = $typesSheet ? $typesSheet->toArray(null, true, true, false) : [];
         $spreadsheetReloaded->disconnectWorksheets();
 
         $courses = Course::all()->keyBy(fn (Course $c) => strtoupper((string) $c->code));
@@ -53,24 +60,35 @@ class ProductImportService
         $updated = 0;
         $priceCreated = 0;
         $priceUpdated = 0;
+        $typeSynced = 0;
         $errors = [];
 
         [$created, $updated, $errors, $productsByName] = $this->importProducts(
             $productRows, $courses, $progress, $created, $updated, $errors
         );
 
+        $productRowCount = max(0, count($productRows) - 1);
+
         [$priceCreated, $priceUpdated, $errors] = $this->importPrices(
             $priceRows, $productsByName, $progress, $priceCreated, $priceUpdated, $errors,
-            count(array_slice($productRows, 1))
+            $productRowCount
         );
 
-        $total = max(0, count($productRows) - 1) + max(0, count($priceRows) - 1);
+        $priceRowCount = max(0, count($priceRows) - 1);
+
+        [$typeSynced, $errors] = $this->importTypes(
+            $typeRows, $productsByName, $progress, $typeSynced, $errors,
+            $productRowCount + $priceRowCount
+        );
+
+        $total = $productRowCount + $priceRowCount + max(0, count($typeRows) - 1);
 
         return [
             'created' => $created,
             'updated' => $updated,
             'price_created' => $priceCreated,
             'price_updated' => $priceUpdated,
+            'type_synced' => $typeSynced,
             'total' => $total,
             'errors' => $errors,
         ];
@@ -263,6 +281,90 @@ class ProductImportService
         }
 
         return [$priceCreated, $priceUpdated, $errors];
+    }
+
+    /** @return array{int, list} */
+    private function importTypes(
+        array $rows,
+        array $productsByName,
+        callable $progress,
+        int $typeSynced,
+        array $errors,
+        int $rowOffset,
+    ): array {
+        if (count($rows) < 2) {
+            return [$typeSynced, $errors];
+        }
+
+        $rawHeaders = array_shift($rows);
+        $headers = array_map(fn ($h) => strtolower(trim((string) $h)), $rawHeaders);
+
+        $rows = array_values(array_filter($rows, function ($row) {
+            return ! empty(array_filter(array_map('trim', array_map('strval', $row))));
+        }));
+
+        $allProducts = Product::all()->keyBy(fn (Product $p) => strtoupper($p->name));
+        $productsByName = array_merge($allProducts->all(), $productsByName);
+        $allTypes = ProductType::all()->keyBy(fn (ProductType $t) => strtolower(trim($t->name)));
+
+        // Collect all type IDs per product before syncing
+        $typeMap = [];
+
+        foreach ($rows as $rowIndex => $row) {
+            $sheetRow = $rowIndex + 2;
+            $processed = $rowOffset + $rowIndex + 1;
+
+            $data = [];
+            foreach ($headers as $i => $header) {
+                if ($header !== '') {
+                    $data[$header] = trim((string) ($row[$i] ?? ''));
+                }
+            }
+
+            $productName = strtoupper($data['product'] ?? '');
+            $typeName = strtolower($data['type'] ?? '');
+
+            if ($productName === '' || $typeName === '') {
+                $progress(['processed' => $processed, 'total' => $processed, 'message' => "Types row {$sheetRow}: Skipped (empty)"]);
+
+                continue;
+            }
+
+            $product = $productsByName[$productName] ?? null;
+            if (! $product) {
+                $errors[] = ['row_number' => $sheetRow, 'message' => "Types row {$sheetRow}: Product '{$productName}' not found"];
+                $progress(['processed' => $processed, 'total' => $processed, 'message' => "Types row {$sheetRow}: Error — product not found"]);
+
+                continue;
+            }
+
+            $type = $allTypes->get($typeName);
+            if (! $type) {
+                $errors[] = ['row_number' => $sheetRow, 'message' => "Types row {$sheetRow}: Product type '{$data['type']}' not found"];
+                $progress(['processed' => $processed, 'total' => $processed, 'message' => "Types row {$sheetRow}: Error — type not found"]);
+
+                continue;
+            }
+
+            $typeMap[$productName][$type->id] = true;
+            $progress(['processed' => $processed, 'total' => $processed, 'message' => "Types row {$sheetRow}: Mapped '{$productName}' → '{$data['type']}'"]);
+        }
+
+        foreach ($typeMap as $productName => $typeIds) {
+            $product = $productsByName[$productName] ?? null;
+            if (! $product) {
+                continue;
+            }
+
+            try {
+                $product->productTypes()->sync(array_keys($typeIds));
+                $typeSynced += count($typeIds);
+            } catch (\Throwable $e) {
+                $errors[] = ['row_number' => null, 'message' => "Types sync for '{$productName}': {$e->getMessage()}"];
+            }
+        }
+
+        return [$typeSynced, $errors];
     }
 
     private function parseDate(string $value): ?string

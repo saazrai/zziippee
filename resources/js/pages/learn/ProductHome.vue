@@ -63,8 +63,8 @@ const page = usePage();
 const typeIconMap: Record<string, any> = {
     'study-notes': DocumentTextIcon,
     'lesson':      BookOpenIcon,
-    'domain':      ClipboardDocumentListIcon,
-    'exam':        BeakerIcon,
+    'practice-quiz':  ClipboardDocumentListIcon,
+    'exam':           BeakerIcon,
     'flashcards':  AcademicCapIcon,
     'videos':      PlayCircleIcon,
     'resources':   RectangleGroupIcon,

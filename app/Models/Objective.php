@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasQuestions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -35,5 +36,49 @@ class Objective extends BaseModel
     public function topics(): HasMany
     {
         return $this->hasMany(Topic::class);
+    }
+
+    public function resolvedQuestions(): Builder
+    {
+        $objectiveId = $this->id;
+
+        $topicIds = \DB::table('topics')
+            ->where('objective_id', $objectiveId)
+            ->pluck('id');
+
+        $conceptIds = \DB::table('topic_concept')
+            ->whereIn('topic_id', $topicIds)
+            ->pluck('concept_id');
+
+        return Question::query()
+            ->whereExists(function ($q) use ($objectiveId, $topicIds, $conceptIds) {
+                $q->select(\DB::raw(1))
+                    ->from('questionables')
+                    ->whereColumn('questionables.question_id', 'questions.id')
+                    ->where(function ($q) use ($objectiveId, $topicIds, $conceptIds) {
+                        $q->where(fn ($q) => $q
+                            ->where('questionable_type', Objective::class)
+                            ->where('questionable_id', $objectiveId))
+                          ->orWhere(fn ($q) => $q
+                            ->where('questionable_type', Topic::class)
+                            ->whereIn('questionable_id', $topicIds))
+                          ->orWhere(fn ($q) => $q
+                            ->where('questionable_type', Concept::class)
+                            ->whereIn('questionable_id', $conceptIds));
+                    });
+            });
+    }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field !== null) {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        if (is_numeric($value)) {
+            return static::query()->where('id', $value)->firstOrFail();
+        }
+
+        return static::query()->where('slug', $value)->firstOrFail();
     }
 }

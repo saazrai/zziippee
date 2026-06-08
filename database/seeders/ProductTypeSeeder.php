@@ -2,54 +2,26 @@
 
 namespace Database\Seeders;
 
-use DB;
 use Illuminate\Database\Seeder;
-use Str;
+use Illuminate\Support\Facades\DB;
 
 class ProductTypeSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        DB::table('product_types')->insert([
+        DB::table('product_types')->upsert(
             [
-                'name' => 'Study Notes',
-                'slug' => Str::slug('Study Notes'),
+                ['name' => 'Study Notes',   'slug' => 'study-notes'],
+                ['name' => 'Resources',     'slug' => 'resources'],
+                ['name' => 'Videos',        'slug' => 'videos'],
+                ['name' => 'Flashcards',    'slug' => 'flashcards'],
+                ['name' => 'Activities',    'slug' => 'activities'],
+                ['name' => 'Practice Quiz', 'slug' => 'practice-quiz'],
+                ['name' => 'Practice Exam', 'slug' => 'exam'],
+                ['name' => 'PBQ',           'slug' => 'pbq'],
             ],
-            [
-                'name' => 'Resources',
-                'slug' => Str::slug('Resources'),
-            ],
-            [
-                'name' => 'Videos',
-                'slug' => Str::slug('Videos'),
-            ],
-            [
-                'name' => 'Flashcards',
-                'slug' => Str::slug('Flashcards'),
-            ],
-            [
-                'name' => 'Activities',
-                'slug' => Str::slug('Activities'),
-            ],
-            [
-                'name' => 'Lesson Quiz',
-                'slug' => Str::slug('Lesson'),
-            ],
-            [
-                'name' => 'Domain Test',
-                'slug' => Str::slug('Domain'),
-            ],
-            [
-                'name' => 'Practice Exam',
-                'slug' => Str::slug('Exam'),
-            ],
-            [
-                'name' => 'PBQ',
-                'slug' => Str::slug('PBQ'),
-            ],
-        ]);
+            ['slug'],   // unique key for conflict detection
+            ['name'],   // columns to update on conflict
+        );
     }
 }

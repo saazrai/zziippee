@@ -47,6 +47,7 @@ import {
     Receipt,
     LayoutDashboard,
     Layers,
+    RefreshCw,
 } from 'lucide-vue-next'
 
 // No props needed for the layout
@@ -137,6 +138,13 @@ const menuItems = computed(() => [
             { title: 'Member home', href: safeRoute('dashboard'), icon: LayoutDashboard },
             // { title: 'Live Monitor', href: safeRoute('admin.monitoring.live'), icon: Activity },
             // { title: 'Analytics', href: safeRoute('admin.analytics.dashboard'), icon: BarChart3 },
+        ]
+    },
+    {
+        title: 'Data Sync',
+        key: 'data-sync',
+        items: [
+            { title: 'Sync Data', href: safeRoute('admin.sync.index'), icon: RefreshCw },
         ]
     },
     {

@@ -63,6 +63,7 @@ class ImportProductsJob implements ShouldQueue
                 'updated_count' => $summary['updated'],
                 'price_created_count' => $summary['price_created'],
                 'price_updated_count' => $summary['price_updated'],
+                'type_synced_count' => $summary['type_synced'],
                 'error_count' => count($summary['errors']),
                 'message' => 'Product import completed.',
                 'completed_at' => now(),

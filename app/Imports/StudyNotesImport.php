@@ -17,7 +17,7 @@ class StudyNotesImport implements ToModel, WithHeadingRow
     {
         $course = Course::where('code', $row['course_code'])->first();
         $domain = $course ? $course->domains()->where('name', $row['domain'])->first() : null;
-        $lesson = $domain ? $domain->lessons()->where('code', $row['lesson_code'])->first() : null;
+        $lesson = $domain ? $domain->lessons()->where('lessons.code', $row['lesson_code'])->first() : null;
 
         if ($lesson) {
             $studyNote = StudyNote::updateOrCreate(
