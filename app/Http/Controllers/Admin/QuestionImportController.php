@@ -84,30 +84,40 @@ class QuestionImportController
         }
 
         $spreadsheetName = $request->input('spreadsheet_name');
-        $sheetName = $request->input('sheet_name') ?: 'MCQs';
+        $tabNames = array_values(array_filter(array_map('trim', explode(',', $request->input('sheet_name') ?: 'MCQs'))));
 
         try {
             $googleSheets = app(GoogleSheetsService::class);
             $spreadsheetId = $googleSheets->findSpreadsheetByName($spreadsheetName);
-            $rows = $googleSheets->readTab($spreadsheetId, $sheetName);
 
-            if (empty($rows)) {
-                return response()->json(['message' => 'No data found in the Google Sheet "'.$sheetName.'" in spreadsheet "'.$spreadsheetName.'".'], 422);
+            // Read each tab; first tab supplies the header, subsequent tabs contribute data rows only.
+            $mergedRows = [];
+            foreach ($tabNames as $index => $tabName) {
+                $tabRows = $googleSheets->readTab($spreadsheetId, $tabName);
+
+                if (empty($tabRows)) {
+                    return response()->json(['message' => 'No data found in the Google Sheet "'.$tabName.'" in spreadsheet "'.$spreadsheetName.'".'], 422);
+                }
+
+                if (count($tabRows) <= 1) {
+                    return response()->json(['message' => 'The sheet "'.$tabName.'" in "'.$spreadsheetName.'" has no question rows — only a header was found. Check the tab name or add data below the header row.'], 422);
+                }
+
+                if ($index === 0) {
+                    $mergedRows = $tabRows;
+                } else {
+                    // Skip the header row of subsequent tabs
+                    array_push($mergedRows, ...array_slice($tabRows, 1));
+                }
             }
 
-            // count($rows) includes the header row; ≤1 means no question data below it.
-            if (count($rows) <= 1) {
-                return response()->json(['message' => 'The sheet "'.$sheetName.'" in "'.$spreadsheetName.'" has no question rows — only a header was found. Check the tab name or add data below the header row.'], 422);
-            }
+            $totalRows = count($mergedRows) - 1;
+            $sheetLabel = implode(', ', $tabNames);
 
-            $totalRows = count($rows) - 1;
-
-             // Build a single-sheet XLSX from the sheet data.
-            // Ensure the first row is treated as a heading row by keeping it intact.
             $spreadsheet = new Spreadsheet;
             $sheet = $spreadsheet->getActiveSheet();
             $sheet->setTitle('questions');
-            $sheet->fromArray($rows, null, 'A1');
+            $sheet->fromArray($mergedRows, null, 'A1');
 
             $importId = (string) Str::uuid();
             $storedPath = 'imports/'.$importId.'.xlsx';
@@ -129,7 +139,7 @@ class QuestionImportController
                 'status' => 'queued',
                 'progress' => 0,
                 'total_rows' => $totalRows,
-                'original_filename' => $spreadsheetName.' (Google Sheets → '.$sheetName.')',
+                'original_filename' => $spreadsheetName.' (Google Sheets → '.$sheetLabel.')',
                 'stored_path' => $storedPath,
                 'file_extension' => 'xlsx',
                 'message' => 'Import queued from Google Sheets.',
