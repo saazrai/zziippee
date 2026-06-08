@@ -23,8 +23,6 @@ interface Product {
     course_id: number
     starts_at: string | null
     ends_at: string | null
-    duration_days: number | null
-    access_type: string | null
     is_active: boolean
     prices: PriceRow[]
     product_types: { id: number; name: string }[]
@@ -51,8 +49,6 @@ const form = useForm({
     description: props.product.description ?? '',
     starts_at: props.product.starts_at ?? '',
     ends_at: props.product.ends_at ?? '',
-    duration_days: props.product.duration_days,
-    access_type: props.product.access_type ?? '',
     is_active: props.product.is_active,
     prices: props.product.prices.map(p => ({
         id: p.id,
@@ -165,31 +161,6 @@ const toggleProductType = (productTypeId: number) => {
                         </div>
                     </div>
 
-                    <!-- Access settings -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label :class="labelClass">Access Type</label>
-                            <select v-model="form.access_type" :class="inputClass(form.errors.access_type)">
-                                <option value="">Not specified</option>
-                                <option value="lifetime">Lifetime</option>
-                                <option value="subscription">Subscription</option>
-                                <option value="limited">Limited</option>
-                            </select>
-                            <p v-if="form.errors.access_type" class="mt-1 text-xs text-red-500">{{ form.errors.access_type }}</p>
-                        </div>
-                        <div>
-                            <label :class="labelClass">Duration (days)</label>
-                            <input
-                                v-model.number="form.duration_days"
-                                type="number"
-                                min="1"
-                                placeholder="Leave blank for unlimited"
-                                :disabled="form.access_type === 'lifetime'"
-                                :class="[...inputClass(form.errors.duration_days), form.access_type === 'lifetime' ? 'opacity-40 cursor-not-allowed' : '']"
-                            />
-                            <p v-if="form.errors.duration_days" class="mt-1 text-xs text-red-500">{{ form.errors.duration_days }}</p>
-                        </div>
-                    </div>
                 </div>
 
 

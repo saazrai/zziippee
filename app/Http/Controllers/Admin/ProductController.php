@@ -90,8 +90,6 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'starts_at' => 'nullable|date',
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
-            'duration_days' => 'nullable|integer|min:1',
-            'access_type' => 'nullable|in:lifetime,subscription,limited',
             'is_active' => 'boolean',
             'prices' => 'nullable|array',
             'prices.*.currency_code' => 'required|string|size:3',
@@ -121,8 +119,6 @@ class ProductController extends Controller
             'description' => $validated['description'] ?? null,
             'starts_at' => $validated['starts_at'] ?? null,
             'ends_at' => $validated['ends_at'] ?? null,
-            'duration_days' => $validated['duration_days'] ?? null,
-            'access_type' => $validated['access_type'] ?? null,
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
@@ -196,8 +192,6 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'starts_at' => 'nullable|date',
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
-            'duration_days' => 'nullable|integer|min:1',
-            'access_type' => 'nullable|in:lifetime,subscription,limited',
             'is_active' => 'boolean',
             'prices' => 'nullable|array',
             'prices.*.id' => 'nullable|exists:product_prices,id',
@@ -231,8 +225,6 @@ class ProductController extends Controller
             'description' => $validated['description'] ?? null,
             'starts_at' => $validated['starts_at'] ?? null,
             'ends_at' => $validated['ends_at'] ?? null,
-            'duration_days' => $validated['duration_days'] ?? null,
-            'access_type' => $validated['access_type'] ?? null,
             'is_active' => $validated['is_active'] ?? $product->is_active,
         ]);
 

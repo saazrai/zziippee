@@ -20,8 +20,6 @@ const form = useForm({
     description: '',
     starts_at: '',
     ends_at: '',
-    duration_days: null as number | null,
-    access_type: '' as string,
     is_active: true,
     prices: [
         { currency_code: 'USD', plan: 'monthly',  duration: 3,    price: '', discount_percent: 0 },
@@ -124,31 +122,6 @@ const labelClass = ['block text-sm font-medium mb-1', isDark ? 'text-gray-300' :
                         </div>
                     </div>
 
-                    <!-- Access settings -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label :class="labelClass">Access Type</label>
-                            <select v-model="form.access_type" :class="inputClass(form.errors.access_type)">
-                                <option value="">Not specified</option>
-                                <option value="lifetime">Lifetime</option>
-                                <option value="subscription">Subscription</option>
-                                <option value="limited">Limited</option>
-                            </select>
-                            <p v-if="form.errors.access_type" class="mt-1 text-xs text-red-500">{{ form.errors.access_type }}</p>
-                        </div>
-                        <div>
-                            <label :class="labelClass">Duration (days)</label>
-                            <input
-                                v-model.number="form.duration_days"
-                                type="number"
-                                min="1"
-                                placeholder="Leave blank for unlimited"
-                                :disabled="form.access_type === 'lifetime'"
-                                :class="[...inputClass(form.errors.duration_days), form.access_type === 'lifetime' ? 'opacity-40 cursor-not-allowed' : '']"
-                            />
-                            <p v-if="form.errors.duration_days" class="mt-1 text-xs text-red-500">{{ form.errors.duration_days }}</p>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Pricing card -->

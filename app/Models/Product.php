@@ -19,8 +19,6 @@ class Product extends BaseModel
         'description',
         'starts_at',
         'ends_at',
-        'duration_days',
-        'access_type',
         'is_active',
     ];
 
@@ -28,8 +26,6 @@ class Product extends BaseModel
         'is_active' => 'boolean',
         'starts_at' => 'date',
         'ends_at' => 'date',
-        'duration_days' => 'integer',
-        'access_type' => 'string',
     ];
 
     protected $appends = ['status'];

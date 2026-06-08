@@ -31,8 +31,6 @@ interface Product {
     status: string
     starts_at: string | null
     ends_at: string | null
-    duration_days: number | null
-    access_type: string | null
     created_at: string
     course: { id: number; name: string; code: string; vendor: { name: string; code: string } }
     prices: ProductPrice[]
@@ -147,14 +145,6 @@ const enrollmentStatusCls = (status: string) => {
                             <div class="flex gap-4">
                                 <dt :class="['w-32 shrink-0 font-medium', isDark ? 'text-gray-400' : 'text-gray-500']">Created</dt>
                                 <dd :class="isDark ? 'text-gray-200' : 'text-gray-700'">{{ formatDate(product.created_at) }}</dd>
-                            </div>
-                            <div v-if="product.access_type" class="flex gap-4">
-                                <dt :class="['w-32 shrink-0 font-medium', isDark ? 'text-gray-400' : 'text-gray-500']">Access Type</dt>
-                                <dd :class="['capitalize', isDark ? 'text-gray-200' : 'text-gray-700']">{{ product.access_type }}</dd>
-                            </div>
-                            <div v-if="product.duration_days" class="flex gap-4">
-                                <dt :class="['w-32 shrink-0 font-medium', isDark ? 'text-gray-400' : 'text-gray-500']">Duration</dt>
-                                <dd :class="isDark ? 'text-gray-200' : 'text-gray-700'">{{ product.duration_days }} days</dd>
                             </div>
                             <div v-if="product.short_description" class="flex gap-4">
                                 <dt :class="['w-32 shrink-0 font-medium', isDark ? 'text-gray-400' : 'text-gray-500']">Summary</dt>

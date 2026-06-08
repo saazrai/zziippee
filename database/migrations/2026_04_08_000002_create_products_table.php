@@ -17,11 +17,6 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->date('starts_at')->nullable();
             $table->date('ends_at')->nullable();
-            $table->unsignedInteger('duration_days')->nullable()
-                ->comment('Access duration in days; null = lifetime access');
-            $table->enum('access_type', ['lifetime', 'subscription', 'limited'])
-                ->default('lifetime')
-                ->comment('Lifetime = no expiry, Subscription = auto-renewal possible, Limited = one-time access');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();

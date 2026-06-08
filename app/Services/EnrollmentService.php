@@ -6,7 +6,7 @@ use App\Events\EnrollmentCreatedEvent;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Order;
-use App\Models\Product;
+use App\Models\ProductPrice;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -123,12 +123,12 @@ class EnrollmentService
             ]
         );
 
-        // Set expiry based on product duration and access_type
-        if ($productId && $productPriceId) {
-            $product = Product::find($productId);
-            if ($product && $product->duration_days) {
+        // Set expiry based on the purchased price plan's duration (null = lifetime)
+        if ($productPriceId) {
+            $price = ProductPrice::find($productPriceId);
+            if ($price && $price->duration !== null) {
                 $enrollment->update([
-                    'expires_at' => now()->addDays($product->duration_days),
+                    'expires_at' => now()->addMonths($price->duration),
                 ]);
             }
         }
