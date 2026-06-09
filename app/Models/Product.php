@@ -59,6 +59,13 @@ class Product extends BaseModel
                 ->firstOrFail();
         }
 
+        if ($childType === 'objective') {
+            $column = is_numeric($value) ? 'id' : 'slug';
+            return Objective::whereHas('domain', fn ($q) => $q->where('course_id', $this->course_id))
+                ->where($column, $value)
+                ->firstOrFail();
+        }
+
         return parent::resolveChildRouteBinding($childType, $value, $field);
     }
 

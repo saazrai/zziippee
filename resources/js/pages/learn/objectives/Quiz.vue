@@ -89,8 +89,8 @@
             </div>
         </div>
 
-        <!-- Mobile navigator toggle — only after reaching end -->
-        <div v-if="hasReachedEnd" class="w-full flex px-6 py-3">
+        <!-- Mobile navigator toggle -->
+        <div v-if="answeredCount > 0" class="w-full flex px-6 py-3">
             <button
                 @click="showPaletteDrawer = true"
                 class="inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-sm bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 lg:hidden"
@@ -106,37 +106,91 @@
         <div class="flex-1 px-4 py-4">
             <div class="max-w-7xl mx-auto">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <!-- Question Card -->
-                    <div :class="hasReachedEnd ? 'lg:col-span-9' : 'lg:col-span-12'" class="space-y-4">
+
+                    <!-- Question / Review Card -->
+                    <div :class="answeredCount > 0 ? 'lg:col-span-9' : 'lg:col-span-12'" class="space-y-4">
+
+                        <!-- Result Banner (reviewing phase) -->
+                        <div
+                            v-if="phase === 'reviewing' && currentQuestion"
+                            :class="[
+                                'flex items-center px-6 py-4 rounded-2xl font-semibold text-lg shadow-sm',
+                                currentQuestionCorrect
+                                    ? 'bg-green-50 border border-green-300 text-green-800 dark:bg-green-900/30 dark:border-green-600/60 dark:text-green-300'
+                                    : 'bg-red-50 border border-red-300 text-red-800 dark:bg-red-900/30 dark:border-red-600/60 dark:text-red-300'
+                            ]"
+                        >
+                            <span class="flex items-center justify-center w-8 h-8 rounded-full mr-4 text-white text-base font-bold flex-shrink-0"
+                                  :class="currentQuestionCorrect ? 'bg-green-500' : 'bg-red-500'">
+                                {{ currentQuestionCorrect ? '✓' : '✗' }}
+                            </span>
+                            <span>{{ currentQuestionCorrect ? 'Correct!' : 'Incorrect — review the explanation below.' }}</span>
+                        </div>
+
                         <div v-if="currentQuestion" class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden dark:bg-slate-900 dark:border-slate-700">
                             <div class="p-8">
                                 <div class="flex items-center justify-between mb-6">
                                     <span class="text-sm font-medium px-3 py-1 rounded-full bg-teal-50 text-teal-600 dark:bg-teal-900/40 dark:text-teal-400">
                                         Question {{ currentIndex + 1 }} of {{ questions.length }}
                                     </span>
-                                    <span v-if="currentQuestion.expected_selection_count > 1" class="text-xs px-2 py-1 rounded bg-yellow-50 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400">
+                                    <span v-if="phase === 'answering' && currentQuestion.expected_selection_count > 1"
+                                          class="text-xs px-2 py-1 rounded bg-yellow-50 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400">
                                         Select {{ currentQuestion.expected_selection_count }} answers
                                     </span>
+                                    <span v-else-if="phase === 'reviewing'"
+                                          :class="['text-xs px-3 py-1 rounded-full font-semibold',
+                                              currentQuestionCorrect
+                                                  ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400'
+                                                  : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400']">
+                                        {{ currentQuestionCorrect ? '✓ Correct' : '✗ Incorrect' }}
+                                    </span>
                                 </div>
+
+                                <!-- Answering mode -->
                                 <component
+                                    v-if="phase === 'answering'"
                                     :is="questionComponent(currentQuestion)"
+                                    :key="'q-' + currentQuestion.id"
                                     :question="currentQuestion"
                                     :answer="{ question_id: currentQuestion.id, selected_options: localAnswers[currentQuestion.id] || [] }"
                                     :is-dark="isDarkMode"
                                     @selected="onSelected"
                                 />
+
+                                <!-- Reviewing mode -->
+                                <component
+                                    v-else
+                                    :is="reviewComponent(currentQuestion)"
+                                    :key="'r-' + currentQuestion.id"
+                                    :question="currentQuestion"
+                                    :answer="{ question_id: currentQuestion.id, selected_options: localAnswers[currentQuestion.id] || [] }"
+                                    :is-dark="isDarkMode"
+                                    :show-explanations="true"
+                                />
                             </div>
+                        </div>
+
+                        <!-- Save Error -->
+                        <div v-if="saveError" class="flex items-center gap-3 px-5 py-4 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-900/30 dark:border-red-700 dark:text-red-300">
+                            <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <span class="flex-1 text-sm font-medium">{{ saveError }}</span>
+                            <button @click="onSubmitAnswer" class="text-sm font-semibold underline hover:no-underline whitespace-nowrap">Retry</button>
                         </div>
                     </div>
 
-                    <!-- Question Navigator Sidebar — only after reaching end -->
-                    <aside v-if="hasReachedEnd" class="hidden lg:flex lg:col-span-3 justify-end">
+                    <!-- Question Navigator Sidebar -->
+                    <aside v-if="answeredCount > 0" class="hidden lg:flex lg:col-span-3 justify-end">
                         <div class="sticky top-24 w-full max-w-[17rem] bg-white rounded-2xl shadow-lg border border-gray-200 p-3.5 dark:bg-slate-900 dark:border-slate-700">
                             <h3 class="text-base font-bold text-gray-900 dark:text-slate-100">Question Navigator</h3>
-                            <p class="mt-1 text-xs text-gray-500 dark:text-slate-400">Click any question to jump to it.</p>
+                            <p class="mt-1 text-xs text-gray-500 dark:text-slate-400">Click an answered question to review it.</p>
                             <div class="mt-3 flex flex-wrap gap-2 text-[11px]">
                                 <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Answered
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Correct
+                                </span>
+                                <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300">
+                                    <span class="w-2 h-2 rounded-full bg-red-500"></span> Incorrect
                                 </span>
                                 <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-gray-200 text-gray-700 dark:bg-slate-700 dark:text-slate-200">
                                     <span class="w-2 h-2 rounded-full bg-gray-500"></span> Unanswered
@@ -149,7 +203,8 @@
                                     @click="navigateTo(idx)"
                                     class="w-9 h-9 rounded-full text-[11px] font-bold border transition-all duration-150"
                                     :class="paletteItemClass(idx, q.id)"
-                                    :aria-label="`Question ${idx + 1}, ${localAnswers[q.id]?.length ? 'answered' : 'unanswered'}`"
+                                    :disabled="!submittedIdsMap[q.id]"
+                                    :aria-label="`Question ${idx + 1}`"
                                 >
                                     {{ idx + 1 }}
                                 </button>
@@ -180,10 +235,13 @@
                         </svg>
                     </button>
                 </div>
-                <p class="mt-1 text-xs text-gray-500 dark:text-slate-400">Tap a question to navigate.</p>
+                <p class="mt-1 text-xs text-gray-500 dark:text-slate-400">Tap an answered question to review it.</p>
                 <div class="mt-3 flex flex-wrap gap-2 text-[11px]">
                     <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Answered
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Correct
+                    </span>
+                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300">
+                        <span class="w-2 h-2 rounded-full bg-red-500"></span> Incorrect
                     </span>
                     <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-gray-200 text-gray-700 dark:bg-slate-700 dark:text-slate-200">
                         <span class="w-2 h-2 rounded-full bg-gray-500"></span> Unanswered
@@ -193,9 +251,10 @@
                     <button
                         v-for="(q, idx) in questions"
                         :key="q.id"
-                        @click="navigateTo(idx); showPaletteDrawer = false"
+                        @click="navigateTo(idx)"
                         class="w-9 h-9 rounded-full text-[11px] font-bold border transition-all duration-150"
                         :class="paletteItemClass(idx, q.id)"
+                        :disabled="!submittedIdsMap[q.id]"
                     >
                         {{ idx + 1 }}
                     </button>
@@ -207,6 +266,8 @@
         <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 dark:bg-slate-900 dark:border-slate-700">
             <div class="px-6 py-4">
                 <div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
+
+                    <!-- Back -->
                     <button
                         @click="navigateBack"
                         :disabled="currentIndex === 0"
@@ -229,39 +290,53 @@
                         <span>{{ answeredCount }} answered</span>
                     </div>
 
+                    <!-- Submit Answer (answering phase) -->
                     <button
-                        v-if="currentIndex < questions.length - 1"
-                        @click="navigateNext"
-                        :disabled="!currentQuestionAnswered"
+                        v-if="phase === 'answering'"
+                        @click="onSubmitAnswer"
+                        :disabled="!currentQuestionAnswered || savingAnswer"
                         :class="[
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
-                            currentQuestionAnswered
-                                ? 'bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white hover:shadow-xl hover:-translate-y-0.5'
-                                : 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
+                            (!currentQuestionAnswered || savingAnswer)
+                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
+                                : 'bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white hover:shadow-xl hover:-translate-y-0.5'
                         ]"
                     >
-                        <span>Next</span>
+                        <span>{{ savingAnswer ? 'Checking...' : 'Submit Answer' }}</span>
+                        <svg v-if="savingAnswer" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                        </svg>
+                        <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Next Question (reviewing, not last) -->
+                    <button
+                        v-else-if="currentIndex < questions.length - 1"
+                        @click="navigateNext"
+                        class="flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200"
+                    >
+                        <span>Next Question</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                         </svg>
                     </button>
 
+                    <!-- Finish Quiz (reviewing, last question) -->
                     <button
                         v-else
-                        @click="confirmSubmit"
+                        @click="doSubmit"
                         :disabled="submitting"
                         :class="[
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             submitting
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : allAnswered
-                                    ? 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white hover:shadow-xl hover:-translate-y-0.5'
-                                    : 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                : 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white hover:shadow-xl hover:-translate-y-0.5'
                         ]"
                     >
-                        <span v-if="submitting">Submitting...</span>
-                        <span v-else-if="allAnswered">End Quiz ✓</span>
-                        <span v-else>End Quiz ({{ unansweredCount }} unanswered)</span>
+                        <span>{{ submitting ? 'Finishing...' : 'Finish Quiz' }}</span>
                         <svg v-if="!submitting" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
@@ -295,34 +370,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- Submit Confirmation Modal -->
-        <div v-if="showConfirm" class="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 px-4">
-            <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-                <h3 class="text-xl font-bold text-gray-900 dark:text-slate-100">End Objective Quiz?</h3>
-                <p v-if="allAnswered" class="mt-2 text-sm text-gray-600 dark:text-slate-300">
-                    You've answered all {{ questions.length }} questions. Ready to submit?
-                </p>
-                <p v-else class="mt-2 text-sm text-yellow-700 dark:text-yellow-400">
-                    You have {{ unansweredCount }} unanswered question(s). These will be marked incorrect. Submit anyway?
-                </p>
-                <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
-                    <button
-                        @click="showConfirm = false"
-                        class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                    >
-                        Continue Quiz
-                    </button>
-                    <button
-                        @click="doSubmit"
-                        :disabled="submitting"
-                        class="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-teal-500 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:from-teal-600 hover:to-blue-700 disabled:opacity-60"
-                    >
-                        {{ submitting ? 'Submitting...' : 'Submit' }}
-                    </button>
-                </div>
-            </div>
-        </div>
     </div>
 </template>
 
@@ -336,9 +383,22 @@ import Type2 from '@/components/quiz-types/Type2.vue'
 import Type3 from '@/components/quiz-types/Type3.vue'
 import Type4 from '@/components/quiz-types/Type4.vue'
 import Type5 from '@/components/quiz-types/Type5.vue'
+import Type6 from '@/components/quiz-types/Type6.vue'
+import Type7 from '@/components/quiz-types/Type7.vue'
+import Type1Review from '@/components/quiz-types/Type1Review.vue'
+import Type2Review from '@/components/quiz-types/Type2Review.vue'
+import Type3Review from '@/components/quiz-types/Type3Review.vue'
+import Type4Review from '@/components/quiz-types/Type4Review.vue'
+import Type5Review from '@/components/quiz-types/Type5Review.vue'
+import Type6Review from '@/components/quiz-types/Type6Review.vue'
+import Type7Review from '@/components/quiz-types/Type7Review.vue'
 
 export default {
-    components: { Head, Link, Timer, Type1, Type2, Type3, Type4, Type5 },
+    components: {
+        Head, Link, Timer,
+        Type1, Type2, Type3, Type4, Type5, Type6, Type7,
+        Type1Review, Type2Review, Type3Review, Type4Review, Type5Review, Type6Review, Type7Review,
+    },
     setup() {
         const { isDark, toggleTheme } = useTheme()
         return { isDarkMode: isDark, toggleTheme }
@@ -354,15 +414,27 @@ export default {
     },
     data() {
         const localAnswers = { ...this.savedAnswers }
-        const firstUnanswered = this.questions.findIndex(q => !(localAnswers[q.id]?.length > 0))
-        const resumeIndex = firstUnanswered === -1 ? this.questions.length - 1 : firstUnanswered
-        const hasReachedEnd = resumeIndex === this.questions.length - 1
+
+        // Build submitted map from previously saved answers
+        const submittedIdsMap = {}
+        Object.keys(localAnswers).forEach(id => {
+            if ((localAnswers[id] || []).length > 0) {
+                submittedIdsMap[Number(id)] = true
+            }
+        })
+
+        const firstUnansweredIdx = this.questions.findIndex(q => !submittedIdsMap[q.id])
+        const resumeIndex = firstUnansweredIdx === -1 ? this.questions.length - 1 : firstUnansweredIdx
+        const resumePhase = firstUnansweredIdx === -1 ? 'reviewing' : 'answering'
+
         return {
             currentIndex: resumeIndex,
+            phase: resumePhase,
             localAnswers,
-            hasReachedEnd,
+            submittedIdsMap,
+            savingAnswer: false,
+            saveError: null,
             submitting: false,
-            showConfirm: false,
             showPauseConfirm: false,
             showPaletteDrawer: false,
         }
@@ -372,70 +444,95 @@ export default {
             return this.questions[this.currentIndex] || null
         },
         answeredCount() {
-            return Object.values(this.localAnswers).filter(v => v?.length > 0).length
+            return Object.values(this.submittedIdsMap).filter(Boolean).length
         },
         progressPercent() {
             return this.questions.length > 0 ? Math.round((this.answeredCount / this.questions.length) * 100) : 0
         },
-        allAnswered() {
-            return this.answeredCount === this.questions.length
-        },
-        unansweredCount() {
-            return this.questions.length - this.answeredCount
-        },
         currentQuestionAnswered() {
             return (this.localAnswers[this.currentQuestion?.id] || []).length > 0
         },
-    },
-    watch: {
-        currentIndex(val) {
-            if (val === this.questions.length - 1) {
-                this.hasReachedEnd = true
-            }
+        currentQuestionCorrect() {
+            if (!this.currentQuestion) return false
+            return this.isQuestionCorrect(this.currentQuestion.id)
         },
     },
     methods: {
         questionComponent(question) {
-            return `Type${question?.type?.id || question?.type_id || 1}`
+            return `Type${question?.type?.id || 1}`
+        },
+        reviewComponent(question) {
+            return `Type${question?.type?.id || 1}Review`
+        },
+        isQuestionCorrect(questionId) {
+            const question = this.questions.find(q => q.id === questionId)
+            if (!question) return false
+            const selected = this.localAnswers[questionId] || []
+            const correct = question.correct_options || []
+            if (selected.length === 0 || correct.length === 0) return false
+            return selected.length === correct.length &&
+                   selected.every(o => correct.includes(o)) &&
+                   correct.every(o => selected.includes(o))
         },
         paletteItemClass(idx, questionId) {
-            const isAnswered = (this.localAnswers[questionId] || []).length > 0
+            const isSubmitted = !!this.submittedIdsMap[questionId]
             const isCurrent = this.currentIndex === idx
             const ring = isCurrent ? 'ring-2 ring-offset-2 ring-teal-500 dark:ring-teal-400 dark:ring-offset-slate-900' : ''
-            if (isAnswered) {
+
+            if (!isSubmitted) {
+                return `border-gray-300 bg-gray-100 text-gray-400 cursor-not-allowed dark:border-slate-600 dark:bg-slate-800 dark:text-slate-500 ${ring}`
+            }
+
+            if (this.isQuestionCorrect(questionId)) {
                 return `border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 ${ring}`
             }
-            return `border-gray-300 bg-gray-100 text-gray-700 hover:bg-gray-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 ${ring}`
+
+            return `border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300 ${ring}`
         },
         onSelected(selectedOptions) {
             if (!this.currentQuestion) return
             this.localAnswers = { ...this.localAnswers, [this.currentQuestion.id]: selectedOptions }
         },
-        async saveCurrentAnswer() {
-            if (!this.currentQuestion) return
+        async onSubmitAnswer() {
+            if (!this.currentQuestion || this.savingAnswer) return
             const questionId = this.currentQuestion.id
             const selectedOptions = this.localAnswers[questionId] || []
             if (selectedOptions.length === 0) return
+
+            this.savingAnswer = true
+            this.saveError = null
             try {
                 await axios.post(
                     this.route('learn.objectives.test.answer', [this.product.slug, this.objective.slug, this.assessment.id]),
                     { question_id: questionId, selected_options: selectedOptions }
                 )
+                this.submittedIdsMap = { ...this.submittedIdsMap, [questionId]: true }
+                this.phase = 'reviewing'
             } catch (_) {
-                // Silent — submit() sends all answers as a safety net
+                this.saveError = 'Could not save your answer. Please check your connection and try again.'
+            } finally {
+                this.savingAnswer = false
             }
         },
         navigateNext() {
-            this.saveCurrentAnswer()
+            if (this.currentIndex >= this.questions.length - 1) return
             this.currentIndex++
+            const nextQuestion = this.questions[this.currentIndex]
+            this.phase = this.submittedIdsMap[nextQuestion.id] ? 'reviewing' : 'answering'
+            this.saveError = null
         },
         navigateBack() {
-            this.saveCurrentAnswer()
+            if (this.currentIndex === 0) return
             this.currentIndex--
+            this.phase = 'reviewing'
+            this.saveError = null
         },
         navigateTo(idx) {
-            this.saveCurrentAnswer()
+            if (!this.submittedIdsMap[this.questions[idx].id]) return
             this.currentIndex = idx
+            this.phase = 'reviewing'
+            this.saveError = null
+            this.showPaletteDrawer = false
         },
         pauseTest() {
             this.showPauseConfirm = true
@@ -443,11 +540,7 @@ export default {
         confirmPause() {
             router.get(this.route('learn.objectives.test.show', [this.product.slug, this.objective.slug]))
         },
-        confirmSubmit() {
-            this.showConfirm = true
-        },
-        async doSubmit() {
-            await this.saveCurrentAnswer()
+        doSubmit() {
             this.submitting = true
             const answers = this.questions.map(q => ({
                 question_id: q.id,
@@ -456,7 +549,7 @@ export default {
             router.post(
                 this.route('learn.objectives.test.submit', [this.product.slug, this.objective.slug, this.assessment.id]),
                 { answers },
-                { onFinish: () => { this.submitting = false; this.showConfirm = false } }
+                { onFinish: () => { this.submitting = false } }
             )
         },
     },

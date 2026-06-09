@@ -234,6 +234,8 @@ class ObjectivesController extends Controller
                 'id' => $q->id,
                 'content' => $q->content,
                 'options' => $q->options ?? [],
+                'correct_options' => $q->correct_options ?? [],
+                'justifications' => $q->justifications ?? [],
                 'expected_selection_count' => max(1, count(is_array($q->correct_options) ? $q->correct_options : [])),
                 'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
                 'answered' => in_array($q->id, $answeredQuestionIds),

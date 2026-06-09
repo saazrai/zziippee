@@ -69,6 +69,15 @@ class Objective extends BaseModel
             });
     }
 
+    public function resolveChildRouteBinding($childType, $value, $field)
+    {
+        if ($childType === 'assessment') {
+            return Assessment::where('id', $value)->firstOrFail();
+        }
+
+        return parent::resolveChildRouteBinding($childType, $value, $field);
+    }
+
     public function resolveRouteBinding($value, $field = null)
     {
         if ($field !== null) {
