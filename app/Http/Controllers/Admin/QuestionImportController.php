@@ -42,6 +42,7 @@ class QuestionImportController
             QuestionImportRun::create([
                 'id' => $importId,
                 'user_id' => $request->user()->id,
+                 'course_id' => $request->input('course_id'),
                 'status' => 'queued',
                 'progress' => 0,
                 'total_rows' => $estimatedRows,
@@ -75,15 +76,16 @@ class QuestionImportController
     public function syncFromSheets(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'spreadsheet_name' => ['required', 'string', 'max:255'],
+            'spreadsheet_name' => ['nullable', 'string', 'max:255'],
             'sheet_name' => ['nullable', 'string', 'max:255'],
+                'course_id' => ['nullable', 'integer'],
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $spreadsheetName = $request->input('spreadsheet_name');
+        $spreadsheetName = $request->input('spreadsheet_name') ?: 'Questions';
         $tabNames = array_values(array_filter(array_map('trim', explode(',', $request->input('sheet_name') ?: 'MCQs'))));
 
         try {
@@ -136,6 +138,7 @@ class QuestionImportController
             QuestionImportRun::create([
                 'id' => $importId,
                 'user_id' => $request->user()->id,
+                 'course_id' => $request->input('course_id'),
                 'status' => 'queued',
                 'progress' => 0,
                 'total_rows' => $totalRows,

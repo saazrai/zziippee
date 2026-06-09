@@ -110,6 +110,10 @@ Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->gr
     Route::get('courses/{course}/import-curriculum/status/{importId}', [CurriculumImportController::class, 'status'])->name('courses.import-curriculum.status');
     Route::get('courses/{course}/import-curriculum/stream/{importId}', [CurriculumImportController::class, 'stream'])->name('courses.import-curriculum.stream');
     Route::post('courses/{course}/sync-from-sheets', [CurriculumImportController::class, 'syncFromSheets'])->name('courses.sync-from-sheets');
+    // Global curriculum sync (from shared Curriculum spreadsheet)
+    Route::post('curriculum/sync-from-sheets', [CurriculumImportController::class, 'syncFromSheetsGlobal'])->name('curriculum.sync-from-sheets');
+    Route::get('curriculum/import/status/{importId}', [CurriculumImportController::class, 'statusGlobal'])->name('curriculum.import-status');
+    Route::get('curriculum/import/stream/{importId}', [CurriculumImportController::class, 'streamGlobal'])->name('curriculum.import-stream');
     Route::resource('courses', CourseController::class);
     Route::post('courses/{course}/toggle-status', [CourseController::class, 'toggleStatus'])->name('courses.toggle');
     Route::resource('course-levels', CourseLevelController::class);
@@ -164,9 +168,10 @@ Route::prefix('content')->name('content.')->group(function () {
         Route::post('/import', [QuestionImportController::class, 'importAsync'])
             ->middleware(['throttle:question-import'])
             ->name('import.store');
-        Route::get('/import/stream/{importId}', [QuestionImportController::class, 'stream'])->name('import.stream');
-        Route::get('/import/status/{importId}', [QuestionImportController::class, 'status'])->name('import.status');
-        Route::post('/import/sync-from-sheets', [QuestionImportController::class, 'syncFromSheets'])->name('import.sync-from-sheets');
+        // Global questions sync routes
+        Route::post('/sync-from-sheets', [QuestionImportController::class, 'syncFromSheets'])->name('sync-from-sheets');
+        Route::get('/import/status/{importId}', [QuestionImportController::class, 'status'])->name('import-status');
+        Route::get('/import/stream/{importId}', [QuestionImportController::class, 'stream'])->name('import-stream');
         Route::get('/{question}/preview', [QuestionController::class, 'preview'])->name('preview');
         Route::get('/{question}', [QuestionController::class, 'show'])->name('show');
         Route::get('/{question}/edit', [QuestionController::class, 'edit'])->name('edit');
