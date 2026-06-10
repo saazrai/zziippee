@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { route } from 'ziggy-js'
-import { Head } from '@inertiajs/vue3'
+import { Head, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useTheme } from '@/composables/useTheme'
 import { CheckCircle, XCircle, Loader2, Clock, MinusCircle, RefreshCw } from 'lucide-vue-next'
@@ -146,7 +146,22 @@ const running = ref(false)
 const activeStreams: EventSource[] = []
 const activePolls: ReturnType<typeof setInterval>[] = []
 
-const selectedCount = computed(() => entities.value.filter(e => e.checked).length)
+const hasCourses = computed(() => (props.courses ?? []).length > 0)
+
+watch(
+    () => entities.value.find(e => e.key === 'courses')?.status,
+    (status) => {
+        if (status === 'done') router.reload({ only: ['courses'] })
+    },
+)
+
+const visibleEntities = computed(() =>
+    hasCourses.value
+        ? entities.value
+        : entities.value.filter(e => e.key !== 'curriculum' && e.key !== 'questions'),
+)
+
+const selectedCount = computed(() => visibleEntities.value.filter(e => e.checked).length)
 const anyRunning = computed(() => entities.value.some(e => e.status === 'running' || e.status === 'pending'))
 
 function resetAll() {
@@ -154,7 +169,7 @@ function resetAll() {
     activeStreams.length = 0
     activePolls.forEach(p => clearInterval(p))
     activePolls.length = 0
-    entities.value.forEach(e => {
+    visibleEntities.value.forEach(e => {
         e.status = 'idle'
         e.progress = 0
         e.message = ''
@@ -239,8 +254,8 @@ async function startSync() {
     resetAll()
     running.value = true
 
-    const selected = entities.value.filter(e => e.checked)
-    const unselected = entities.value.filter(e => !e.checked)
+    const selected = visibleEntities.value.filter(e => e.checked)
+    const unselected = visibleEntities.value.filter(e => !e.checked)
     unselected.forEach(e => { e.status = 'skipped' })
 
     const missingCourse = selected.find(
@@ -361,7 +376,7 @@ function statColor(key: string): string {
                   </div>
                   <div class="flex gap-2">
                       <button
-                        v-if="entities.some(e => e.status !== 'idle')"
+                        v-if="visibleEntities.some(e => e.status !== 'idle')"
                           @click="resetAll"
                           :disabled="anyRunning"
                           :class="['px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-40', isDark ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']"
@@ -380,7 +395,7 @@ function statColor(key: string): string {
               <!-- Entity list -->
               <div :class="['rounded-2xl divide-y overflow-hidden', isDark ? 'bg-gray-800 border border-gray-700 divide-gray-700' : 'bg-white border border-gray-200 divide-gray-100 shadow-sm']">
                   <div
-                    v-for="entity in entities"
+                    v-for="entity in visibleEntities"
                       :key="entity.key"
                       :class="['p-5 transition-colors', entity.status === 'running' ? (isDark ? 'bg-blue-950/30' : 'bg-blue-50/60') : '']"
                   >

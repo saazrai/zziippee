@@ -92,12 +92,6 @@ class ExamSettingSeeder extends Seeder
                 'passing_percentage' => 70,
                 'max_attempts' => 3,
                 'cooldown_minutes' => 0,
-                'randomize_questions' => true,
-                'randomize_answers' => true,
-                'show_results' => true,
-                'show_correct_answers' => false,
-                'allow_review' => true,
-                'policy_overrides' => json_encode([]),
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -105,7 +99,8 @@ class ExamSettingSeeder extends Seeder
         }
 
         // ISC2-style locked flow: no skip/backtrack/review-before-submit.
-        $isc2TypeId = $catTypeId ?: $linearSequentialTypeId;
+        // Uses linear_sequential to simulate CAT until the item bank is IRT-calibrated.
+        $isc2TypeId = $linearSequentialTypeId ?: $linearNavigableTypeId;
         foreach (['CISSP (2024)', 'CCSP (2022)', 'SSCP'] as $courseCode) {
             $courseId = $courseIdsByCode[$courseCode] ?? null;
             if (! $courseId) {
@@ -117,19 +112,8 @@ class ExamSettingSeeder extends Seeder
                 'question_count' => 125,
                 'duration_minutes' => 180,
                 'passing_percentage' => 70,
-                'max_attempts' => 3,
+                'max_attempts' => 0,
                 'cooldown_minutes' => 0,
-                'randomize_questions' => true,
-                'randomize_answers' => true,
-                'show_results' => true,
-                'show_correct_answers' => false,
-                'allow_review' => false,
-                'policy_overrides' => json_encode([
-                    'allow_skip' => false,
-                    'allow_backtrack' => false,
-                    'allow_mark_for_review' => false,
-                    'allow_review_before_submit' => false,
-                ]),
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),

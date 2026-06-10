@@ -18,7 +18,7 @@ class ProductImportService
      *
      * Sheet "Products" columns: course, name, short_description, description, starts_at, ends_at
      * Sheet "Prices"   columns: product, currency_code, plan, duration, price, discount_percent
-     * Sheet "Types"    columns: product, type
+     * Sheet "Types"    columns: product, type, sort_order
      *
      * Products are upserted by course code (one product per course).
      * Prices are upserted by (product_id, plan, duration, currency_code).
@@ -210,9 +210,15 @@ class ProductImportService
             return ! empty(array_filter(array_map('trim', array_map('strval', $row))));
         }));
 
-        // Also load all existing products by uppercase name for rows that weren't in the Products sheet
-        $allProducts = Product::all()->keyBy(fn (Product $p) => strtoupper($p->name));
-        $productsByName = array_merge($allProducts->all(), $productsByName);
+        // Build lookup keyed by both product name and course code.
+        $productLookupForPrices = [];
+        foreach (Product::with('course')->get() as $p) {
+            $productLookupForPrices[strtoupper(trim($p->name))] = $p;
+            if ($p->course) {
+                $productLookupForPrices[strtoupper(trim($p->course->code))] = $p;
+            }
+        }
+        $productsByName = array_merge($productLookupForPrices, $productsByName);
 
         foreach ($rows as $rowIndex => $row) {
             $sheetRow = $rowIndex + 2;
@@ -297,18 +303,28 @@ class ProductImportService
         }
 
         $rawHeaders = array_shift($rows);
-        $headers = array_map(fn ($h) => strtolower(trim((string) $h)), $rawHeaders);
+        $headers = array_map(fn ($h) => str_replace(' ', '_', strtolower(trim((string) $h))), $rawHeaders);
 
         $rows = array_values(array_filter($rows, function ($row) {
             return ! empty(array_filter(array_map('trim', array_map('strval', $row))));
         }));
 
-        $allProducts = Product::all()->keyBy(fn (Product $p) => strtoupper($p->name));
-        $productsByName = array_merge($allProducts->all(), $productsByName);
+        // Build lookup keyed by both product name AND course code so the sheet
+        // can use either identifier (course codes are the common convention).
+        $productLookup = [];
+        foreach (Product::with('course')->get() as $p) {
+            $productLookup[strtoupper(trim($p->name))] = $p;
+            if ($p->course) {
+                $productLookup[strtoupper(trim($p->course->code))] = $p;
+            }
+        }
+        // Products imported in this same run (keyed by name) take precedence.
+        $productLookup = array_merge($productLookup, $productsByName);
+
         $allTypes = ProductType::all()->keyBy(fn (ProductType $t) => strtolower(trim($t->name)));
 
-        // Collect all type IDs per product before syncing
-        $typeMap = [];
+        // Collect all type IDs (with sort_order) per product before syncing
+        $typeMap = []; // PRODUCT_NAME => [type_id => sort_order]
 
         foreach ($rows as $rowIndex => $row) {
             $sheetRow = $rowIndex + 2;
@@ -330,7 +346,7 @@ class ProductImportService
                 continue;
             }
 
-            $product = $productsByName[$productName] ?? null;
+            $product = $productLookup[$productName] ?? null;
             if (! $product) {
                 $errors[] = ['row_number' => $sheetRow, 'message' => "Types row {$sheetRow}: Product '{$productName}' not found"];
                 $progress(['processed' => $processed, 'total' => $processed, 'message' => "Types row {$sheetRow}: Error — product not found"]);
@@ -346,18 +362,24 @@ class ProductImportService
                 continue;
             }
 
-            $typeMap[$productName][$type->id] = true;
-            $progress(['processed' => $processed, 'total' => $processed, 'message' => "Types row {$sheetRow}: Mapped '{$productName}' → '{$data['type']}'"]);
+            $rawSortOrder = $data['sort_order'] ?? '';
+            $sortOrder = $rawSortOrder !== '' ? max(1, (int) $rawSortOrder) : ($rowIndex + 1);
+
+            $typeMap[$productName][$type->id] = $sortOrder;
+            $progress(['processed' => $processed, 'total' => $processed, 'message' => "Types row {$sheetRow}: Mapped '{$productName}' → '{$data['type']}' (order {$sortOrder})"]);
         }
 
         foreach ($typeMap as $productName => $typeIds) {
-            $product = $productsByName[$productName] ?? null;
+            $product = $productLookup[$productName] ?? null;
             if (! $product) {
                 continue;
             }
 
             try {
-                $product->productTypes()->sync(array_keys($typeIds));
+                $syncData = collect($typeIds)
+                    ->mapWithKeys(fn ($sortOrder, $id) => [$id => ['sort_order' => $sortOrder]])
+                    ->all();
+                $product->productTypes()->sync($syncData);
                 $typeSynced += count($typeIds);
             } catch (\Throwable $e) {
                 $errors[] = ['row_number' => null, 'message' => "Types sync for '{$productName}': {$e->getMessage()}"];

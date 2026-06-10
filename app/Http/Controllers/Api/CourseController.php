@@ -511,11 +511,6 @@ class CourseController extends Controller
             'hasUnlimitedAttempts' => $exam->has_unlimited_attempts,
             'cooldownEndsAt' => null,
             'canTakeExam' => true,
-            'randomizeQuestions' => $exam->randomize_questions,
-            'randomizeAnswers' => $exam->randomize_answers,
-            'showResults' => $exam->show_results,
-            'showCorrectAnswers' => $exam->show_correct_answers,
-            'allowReview' => $exam->allow_review,
             'cooldownMinutes' => $exam->cooldown_minutes,
         ] : null;
 

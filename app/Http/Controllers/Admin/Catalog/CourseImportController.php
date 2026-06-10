@@ -47,10 +47,36 @@ class CourseImportController extends Controller
                 ], 422);
             }
 
+            // "Exam Settings" and "Types" tabs are optional — skip silently if absent.
+            $examSettingsRows = [];
+            try {
+                $examSettingsRows = $googleSheets->readTab($spreadsheetId, 'Exam Settings');
+            } catch (\Throwable) {
+            }
+
+            $typesRows = [];
+            try {
+                $typesRows = $googleSheets->readTab($spreadsheetId, 'Types');
+            } catch (\Throwable) {
+            }
+
             $spreadsheet = new Spreadsheet;
-            $sheet = $spreadsheet->getActiveSheet();
-            $sheet->setTitle('Courses');
-            $sheet->fromArray($rows, null, 'A1');
+
+            $courseSheet = $spreadsheet->getActiveSheet();
+            $courseSheet->setTitle('Courses');
+            $courseSheet->fromArray($rows, null, 'A1');
+
+            if (count($examSettingsRows) > 1) {
+                $examSheet = $spreadsheet->createSheet();
+                $examSheet->setTitle('Exam Settings');
+                $examSheet->fromArray($examSettingsRows, null, 'A1');
+            }
+
+            if (count($typesRows) > 1) {
+                $typesSheet = $spreadsheet->createSheet();
+                $typesSheet->setTitle('Types');
+                $typesSheet->fromArray($typesRows, null, 'A1');
+            }
 
             $importId = (string) Str::uuid();
             $storedPath = 'imports/courses/'.$importId.'.xlsx';

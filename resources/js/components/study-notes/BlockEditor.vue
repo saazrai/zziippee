@@ -6,7 +6,6 @@
           :block="block"
           :study-note-id="studyNoteId"
           @update:block="(next) => updateBlock(index, next)"
-          @regenerate="regenerateBlock(block)"
           @duplicate="duplicateBlock(block)"
           @toggleActive="toggleBlockActive(block)"
           @delete="deleteBlock(block)"
@@ -52,12 +51,6 @@ const updateBlock = async (index, next) => {
      })
     }
   }
-
-const regenerateBlock = async (block) => {
-  if (!props.studyNoteId || !block.id) return
-  const { data } = await axios.post(route('admin.content.study-notes.blocks.regenerate', { studyNote: props.studyNoteId, block: block.id }))
-  replaceBlock(data)
-}
 
 const duplicateBlock = async (block) => {
   if (props.studyNoteId && block.id) {

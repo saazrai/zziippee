@@ -11,39 +11,18 @@ class ExamPolicyResolver
      */
     public function resolve(ExamSetting $setting): array
     {
-        $base = is_array($setting->examType?->configuration) ? $setting->examType->configuration : [];
-        $overrides = is_array($setting->policy_overrides) ? $setting->policy_overrides : [];
-        $merged = array_replace_recursive($base, $overrides);
-        $policy = is_array($merged['policy'] ?? null) ? $merged['policy'] : [];
+        $config = is_array($setting->examType?->configuration) ? $setting->examType->configuration : [];
+        $policy = is_array($config['policy'] ?? null) ? $config['policy'] : [];
 
-        $adaptive = (bool) ($merged['adaptive_questioning'] ?? false);
-        $allowBacktrack = (bool) ($merged['allow_backtrack'] ?? false);
-        $allowSkip = (bool) ($merged['can_review_skip_questions'] ?? false);
-        $allowReviewBeforeSubmit = (bool) ($merged['show_question_palette'] ?? false);
-        $navigationAllowed = (bool) ($merged['navigation_allowed'] ?? false);
-
-        $resolvedAllowSkip = array_key_exists('allow_skip', $policy)
-            ? (bool) $policy['allow_skip']
-            : $allowSkip;
-        $resolvedAllowBacktrack = array_key_exists('allow_backtrack', $policy)
-            ? (bool) $policy['allow_backtrack']
-            : ($navigationAllowed && $allowBacktrack);
-        $resolvedAllowMarkForReview = array_key_exists('allow_mark_for_review', $policy)
-            ? (bool) $policy['allow_mark_for_review']
-            : ($resolvedAllowSkip && $navigationAllowed);
-        $resolvedAllowReviewBeforeSubmit = array_key_exists('allow_review_before_submit', $policy)
-            ? (bool) $policy['allow_review_before_submit']
-            : ($allowReviewBeforeSubmit && $navigationAllowed);
-        $resolvedAllowReviewAfterSubmit = array_key_exists('allow_review_after_submit', $policy)
-            ? (bool) $policy['allow_review_after_submit']
-            : (bool) $setting->allow_review;
+        $adaptive = (bool) ($config['adaptive_questioning'] ?? false);
+        $navigationAllowed = (bool) ($config['navigation_allowed'] ?? false);
 
         return [
-            'allow_skip' => $resolvedAllowSkip,
-            'allow_backtrack' => $resolvedAllowBacktrack,
-            'allow_mark_for_review' => $resolvedAllowMarkForReview,
-            'allow_review_before_submit' => $resolvedAllowReviewBeforeSubmit,
-            'allow_review_after_submit' => $resolvedAllowReviewAfterSubmit,
+            'allow_skip' => (bool) ($policy['allow_skip'] ?? false),
+            'allow_backtrack' => (bool) ($policy['allow_backtrack'] ?? false),
+            'allow_mark_for_review' => (bool) ($policy['allow_mark_for_review'] ?? false),
+            'allow_review_before_submit' => (bool) ($policy['allow_review_before_submit'] ?? false),
+            'allow_review_after_submit' => (bool) ($policy['allow_review_after_submit'] ?? false),
             'adaptive_mode' => $adaptive,
             'navigation_mode' => $adaptive
                 ? 'cat_adaptive'

@@ -43,13 +43,16 @@ class DatabaseSeeder extends Seeder
             ProductTypeSeeder::class,
         ]);
 
-        // Seed PBQ assessments from public/data/pbq*.json files
+        // Seed exam configuration
+        // ExamSettingSeeder silently skips when no courses exist.
+        // Run `php artisan db:seed --class=ExamSettingSeeder` after Google Sync.
         $this->call([
-            PBQSeeder::class,            // Imports all PBQ JSON files into pbqs table
             ExamTypesSeeder::class,
             ExamSettingSeeder::class,
-            AIProviderSettingsSeeder::class, // Seeds default AI providers/models (Ollama/OpenAI/Anthropic)
         ]);
+
+        // Vendors, Courses, Products, Curriculum (PBQs), and Questions
+        // are populated via Google Sync: http://localhost:8000/admin/sync
 
     }
 }

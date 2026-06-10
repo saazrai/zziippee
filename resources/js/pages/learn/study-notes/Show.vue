@@ -44,16 +44,8 @@
             </div>
         </template>
 
-        <!-- Show Generator if no study note -->
-        <StudyNoteGenerator 
-            v-if="props.needsGeneration && !props.studyNote"
-            :product="product"
-            :topic="topic"
-            :course-id="courseId"
-        />
-        
         <!-- Topic Introduction Section -->
-        <div v-if="topic && (topic.exam_refs || topic.objectives) && !props.needsGeneration" 
+        <div v-if="topic && (topic.exam_refs || topic.objectives)"
              class="topic-introduction mb-8">
             <!-- Topic Header -->
             <div class="flex items-start justify-between mb-4">
@@ -116,7 +108,7 @@
         </div>
         
         <!-- Main Content Area -->
-        <div v-if="!props.needsGeneration || props.studyNote" class="study-flow-container">
+        <div class="study-flow-container">
             <!-- Loading State -->
             <div v-if="loading" class="flex items-center justify-center py-12">
                 <div class="text-center">
@@ -408,7 +400,6 @@ import { ref, computed, inject, onMounted, onUnmounted, watch, nextTick } from '
 import { showToast } from '@/utils/dialogService'
 import { renderStudyNoteMarkdown } from '@/utils/studyNoteMarkdown'
 import StudyLayout from '@/layouts/StudyLayout.vue'
-import StudyNoteGenerator from '@/components/learn/StudyNoteGenerator.vue'
 // import ExamObjectivesBlock from '@/components/learn/ExamObjectivesBlock.vue'
 import Type1 from '@/components/quiz-types/Type1.vue'
 import Type1Review from '@/components/quiz-types/Type1Review.vue'
@@ -500,10 +491,6 @@ const props = defineProps({
         default: () => []
     },
     hasPreviousAttempts: {
-        type: Boolean,
-        default: false
-    },
-    needsGeneration: {
         type: Boolean,
         default: false
     },
@@ -990,11 +977,7 @@ const initializeFromProps = () => {
             })
             
             loading.value = false
-        } else if (props.needsGeneration) {
-            // No study note exists yet
-            loading.value = false
         } else {
-            error.value = 'No study content available'
             loading.value = false
         }
     } catch (err) {

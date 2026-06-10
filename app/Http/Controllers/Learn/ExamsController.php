@@ -89,17 +89,37 @@ class ExamsController extends Controller
             'canTakeExam' => $accessState['canTakeExam'],
             'hasInProgressAttempt' => (bool) $inProgressAttempt,
             'inProgressAssessmentId' => $inProgressAttempt?->id,
-            'randomizeQuestions' => $exam->randomize_questions,
-            'randomizeAnswers' => $exam->randomize_answers,
-            'showResults' => $exam->show_results,
-            'showCorrectAnswers' => $exam->show_correct_answers,
-            'allowReview' => $exam->allow_review,
             'cooldownMinutes' => $exam->cooldown_minutes,
             'policy' => $policy,
         ] : null;
 
+        $routeMap = [
+            'study-notes'   => 'learn.study-notes.index',
+            'lesson'        => 'learn.lessons.index',
+            'practice-quiz' => 'learn.objectives.index',
+            'exam'          => 'learn.exams.index',
+            'flashcards'    => 'learn.resources.flashcards',
+            'videos'        => 'learn.resources.videos',
+            'resources'     => 'learn.resources.index',
+            'activities'    => null,
+        ];
+
+        $types = $product->productTypes()
+            ->where('is_active', true)
+            ->orderBy('product_product_type.sort_order', 'asc')
+            ->orderBy('product_types.name', 'asc')
+            ->get()
+            ->map(fn ($type) => [
+                'id'    => $type->id,
+                'name'  => $type->name,
+                'slug'  => $type->slug,
+                'route' => $routeMap[$type->slug] ?? null,
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('learn/exams/Index', [
-            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug, 'types' => $types],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'examSettings' => $examSettings,
             'historicalSummary' => $historicalSummary,
@@ -669,9 +689,6 @@ class ExamsController extends Controller
             ->where('product_id', $product->id)
             ->first();
         if (! $assessment) {
-            return redirect()->route('learn.exams.index', $product->slug);
-        }
-        if (! (bool) ($assessment->examSetting?->show_results ?? true)) {
             return redirect()->route('learn.exams.index', $product->slug);
         }
 

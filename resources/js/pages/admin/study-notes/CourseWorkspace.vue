@@ -49,22 +49,6 @@ const handleTopicSelect = (topicId, topic) => {
   }))
 }
 
-const regenerateBlock = async (block) => {
-  if (!props.studyNote?.id || !block?.id) return
-  const { data } = await axios.post(route('admin.content.study-notes.blocks.regenerate', {
-    studyNote: props.studyNote.id,
-    block: block.id,
-  }))
-
-  const previous = JSON.stringify(block.content ?? {})
-  const next = JSON.stringify(data?.content ?? {})
-  if (previous === next) {
-    window.alert('Regenerate completed, but AI returned content similar to the current block. Try again to get a variation.')
-  }
-
-  router.reload({ only: ['blocks', 'studyNote'] })
-}
-
 const toggleBlockActive = async (block) => {
   if (!props.studyNote?.id || !block?.id) return
   await axios.patch(route('admin.content.study-notes.blocks.update', {
@@ -595,7 +579,7 @@ const imageBlockSrc = (block) => {
     <div class="p-6">
       <div v-if="!selectedTopic" class="rounded-xl border border-dashed border-gray-300 dark:border-gray-700 p-8 text-center">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Select a topic from the left sidebar</h2>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Choose any topic to view existing study notes or generate new content.</p>
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Choose any topic to view or edit study notes.</p>
       </div>
 
       <div v-else>
@@ -608,17 +592,6 @@ const imageBlockSrc = (block) => {
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <Link
-                :href="
-                  route('admin.learn.study-notes.workspace.generate', {
-                    product: productSlug,
-                    topicSlug: selectedTopic.slug,
-                  })
-                "
-                class="px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
-              >
-                Generate
-              </Link>
               <Link
                 v-if="studyNote"
                 :href="route('admin.content.study-notes.edit', studyNote.id)"
@@ -660,9 +633,6 @@ const imageBlockSrc = (block) => {
                   @click="editingBlockId === block.id ? cancelEditBlock() : startEditBlock(block)"
                 >
                   {{ editingBlockId === block.id ? 'Cancel Edit' : 'Edit' }}
-                </button>
-                <button v-if="editingBlockId !== block.id" class="px-2 py-1 text-xs rounded bg-indigo-600 hover:bg-indigo-700 text-white" @click="regenerateBlock(block)">
-                  Regenerate
                 </button>
                 <button v-if="editingBlockId !== block.id" class="px-2 py-1 text-xs rounded bg-gray-600 hover:bg-gray-700 text-white" @click="toggleBlockActive(block)">
                   {{ block.is_active ? 'Inactive' : 'Activate' }}

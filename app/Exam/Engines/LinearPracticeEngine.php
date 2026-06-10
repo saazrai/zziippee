@@ -198,8 +198,7 @@ class LinearPracticeEngine implements ExamEngineInterface
         $correct = $currentQuestionId === 0
             ? []
             : (is_array($question?->correct_options) ? $question->correct_options : []);
-        $scoringRules = is_array($setting?->scoring_rules) ? $setting->scoring_rules : [];
-        $scored = $this->scoringService->scoreQuestion($selected, $correct, $scoringRules);
+        $scored = $this->scoringService->scoreQuestion($selected, $correct);
 
         if ($assessment && $currentQuestionId !== 0) {
             AssessmentResponse::query()->updateOrCreate(
@@ -312,13 +311,11 @@ class LinearPracticeEngine implements ExamEngineInterface
             : ($selectedOptions === null || $selectedOptions === '');
 
         $assessment = Assessment::query()->find($state->assessmentId);
-        $setting = $state->examSettingId > 0 ? ExamSetting::query()->find($state->examSettingId) : null;
         $question = $submittedQuestionId === 0 ? null : Question::query()->find($submittedQuestionId);
         $correct = $submittedQuestionId === 0
             ? []
             : (is_array($question?->correct_options) ? $question->correct_options : []);
-        $scoringRules = is_array($setting?->scoring_rules) ? $setting->scoring_rules : [];
-        $scored = $this->scoringService->scoreQuestion($selected, $correct, $scoringRules);
+        $scored = $this->scoringService->scoreQuestion($selected, $correct);
 
         if ($assessment && $submittedQuestionId !== 0) {
             AssessmentResponse::query()->updateOrCreate(

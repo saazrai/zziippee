@@ -14,7 +14,6 @@
          <span class="px-2 py-1 rounded bg-indigo-100 text-indigo-700">{{ block.content?.subtopic_id || 'N/A' }}</span>
        </div>
        <div class="flex items-center gap-2">
-         <button :class="buttonClass" @click="$emit('regenerate')">Regenerate</button>
          <button :class="buttonClass" @click="$emit('duplicate')">Duplicate</button>
          <button :class="buttonClass + (block.is_active ? ' text-green-700 border-green-300' : ' text-red-700 border-red-300')" @click="$emit('toggleActive')">
            {{ block.is_active ? 'Inactive' : 'Active' }}
@@ -136,7 +135,7 @@ const props = defineProps({
   studyNoteId: { type: String, default: null },
 })
 
-const emit = defineEmits(['update:block', 'regenerate', 'duplicate', 'toggleActive', 'delete', 'insertAbove', 'insertBelow'])
+const emit = defineEmits(['update:block', 'duplicate', 'toggleActive', 'delete', 'insertAbove', 'insertBelow'])
 const { isDark } = useTheme()
 const uploadError = ref('')
 

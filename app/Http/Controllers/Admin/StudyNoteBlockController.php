@@ -53,13 +53,6 @@ class StudyNoteBlockController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function regenerate(StudyNote $studyNote, StudyNoteBlock $block): JsonResponse
-    {
-        $this->ensureOwnership($studyNote, $block);
-
-        return response()->json($this->blockService->regenerate($block, $studyNote));
-    }
-
     public function duplicate(StudyNote $studyNote, StudyNoteBlock $block): JsonResponse
     {
         $this->ensureOwnership($studyNote, $block);

@@ -88,8 +88,38 @@ class ObjectivesController extends Controller
             ];
         })->values()->all();
 
+        $routeMap = [
+            'study-notes'   => 'learn.study-notes.index',
+            'lesson'        => 'learn.lessons.index',
+            'practice-quiz' => 'learn.objectives.index',
+            'exam'          => 'learn.exams.index',
+            'flashcards'    => 'learn.resources.flashcards',
+            'videos'        => 'learn.resources.videos',
+            'resources'     => 'learn.resources.index',
+            'activities'    => null,
+        ];
+
+        $types = $product->productTypes()
+            ->where('is_active', true)
+            ->orderBy('product_product_type.sort_order', 'asc')
+            ->orderBy('product_types.name', 'asc')
+            ->get()
+            ->map(fn ($type) => [
+                'id'    => $type->id,
+                'name'  => $type->name,
+                'slug'  => $type->slug,
+                'route' => $routeMap[$type->slug] ?? null,
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('learn/objectives/Index', [
-            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'product' => [
+                'id'    => $product->id,
+                'name'  => $product->name,
+                'slug'  => $product->slug,
+                'types' => $types,
+            ],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'domains' => $domainsWithObjectives,
             'latestAssessments' => $latestAssessmentsWithResponses,
@@ -158,8 +188,33 @@ class ObjectivesController extends Controller
             ];
         }
 
+        $routeMap = [
+            'study-notes'   => 'learn.study-notes.index',
+            'lesson'        => 'learn.lessons.index',
+            'practice-quiz' => 'learn.objectives.index',
+            'exam'          => 'learn.exams.index',
+            'flashcards'    => 'learn.resources.flashcards',
+            'videos'        => 'learn.resources.videos',
+            'resources'     => 'learn.resources.index',
+            'activities'    => null,
+        ];
+
+        $types = $product->productTypes()
+            ->where('is_active', true)
+            ->orderBy('product_product_type.sort_order', 'asc')
+            ->orderBy('product_types.name', 'asc')
+            ->get()
+            ->map(fn ($type) => [
+                'id'    => $type->id,
+                'name'  => $type->name,
+                'slug'  => $type->slug,
+                'route' => $routeMap[$type->slug] ?? null,
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('learn/objectives/Show', [
-            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug, 'types' => $types],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
             'objective' => ['id' => $objective->id, 'number' => $objective->number, 'name' => $objective->name, 'slug' => $objective->slug],

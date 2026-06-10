@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -93,7 +95,7 @@ class CurriculumImportController extends Controller
                     $sheet = new Worksheet($spreadsheet, $tabName);
                     $spreadsheet->addSheet($sheet);
                 }
-                $sheet->fromArray($rows, null, 'A1');
+                $this->fillSheetAsStrings($sheet, $rows);
             }
 
             if ($firstSheet) {
@@ -182,7 +184,7 @@ class CurriculumImportController extends Controller
                     $sheet = new Worksheet($spreadsheet, $tabName);
                     $spreadsheet->addSheet($sheet);
                 }
-                $sheet->fromArray($rows, null, 'A1');
+                $this->fillSheetAsStrings($sheet, $rows);
             }
 
             if ($firstSheet) {
@@ -215,7 +217,7 @@ class CurriculumImportController extends Controller
                     ->first();
             }
 
-            if (!$course) {
+            if (! $course) {
                 return response()->json(['message' => 'No active course found. Select a course before syncing curriculum.'], 422);
             }
 
@@ -309,7 +311,7 @@ class CurriculumImportController extends Controller
                         'errors' => $run->error_count,
                         'errorMessages' => $run->errors->pluck('message')->all(),
                     ],
-                ])."\\n\\n";
+                ]).'\\n\\n';
                 flush();
 
                 if (in_array($run->status, ['completed', 'failed'], true)) {
@@ -391,7 +393,7 @@ class CurriculumImportController extends Controller
                         'errors' => $run->error_count,
                         'errorMessages' => $run->errors->pluck('message')->all(),
                     ],
-                ])."\\n\\n";
+                ]).'\\n\\n';
                 flush();
 
                 if (in_array($run->status, ['completed', 'failed'], true)) {
@@ -405,5 +407,19 @@ class CurriculumImportController extends Controller
             'Connection' => 'keep-alive',
             'X-Accel-Buffering' => 'no',
         ]);
+    }
+
+    /** @param array<int, array<int, mixed>> $rows */
+    private function fillSheetAsStrings(Worksheet $sheet, array $rows): void
+    {
+        foreach ($rows as $rowIdx => $rowData) {
+            foreach ($rowData as $colIdx => $value) {
+                if ($value === null || $value === '') {
+                    continue;
+                }
+                $col = Coordinate::stringFromColumnIndex($colIdx + 1);
+                $sheet->setCellValueExplicit($col.($rowIdx + 1), (string) $value, DataType::TYPE_STRING);
+            }
+        }
     }
 }

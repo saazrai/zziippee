@@ -55,6 +55,18 @@ class ImportCoursesJob implements ShouldQueue
                 ]);
             }
 
+            $parts = [];
+            $examCreated = $summary['exam_settings_created'] ?? 0;
+            $examUpdated = $summary['exam_settings_updated'] ?? 0;
+            if ($examCreated + $examUpdated > 0) {
+                $parts[] = "Exam settings: {$examCreated} created, {$examUpdated} updated.";
+            }
+            $typesSynced = $summary['types_synced'] ?? 0;
+            if ($typesSynced > 0) {
+                $parts[] = "Product types: {$typesSynced} synced.";
+            }
+            $suffix = $parts ? ' '.implode(' ', $parts) : '';
+
             $run->update([
                 'status' => 'completed',
                 'progress' => 100,
@@ -62,7 +74,7 @@ class ImportCoursesJob implements ShouldQueue
                 'created_count' => $summary['created'],
                 'updated_count' => $summary['updated'],
                 'error_count' => count($summary['errors']),
-                'message' => 'Course import completed.',
+                'message' => "Course import completed.{$suffix}",
                 'completed_at' => now(),
             ]);
         } catch (Throwable $e) {

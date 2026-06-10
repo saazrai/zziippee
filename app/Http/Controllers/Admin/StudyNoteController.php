@@ -18,7 +18,6 @@ use Inertia\Response;
  * StudyNoteController
  *
  * Manages study notes CRUD and workspace navigation in the admin panel.
- * AI generation methods have been extracted to StudyNoteGenerationController.
  */
 class StudyNoteController extends Controller
 {

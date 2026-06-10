@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminStatsController;
-use App\Http\Controllers\Admin\AIProviderController;
 use App\Http\Controllers\Admin\Catalog\ConceptController;
 use App\Http\Controllers\Admin\Catalog\ConceptImportController;
 use App\Http\Controllers\Admin\Catalog\CourseController;
@@ -33,7 +32,6 @@ use App\Http\Controllers\Admin\QuestionImportController;
 use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\StudyNoteBlockController;
 use App\Http\Controllers\Admin\StudyNoteController;
-use App\Http\Controllers\Admin\StudyNoteGenerationController;
 use App\Http\Controllers\Admin\System\LogController;
 use App\Http\Controllers\Admin\SyncController;
 use App\Http\Controllers\Admin\UserController;
@@ -91,8 +89,7 @@ Route::prefix('master')->name('master.')->group(function () {
     Route::get('blooms', [BloomController::class, 'index'])->name('blooms.index');
     Route::put('blooms/{id}', [BloomController::class, 'update'])->name('blooms.update');
     Route::post('blooms/{id}/toggle-status', [BloomController::class, 'toggleStatus'])->name('blooms.toggle-status');
-    Route::get('ai-providers', [AIProviderController::class, 'index'])->name('ai-providers.index');
-    Route::post('ai-providers', [AIProviderController::class, 'upsert'])->name('ai-providers.upsert');
+
 });
 
 // Certification Catalog (Products)
@@ -152,9 +149,6 @@ Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->gr
 // Study notes workspace: /admin/learn/{product-slug}/study-notes
 Route::prefix('learn/{product:slug}/study-notes')->name('learn.study-notes.')->group(function () {
     Route::get('/', [StudyNoteController::class, 'workspace'])->name('workspace');
-    Route::get('/{topicSlug}/generate', [StudyNoteGenerationController::class, 'workspaceGenerateForm'])
-        ->where('topicSlug', '[a-zA-Z0-9][a-zA-Z0-9\-]*')
-        ->name('workspace.generate');
     Route::get('/{topicSlug}', [StudyNoteController::class, 'workspaceTopic'])
         ->where('topicSlug', '[a-zA-Z0-9][a-zA-Z0-9\-]*')
         ->name('workspace.topic');
@@ -207,14 +201,6 @@ Route::prefix('content')->name('content.')->group(function () {
                 'topicSlug' => $topicSlug,
             ], 301);
         })->name('study-notes.workspace-topic-redirect');
-        Route::get('/generate', [StudyNoteGenerationController::class, 'generateForm'])->name('generate');
-        Route::get('/generate/tree', [StudyNoteGenerationController::class, 'generateTree'])->name('generate.tree');
-        Route::middleware('throttle:ai-generation')->group(function () {
-            Route::post('/generate/prompt', [StudyNoteGenerationController::class, 'generatePrompt'])->name('generate.prompt');
-            Route::post('/generate', [StudyNoteGenerationController::class, 'generate'])->name('generate.run');
-            Route::post('/generate/stream', [StudyNoteGenerationController::class, 'generateStream'])->name('generate.run.stream');
-            Route::post('/save-generated', [StudyNoteGenerationController::class, 'saveGenerated'])->name('save-generated');
-        });
         Route::post('/upload-image', [StudyNoteBlockController::class, 'uploadImageForPreview'])->name('upload-image');
         Route::get('/create', [StudyNoteController::class, 'create'])->name('create');
         Route::post('/', [StudyNoteController::class, 'store'])->name('store');
@@ -230,7 +216,6 @@ Route::prefix('content')->name('content.')->group(function () {
             Route::patch('/reorder', [StudyNoteBlockController::class, 'reorder'])->name('reorder');
             Route::patch('/{block}', [StudyNoteBlockController::class, 'update'])->name('update');
             Route::delete('/{block}', [StudyNoteBlockController::class, 'destroy'])->name('destroy');
-            Route::post('/{block}/regenerate', [StudyNoteBlockController::class, 'regenerate'])->name('regenerate');
             Route::post('/{block}/duplicate', [StudyNoteBlockController::class, 'duplicate'])->name('duplicate');
         });
     });

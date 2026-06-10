@@ -20,17 +20,6 @@ class ExamSetting extends Model
         'passing_percentage',
         'max_attempts',
         'cooldown_minutes',
-        'randomize_questions',
-        'randomize_answers',
-        'show_results',
-        'show_correct_answers',
-        'allow_review',
-        'question_distribution',
-        'time_limits',
-        'scoring_rules',
-        'policy_overrides',
-        'available_from',
-        'available_until',
         'is_active',
     ];
 
@@ -42,17 +31,6 @@ class ExamSetting extends Model
         'passing_percentage' => 'integer',
         'max_attempts' => 'integer',
         'cooldown_minutes' => 'integer',
-        'randomize_questions' => 'boolean',
-        'randomize_answers' => 'boolean',
-        'show_results' => 'boolean',
-        'show_correct_answers' => 'boolean',
-        'allow_review' => 'boolean',
-        'question_distribution' => 'array',
-        'time_limits' => 'array',
-        'scoring_rules' => 'array',
-        'policy_overrides' => 'array',
-        'available_from' => 'datetime',
-        'available_until' => 'datetime',
         'is_active' => 'boolean',
     ];
 
@@ -97,23 +75,8 @@ class ExamSetting extends Model
         return $this->max_attempts === 0;
     }
 
-    /**
-     * Check if the exam is currently available.
-     */
-    public function getIsAvailableAttribute()
+    public function getIsAvailableAttribute(): bool
     {
-        if (! $this->is_active) {
-            return false;
-        }
-
-        if ($this->available_from && now()->lt($this->available_from)) {
-            return false;
-        }
-
-        if ($this->available_until && now()->gt($this->available_until)) {
-            return false;
-        }
-
-        return true;
+        return $this->is_active;
     }
 }

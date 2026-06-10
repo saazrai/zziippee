@@ -1,364 +1,517 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { route } from 'ziggy-js'
+import LearnLayout from '@/layouts/LearnLayout.vue'
+import { useTheme } from '@/composables/useTheme'
+import {
+    BookOpenIcon,
+    DocumentTextIcon,
+    PlayCircleIcon,
+    AcademicCapIcon,
+    ClipboardDocumentListIcon,
+    BeakerIcon,
+    RectangleGroupIcon,
+    SparklesIcon,
+    PlayIcon,
+    ClockIcon,
+    ArrowPathIcon,
+    CheckCircleIcon,
+    ExclamationTriangleIcon,
+    InformationCircleIcon,
+} from '@heroicons/vue/24/outline'
+import { CheckCircleIcon as CheckCircleSolid } from '@heroicons/vue/24/solid'
+
+const { isDark } = useTheme()
+const page = usePage()
+
+interface ProductType {
+    id: number
+    name: string
+    slug: string
+    route: string | null
+}
+
+interface ExamSettings {
+    id: number
+    examType: { name: string } | null
+    description: string | null
+    questionCount: number
+    duration: number
+    durationForHumans: string
+    passingScore: number
+    maxAttempts: number
+    attemptCount: number
+    hasUnlimitedAttempts: boolean
+    cooldownEndsAt: string | null
+    canTakeExam: boolean
+    hasInProgressAttempt: boolean
+    inProgressAssessmentId: number | null
+    randomizeQuestions: boolean
+    randomizeAnswers: boolean
+    showResults: boolean
+    showCorrectAnswers: boolean
+    allowReview: boolean
+    cooldownMinutes: number
+    policy: { allow_skip?: boolean; allow_backtrack?: boolean }
+}
+
+interface UserExam {
+    id: number
+    status: string
+    score: number
+    correct_answers: number
+    total_questions: number
+    duration: number
+    created_at: string
+    can_resume: boolean
+}
+
+interface HistoricalSummary {
+    hasPrevious: boolean
+    attempts: number
+    latestScore: number
+    averageScore: number
+    bestScore: number
+    scoreImprovement: number
+    recommendations: string[]
+}
+
+const props = defineProps<{
+    product: { id: number; name: string; slug: string; types: ProductType[] }
+    course: { id: number; name: string; code?: string }
+    examSettings: ExamSettings | null
+    historicalSummary: HistoricalSummary | null
+    userExams: UserExam[]
+}>()
+
+// ── Sidebar ──────────────────────────────────────────────────────────────────
+const typeIconMap: Record<string, any> = {
+    'study-notes':   DocumentTextIcon,
+    'lesson':        BookOpenIcon,
+    'practice-quiz': ClipboardDocumentListIcon,
+    'exam':          BeakerIcon,
+    'flashcards':    AcademicCapIcon,
+    'videos':        PlayCircleIcon,
+    'resources':     RectangleGroupIcon,
+    'activities':    SparklesIcon,
+}
+
+function iconForType(slug: string) {
+    return typeIconMap[slug] ?? RectangleGroupIcon
+}
+
+function isActiveType(productType: ProductType): boolean {
+    if (!productType.route) return false
+    const currentPath = ((page.url as string) || '').split('?')[0]
+    try {
+        const generated = route(productType.route, props.product.slug)
+        const url = new URL(generated)
+        return currentPath === url.pathname || currentPath.startsWith(url.pathname + '/')
+    } catch {
+        return false
+    }
+}
+
+// ── Exam actions ──────────────────────────────────────────────────────────────
+function startExam() {
+    if (!props.examSettings?.canTakeExam) return
+    router.post(route('learn.exams.start', [props.product.slug, props.examSettings.id]))
+}
+
+function resumeExam(assessmentId: number) {
+    router.post(route('learn.exams.resume', [props.product.slug, assessmentId]))
+}
+
+// ── Cooldown timer ────────────────────────────────────────────────────────────
+const timeUntilCooldownEnds = computed(() => {
+    if (!props.examSettings?.cooldownEndsAt) return ''
+    const diff = new Date(props.examSettings.cooldownEndsAt).getTime() - Date.now()
+    if (diff <= 0) return ''
+    const hours = Math.floor(diff / 3_600_000)
+    const minutes = Math.floor((diff % 3_600_000) / 60_000)
+    return hours > 0
+        ? `${hours}h ${minutes}m`
+        : `${minutes} minute${minutes !== 1 ? 's' : ''}`
+})
+
+const examPolicy = computed(() => ({
+    allow_skip: false,
+    allow_backtrack: false,
+    ...(props.examSettings?.policy ?? {}),
+}))
+
+// ── Formatting helpers ────────────────────────────────────────────────────────
+function formatDate(iso: string) {
+    return new Date(iso).toLocaleDateString('en-US', {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+    })
+}
+
+function formatDuration(seconds: number) {
+    const h = Math.floor(seconds / 3600)
+    const m = Math.floor((seconds % 3600) / 60)
+    const s = seconds % 60
+    return h > 0 ? `${h}h ${m}m` : `${m}m ${s}s`
+}
+
+function scoreColor(score: number) {
+    if (score >= 80) return isDark.value ? 'text-emerald-400' : 'text-emerald-600'
+    if (score >= 70) return isDark.value ? 'text-amber-400' : 'text-amber-600'
+    return isDark.value ? 'text-red-400' : 'text-red-500'
+}
+
+function scoreBgClass(score: number) {
+    if (score >= 80) return isDark.value
+        ? 'bg-emerald-900/30 text-emerald-300 border border-emerald-700'
+        : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+    if (score >= 70) return isDark.value
+        ? 'bg-amber-900/30 text-amber-300 border border-amber-700'
+        : 'bg-amber-50 text-amber-700 border border-amber-200'
+    return isDark.value
+        ? 'bg-red-900/30 text-red-300 border border-red-700'
+        : 'bg-red-50 text-red-700 border border-red-200'
+}
+</script>
+
 <template>
-    <LearnLayout
-        :course="course"
-        :product="product"
-        page-title="Practice exams"
-        :back-url="route('learn.product', product.slug)"
-        back-text="Back to course home"
-        :show-blocks-sidebar="false"
-        content-class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6"
-    >
+    <LearnLayout>
         <Head title="Practice Exams" />
 
-        <div :class="isDarkMode ? 'min-h-screen bg-gray-900' : 'min-h-screen bg-gray-100 dark:bg-gray-950'">
-            <!-- Main Content -->
-            <div class="max-w-6xl mx-auto">
+        <div :class="['flex gap-6', isDark ? 'text-white' : 'text-gray-900']">
+
+            <!-- Left: Product Type Navigation -->
+            <aside
+                :class="[
+                    'hidden lg:flex flex-col w-56 shrink-0 rounded-2xl border p-3 self-start sticky top-6',
+                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200',
+                ]"
+            >
+                <p :class="['px-2 mb-2 text-[11px] font-semibold uppercase tracking-wide', isDark ? 'text-gray-500' : 'text-gray-400']">
+                    Study modes
+                </p>
+                <nav class="space-y-0.5">
+                    <template v-for="t in product.types" :key="t.id">
+                        <Link
+                            v-if="t.route"
+                            :href="route(t.route, product.slug)"
+                            :class="[
+                                'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-all',
+                                isActiveType(t)
+                                    ? (isDark
+                                        ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40'
+                                        : 'bg-indigo-50 text-indigo-700 border border-indigo-200')
+                                    : (isDark
+                                        ? 'text-gray-300 hover:bg-gray-700/60 border border-transparent'
+                                        : 'text-gray-700 hover:bg-gray-100 border border-transparent'),
+                            ]"
+                        >
+                            <component
+                                :is="iconForType(t.slug)"
+                                class="w-4 h-4 shrink-0"
+                                :class="isActiveType(t) ? (isDark ? 'text-indigo-400' : 'text-indigo-500') : (isDark ? 'text-gray-400' : 'text-gray-500')"
+                            />
+                            {{ t.name }}
+                        </Link>
+                        <div
+                            v-else
+                            :class="[
+                                'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm border border-transparent opacity-50 cursor-not-allowed select-none',
+                                isDark ? 'text-gray-500' : 'text-gray-400',
+                            ]"
+                        >
+                            <component :is="iconForType(t.slug)" class="w-4 h-4 shrink-0" />
+                            <span class="flex-1">{{ t.name }}</span>
+                            <span :class="['text-[10px] font-medium px-1.5 py-0.5 rounded', isDark ? 'bg-gray-700 text-gray-500' : 'bg-gray-100 text-gray-400']">
+                                Soon
+                            </span>
+                        </div>
+                    </template>
+                </nav>
+            </aside>
+
+            <!-- Mobile: Horizontal type strip -->
+            <div
+                :class="[
+                    'lg:hidden w-full rounded-xl border p-2 mb-0',
+                    isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200',
+                ]"
+            >
+                <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+                    <template v-for="t in product.types" :key="t.id">
+                        <Link
+                            v-if="t.route"
+                            :href="route(t.route, product.slug)"
+                            :class="[
+                                'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all',
+                                isActiveType(t)
+                                    ? 'bg-indigo-600 text-white'
+                                    : (isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700'),
+                            ]"
+                        >
+                            <component :is="iconForType(t.slug)" class="w-3.5 h-3.5 shrink-0" />
+                            {{ t.name }}
+                        </Link>
+                        <span
+                            v-else
+                            :class="['flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 opacity-40 cursor-not-allowed', isDark ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500']"
+                        >
+                            <component :is="iconForType(t.slug)" class="w-3.5 h-3.5 shrink-0" />
+                            {{ t.name }}
+                        </span>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Right: Main content -->
+            <div class="flex-1 min-w-0 space-y-4">
+
                 <!-- Header -->
-                <div :class="isDarkMode ? 'bg-gray-800 rounded-2xl shadow-sm border border-gray-700 p-8 mb-8' : 'bg-white rounded-2xl shadow-sm border border-gray-200 p-8 mb-8'">
-                    <div>
-                        <h1 :class="isDarkMode ? 'text-3xl font-bold text-white mb-2' : 'text-3xl font-bold text-gray-900 mb-2'">Practice Exams</h1>
-                        <p :class="isDarkMode ? 'text-gray-300' : 'text-gray-600'">Test your knowledge with full-length practice exams</p>
+                <div :class="['rounded-2xl border p-6', isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200']">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p :class="['text-xs font-semibold uppercase tracking-wide mb-1', isDark ? 'text-indigo-400' : 'text-indigo-500']">
+                                {{ course.code }}
+                            </p>
+                            <h1 :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">Practice Exams</h1>
+                            <p :class="['mt-1 text-sm', isDark ? 'text-gray-400' : 'text-gray-500']">
+                                Test your knowledge with full-length timed practice exams
+                            </p>
+                        </div>
+                        <BeakerIcon :class="['w-8 h-8 shrink-0 mt-1', isDark ? 'text-indigo-400' : 'text-indigo-500']" />
                     </div>
                 </div>
 
-                <!-- Exam Info Card -->
-                <div v-if="examSettings" :class="isDarkMode ? 'bg-gray-800 rounded-2xl shadow-sm border border-gray-700 p-8 mb-8' : 'bg-white rounded-2xl shadow-sm border border-gray-200 p-8 mb-8'">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div>
-                            <h2 :class="isDarkMode ? 'text-2xl font-bold text-white mb-4' : 'text-2xl font-bold text-gray-900 mb-4'">{{ examSettings.examType?.name || 'Practice Exam' }}</h2>
-                            <p :class="isDarkMode ? 'text-gray-300 mb-6' : 'text-gray-600 mb-6'">{{ examSettings.description || 'Prepare for your certification with this comprehensive practice exam.' }}</p>
-                            
-                            <div class="space-y-3">
-                                <div :class="isDarkMode ? 'flex items-center text-gray-300' : 'flex items-center text-gray-700'">
-                                    <svg :class="isDarkMode ? 'w-5 h-5 mr-3 text-gray-500' : 'w-5 h-5 mr-3 text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-                                    </svg>
-                                    <span>{{ examSettings.questionCount || 0 }} Questions</span>
+                <!-- No exam available -->
+                <div v-if="!examSettings" :class="['rounded-2xl border p-12 text-center', isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200']">
+                    <BeakerIcon :class="['mx-auto w-12 h-12 mb-3', isDark ? 'text-gray-600' : 'text-gray-300']" />
+                    <p :class="['text-sm font-medium', isDark ? 'text-gray-300' : 'text-gray-600']">No exams available yet</p>
+                    <p :class="['text-xs mt-1', isDark ? 'text-gray-500' : 'text-gray-400']">Practice exams will be available soon for this product.</p>
+                </div>
+
+                <!-- Exam info + action -->
+                <div v-else :class="['rounded-2xl border', isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200']">
+                    <div :class="['px-6 py-4 border-b', isDark ? 'border-gray-700' : 'border-gray-100']">
+                        <h2 :class="['text-base font-semibold', isDark ? 'text-white' : 'text-gray-900']">
+                            {{ examSettings.examType?.name || 'Practice Exam' }}
+                        </h2>
+                        <p v-if="examSettings.description" :class="['text-sm mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500']">
+                            {{ examSettings.description }}
+                        </p>
+                    </div>
+
+                    <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Left: stats + action -->
+                        <div class="space-y-6">
+                            <!-- Stat tiles -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div :class="['rounded-xl p-4 border', isDark ? 'bg-gray-900/50 border-gray-700' : 'bg-gray-50 border-gray-100']">
+                                    <p :class="['text-xs mb-1', isDark ? 'text-gray-400' : 'text-gray-500']">Questions</p>
+                                    <p :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">{{ examSettings.questionCount }}</p>
                                 </div>
-                                
-                                <div :class="isDarkMode ? 'flex items-center text-gray-300' : 'flex items-center text-gray-700'">
-                                    <svg :class="isDarkMode ? 'w-5 h-5 mr-3 text-gray-500' : 'w-5 h-5 mr-3 text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    <span>{{ examSettings.durationForHumans || examSettings.duration + ' Minutes' }}</span>
+                                <div :class="['rounded-xl p-4 border', isDark ? 'bg-gray-900/50 border-gray-700' : 'bg-gray-50 border-gray-100']">
+                                    <p :class="['text-xs mb-1', isDark ? 'text-gray-400' : 'text-gray-500']">Duration</p>
+                                    <p :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">{{ examSettings.durationForHumans || examSettings.duration + 'm' }}</p>
                                 </div>
-                                
-                                <div :class="isDarkMode ? 'flex items-center text-gray-300' : 'flex items-center text-gray-700'">
-                                    <svg :class="isDarkMode ? 'w-5 h-5 mr-3 text-gray-500' : 'w-5 h-5 mr-3 text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    <span>{{ examSettings.passingScore || 70 }}% Passing Score</span>
+                                <div :class="['rounded-xl p-4 border', isDark ? 'bg-gray-900/50 border-gray-700' : 'bg-gray-50 border-gray-100']">
+                                    <p :class="['text-xs mb-1', isDark ? 'text-gray-400' : 'text-gray-500']">Passing score</p>
+                                    <p :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">{{ examSettings.passingScore }}%</p>
                                 </div>
-                                
-                                <div :class="isDarkMode ? 'flex items-center text-gray-300' : 'flex items-center text-gray-700'">
-                                    <svg :class="isDarkMode ? 'w-5 h-5 mr-3 text-gray-500' : 'w-5 h-5 mr-3 text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                                    </svg>
-                                    <span>{{ examSettings.hasUnlimitedAttempts ? 'Unlimited' : examSettings.maxAttempts }} Attempts{{ !examSettings.hasUnlimitedAttempts ? ' (' + examSettings.attemptCount + ' used)' : '' }}</span>
-                                </div>
-                            </div>
-                            
-                                        <!-- Cooldown Warning -->
-                            <div v-if="examSettings.cooldownEndsAt && !canTakeExam" :class="isDarkMode ? 'mt-6 p-4 bg-yellow-900/20 border border-yellow-700 rounded-lg' : 'mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg'">
-                                <div class="flex">
-                                    <svg class="w-5 h-5 text-yellow-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <p :class="isDarkMode ? 'text-sm text-yellow-300' : 'text-sm text-yellow-800'">
-                                        You must wait {{ timeUntilCooldownEnds }} before taking another exam.
+                                <div :class="['rounded-xl p-4 border', isDark ? 'bg-gray-900/50 border-gray-700' : 'bg-gray-50 border-gray-100']">
+                                    <p :class="['text-xs mb-1', isDark ? 'text-gray-400' : 'text-gray-500']">Attempts</p>
+                                    <p :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">
+                                        {{ examSettings.hasUnlimitedAttempts ? '∞' : `${examSettings.attemptCount} / ${examSettings.maxAttempts}` }}
                                     </p>
                                 </div>
                             </div>
-                            
-                            <!-- Max Attempts Warning -->
-                            <div v-else-if="!examSettings.hasUnlimitedAttempts && examSettings.attemptCount >= examSettings.maxAttempts" :class="isDarkMode ? 'mt-6 p-4 bg-red-900/20 border border-red-700 rounded-lg' : 'mt-6 p-4 bg-red-50 border border-red-200 rounded-lg'">
-                                <div class="flex">
-                                    <svg class="w-5 h-5 text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <p :class="isDarkMode ? 'text-sm text-red-300' : 'text-sm text-red-800'">
-                                        You have used all {{ examSettings.maxAttempts }} attempts for this exam.
-                                    </p>
-                                </div>
+
+                            <!-- Warnings -->
+                            <div v-if="examSettings.cooldownEndsAt && !examSettings.canTakeExam"
+                                 :class="['flex gap-2.5 p-4 rounded-xl border', isDark ? 'bg-amber-900/20 border-amber-700/50' : 'bg-amber-50 border-amber-200']">
+                                <ClockIcon :class="['w-5 h-5 shrink-0 mt-0.5', isDark ? 'text-amber-400' : 'text-amber-500']" />
+                                <p :class="['text-sm', isDark ? 'text-amber-300' : 'text-amber-800']">
+                                    Wait {{ timeUntilCooldownEnds }} before taking another exam.
+                                </p>
                             </div>
-                            
-                            <button @click="startExam" 
-                                    :disabled="!examSettings.canTakeExam"
-                                    :class="examSettings.canTakeExam ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-400 cursor-not-allowed'"
-                                    class="mt-8 w-full inline-flex items-center justify-center px-6 py-3 text-white font-medium rounded-lg transition-colors duration-200">
-                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                                </svg>
-                                {{ examSettings.canTakeExam ? (examSettings.hasInProgressAttempt ? 'Resume Exam' : 'Start Exam') : 'Exam Unavailable' }}
+                            <div v-else-if="!examSettings.hasUnlimitedAttempts && examSettings.attemptCount >= examSettings.maxAttempts"
+                                 :class="['flex gap-2.5 p-4 rounded-xl border', isDark ? 'bg-red-900/20 border-red-700/50' : 'bg-red-50 border-red-200']">
+                                <ExclamationTriangleIcon :class="['w-5 h-5 shrink-0 mt-0.5', isDark ? 'text-red-400' : 'text-red-500']" />
+                                <p :class="['text-sm', isDark ? 'text-red-300' : 'text-red-700']">
+                                    You have used all {{ examSettings.maxAttempts }} attempts for this exam.
+                                </p>
+                            </div>
+
+                            <!-- Action button -->
+                            <button
+                                @click="startExam"
+                                :disabled="!examSettings.canTakeExam"
+                                :class="[
+                                    'w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold transition-all',
+                                    examSettings.canTakeExam
+                                        ? (examSettings.hasInProgressAttempt
+                                            ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                                            : 'bg-indigo-600 hover:bg-indigo-700 text-white')
+                                        : (isDark ? 'bg-gray-700 text-gray-500 cursor-not-allowed' : 'bg-gray-100 text-gray-400 cursor-not-allowed'),
+                                ]"
+                            >
+                                <component
+                                    :is="examSettings.hasInProgressAttempt ? ArrowPathIcon : PlayIcon"
+                                    class="w-4 h-4"
+                                />
+                                {{ examSettings.canTakeExam
+                                    ? (examSettings.hasInProgressAttempt ? 'Resume Exam' : 'Start Exam')
+                                    : 'Exam Unavailable' }}
                             </button>
                         </div>
-                        
+
+                        <!-- Right: guidelines -->
                         <div>
-                            <h3 :class="isDarkMode ? 'text-lg font-semibold text-white mb-4' : 'text-lg font-semibold text-gray-900 mb-4'">Exam Guidelines</h3>
-                            <ul :class="isDarkMode ? 'space-y-3 text-gray-300' : 'space-y-3 text-gray-600'">
-                                <li class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>{{ examPolicy.allow_skip ? 'Skipping unanswered questions is allowed' : 'Skipping unanswered questions is not allowed' }}</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>{{ examPolicy.allow_backtrack ? 'Backtracking between questions is enabled' : 'Backtracking is disabled for this exam type' }}</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>All questions are multiple choice with one correct answer</span>
-                                </li>
-                                <li v-if="examSettings.randomizeQuestions" class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>Questions are presented in random order</span>
-                                </li>
-                                <li v-if="examSettings.randomizeAnswers" class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>Answer choices are shuffled for each question</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>You can flag questions for review and return to them later</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>The exam timer will pause if you close the browser</span>
-                                </li>
-                                <li v-if="examSettings.showResults" class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>Results are shown immediately after completion</span>
-                                </li>
-                                <li v-if="examSettings.showCorrectAnswers" class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>Correct answers and explanations provided after exam</span>
-                                </li>
-                                <li v-if="examSettings.allowReview" class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>You can review your answers after submission</span>
-                                </li>
-                                <li v-if="examSettings.cooldownMinutes > 0" class="flex items-start">
-                                    <svg class="w-5 h-5 mr-2 text-yellow-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                                    </svg>
-                                    <span>{{ examSettings.cooldownMinutes }} minute wait between attempts</span>
+                            <h3 :class="['text-sm font-semibold mb-3', isDark ? 'text-gray-300' : 'text-gray-700']">Exam guidelines</h3>
+                            <ul class="space-y-2.5">
+                                <li
+                                    v-for="(item, i) in [
+                                        examPolicy.allow_skip ? 'Skipping unanswered questions is allowed' : 'All questions must be answered',
+                                        examPolicy.allow_backtrack ? 'You can navigate back between questions' : 'Questions are answered sequentially',
+                                        'All questions are multiple choice with one correct answer',
+                                        examSettings.randomizeQuestions ? 'Questions are presented in random order' : null,
+                                        examSettings.randomizeAnswers ? 'Answer choices are shuffled for each question' : null,
+                                        'You can flag questions for review and return to them later',
+                                        'The exam timer continues even if you close the browser',
+                                        examSettings.showResults ? 'Results are shown immediately after completion' : null,
+                                        examSettings.showCorrectAnswers ? 'Correct answers and explanations provided after exam' : null,
+                                        examSettings.allowReview ? 'You can review your answers after submission' : null,
+                                        examSettings.cooldownMinutes > 0 ? `${examSettings.cooldownMinutes} minute wait between attempts` : null,
+                                    ].filter(Boolean)"
+                                    :key="i"
+                                    class="flex items-start gap-2.5"
+                                >
+                                    <CheckCircleIcon :class="['w-4 h-4 shrink-0 mt-0.5', isDark ? 'text-emerald-500' : 'text-emerald-500']" />
+                                    <span :class="['text-sm', isDark ? 'text-gray-300' : 'text-gray-600']">{{ item }}</span>
                                 </li>
                             </ul>
                         </div>
                     </div>
                 </div>
 
-                <!-- Overall Progress Across Attempts -->
+                <!-- Historical summary -->
                 <div
-                    v-if="historicalSummary && historicalSummary.hasPrevious"
-                    :class="isDarkMode ? 'bg-gray-800 rounded-2xl shadow-sm border border-gray-700 p-8 mb-8' : 'bg-white rounded-2xl shadow-sm border border-gray-200 p-8 mb-8'"
+                    v-if="historicalSummary?.hasPrevious"
+                    :class="['rounded-2xl border', isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200']"
                 >
-                    <div class="flex items-center justify-between mb-6">
-                        <h3 :class="isDarkMode ? 'text-xl font-bold text-white' : 'text-xl font-bold text-gray-900'">
-                            Overall Progress Across Attempts
-                        </h3>
-                        <span :class="isDarkMode ? 'text-xs px-2 py-1 rounded-full bg-indigo-900/40 text-indigo-300' : 'text-xs px-2 py-1 rounded-full bg-indigo-100 text-indigo-700'">
-                            {{ historicalSummary.attempts }} completed attempts
+                    <div :class="['px-6 py-4 border-b flex items-center justify-between', isDark ? 'border-gray-700' : 'border-gray-100']">
+                        <h3 :class="['text-base font-semibold', isDark ? 'text-white' : 'text-gray-900']">Progress across attempts</h3>
+                        <span :class="['text-xs px-2 py-1 rounded-full font-medium', isDark ? 'bg-indigo-900/40 text-indigo-300' : 'bg-indigo-50 text-indigo-700']">
+                            {{ historicalSummary.attempts }} completed
                         </span>
                     </div>
+                    <div class="p-6 space-y-4">
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div :class="['rounded-xl p-4 border', isDark ? 'bg-gray-900/50 border-gray-700' : 'bg-gray-50 border-gray-100']">
+                                <p :class="['text-xs mb-1', isDark ? 'text-gray-400' : 'text-gray-500']">Latest score</p>
+                                <p :class="['text-2xl font-bold', scoreColor(historicalSummary.latestScore)]">{{ historicalSummary.latestScore }}%</p>
+                            </div>
+                            <div :class="['rounded-xl p-4 border', isDark ? 'bg-gray-900/50 border-gray-700' : 'bg-gray-50 border-gray-100']">
+                                <p :class="['text-xs mb-1', isDark ? 'text-gray-400' : 'text-gray-500']">Average score</p>
+                                <p :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">{{ historicalSummary.averageScore }}%</p>
+                            </div>
+                            <div :class="['rounded-xl p-4 border', isDark ? 'bg-gray-900/50 border-gray-700' : 'bg-gray-50 border-gray-100']">
+                                <p :class="['text-xs mb-1', isDark ? 'text-gray-400' : 'text-gray-500']">Best score</p>
+                                <p :class="['text-2xl font-bold', scoreColor(historicalSummary.bestScore)]">{{ historicalSummary.bestScore }}%</p>
+                            </div>
+                            <div :class="['rounded-xl p-4 border', isDark ? 'bg-gray-900/50 border-gray-700' : 'bg-gray-50 border-gray-100']">
+                                <p :class="['text-xs mb-1', isDark ? 'text-gray-400' : 'text-gray-500']">Trend</p>
+                                <p
+                                    class="text-2xl font-bold"
+                                    :class="historicalSummary.scoreImprovement >= 0
+                                        ? (isDark ? 'text-emerald-400' : 'text-emerald-600')
+                                        : (isDark ? 'text-red-400' : 'text-red-500')"
+                                >
+                                    {{ historicalSummary.scoreImprovement >= 0 ? '+' : '' }}{{ historicalSummary.scoreImprovement }}%
+                                </p>
+                            </div>
+                        </div>
 
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                        <div :class="isDarkMode ? 'rounded-xl p-4 bg-gray-900/60 border border-gray-700' : 'rounded-xl p-4 bg-gray-50 border border-gray-100'">
-                            <p :class="isDarkMode ? 'text-xs text-gray-400' : 'text-xs text-gray-500'">Latest score</p>
-                            <p :class="isDarkMode ? 'text-2xl font-bold text-white' : 'text-2xl font-bold text-gray-900'">{{ historicalSummary.latestScore }}%</p>
+                        <div
+                            v-if="historicalSummary.recommendations?.length"
+                            :class="['rounded-xl border p-4', isDark ? 'bg-amber-900/20 border-amber-800/50' : 'bg-amber-50 border-amber-200']"
+                        >
+                            <div class="flex items-center gap-2 mb-2">
+                                <InformationCircleIcon :class="['w-4 h-4', isDark ? 'text-amber-400' : 'text-amber-600']" />
+                                <h4 :class="['text-sm font-semibold', isDark ? 'text-amber-300' : 'text-amber-800']">Actionable next steps</h4>
+                            </div>
+                            <ul :class="['space-y-1', isDark ? 'text-amber-200' : 'text-amber-900']">
+                                <li v-for="(tip, idx) in historicalSummary.recommendations" :key="idx" class="flex items-start gap-2 text-sm">
+                                    <span class="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0" />
+                                    {{ tip }}
+                                </li>
+                            </ul>
                         </div>
-                        <div :class="isDarkMode ? 'rounded-xl p-4 bg-gray-900/60 border border-gray-700' : 'rounded-xl p-4 bg-gray-50 border border-gray-100'">
-                            <p :class="isDarkMode ? 'text-xs text-gray-400' : 'text-xs text-gray-500'">Average score</p>
-                            <p :class="isDarkMode ? 'text-2xl font-bold text-white' : 'text-2xl font-bold text-gray-900'">{{ historicalSummary.averageScore }}%</p>
-                        </div>
-                        <div :class="isDarkMode ? 'rounded-xl p-4 bg-gray-900/60 border border-gray-700' : 'rounded-xl p-4 bg-gray-50 border border-gray-100'">
-                            <p :class="isDarkMode ? 'text-xs text-gray-400' : 'text-xs text-gray-500'">Best score</p>
-                            <p :class="isDarkMode ? 'text-2xl font-bold text-white' : 'text-2xl font-bold text-gray-900'">{{ historicalSummary.bestScore }}%</p>
-                        </div>
-                        <div :class="isDarkMode ? 'rounded-xl p-4 bg-gray-900/60 border border-gray-700' : 'rounded-xl p-4 bg-gray-50 border border-gray-100'">
-                            <p :class="isDarkMode ? 'text-xs text-gray-400' : 'text-xs text-gray-500'">Trend (last 3 vs first 3)</p>
-                            <p
-                                class="text-2xl font-bold"
-                                :class="historicalSummary.scoreImprovement >= 0 ? 'text-green-600' : 'text-red-600'"
-                            >
-                                {{ historicalSummary.scoreImprovement >= 0 ? '+' : '' }}{{ historicalSummary.scoreImprovement }}%
-                            </p>
-                        </div>
-                    </div>
-
-                    <div v-if="historicalSummary.recommendations && historicalSummary.recommendations.length > 0"
-                         :class="isDarkMode ? 'rounded-xl border border-amber-800 bg-amber-900/20 p-4' : 'rounded-xl border border-amber-200 bg-amber-50 p-4'">
-                        <h4 :class="isDarkMode ? 'text-sm font-semibold text-amber-300 mb-2' : 'text-sm font-semibold text-amber-800 mb-2'">Actionable next steps</h4>
-                        <ul :class="isDarkMode ? 'space-y-1 text-sm text-amber-200' : 'space-y-1 text-sm text-amber-900'">
-                            <li v-for="(tip, idx) in historicalSummary.recommendations" :key="`index-tip-${idx}`">- {{ tip }}</li>
-                        </ul>
                     </div>
                 </div>
 
-                <!-- Previous Attempts -->
-                <div v-if="userExams && userExams.length > 0" :class="isDarkMode ? 'bg-gray-800 rounded-2xl shadow-sm border border-gray-700 p-8' : 'bg-white rounded-2xl shadow-sm border border-gray-200 p-8'">
-                    <h3 :class="isDarkMode ? 'text-xl font-bold text-white mb-6' : 'text-xl font-bold text-gray-900 mb-6'">Previous Attempts</h3>
-                    
-                    <div class="space-y-4">
-                        <div v-for="exam in userExams" :key="exam.id" 
-                             :class="isDarkMode ? 'border border-gray-700 rounded-lg p-4 hover:bg-gray-700 transition-colors' : 'border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors'">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <div class="flex items-center space-x-4">
-                                        <span :class="isDarkMode ? 'text-sm text-gray-400' : 'text-sm text-gray-500'">{{ formatDate(exam.created_at) }}</span>
-                                        <span :class="getScoreBadgeClass(exam.score)"
-                                              class="px-2 py-1 text-xs font-medium rounded-full">
-                                            {{ exam.score }}%
-                                        </span>
-                                        <span v-if="exam.status === 'completed'" :class="isDarkMode ? 'text-sm text-gray-300' : 'text-sm text-gray-600'">
-                                            {{ exam.correct_answers }}/{{ exam.total_questions }} correct
-                                        </span>
-                                    </div>
-                                    <p :class="isDarkMode ? 'text-sm text-gray-400 mt-1' : 'text-sm text-gray-500 mt-1'">
-                                        Duration: {{ formatDuration(exam.duration) }}
-                                    </p>
-                                </div>
-                                
-                                <Link v-if="exam.status === 'completed'" 
-                                      :href="examResultsUrl(exam.id)"
-                                      :class="isDarkMode ? 'inline-flex items-center px-4 py-2 border border-gray-600 text-sm font-medium rounded-md text-gray-300 bg-gray-800 hover:bg-gray-700' : 'inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50'">
+                <!-- Previous attempts -->
+                <div
+                    v-if="userExams?.length"
+                    :class="['rounded-2xl border', isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200']"
+                >
+                    <div :class="['px-6 py-4 border-b', isDark ? 'border-gray-700' : 'border-gray-100']">
+                        <h3 :class="['text-base font-semibold', isDark ? 'text-white' : 'text-gray-900']">Previous attempts</h3>
+                    </div>
+                    <ul class="divide-y" :class="isDark ? 'divide-gray-700' : 'divide-gray-100'">
+                        <li
+                            v-for="exam in userExams"
+                            :key="exam.id"
+                            :class="['flex items-center gap-4 px-6 py-4', isDark ? 'hover:bg-gray-750' : 'hover:bg-gray-50']"
+                        >
+                            <!-- Score badge -->
+                            <span :class="['text-sm font-semibold px-2.5 py-1 rounded-lg shrink-0', scoreBgClass(exam.score)]">
+                                {{ exam.score }}%
+                            </span>
+
+                            <!-- Details -->
+                            <div class="flex-1 min-w-0">
+                                <p :class="['text-sm font-medium', isDark ? 'text-gray-200' : 'text-gray-800']">
+                                    {{ exam.correct_answers }}/{{ exam.total_questions }} correct
+                                </p>
+                                <p :class="['text-xs mt-0.5', isDark ? 'text-gray-500' : 'text-gray-400']">
+                                    {{ formatDate(exam.created_at) }} · {{ formatDuration(exam.duration) }}
+                                </p>
+                            </div>
+
+                            <!-- Status / action -->
+                            <div class="shrink-0">
+                                <Link
+                                    v-if="exam.status === 'completed'"
+                                    :href="route('learn.exams.results', [product.slug, exam.id])"
+                                    :class="[
+                                        'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all',
+                                        isDark ? 'border-gray-600 text-gray-300 hover:bg-gray-700' : 'border-gray-200 text-gray-700 hover:bg-gray-50',
+                                    ]"
+                                >
+                                    <CheckCircleSolid class="w-3.5 h-3.5 text-emerald-500" />
                                     View Results
                                 </Link>
                                 <button
                                     v-else-if="exam.can_resume"
                                     @click="resumeExam(exam.id)"
-                                    :class="isDarkMode ? 'inline-flex items-center px-4 py-2 border border-blue-700 text-sm font-medium rounded-md text-blue-300 bg-blue-900/30 hover:bg-blue-900/50' : 'inline-flex items-center px-4 py-2 border border-blue-300 text-sm font-medium rounded-md text-blue-700 bg-blue-50 hover:bg-blue-100'"
+                                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500 hover:bg-amber-600 text-white transition-all"
                                 >
+                                    <ArrowPathIcon class="w-3.5 h-3.5" />
                                     Resume
                                 </button>
+                                <span
+                                    v-else
+                                    :class="['text-xs px-2.5 py-1 rounded-lg', isDark ? 'bg-gray-700 text-gray-500' : 'bg-gray-100 text-gray-400']"
+                                >
+                                    {{ exam.status }}
+                                </span>
                             </div>
-                        </div>
-                    </div>
+                        </li>
+                    </ul>
                 </div>
 
-                <!-- No Exam Settings -->
-                <div v-else-if="!examSettings" :class="isDarkMode ? 'bg-gray-800 rounded-2xl shadow-sm border border-gray-700 p-8' : 'bg-white rounded-2xl shadow-sm border border-gray-200 p-8'">
-                    <div class="text-center">
-                        <svg :class="isDarkMode ? 'mx-auto h-12 w-12 text-gray-500' : 'mx-auto h-12 w-12 text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        </svg>
-                        <h3 :class="isDarkMode ? 'mt-2 text-sm font-medium text-white' : 'mt-2 text-sm font-medium text-gray-900'">No exams available</h3>
-                        <p :class="isDarkMode ? 'mt-1 text-sm text-gray-400' : 'mt-1 text-sm text-gray-500'">Practice exams will be available soon for this product.</p>
-                    </div>
-                </div>
             </div>
         </div>
     </LearnLayout>
 </template>
-
-<script>
-import { Head, Link } from '@inertiajs/vue3'
-import LearnLayout from '@/layouts/LearnLayout.vue'
-import { useTheme } from '@/composables/useTheme'
-import { route } from 'ziggy-js'
-
-export default {
-    components: {
-        Head,
-        Link,
-        LearnLayout,
-    },
-    props: {
-        product: Object,
-        course: Object,
-        examSettings: Object,
-        historicalSummary: Object,
-        userExams: Array
-    },
-    setup() {
-        const { isDark } = useTheme()
-        return { isDarkMode: isDark }
-    },
-    computed: {
-        canTakeExam() {
-            return this.examSettings?.canTakeExam || false;
-        },
-        timeUntilCooldownEnds() {
-            if (!this.examSettings?.cooldownEndsAt) return '';
-            
-            const endTime = new Date(this.examSettings.cooldownEndsAt);
-            const now = new Date();
-            const diff = endTime - now;
-            
-            if (diff <= 0) return '';
-            
-            const hours = Math.floor(diff / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            
-            if (hours > 0) {
-                return `${hours} hour${hours > 1 ? 's' : ''} ${minutes} minute${minutes > 1 ? 's' : ''}`;
-            }
-            return `${minutes} minute${minutes > 1 ? 's' : ''}`;
-        },
-        examPolicy() {
-            return {
-                allow_skip: false,
-                allow_backtrack: false,
-                ...(this.examSettings?.policy || {}),
-            };
-        }
-    },
-    methods: {
-        examResultsUrl(examId) {
-            return route('learn.exams.results', [this.product.slug, examId]);
-        },
-        startExam() {
-            if (!this.canTakeExam) return;
-            this.$inertia.post(route('learn.exams.start', [this.product.slug, this.examSettings.id]));
-        },
-        resumeExam(assessmentId) {
-            this.$inertia.post(route('learn.exams.resume', [this.product.slug, assessmentId]));
-        },
-        formatDate(date) {
-            return new Date(date).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        },
-        formatDuration(seconds) {
-            const hours = Math.floor(seconds / 3600);
-            const minutes = Math.floor((seconds % 3600) / 60);
-            const secs = seconds % 60;
-            
-            if (hours > 0) {
-                return `${hours}h ${minutes}m`;
-            } else {
-                return `${minutes}m ${secs}s`;
-            }
-        },
-        getScoreBadgeClass(score) {
-            const isDark = this.isDarkMode;
-            if (score >= 80) return isDark ? 'bg-green-900/30 text-green-300 border border-green-700' : 'bg-green-100 text-green-800';
-            if (score >= 70) return isDark ? 'bg-yellow-900/30 text-yellow-300 border border-yellow-700' : 'bg-yellow-100 text-yellow-800';
-            return isDark ? 'bg-red-900/30 text-red-300 border border-red-700' : 'bg-red-100 text-red-800';
-        }
-    }
-}
-</script>

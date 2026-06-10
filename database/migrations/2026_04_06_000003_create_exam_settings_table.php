@@ -30,36 +30,6 @@ return new class extends Migration
             $table->unsignedInteger('cooldown_minutes')->default(0)
                 ->comment('Minutes to wait between attempts');
 
-            // Question settings
-            $table->boolean('randomize_questions')->default(true)
-                ->comment('Whether to randomize question order');
-            $table->boolean('randomize_answers')->default(true)
-                ->comment('Whether to randomize answer order within questions');
-
-            // Result settings
-            $table->boolean('show_results')->default(true)
-                ->comment('Whether to show results immediately after completion');
-            $table->boolean('show_correct_answers')->default(false)
-                ->comment('Whether to show correct answers in results');
-            $table->boolean('allow_review')->default(true)
-                ->comment('Whether users can review their answers after submission');
-
-            // Advanced settings
-            $table->jsonb('question_distribution')->nullable()
-                ->comment('JSON configuration for question distribution by difficulty/type/topic');
-            $table->jsonb('time_limits')->nullable()
-                ->comment('JSON configuration for per-question or per-section time limits');
-            $table->jsonb('scoring_rules')->nullable()
-                ->comment('JSON configuration for custom scoring rules');
-            $table->jsonb('policy_overrides')->nullable()
-                ->comment('JSON overrides for exam type policy capabilities');
-
-            // Scheduling
-            $table->timestamp('available_from')->nullable()
-                ->comment('When the exam becomes available');
-            $table->timestamp('available_until')->nullable()
-                ->comment('When the exam expires');
-
             // Status and timestamps
             $table->boolean('is_active')->default(true);
             $table->timestamps();
@@ -68,7 +38,6 @@ return new class extends Migration
             // Indexes for performance
             $table->index(['course_id', 'is_active']);
             $table->index('exam_type_id');
-            $table->index(['available_from', 'available_until']);
             $table->unique(['course_id', 'exam_type_id']);
         });
     }

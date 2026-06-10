@@ -245,8 +245,17 @@ class ProductController extends Controller
             );
         }
 
-        // Sync product types
-        $product->productTypes()->sync($validated['product_type_ids'] ?? []);
+        // Sync product types — preserve existing sort_order so sheet-synced values aren't reset to 1
+        $existingSortOrders = DB::table('product_product_type')
+            ->where('product_id', $product->id)
+            ->pluck('sort_order', 'product_type_id')
+            ->all();
+
+        $syncData = collect($validated['product_type_ids'] ?? [])
+            ->mapWithKeys(fn ($id) => [$id => ['sort_order' => $existingSortOrders[$id] ?? 1]])
+            ->all();
+
+        $product->productTypes()->sync($syncData);
 
         return redirect()->route('admin.products.show', $product)
             ->with('success', 'Product updated successfully.');
