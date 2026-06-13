@@ -118,11 +118,12 @@
                             <!-- Justification -->
                             <div v-if="q.justifications && Object.keys(q.justifications).length > 0" class="mt-4 space-y-2">
                                 <p :class="['text-sm font-semibold', isDarkMode ? 'text-gray-300' : 'text-gray-700']">Explanations</p>
-                                <div v-for="(text, optionKey) in q.justifications" :key="optionKey"
-                                     v-if="text"
-                                     :class="['p-3 rounded-lg text-sm', isDarkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-50 text-gray-700']">
-                                    <span :class="['font-semibold mr-1', isDarkMode ? 'text-gray-200' : 'text-gray-800']">{{ optionKey }}:</span>{{ text }}
-                                </div>
+                                <template v-for="(text, optionKey) in q.justifications" :key="optionKey">
+                                    <div v-if="text"
+                                         :class="['p-3 rounded-lg text-sm', isDarkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-50 text-gray-700']">
+                                        <span :class="['font-semibold mr-1', isDarkMode ? 'text-gray-200' : 'text-gray-800']">{{ optionKey }}:</span>{{ text }}
+                                    </div>
+                                </template>
                             </div>
                         </div>
                     </div>

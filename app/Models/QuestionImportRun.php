@@ -19,7 +19,7 @@ class QuestionImportRun extends BaseModel
     protected $fillable = [
         'id',
         'user_id',
-         'course_id',
+        'course_id',
         'status',
         'total_rows',
         'processed_rows',
@@ -51,9 +51,8 @@ class QuestionImportRun extends BaseModel
         return $this->hasMany(QuestionImportError::class, 'import_run_id');
     }
 
-
     public function course(): BelongsTo
-       {
+    {
         return $this->belongsTo(Course::class);
-       }
+    }
 }

@@ -342,7 +342,7 @@ watchEffect(() => {
                              <Dropdown align="right" :contentClasses="`py-0 ${isDark ? 'bg-gray-800' : 'bg-white'} rounded-xl shadow-lg min-w-[220px] max-w-[90vw] z-50`" ref="userDropdown" width="auto">
                                  <template #trigger>
                                      <button type="button" :class="[
-                                         'inline-flex items-center justify-center w-12 h-12 rounded-xl focus:outline-none transition-colors duration-300',
+                                         'inline-flex items-center justify-center w-12 h-12 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus:outline-none transition-colors duration-300',
                                         isDark
                                              ? 'bg-gray-700 hover:bg-gray-600'
                                              : 'bg-white hover:border hover:bg-gray-100'
@@ -415,7 +415,7 @@ watchEffect(() => {
                             type="button"
                              @click="directThemeToggle($event)"
                              :class="[
-                                 'flex items-center justify-center w-12 h-12 rounded-xl focus:outline-none transition-colors duration-300',
+                                 'flex items-center justify-center w-12 h-12 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus:outline-none transition-colors duration-300',
                                 isDark
                                      ? 'bg-gray-700 hover:bg-gray-600 text-yellow-400'
                                      : 'bg-white hover:border hover:bg-gray-100 text-gray-900'
@@ -434,7 +434,7 @@ watchEffect(() => {
                          <button
                              @click="toggleMobileMenu"
                              :class="[
-                                 'lg:hidden flex items-center justify-center w-12 h-12 rounded-xl focus:outline-none transition-colors duration-300',
+                                 'lg:hidden flex items-center justify-center w-12 h-12 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus:outline-none transition-colors duration-300',
                                 isDark
                                      ? 'bg-gray-700 hover:bg-gray-600 text-gray-300'
                                      : 'bg-white hover:border hover:bg-gray-100 text-gray-700'
@@ -449,7 +449,7 @@ watchEffect(() => {
                             v-if="user"
                              @click="toggleMobileMenu"
                              :class="[
-                                 'lg:hidden flex items-center justify-center w-12 h-12 rounded-xl focus:outline-none transition-colors duration-300',
+                                 'lg:hidden flex items-center justify-center w-12 h-12 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus:outline-none transition-colors duration-300',
                                 isDark
                                      ? 'bg-gray-700 hover:bg-gray-600'
                                      : 'bg-white hover:border hover:bg-gray-100'

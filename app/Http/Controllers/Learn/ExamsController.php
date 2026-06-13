@@ -94,14 +94,14 @@ class ExamsController extends Controller
         ] : null;
 
         $routeMap = [
-            'study-notes'   => 'learn.study-notes.index',
-            'lesson'        => 'learn.lessons.index',
+            'study-notes' => 'learn.study-notes.index',
+            'lesson' => 'learn.lessons.index',
             'practice-quiz' => 'learn.objectives.index',
-            'exam'          => 'learn.exams.index',
-            'flashcards'    => 'learn.resources.flashcards',
-            'videos'        => 'learn.resources.videos',
-            'resources'     => 'learn.resources.index',
-            'activities'    => null,
+            'exam' => 'learn.exams.index',
+            'flashcards' => 'learn.resources.flashcards',
+            'videos' => 'learn.resources.videos',
+            'resources' => 'learn.resources.index',
+            'activities' => null,
         ];
 
         $types = $product->productTypes()
@@ -110,9 +110,9 @@ class ExamsController extends Controller
             ->orderBy('product_types.name', 'asc')
             ->get()
             ->map(fn ($type) => [
-                'id'    => $type->id,
-                'name'  => $type->name,
-                'slug'  => $type->slug,
+                'id' => $type->id,
+                'name' => $type->name,
+                'slug' => $type->slug,
                 'route' => $routeMap[$type->slug] ?? null,
             ])
             ->values()

@@ -6,10 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\ExamSetting;
 use App\Models\ExamType;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Inertia\Response;
 
 class ExamSettingController extends Controller
 {

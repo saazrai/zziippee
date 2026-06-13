@@ -59,12 +59,12 @@ class Objective extends BaseModel
                         $q->where(fn ($q) => $q
                             ->where('questionable_type', Objective::class)
                             ->where('questionable_id', $objectiveId))
-                          ->orWhere(fn ($q) => $q
-                            ->where('questionable_type', Topic::class)
-                            ->whereIn('questionable_id', $topicIds))
-                          ->orWhere(fn ($q) => $q
-                            ->where('questionable_type', Concept::class)
-                            ->whereIn('questionable_id', $conceptIds));
+                            ->orWhere(fn ($q) => $q
+                                ->where('questionable_type', Topic::class)
+                                ->whereIn('questionable_id', $topicIds))
+                            ->orWhere(fn ($q) => $q
+                                ->where('questionable_type', Concept::class)
+                                ->whereIn('questionable_id', $conceptIds));
                     });
             });
     }

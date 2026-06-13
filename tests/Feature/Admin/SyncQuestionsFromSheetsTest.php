@@ -26,9 +26,9 @@ beforeEach(function () {
 });
 
 $header = ['content', 'type_id', 'difficulty', 'options', 'correct_options'];
-$row1   = ['Q1 content', '1', '2', '["A","B"]', '["A"]'];
-$row2   = ['Q2 content', '1', '2', '["C","D"]', '["C"]'];
-$row3   = ['Q3 content', '1', '2', '["E","F"]', '["E"]'];
+$row1 = ['Q1 content', '1', '2', '["A","B"]', '["A"]'];
+$row2 = ['Q2 content', '1', '2', '["C","D"]', '["C"]'];
+$row3 = ['Q3 content', '1', '2', '["E","F"]', '["E"]'];
 
 // ── single tab (existing behaviour) ──────────────────────────────────────────
 
@@ -44,7 +44,7 @@ test('single tab: queues job and returns importId', function () use ($header, $r
     $response = $this->actingAs($this->adminUser)
         ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
-            'sheet_name'       => 'D1',
+            'sheet_name' => 'D1',
         ]);
 
     $response->assertStatus(200);
@@ -52,10 +52,10 @@ test('single tab: queues job and returns importId', function () use ($header, $r
 
     $importId = $response->json('importId');
     $this->assertDatabaseHas('question_import_runs', [
-        'id'                => $importId,
-        'total_rows'        => 1,
+        'id' => $importId,
+        'total_rows' => 1,
         'original_filename' => 'CISSP (2024) (Google Sheets → D1)',
-        'status'            => 'queued',
+        'status' => 'queued',
     ]);
     Queue::assertPushed(ImportQuestionsJob::class);
     Storage::assertExists('imports/'.$importId.'.xlsx');
@@ -77,17 +77,17 @@ test('multiple tabs: merges rows into one run with combined total', function () 
     $response = $this->actingAs($this->adminUser)
         ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
-            'sheet_name'       => 'D1, D2, D3',
+            'sheet_name' => 'D1, D2, D3',
         ]);
 
     $response->assertStatus(200);
 
     $importId = $response->json('importId');
     $this->assertDatabaseHas('question_import_runs', [
-        'id'                => $importId,
-        'total_rows'        => 3,
+        'id' => $importId,
+        'total_rows' => 3,
         'original_filename' => 'CISSP (2024) (Google Sheets → D1, D2, D3)',
-        'status'            => 'queued',
+        'status' => 'queued',
     ]);
     Queue::assertPushed(ImportQuestionsJob::class, 1);
 });
@@ -106,7 +106,7 @@ test('multiple tabs: subsequent tabs have their header row stripped before merge
     $response = $this->actingAs($this->adminUser)
         ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
-            'sheet_name'       => 'D1, D2',
+            'sheet_name' => 'D1, D2',
         ]);
 
     $response->assertStatus(200);
@@ -125,7 +125,7 @@ test('multiple tabs: returns 422 with tab name when one tab is empty', function 
     $response = $this->actingAs($this->adminUser)
         ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
-            'sheet_name'       => 'D1, D2',
+            'sheet_name' => 'D1, D2',
         ]);
 
     $response->assertStatus(422);
@@ -142,7 +142,7 @@ test('multiple tabs: returns 422 with tab name when one tab has only a header', 
     $response = $this->actingAs($this->adminUser)
         ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
-            'sheet_name'       => 'D1, D2',
+            'sheet_name' => 'D1, D2',
         ]);
 
     $response->assertStatus(422);

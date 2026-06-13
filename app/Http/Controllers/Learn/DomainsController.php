@@ -11,7 +11,6 @@ use App\Models\Product;
 use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -386,6 +385,7 @@ class DomainsController extends Controller
             ->filter()
             ->map(function ($q) use ($responses) {
                 $response = $responses[$q->id] ?? null;
+
                 return [
                     'id' => $q->id,
                     'content' => $q->content,

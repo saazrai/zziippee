@@ -195,12 +195,14 @@ class CourseImportService
             if ($courseId <= 0) {
                 $errors[] = ['row_number' => $sheetRow, 'message' => "Exam Settings row {$sheetRow}: Missing or invalid course_id"];
                 $progress(['processed' => $rowIndex + 1, 'total' => $total, 'message' => "Exam Settings row {$sheetRow}: Skipped — missing course_id"]);
+
                 continue;
             }
 
             if (! Course::where('id', $courseId)->exists()) {
                 $errors[] = ['row_number' => $sheetRow, 'message' => "Exam Settings row {$sheetRow}: course_id {$courseId} not found"];
                 $progress(['processed' => $rowIndex + 1, 'total' => $total, 'message' => "Exam Settings row {$sheetRow}: Error — course_id {$courseId} not found"]);
+
                 continue;
             }
 
@@ -208,6 +210,7 @@ class CourseImportService
             if ($examTypeId <= 0) {
                 $errors[] = ['row_number' => $sheetRow, 'message' => "Exam Settings row {$sheetRow}: Missing or invalid exam_type_id"];
                 $progress(['processed' => $rowIndex + 1, 'total' => $total, 'message' => "Exam Settings row {$sheetRow}: Skipped — missing exam_type_id"]);
+
                 continue;
             }
 
@@ -294,6 +297,7 @@ class CourseImportService
 
             if ($productKey === '' || $typeName === '') {
                 $progress(['processed' => $rowIndex + 1, 'total' => $total, 'message' => "Types row {$sheetRow}: Skipped (empty)"]);
+
                 continue;
             }
 
@@ -301,6 +305,7 @@ class CourseImportService
             if (! $product) {
                 $errors[] = ['row_number' => $sheetRow, 'message' => "Types row {$sheetRow}: Product '{$data['product']}' not found — sync products first"];
                 $progress(['processed' => $rowIndex + 1, 'total' => $total, 'message' => "Types row {$sheetRow}: Error — product '{$data['product']}' not found"]);
+
                 continue;
             }
 
@@ -308,6 +313,7 @@ class CourseImportService
             if (! $type) {
                 $errors[] = ['row_number' => $sheetRow, 'message' => "Types row {$sheetRow}: Product type '{$data['type']}' not found"];
                 $progress(['processed' => $rowIndex + 1, 'total' => $total, 'message' => "Types row {$sheetRow}: Error — type '{$data['type']}' not found"]);
+
                 continue;
             }
 

@@ -385,7 +385,7 @@ defineOptions({ layout: MainLayout });
                      <!-- Plan selector -->
                      <div v-if="hasMultiplePlans" class="pt-4 border-t border-gray-100 dark:border-gray-700">
                          <p class="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3">Select plan</p>
-                         <div class="grid gap-1.5" :class="`grid-cols-${allPrices.length}`">
+                         <div class="grid gap-1.5" :class="allPrices.length === 1 ? 'grid-cols-1' : allPrices.length === 2 ? 'grid-cols-2' : allPrices.length >= 3 ? 'grid-cols-3' : 'grid-cols-1'">
                              <button
                                 v-for="price in allPrices"
                                  :key="price.id"

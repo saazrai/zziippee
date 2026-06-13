@@ -89,14 +89,14 @@ class ObjectivesController extends Controller
         })->values()->all();
 
         $routeMap = [
-            'study-notes'   => 'learn.study-notes.index',
-            'lesson'        => 'learn.lessons.index',
+            'study-notes' => 'learn.study-notes.index',
+            'lesson' => 'learn.lessons.index',
             'practice-quiz' => 'learn.objectives.index',
-            'exam'          => 'learn.exams.index',
-            'flashcards'    => 'learn.resources.flashcards',
-            'videos'        => 'learn.resources.videos',
-            'resources'     => 'learn.resources.index',
-            'activities'    => null,
+            'exam' => 'learn.exams.index',
+            'flashcards' => 'learn.resources.flashcards',
+            'videos' => 'learn.resources.videos',
+            'resources' => 'learn.resources.index',
+            'activities' => null,
         ];
 
         $types = $product->productTypes()
@@ -105,9 +105,9 @@ class ObjectivesController extends Controller
             ->orderBy('product_types.name', 'asc')
             ->get()
             ->map(fn ($type) => [
-                'id'    => $type->id,
-                'name'  => $type->name,
-                'slug'  => $type->slug,
+                'id' => $type->id,
+                'name' => $type->name,
+                'slug' => $type->slug,
                 'route' => $routeMap[$type->slug] ?? null,
             ])
             ->values()
@@ -115,9 +115,9 @@ class ObjectivesController extends Controller
 
         return Inertia::render('learn/objectives/Index', [
             'product' => [
-                'id'    => $product->id,
-                'name'  => $product->name,
-                'slug'  => $product->slug,
+                'id' => $product->id,
+                'name' => $product->name,
+                'slug' => $product->slug,
                 'types' => $types,
             ],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
@@ -189,14 +189,14 @@ class ObjectivesController extends Controller
         }
 
         $routeMap = [
-            'study-notes'   => 'learn.study-notes.index',
-            'lesson'        => 'learn.lessons.index',
+            'study-notes' => 'learn.study-notes.index',
+            'lesson' => 'learn.lessons.index',
             'practice-quiz' => 'learn.objectives.index',
-            'exam'          => 'learn.exams.index',
-            'flashcards'    => 'learn.resources.flashcards',
-            'videos'        => 'learn.resources.videos',
-            'resources'     => 'learn.resources.index',
-            'activities'    => null,
+            'exam' => 'learn.exams.index',
+            'flashcards' => 'learn.resources.flashcards',
+            'videos' => 'learn.resources.videos',
+            'resources' => 'learn.resources.index',
+            'activities' => null,
         ];
 
         $types = $product->productTypes()
@@ -205,9 +205,9 @@ class ObjectivesController extends Controller
             ->orderBy('product_types.name', 'asc')
             ->get()
             ->map(fn ($type) => [
-                'id'    => $type->id,
-                'name'  => $type->name,
-                'slug'  => $type->slug,
+                'id' => $type->id,
+                'name' => $type->name,
+                'slug' => $type->slug,
                 'route' => $routeMap[$type->slug] ?? null,
             ])
             ->values()
@@ -270,9 +270,12 @@ class ObjectivesController extends Controller
         $domain = $objective->domain;
         $questionIds = $assessment->metadata['question_ids'] ?? [];
 
-        $savedAnswers = AssessmentResponse::where('assessment_id', $assessment->id)
-            ->get(['questionable_id', 'selected_options'])
-            ->mapWithKeys(fn ($r) => [(string) $r->questionable_id => $r->selected_options ?? []])
+        $savedResponses = AssessmentResponse::where('assessment_id', $assessment->id)
+            ->get(['questionable_id', 'selected_options', 'is_correct'])
+            ->keyBy('questionable_id');
+
+        $savedAnswers = $savedResponses
+            ->mapWithKeys(fn ($r, $id) => [(string) $id => $r->selected_options ?? []])
             ->all();
 
         $answeredQuestionIds = array_keys($savedAnswers);
@@ -285,16 +288,25 @@ class ObjectivesController extends Controller
         $orderedQuestions = collect($questionIds)
             ->map(fn ($id) => $questions[$id] ?? null)
             ->filter()
-            ->map(fn ($q) => [
-                'id' => $q->id,
-                'content' => $q->content,
-                'options' => $q->options ?? [],
-                'correct_options' => $q->correct_options ?? [],
-                'justifications' => $q->justifications ?? [],
-                'expected_selection_count' => max(1, count(is_array($q->correct_options) ? $q->correct_options : [])),
-                'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
-                'answered' => in_array($q->id, $answeredQuestionIds),
-            ])
+            ->map(function ($q) use ($answeredQuestionIds, $savedResponses) {
+                $isAnswered = in_array($q->id, $answeredQuestionIds);
+                $data = [
+                    'id' => $q->id,
+                    'content' => $q->content,
+                    'options' => $q->options ?? [],
+                    'expected_selection_count' => max(1, count(is_array($q->correct_options) ? $q->correct_options : [])),
+                    'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
+                    'answered' => $isAnswered,
+                ];
+                // Correct answers are only revealed for questions already submitted by the user
+                if ($isAnswered) {
+                    $data['correct_options'] = $q->correct_options ?? [];
+                    $data['justifications'] = $q->justifications ?? [];
+                    $data['is_correct'] = (bool) ($savedResponses->get($q->id)?->is_correct ?? false);
+                }
+
+                return $data;
+            })
             ->values()
             ->all();
 
@@ -349,7 +361,12 @@ class ObjectivesController extends Controller
             ]
         );
 
-        return response()->json(['saved' => true]);
+        return response()->json([
+            'saved' => true,
+            'is_correct' => $isCorrect,
+            'correct_options' => $question->correct_options ?? [],
+            'justifications' => $question->justifications ?? [],
+        ]);
     }
 
     public function submit(Request $request, Product $product, Objective $objective, Assessment $assessment): RedirectResponse

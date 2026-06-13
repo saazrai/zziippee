@@ -257,19 +257,19 @@ class LibraryController extends Controller
             ->groupBy('domain_id');
 
         $domains = $domainModels->map(fn ($domain) => [
-                'id' => $domain->id,
-                'number' => $domain->number,
-                'name' => $domain->name,
-                'slug' => $domain->slug,
-                'description' => $domain->description ?? null,
-                'questions_count' => 0,
-                'lessons' => ($lessonsByDomain[$domain->id] ?? collect())->map(fn ($l) => [
-                    'id' => $l->id,
-                    'number' => $l->number,
-                    'name' => $l->name,
-                    'slug' => $l->slug,
-                ])->values()->all(),
-            ])
+            'id' => $domain->id,
+            'number' => $domain->number,
+            'name' => $domain->name,
+            'slug' => $domain->slug,
+            'description' => $domain->description ?? null,
+            'questions_count' => 0,
+            'lessons' => ($lessonsByDomain[$domain->id] ?? collect())->map(fn ($l) => [
+                'id' => $l->id,
+                'number' => $l->number,
+                'name' => $l->name,
+                'slug' => $l->slug,
+            ])->values()->all(),
+        ])
             ->values()
             ->all();
 

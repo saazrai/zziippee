@@ -6,7 +6,7 @@
         <div v-if="showDomains" class="flex flex-wrap lg:flex-nowrap">
             <div class="w-full">
                 <div v-for="domain in course.domains" :key="domain.id" class="domain-section mb-4">
-                    <div @click="openFlashCards(domain)" class="bg-gray-200 p-4 rounded-t text-xl">
+                    <div @click="openFlashCards(domain)" @keydown.enter.prevent="openFlashCards(domain)" @keydown.space.prevent="openFlashCards(domain)" role="button" tabindex="0" class="bg-gray-200 p-4 rounded-t text-xl cursor-pointer">
                         {{ domain.name }}
                     </div>
                 </div>

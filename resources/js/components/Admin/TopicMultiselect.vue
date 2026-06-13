@@ -113,7 +113,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
+import { useTheme } from '@/composables/useTheme'
 
 interface Topic {
   id: number
@@ -155,17 +156,8 @@ const emit = defineEmits<{
 
 const search = ref('')
 
-const isDark = ref(false)
-const updateDark = () => {
-  isDark.value = document.documentElement.classList.contains('dark')
-}
-let observer: MutationObserver | null = null
-onMounted(() => {
-  updateDark()
-  observer = new MutationObserver(updateDark)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-})
-onUnmounted(() => observer?.disconnect())
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 
 const flatTopics = computed<FlatTopic[]>(() => {
   const result: FlatTopic[] = []

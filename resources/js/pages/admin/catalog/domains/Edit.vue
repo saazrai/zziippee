@@ -211,7 +211,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed } from 'vue'
+import { useTheme } from '@/composables/useTheme'
 import { Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { ArrowLeft } from 'lucide-vue-next'
@@ -252,7 +253,8 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const isDark = ref(false)
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 const newTopicName = ref('')
 
 const formData = ref({
@@ -264,9 +266,6 @@ const formData = ref({
     is_active: props.domain.is_active,
 })
 
-onMounted(() => {
-    isDark.value = document.documentElement.classList.contains('dark')
-})
 
 const updateDomain = () => {
     router.put(

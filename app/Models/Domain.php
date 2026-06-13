@@ -97,15 +97,15 @@ class Domain extends BaseModel
                         $q->where(fn ($q) => $q
                             ->where('questionable_type', Domain::class)
                             ->where('questionable_id', $domainId))
-                          ->orWhere(fn ($q) => $q
-                            ->where('questionable_type', Objective::class)
-                            ->whereIn('questionable_id', $objectiveIds))
-                          ->orWhere(fn ($q) => $q
-                            ->where('questionable_type', Topic::class)
-                            ->whereIn('questionable_id', $topicIds))
-                          ->orWhere(fn ($q) => $q
-                            ->where('questionable_type', Concept::class)
-                            ->whereIn('questionable_id', $conceptIds));
+                            ->orWhere(fn ($q) => $q
+                                ->where('questionable_type', Objective::class)
+                                ->whereIn('questionable_id', $objectiveIds))
+                            ->orWhere(fn ($q) => $q
+                                ->where('questionable_type', Topic::class)
+                                ->whereIn('questionable_id', $topicIds))
+                            ->orWhere(fn ($q) => $q
+                                ->where('questionable_type', Concept::class)
+                                ->whereIn('questionable_id', $conceptIds));
                     });
             });
     }
@@ -138,5 +138,4 @@ class Domain extends BaseModel
 
         return static::query()->where('slug', $value)->firstOrFail();
     }
-
 }

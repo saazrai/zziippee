@@ -159,6 +159,7 @@
 
         <!-- Table -->
         <div :class="['rounded-lg overflow-hidden', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-sm']">
+          <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
               <tr :class="[isDark ? 'bg-gray-750 border-b border-gray-700' : 'bg-gray-50 border-b border-gray-200']">
@@ -269,6 +270,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
 
         <!-- Pagination -->
@@ -294,7 +296,8 @@
   </template>
 
   <script setup lang="ts">
-  import { ref, computed, onMounted, onUnmounted } from 'vue'
+  import { ref, computed, onUnmounted } from 'vue'
+  import { useTheme } from '@/composables/useTheme'
   import { Link, router } from '@inertiajs/vue3'
   import { route } from 'ziggy-js'
   import AdminLayout from '@/layouts/AdminLayout.vue'
@@ -343,19 +346,9 @@
     }
   }>()
 
-  const isDark = ref(false)
+  const { isAdminDark } = useTheme()
+  const isDark = computed(() => isAdminDark.value)
   const search = ref(props.filters.search || '')
-  const observer = ref<MutationObserver | null>(null)
-
-  const updateDark = () => {
-    isDark.value = document.documentElement.classList.contains('dark')
-   }
-  onMounted(() => {
-    updateDark()
-    observer.value = new MutationObserver(updateDark)
-    observer.value?.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-   })
-  onUnmounted(() => observer.value?.disconnect())
 
   const applyFilters = () => {
     router.get(route('admin.catalog.courses.index'), {

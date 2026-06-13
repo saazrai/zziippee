@@ -82,7 +82,7 @@ watch(
             'bg-orange-600': type === 'warning',
         }">
             <!-- Close button -->
-            <button @click="close" class="absolute top-1 right-2 text-white text-lg font-bold focus:outline-none">
+            <button @click="close" class="absolute top-1 right-2 text-white text-lg font-bold focus:outline-none" aria-label="Dismiss notification">
                 &times;
             </button>
 

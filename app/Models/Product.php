@@ -54,6 +54,7 @@ class Product extends BaseModel
     {
         if ($childType === 'domain') {
             $column = is_numeric($value) ? 'id' : 'slug';
+
             return Domain::where('course_id', $this->course_id)
                 ->where($column, $value)
                 ->firstOrFail();
@@ -61,6 +62,7 @@ class Product extends BaseModel
 
         if ($childType === 'objective') {
             $column = is_numeric($value) ? 'id' : 'slug';
+
             return Objective::whereHas('domain', fn ($q) => $q->where('course_id', $this->course_id))
                 ->where($column, $value)
                 ->firstOrFail();

@@ -232,7 +232,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
+import { useTheme } from '@/composables/useTheme'
 import { Link, router, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { ArrowLeft } from 'lucide-vue-next'
@@ -247,11 +248,8 @@ const form = useForm({
    is_active: true,
 })
 
-const isDark = ref(false)
-
-onMounted(() => {
-   isDark.value = document.documentElement.classList.contains('dark')
-})
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 
 const submit = () => {
    form.post(route('admin.catalog.vendors.store'), {

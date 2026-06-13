@@ -22,7 +22,7 @@
                 </tbody>
             </table>
         </div>
-        <div v-else class="flashcard" :class="{ flipped: isFlipped }" @click="flip">
+        <div v-else class="flashcard" :class="{ flipped: isFlipped }" @click="flip" @keydown.enter.prevent="flip" @keydown.space.prevent="flip" role="button" tabindex="0">
             <div class="flashcard-inner">
                 <div class="flashcard-front">
                     <div>{{ card.question }}</div>
@@ -127,7 +127,8 @@ export default {
 }
 
 .flashcard {
-    width: 600px;
+    width: 100%;
+    max-width: 600px;
     height: 350px;
     perspective: 1000px;
     cursor: pointer;

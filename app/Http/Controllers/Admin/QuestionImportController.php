@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Jobs\ImportQuestionsJob;
 use App\Models\QuestionImportRun;
 use App\Services\GoogleSheetsService;
-use Google\Service\Exception as GoogleException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -42,7 +41,7 @@ class QuestionImportController
             QuestionImportRun::create([
                 'id' => $importId,
                 'user_id' => $request->user()->id,
-                 'course_id' => $request->input('course_id'),
+                'course_id' => $request->input('course_id'),
                 'status' => 'queued',
                 'progress' => 0,
                 'total_rows' => $estimatedRows,
@@ -78,7 +77,7 @@ class QuestionImportController
         $validator = Validator::make($request->all(), [
             'spreadsheet_name' => ['nullable', 'string', 'max:255'],
             'sheet_name' => ['nullable', 'string', 'max:255'],
-                'course_id' => ['nullable', 'integer'],
+            'course_id' => ['nullable', 'integer'],
         ]);
 
         if ($validator->fails()) {
@@ -138,7 +137,7 @@ class QuestionImportController
             QuestionImportRun::create([
                 'id' => $importId,
                 'user_id' => $request->user()->id,
-                 'course_id' => $request->input('course_id'),
+                'course_id' => $request->input('course_id'),
                 'status' => 'queued',
                 'progress' => 0,
                 'total_rows' => $totalRows,

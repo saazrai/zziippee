@@ -90,8 +90,11 @@ export default {
             },
         },
     },
+    safelist: ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'],
     plugins: [
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
         require('@tailwindcss/forms'),
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
         require('@tailwindcss/typography'),
     ],
 }

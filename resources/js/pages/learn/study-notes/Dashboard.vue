@@ -194,10 +194,12 @@
                     v-model="searchQuery"
                     type="search"
                     placeholder="Search topics..."
+                    aria-label="Search topics"
                     class="px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg text-sm w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <select
                     v-model="selectedLevel"
+                    aria-label="Filter by status"
                     class="px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                     <option value="">All Levels</option>

@@ -94,7 +94,7 @@
                 <!-- Domain Header Card -->
                 <div :class="isDarkMode ? 'bg-gray-800 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-700' : 'bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100'">
                     <div class="p-8">
-                        <div class="flex items-center justify-between cursor-pointer" @click="toggleDomain(domain.id)">
+                        <div class="flex items-center justify-between cursor-pointer" @click="toggleDomain(domain.id)" @keydown.enter.prevent="toggleDomain(domain.id)" @keydown.space.prevent="toggleDomain(domain.id)" role="button" tabindex="0">
                             <div class="flex items-center space-x-6">
                                 <div class="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl text-white font-bold text-xl shadow-lg">
                                     {{ domain.number }}

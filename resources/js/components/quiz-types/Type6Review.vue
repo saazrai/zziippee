@@ -28,10 +28,11 @@
                         borderRadius: '8px',
                         boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
                      }">
-                    <img 
-                        :src="imageUrl" 
+                    <img
+                        :src="imageUrl"
+                        alt=""
                         class="block"
-                        :style="{ 
+                        :style="{
                             width: 'auto',
                             height: 'auto',
                             maxWidth: 'none',

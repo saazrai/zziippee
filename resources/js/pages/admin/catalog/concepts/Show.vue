@@ -150,7 +150,8 @@
    </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
+import { useTheme } from '@/composables/useTheme'
 import { Link } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { ArrowLeft } from 'lucide-vue-next'
@@ -194,9 +195,6 @@ defineProps<{
   concept: Concept
 }>()
 
-const isDark = ref(false)
-
-onMounted(() => {
-  isDark.value = document.documentElement.classList.contains('dark')
-})
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 </script>

@@ -70,6 +70,7 @@
 
       <!-- Table -->
       <div :class="['rounded-lg overflow-hidden', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-sm']">
+        <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
             <tr :class="[isDark ? 'bg-gray-750 border-b border-gray-700' : 'bg-gray-50 border-b border-gray-200']">
@@ -99,12 +100,11 @@
                   {{ concept.name }}
                 </Link>
                 <div :class="['text-xs mt-0.5', isDark ? 'text-gray-500' : 'text-gray-400']">{{ concept.slug }}</div>
-                <td class="px-6 py-4">
-                  <span :class="['text-sm', isDark ? 'text-gray-300' : 'text-gray-700']">
-                    {{ concept.canonical_concept || '—' }}
-                  </span>
-                </td>
-
+              </td>
+              <td class="px-6 py-4">
+                <span :class="['text-sm', isDark ? 'text-gray-300' : 'text-gray-700']">
+                  {{ concept.canonical_concept || '—' }}
+                </span>
               </td>
               <td class="px-6 py-4">
                 <span v-if="concept.course_codes" :class="['text-sm', isDark ? 'text-gray-300' : 'text-gray-700']">
@@ -141,6 +141,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
 
       <!-- Pagination -->

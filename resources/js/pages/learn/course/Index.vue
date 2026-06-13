@@ -24,6 +24,7 @@
                 </div>
             </div>-->
             <div class="p-6">
+                <div class="overflow-x-auto">
                 <table class="w-full table-auto text-left">
                     <thead class="text-gray-600 font-bold border-b">
                         <tr class="pb-3">
@@ -59,6 +60,7 @@
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
 

@@ -117,6 +117,7 @@
 
       <!-- Table -->
       <div :class="['overflow-hidden rounded-lg', isDark ? 'border border-gray-700 bg-gray-800' : 'bg-white shadow-sm']">
+        <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
             <tr :class="[isDark ? 'border-b border-gray-700 bg-gray-750' : 'border-b border-gray-200 bg-gray-50']">
@@ -209,6 +210,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
 
       <!-- Pagination -->
@@ -234,7 +236,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onUnmounted } from 'vue'
+import { useTheme } from '@/composables/useTheme'
 import { Link, router } from '@inertiajs/vue3'
 import { route } from 'ziggy-js'
 import AdminLayout from '@/layouts/AdminLayout.vue'
@@ -246,19 +249,12 @@ const props = defineProps({
   filters: { type: Object, default: () => ({}) },
 })
 
-const isDark = ref(false)
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 const search = ref(props.filters.search || '')
 const statusFilter = ref(props.filters.status || '')
 
-const updateDark = () => { isDark.value = document.documentElement.classList.contains('dark') }
-let observer: MutationObserver | null = null
-onMounted(() => {
-  updateDark()
-  observer = new MutationObserver(updateDark)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-})
 onUnmounted(() => {
-  observer?.disconnect()
   if (importStream) importStream.close()
   if (pollInterval) clearInterval(pollInterval)
 })

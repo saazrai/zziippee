@@ -234,6 +234,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { useTheme } from '@/composables/useTheme'
 import axios from 'axios'
 import { route } from 'ziggy-js'
 
@@ -279,15 +280,8 @@ const emit = defineEmits<{
 }>()
 
 // ── Dark mode ─────────────────────────────────────────────────────────────────
-const isDark = ref(false)
-const updateDark = () => { isDark.value = document.documentElement.classList.contains('dark') }
-let observer: MutationObserver | null = null
-onMounted(() => {
-  updateDark()
-  observer = new MutationObserver(updateDark)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-})
-onUnmounted(() => observer?.disconnect())
+const { isAdminDark } = useTheme()
+const isDark = computed(() => isAdminDark.value)
 
 // ── State ─────────────────────────────────────────────────────────────────────
 const localSelected = ref<Record<string, number | null>>({ ...props.selectedByCourse })

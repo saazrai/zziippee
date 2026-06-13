@@ -126,7 +126,8 @@
    </template>
 
    <script setup lang="ts">
-    import { ref, onMounted } from 'vue'
+    import { ref, computed } from 'vue'
+    import { useTheme } from '@/composables/useTheme'
     import { Link, router } from '@inertiajs/vue3'
     import AdminLayout from '@/layouts/AdminLayout.vue'
     import { ArrowLeft } from 'lucide-vue-next'
@@ -152,7 +153,8 @@
       topic: Topic
      }>()
 
-    const isDark = ref(false)
+    const { isAdminDark } = useTheme()
+    const isDark = computed(() => isAdminDark.value)
     const formData = ref({
       name: props.topic.name,
       description: props.topic.description ?? '',
@@ -160,9 +162,6 @@
       is_active: props.topic.is_active,
      })
 
-    onMounted(() => {
-      isDark.value = document.documentElement.classList.contains('dark')
-     })
 
     const updateTopic = () => {
       router.put(route('admin.catalog.topics.update', props.topic.id), formData.value, {

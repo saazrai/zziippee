@@ -160,9 +160,9 @@
                                 <!-- Reviewing mode -->
                                 <component
                                     v-else
-                                    :is="reviewComponent(currentQuestion)"
-                                    :key="'r-' + currentQuestion.id"
-                                    :question="currentQuestion"
+                                    :is="reviewComponent(currentQuestionEnriched)"
+                                    :key="'r-' + currentQuestionEnriched.id"
+                                    :question="currentQuestionEnriched"
                                     :answer="{ question_id: currentQuestion.id, selected_options: localAnswers[currentQuestion.id] || [] }"
                                     :is-dark="isDarkMode"
                                     :show-explanations="true"
@@ -423,6 +423,18 @@ export default {
             }
         })
 
+        // Seed revealedAnswers from questions that already have correct_options (resumed session)
+        const revealedAnswers = {}
+        this.questions.forEach(q => {
+            if (submittedIdsMap[q.id] && q.correct_options !== undefined) {
+                revealedAnswers[q.id] = {
+                    is_correct: q.is_correct ?? false,
+                    correct_options: q.correct_options ?? [],
+                    justifications: q.justifications ?? {},
+                }
+            }
+        })
+
         const firstUnansweredIdx = this.questions.findIndex(q => !submittedIdsMap[q.id])
         const resumeIndex = firstUnansweredIdx === -1 ? this.questions.length - 1 : firstUnansweredIdx
         const resumePhase = firstUnansweredIdx === -1 ? 'reviewing' : 'answering'
@@ -432,6 +444,7 @@ export default {
             phase: resumePhase,
             localAnswers,
             submittedIdsMap,
+            revealedAnswers,
             savingAnswer: false,
             saveError: null,
             submitting: false,
@@ -456,6 +469,12 @@ export default {
             if (!this.currentQuestion) return false
             return this.isQuestionCorrect(this.currentQuestion.id)
         },
+        currentQuestionEnriched() {
+            if (!this.currentQuestion) return null
+            const revealed = this.revealedAnswers[this.currentQuestion.id]
+            if (!revealed) return this.currentQuestion
+            return { ...this.currentQuestion, ...revealed }
+        },
     },
     methods: {
         questionComponent(question) {
@@ -465,14 +484,7 @@ export default {
             return `Type${question?.type?.id || 1}Review`
         },
         isQuestionCorrect(questionId) {
-            const question = this.questions.find(q => q.id === questionId)
-            if (!question) return false
-            const selected = this.localAnswers[questionId] || []
-            const correct = question.correct_options || []
-            if (selected.length === 0 || correct.length === 0) return false
-            return selected.length === correct.length &&
-                   selected.every(o => correct.includes(o)) &&
-                   correct.every(o => selected.includes(o))
+            return this.revealedAnswers[questionId]?.is_correct ?? false
         },
         paletteItemClass(idx, questionId) {
             const isSubmitted = !!this.submittedIdsMap[questionId]
@@ -502,10 +514,18 @@ export default {
             this.savingAnswer = true
             this.saveError = null
             try {
-                await axios.post(
+                const { data } = await axios.post(
                     this.route('learn.objectives.test.answer', [this.product.slug, this.objective.slug, this.assessment.id]),
                     { question_id: questionId, selected_options: selectedOptions }
                 )
+                this.revealedAnswers = {
+                    ...this.revealedAnswers,
+                    [questionId]: {
+                        is_correct: data.is_correct,
+                        correct_options: data.correct_options ?? [],
+                        justifications: data.justifications ?? {},
+                    },
+                }
                 this.submittedIdsMap = { ...this.submittedIdsMap, [questionId]: true }
                 this.phase = 'reviewing'
             } catch (_) {

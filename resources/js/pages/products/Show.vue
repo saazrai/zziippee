@@ -246,7 +246,7 @@ const checkoutUrl = computed(() => {
                         <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2.5">
                             Choose a plan
                         </p>
-                        <div class="grid gap-2" :class="`grid-cols-${prices.length}`">
+                        <div class="grid gap-2" :class="prices.length === 1 ? 'grid-cols-1' : prices.length === 2 ? 'grid-cols-2' : prices.length >= 3 ? 'grid-cols-3' : 'grid-cols-1'">
                             <button
                                 v-for="price in prices"
                                 :key="price.id"
