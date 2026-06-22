@@ -234,10 +234,9 @@ export default {
     },
     watch: {
         isReview(newVal) {
-            if (newVal) {
-                clearInterval(this.interval);
-            } else {
-                this.startTimers();
+            if (!newVal) {
+                // Resuming from review — reset Q timer for new question
+                this.questionTimer = 0;
             }
         },
     },
@@ -270,7 +269,9 @@ export default {
                 }
                 
                 this.totalTimer++;
-                this.questionTimer++;
+                if (!this.isReview) {
+                    this.questionTimer++;
+                }
 
                 if (this.maxDuration !== null) {
                     this.remaining--;

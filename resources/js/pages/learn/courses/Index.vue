@@ -67,11 +67,18 @@
 
                         <!-- Action Button -->
                         <Link
+                            v-if="getCourseUrl(course)"
                             :href="getCourseUrl(course)"
                             class="block w-full text-center bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
                         >
                             Continue to learn
                         </Link>
+                        <span
+                            v-else
+                            class="block w-full text-center bg-gray-200 text-gray-500 px-4 py-2 rounded-lg cursor-not-allowed"
+                        >
+                            Not available yet
+                        </span>
                     </div>
                 </div>
             </div>
@@ -112,14 +119,12 @@ const props = defineProps({
     }
 })
 
-// Get the appropriate URL for a course
+// Courses are only reachable through a product; without one there is no learn URL.
 const getCourseUrl = (course) => {
-    // If course has products, use the first product's slug
     if (course.products && course.products.length > 0) {
         return `/learn/${course.products[0].slug}`
     }
-    // Fallback to course ID
-    return `/learn/course/${course.id}`
+    return null
 }
 </script>
 

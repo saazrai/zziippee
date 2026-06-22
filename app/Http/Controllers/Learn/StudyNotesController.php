@@ -37,10 +37,11 @@ class StudyNotesController extends Controller
     {
         $course = $product->course()->firstOrFail();
         $domainIds = $course->domains->pluck('id');
+        $objectiveIds = DB::table('objectives')->whereIn('domain_id', $domainIds)->pluck('id');
 
         // Find topic by slug
         $topic = DB::table('topics')
-            ->whereIn('domain_id', $domainIds)
+            ->whereIn('objective_id', $objectiveIds)
             ->where('slug', $topicSlug)
             ->first();
 
@@ -67,11 +68,12 @@ class StudyNotesController extends Controller
 
         // Get next/previous topics
         $allTopics = DB::table('topics')
-            ->whereIn('domain_id', $domainIds)
-            ->select('id', 'slug', 'name')
-            ->orderBy('domain_id')
-            ->orderBy('lesson_id')
-            ->orderBy('order')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domainIds)
+            ->select('topics.id', 'topics.slug', 'topics.name')
+            ->orderBy('objectives.domain_id')
+            ->orderBy('objectives.order')
+            ->orderBy('topics.order')
             ->get();
 
         $currentTopicIndex = $allTopics->search(function ($t) use ($topic) {

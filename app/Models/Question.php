@@ -33,6 +33,7 @@ class Question extends BaseModel implements Auditable
         'irt_difficulty_b',
         'irt_discrimination_a',
         'irt_guessing_c',
+        'is_exam',
     ];
 
     protected $casts = [
@@ -41,6 +42,7 @@ class Question extends BaseModel implements Auditable
         'correct_options' => 'array',
         'justifications' => 'array',
         'settings' => 'array',
+        'is_exam' => 'boolean',
     ];
 
     /**

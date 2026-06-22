@@ -65,27 +65,45 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                 ->all();
         }
 
-        $this->objectiveIdByCode = Objective::query()
-            ->select(['id', 'code'])
+        $objectiveRows = Objective::query()
+            ->select(['id', 'code', 'number'])
             ->whereNotNull('code')
-            ->get()
-            ->mapWithKeys(fn (Objective $objective): array => [strtoupper(trim((string) $objective->code)) => $objective->id])
-            ->all();
+            ->get();
+        foreach ($objectiveRows as $objective) {
+            $this->objectiveIdByCode[strtoupper(trim((string) $objective->code))] = $objective->id;
+            if ($objective->number !== null && $objective->number !== '') {
+                $this->objectiveIdByCode[strtoupper(trim((string) $objective->number))] = $objective->id;
+            }
+        }
 
-        $topicRows = Topic::query()
-            ->select(['topics.id', 'topics.order', 'courses.code as course_code'])
+        // Order by objective_id then order so positional rank can be counted per objective.
+        $topicRows = DB::table('topics')
+            ->select(['topics.id', 'topics.objective_id', 'topics.order', 'courses.code as course_code', 'objectives.number as objective_number'])
             ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
             ->join('domains', 'domains.id', '=', 'objectives.domain_id')
             ->join('courses', 'courses.id', '=', 'domains.course_id')
+            ->orderBy('topics.objective_id')
+            ->orderBy('topics.order')
             ->get();
 
+        $topicRankWithinObj = []; // objective_id → running count
         foreach ($topicRows as $topicRow) {
             $courseCode = strtoupper(trim((string) $topicRow->course_code));
-            $topicNumber = trim((string) $topicRow->order);
-            if ($courseCode === '' || $topicNumber === '') {
+            $topicOrder = trim((string) $topicRow->order);
+            if ($courseCode === '' || $topicOrder === '') {
                 continue;
             }
-            $this->topicIdByCourseAndNumber[$courseCode.'|'.$topicNumber] = (int) $topicRow->id;
+            // Legacy key: COURSE|ORDER (global integer, keeps backward compat)
+            $this->topicIdByCourseAndNumber[$courseCode.'|'.$topicOrder] = (int) $topicRow->id;
+            // Hierarchical key: COURSE|OBJECTIVE_NUMBER.POSITIONAL_RANK (e.g. SY0-701|1.2.6)
+            // Rank is 1-indexed position within the objective, matching the sheet's number format.
+            $objectiveNumber = trim((string) $topicRow->objective_number);
+            if ($objectiveNumber !== '') {
+                $objId = (int) $topicRow->objective_id;
+                $topicRankWithinObj[$objId] = ($topicRankWithinObj[$objId] ?? 0) + 1;
+                $rank = $topicRankWithinObj[$objId];
+                $this->topicIdByCourseAndNumber[$courseCode.'|'.$objectiveNumber.'.'.$rank] = (int) $topicRow->id;
+            }
         }
 
         // Build concept lookup by hierarchy: "COURSE|3.1.11.1" → concept_id
@@ -170,11 +188,13 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             ->mapWithKeys(fn (QuestionType $type): array => [strtoupper(trim($type->code)) => $type->id])
             ->all();
 
-        $this->bloomIdByCode = Bloom::query()
-            ->select(['id', 'code'])
-            ->get()
-            ->mapWithKeys(fn (Bloom $bloom): array => [strtoupper(trim((string) $bloom->code)) => $bloom->id])
-            ->all();
+        $bloomRows = Bloom::query()->select(['id', 'code'])->get();
+        foreach ($bloomRows as $bloom) {
+            $this->bloomIdByCode[strtoupper(trim((string) $bloom->code))] = $bloom->id;
+            // Also register the integer level string (e.g. "2" → id=2) since
+            // the blooms table uses id=1..6 as the level, matching sheet bloom_level values.
+            $this->bloomIdByCode[(string) $bloom->id] = $bloom->id;
+        }
 
         $this->usageIdByName = Usage::query()
             ->select(['id', 'name'])
@@ -295,6 +315,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                     'difficulty_id' => $preparedRow['difficulty_id'],
                     'bloom_id' => $preparedRow['bloom_id'],
                     'status' => $preparedRow['status'],
+                    'is_exam' => $preparedRow['is_exam'],
                 ]);
 
                 if (! empty($preparedRow['questionable_ids'])) {
@@ -508,6 +529,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         $settings = $this->decodeSettings($row['settings'] ?? []);
         $bloomId = isset($row['bloom_id']) && $row['bloom_id'] !== '' ? (int) $row['bloom_id'] : null;
         $status = empty($row['is_free']) || filter_var($row['is_free'], FILTER_VALIDATE_BOOLEAN) ? 'published' : 'draft';
+        $isExam = ! empty($row['is_exam']) && filter_var($row['is_exam'], FILTER_VALIDATE_BOOLEAN);
 
         $hashPayload = [
             'content' => $content,
@@ -530,6 +552,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             'justifications' => $justifications,
             'settings' => $settings,
             'status' => $status,
+            'is_exam' => $isExam,
             'questionable_level' => $questionable['level'],
             'questionable_ids' => $questionable['ids'],
             'usage_ids' => $usageIds,
@@ -555,6 +578,20 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             }
 
             return ['level' => 'concept', 'ids' => [$this->conceptIdByHierarchy[$key]]];
+        }
+
+        // If topic_number has 4+ parts (e.g. "3.1.5.1"), it's a concept-hierarchy number
+        // placed in the wrong column — try it as a concept before running topic lookup.
+        $topicNumberRaw = self::cleanScalar($row['topic_number'] ?? $row['topic_order'] ?? $row['topic_no'] ?? '');
+        if ($topicNumberRaw !== '' && substr_count($topicNumberRaw, '.') >= 3) {
+            $rawCourseCode = self::cleanScalar($row['course_code'] ?? '');
+            if ($rawCourseCode !== '') {
+                $normalizedCourse = strtoupper((string) preg_replace('/[^a-z0-9]/i', '', $rawCourseCode));
+                $key = $normalizedCourse.'|'.strtoupper($topicNumberRaw);
+                if (isset($this->conceptIdByHierarchy[$key])) {
+                    return ['level' => 'concept', 'ids' => [$this->conceptIdByHierarchy[$key]]];
+                }
+            }
         }
 
         $topicIds = $this->resolveTopicIds($row, $rowIndex);

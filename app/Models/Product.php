@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -65,6 +66,16 @@ class Product extends BaseModel
 
             return Objective::whereHas('domain', fn ($q) => $q->where('course_id', $this->course_id))
                 ->where($column, $value)
+                ->firstOrFail();
+        }
+
+        if ($childType === 'examSetting') {
+            if (! is_numeric($value)) {
+                throw (new ModelNotFoundException)->setModel(ExamSetting::class);
+            }
+
+            return ExamSetting::where('course_id', $this->course_id)
+                ->where('id', (int) $value)
                 ->firstOrFail();
         }
 

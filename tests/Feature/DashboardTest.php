@@ -33,5 +33,12 @@ test('authenticated users can visit the dashboard', function () {
 
     $response = $this->get('/dashboard');
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('dashboard/Index'));
+    $response->assertInertia(fn ($page) => $page
+        ->component('dashboard/Index')
+        ->has('enrollments')
+        ->has('recentResults')
+        ->where('stats.enrolledCourses', 0)
+        ->where('stats.examsCompleted', 0)
+        ->where('stats.bestScore', null)
+        ->where('stats.averageScore', null));
 });

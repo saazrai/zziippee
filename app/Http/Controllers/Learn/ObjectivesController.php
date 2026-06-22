@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Learn;
 
+use App\Exam\Support\OptionShuffler;
 use App\Http\Controllers\Controller;
 use App\Models\Assessment;
 use App\Models\AssessmentResponse;
@@ -9,6 +10,8 @@ use App\Models\Domain;
 use App\Models\Objective;
 use App\Models\Product;
 use App\Models\Question;
+use App\Services\AdaptivePracticeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -29,7 +32,8 @@ class ObjectivesController extends Controller
 
         $objectives = Objective::whereIn('domain_id', $domainIds)
             ->orderBy('domain_id')
-            ->orderBy('number')
+            ->orderByRaw("CAST(SPLIT_PART(COALESCE(number, '0.0'), '.', 1) AS INTEGER)")
+            ->orderByRaw("CAST(SPLIT_PART(COALESCE(number, '0.0'), '.', 2) AS INTEGER)")
             ->orderBy('name')
             ->get();
 
@@ -152,6 +156,7 @@ class ObjectivesController extends Controller
         }
 
         $totalQuestions = $objective->resolvedQuestions()->where('status', 'published')->count();
+        $adaptiveBounds = app(AdaptivePracticeService::class)->computeBounds($objective);
 
         $completedCount = Assessment::query()
             ->where('user_id', auth()->id())
@@ -188,6 +193,19 @@ class ObjectivesController extends Controller
             ];
         }
 
+        $topics = $objective->topics()
+            ->where('is_active', true)
+            ->orderBy('order')
+            ->withCount('concepts')
+            ->get()
+            ->map(fn ($topic) => [
+                'id'             => $topic->id,
+                'name'           => $topic->name,
+                'concepts_count' => $topic->concepts_count,
+            ])
+            ->values()
+            ->all();
+
         $routeMap = [
             'study-notes' => 'learn.study-notes.index',
             'lesson' => 'learn.lessons.index',
@@ -220,21 +238,20 @@ class ObjectivesController extends Controller
             'objective' => ['id' => $objective->id, 'number' => $objective->number, 'name' => $objective->name, 'slug' => $objective->slug],
             'assessment' => $assessmentData,
             'totalQuestions' => $totalQuestions,
+            'adaptiveBounds' => $adaptiveBounds,
             'completedAssessments' => $completedCount,
             'bestScore' => round((float) $bestScore, 1),
+            'topics' => $topics,
         ]);
     }
 
     public function start(Product $product, Objective $objective): RedirectResponse
     {
-        $questionIds = $objective->resolvedQuestions()
-            ->where('status', 'published')
-            ->pluck('questions.id')
-            ->shuffle()
-            ->values()
-            ->all();
+        $adaptiveService = app(AdaptivePracticeService::class);
+        $bounds = $adaptiveService->computeBounds($objective);
+        $firstQuestion = $adaptiveService->firstQuestion($objective);
 
-        if (empty($questionIds)) {
+        if ($firstQuestion === null) {
             return redirect()->route('learn.objectives.test.show', [$product->slug, $objective->slug])
                 ->with('error', 'No questions available for this objective yet.');
         }
@@ -244,14 +261,23 @@ class ObjectivesController extends Controller
             'product_id' => $product->id,
             'type' => 'objective',
             'status' => 'in_progress',
-            'total_questions' => count($questionIds),
+            'total_questions' => $bounds['max'],
             'answered_questions' => 0,
             'correct_answers' => 0,
             'started_at' => now(),
             'metadata' => [
                 'objective_id' => $objective->id,
                 'objective_slug' => $objective->slug,
-                'question_ids' => $questionIds,
+                'adaptive' => true,
+                'current_question_id' => $firstQuestion->id,
+                'question_ids' => [],
+                'current_difficulty' => (int) ($firstQuestion->difficulty_id ?? 3),
+                'difficulty_history' => [],
+                'result_history' => [],
+                'max_questions' => $bounds['max'],
+                'min_questions' => $bounds['min'],
+                'mastery_level' => null,
+                'mastery_label' => null,
             ],
         ]);
 
@@ -266,9 +292,56 @@ class ObjectivesController extends Controller
             return redirect()->route('learn.objectives.test.review', [$product->slug, $objective->slug, $assessment->id]);
         }
 
+        // Resume from pause: snapshot accumulated time, then restart the clock
+        if ($assessment->status === 'paused') {
+            $elapsedSeconds = (int) $assessment->duration_seconds;
+            $assessment->update(['status' => 'in_progress', 'started_at' => now(), 'paused_at' => null]);
+        } else {
+            $secondsSinceStart = $assessment->started_at
+                ? max(0, now()->timestamp - $assessment->started_at->timestamp)
+                : 0;
+            $elapsedSeconds = (int) $assessment->duration_seconds + $secondsSinceStart;
+        }
+
         $course = $product->course()->firstOrFail();
         $domain = $objective->domain;
-        $questionIds = $assessment->metadata['question_ids'] ?? [];
+        $metadata = is_array($assessment->metadata) ? $assessment->metadata : [];
+
+        if ((bool) ($metadata['adaptive'] ?? false)) {
+            $currentQuestionId = (int) ($metadata['current_question_id'] ?? 0);
+            if ($currentQuestionId === 0) {
+                return redirect()->route('learn.objectives.test.show', [$product->slug, $objective->slug]);
+            }
+            $question = Question::with(['type:id,name'])->find($currentQuestionId);
+            if (! $question) {
+                return redirect()->route('learn.objectives.test.show', [$product->slug, $objective->slug]);
+            }
+
+            return Inertia::render('learn/objectives/Quiz', [
+                'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+                'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+                'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
+                'objective' => ['id' => $objective->id, 'number' => $objective->number, 'name' => $objective->name, 'slug' => $objective->slug],
+                'assessment' => [
+                    'id' => $assessment->id,
+                    'status' => $assessment->status,
+                    'total_questions' => (int) ($metadata['max_questions'] ?? 10),
+                    'elapsed_seconds' => $elapsedSeconds,
+                ],
+                'question' => $this->formatAdaptiveQuestion($question),
+                'adaptiveProgress' => [
+                    'answered' => count($metadata['question_ids'] ?? []),
+                    'estimatedTotal' => (int) ($metadata['max_questions'] ?? 10),
+                    'currentDifficulty' => (int) ($metadata['current_difficulty'] ?? 3),
+                    'minQuestions' => (int) ($metadata['min_questions'] ?? 5),
+                ],
+                'questions' => [],
+                'savedAnswers' => [],
+            ]);
+        }
+
+        // Legacy linear path
+        $questionIds = $metadata['question_ids'] ?? [];
 
         $savedResponses = AssessmentResponse::where('assessment_id', $assessment->id)
             ->get(['questionable_id', 'selected_options', 'is_correct'])
@@ -290,10 +363,15 @@ class ObjectivesController extends Controller
             ->filter()
             ->map(function ($q) use ($answeredQuestionIds, $savedResponses) {
                 $isAnswered = in_array($q->id, $answeredQuestionIds);
+                $shuffled = OptionShuffler::shuffle(
+                    $q->id,
+                    is_array($q->options) ? $q->options : [],
+                    is_array($q->justifications) ? $q->justifications : []
+                );
                 $data = [
                     'id' => $q->id,
                     'content' => $q->content,
-                    'options' => $q->options ?? [],
+                    'options' => $shuffled['options'],
                     'expected_selection_count' => max(1, count(is_array($q->correct_options) ? $q->correct_options : [])),
                     'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
                     'answered' => $isAnswered,
@@ -301,7 +379,7 @@ class ObjectivesController extends Controller
                 // Correct answers are only revealed for questions already submitted by the user
                 if ($isAnswered) {
                     $data['correct_options'] = $q->correct_options ?? [];
-                    $data['justifications'] = $q->justifications ?? [];
+                    $data['justifications'] = $shuffled['justifications'];
                     $data['is_correct'] = (bool) ($savedResponses->get($q->id)?->is_correct ?? false);
                 }
 
@@ -319,13 +397,29 @@ class ObjectivesController extends Controller
                 'id' => $assessment->id,
                 'status' => $assessment->status,
                 'total_questions' => $assessment->total_questions,
+                'elapsed_seconds' => $elapsedSeconds,
             ],
             'questions' => $orderedQuestions,
             'savedAnswers' => $savedAnswers,
         ]);
     }
 
-    public function saveAnswer(Request $request, Product $product, Objective $objective, Assessment $assessment)
+    public function pause(Request $request, Product $product, Objective $objective, Assessment $assessment): JsonResponse
+    {
+        abort_if((int) $assessment->user_id !== (int) auth()->id(), 403);
+        abort_if($assessment->status === 'completed', 422);
+
+        $elapsed = max(0, (int) $request->input('elapsed_seconds', 0));
+        $assessment->update([
+            'status' => 'paused',
+            'duration_seconds' => $elapsed,
+            'paused_at' => now(),
+        ]);
+
+        return response()->json(['paused' => true]);
+    }
+
+    public function saveAnswer(Request $request, Product $product, Objective $objective, Assessment $assessment): JsonResponse
     {
         abort_if((int) $assessment->user_id !== (int) auth()->id(), 403);
         abort_if($assessment->status === 'completed', 422);
@@ -333,20 +427,25 @@ class ObjectivesController extends Controller
         $validated = $request->validate([
             'question_id' => ['required', 'integer'],
             'selected_options' => ['present', 'array'],
+            'question_elapsed_seconds' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $questionId = (int) $validated['question_id'];
-        $questionIds = $assessment->metadata['question_ids'] ?? [];
-        abort_unless(in_array($questionId, $questionIds), 422);
+        $selectedOptions = $validated['selected_options'];
+        $questionElapsed = isset($validated['question_elapsed_seconds'])
+            ? max(0, (int) $validated['question_elapsed_seconds'])
+            : null;
 
         $question = Question::find($questionId);
         abort_unless($question, 404);
 
-        $selectedOptions = $validated['selected_options'];
         $correctOptions = $question->correct_options ?? [];
         $isCorrect = ! empty($selectedOptions)
             && empty(array_diff($selectedOptions, $correctOptions))
             && empty(array_diff($correctOptions, $selectedOptions));
+
+        $metadata = is_array($assessment->metadata) ? $assessment->metadata : [];
+        $answeredAt = now();
 
         AssessmentResponse::updateOrCreate(
             [
@@ -357,9 +456,22 @@ class ObjectivesController extends Controller
             [
                 'selected_options' => $selectedOptions,
                 'is_correct' => $isCorrect,
-                'answered_at' => now(),
+                'answered_at' => $answeredAt,
+                'started_at' => $questionElapsed !== null
+                    ? $answeredAt->clone()->subSeconds($questionElapsed)
+                    : null,
             ]
         );
+
+        if ((bool) ($metadata['adaptive'] ?? false)) {
+            abort_unless((int) ($metadata['current_question_id'] ?? 0) === $questionId, 422);
+
+            return $this->processAdaptiveAnswer($product, $objective, $assessment, $metadata, $questionId, (int) ($question->difficulty_id ?? 3), $isCorrect);
+        }
+
+        // Linear path
+        $questionIds = $metadata['question_ids'] ?? [];
+        abort_unless(in_array($questionId, $questionIds), 422);
 
         return response()->json([
             'saved' => true,
@@ -367,6 +479,109 @@ class ObjectivesController extends Controller
             'correct_options' => $question->correct_options ?? [],
             'justifications' => $question->justifications ?? [],
         ]);
+    }
+
+    private function processAdaptiveAnswer(
+        Product $product,
+        Objective $objective,
+        Assessment $assessment,
+        array $metadata,
+        int $questionId,
+        int $questionDifficulty,
+        bool $isCorrect
+    ): JsonResponse {
+        $adaptiveService = app(AdaptivePracticeService::class);
+
+        $questionIds = array_values($metadata['question_ids'] ?? []);
+        $questionIds[] = $questionId;
+        $difficultyHistory = array_values($metadata['difficulty_history'] ?? []);
+        $difficultyHistory[] = $questionDifficulty;
+        $resultHistory = array_values($metadata['result_history'] ?? []);
+        $resultHistory[] = $isCorrect;
+
+        $updatedMetadata = array_merge($metadata, [
+            'question_ids' => $questionIds,
+            'difficulty_history' => $difficultyHistory,
+            'result_history' => $resultHistory,
+        ]);
+
+        $isDone = $adaptiveService->isDone($updatedMetadata);
+        $nextQuestion = null;
+
+        if (! $isDone) {
+            $nextQuestion = $adaptiveService->nextQuestion($objective, $updatedMetadata, $isCorrect);
+            if ($nextQuestion === null) {
+                $isDone = true;
+            }
+        }
+
+        if ($isDone) {
+            $mastery = $adaptiveService->computeMastery($updatedMetadata);
+            $totalAnswered = count($questionIds);
+            $totalCorrect = count(array_filter($resultHistory));
+            $score = $totalAnswered > 0 ? round(($totalCorrect / $totalAnswered) * 100, 2) : 0.0;
+
+            $updatedMetadata['mastery_level'] = $mastery['level'];
+            $updatedMetadata['mastery_label'] = $mastery['label'];
+            $updatedMetadata['current_question_id'] = null;
+
+            $assessment->update([
+                'status' => 'completed',
+                'answered_questions' => $totalAnswered,
+                'correct_answers' => $totalCorrect,
+                'total_questions' => $totalAnswered,
+                'score' => $score,
+                'completed_at' => now(),
+                'metadata' => $updatedMetadata,
+            ]);
+
+            return response()->json([
+                'saved' => true,
+                'is_correct' => $isCorrect,
+                'is_done' => true,
+                'mastery' => $mastery,
+                'redirect' => route('learn.objectives.test.review', [$product->slug, $objective->slug, $assessment->id]),
+            ]);
+        }
+
+        $nextDifficulty = (int) ($nextQuestion->difficulty_id ?? 3);
+        $updatedMetadata['current_question_id'] = $nextQuestion->id;
+        $updatedMetadata['current_difficulty'] = $nextDifficulty;
+
+        $assessment->update(['metadata' => $updatedMetadata]);
+
+        return response()->json([
+            'saved' => true,
+            'is_correct' => $isCorrect,
+            'is_done' => false,
+            'next_question' => $this->formatAdaptiveQuestion($nextQuestion),
+            'adaptive_progress' => [
+                'answered' => count($questionIds),
+                'estimatedTotal' => (int) ($updatedMetadata['max_questions'] ?? 10),
+                'currentDifficulty' => $nextDifficulty,
+                'minQuestions' => (int) ($updatedMetadata['min_questions'] ?? 5),
+            ],
+        ]);
+    }
+
+    private function formatAdaptiveQuestion(Question $question): array
+    {
+        $shuffled = OptionShuffler::shuffle(
+            $question->id,
+            is_array($question->options) ? $question->options : [],
+            is_array($question->justifications) ? $question->justifications : []
+        );
+
+        return [
+            'id' => $question->id,
+            'content' => $question->content,
+            'options' => $shuffled['options'],
+            'correct_options' => $question->correct_options ?? [],
+            'justifications' => $shuffled['justifications'],
+            'expected_selection_count' => max(1, count(is_array($question->correct_options) ? $question->correct_options : [])),
+            'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
+            'difficulty_id' => (int) ($question->difficulty_id ?? 3),
+        ];
     }
 
     public function submit(Request $request, Product $product, Objective $objective, Assessment $assessment): RedirectResponse
@@ -443,6 +658,31 @@ class ObjectivesController extends Controller
         $domain = $objective->domain;
         $questionIds = $assessment->metadata['question_ids'] ?? [];
 
+        $routeMap = [
+            'study-notes'   => 'learn.study-notes.index',
+            'lesson'        => 'learn.lessons.index',
+            'practice-quiz' => 'learn.objectives.index',
+            'exam'          => 'learn.exams.index',
+            'flashcards'    => 'learn.resources.flashcards',
+            'videos'        => 'learn.resources.videos',
+            'resources'     => 'learn.resources.index',
+            'activities'    => null,
+        ];
+
+        $types = $product->productTypes()
+            ->where('is_active', true)
+            ->orderBy('product_product_type.sort_order', 'asc')
+            ->orderBy('product_types.name', 'asc')
+            ->get()
+            ->map(fn ($type) => [
+                'id'    => $type->id,
+                'name'  => $type->name,
+                'slug'  => $type->slug,
+                'route' => $routeMap[$type->slug] ?? null,
+            ])
+            ->values()
+            ->all();
+
         $questions = Question::whereIn('id', $questionIds)
             ->with(['type:id,name'])
             ->get()
@@ -457,13 +697,18 @@ class ObjectivesController extends Controller
             ->filter()
             ->map(function ($q) use ($responses) {
                 $response = $responses[$q->id] ?? null;
+                $shuffled = OptionShuffler::shuffle(
+                    $q->id,
+                    is_array($q->options) ? $q->options : [],
+                    is_array($q->justifications) ? $q->justifications : []
+                );
 
                 return [
                     'id' => $q->id,
                     'content' => $q->content,
-                    'options' => $q->options ?? [],
+                    'options' => $shuffled['options'],
                     'correct_options' => $q->correct_options ?? [],
-                    'justifications' => $q->justifications ?? [],
+                    'justifications' => $shuffled['justifications'],
                     'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
                     'selected_options' => $response ? ($response->selected_options ?? []) : [],
                     'is_correct' => $response ? $response->is_correct : null,
@@ -473,8 +718,10 @@ class ObjectivesController extends Controller
             ->values()
             ->all();
 
+        $assessmentMeta = is_array($assessment->metadata) ? $assessment->metadata : [];
+
         return Inertia::render('learn/objectives/Review', [
-            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug, 'types' => $types],
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
             'objective' => ['id' => $objective->id, 'number' => $objective->number, 'name' => $objective->name, 'slug' => $objective->slug],
@@ -486,6 +733,10 @@ class ObjectivesController extends Controller
                 'correct_answers' => $assessment->correct_answers,
                 'answered_questions' => $assessment->answered_questions,
                 'completed_at' => $assessment->completed_at,
+                'mastery_label' => $assessmentMeta['mastery_label'] ?? null,
+                'mastery_level' => $assessmentMeta['mastery_level'] ?? null,
+                'difficulty_history' => $assessmentMeta['difficulty_history'] ?? [],
+                'result_history' => $assessmentMeta['result_history'] ?? [],
             ],
             'questions' => $reviewQuestions,
         ]);

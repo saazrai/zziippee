@@ -190,8 +190,6 @@
                  <p v-if="form.errors.course_level_id" :class="['text-red-500 text-sm mt-1']">{{ form.errors.course_level_id || "" }}</p>
                </div>
 
-               <!-- Exam Duration -->
-               <div>
                <!-- Status -->
                <div>
                  <label class="block text-sm font-medium mb-2">

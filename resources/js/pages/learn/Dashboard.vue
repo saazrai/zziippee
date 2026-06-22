@@ -551,7 +551,7 @@ import { useTheme } from '@/composables/useTheme'
 defineOptions({ layout: Layout });
 
 // Use theme composable for dark mode support
-const { isDarkMode } = useTheme()
+const { isDark: isDarkMode } = useTheme()
 
 const page = usePage();
 const product = page.props.product;

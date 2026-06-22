@@ -273,6 +273,7 @@ Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->
     Route::post('practice-quiz/{objective}/start', [ObjectivesController::class, 'start'])->name('learn.objectives.test.start');
     Route::get('practice-quiz/{objective}/quiz/{assessment}', [ObjectivesController::class, 'quiz'])->name('learn.objectives.test.quiz');
     Route::post('practice-quiz/{objective}/quiz/{assessment}/answer', [ObjectivesController::class, 'saveAnswer'])->name('learn.objectives.test.answer');
+    Route::post('practice-quiz/{objective}/quiz/{assessment}/pause', [ObjectivesController::class, 'pause'])->name('learn.objectives.test.pause');
     Route::post('practice-quiz/{objective}/quiz/{assessment}/submit', [ObjectivesController::class, 'submit'])->name('learn.objectives.test.submit');
     Route::get('practice-quiz/{objective}/review/{assessment}', [ObjectivesController::class, 'review'])->name('learn.objectives.test.review');
     Route::get('domains', [DomainsController::class, 'index'])->name('learn.domains.index');
@@ -280,27 +281,32 @@ Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->
     Route::post('domains/{domain}/start', [DomainsController::class, 'start'])->name('learn.domains.test.start');
     Route::get('domains/{domain}/quiz/{assessment}', [DomainsController::class, 'quiz'])->name('learn.domains.test.quiz');
     Route::post('domains/{domain}/quiz/{assessment}/answer', [DomainsController::class, 'saveAnswer'])->name('learn.domains.test.answer');
+    Route::post('domains/{domain}/quiz/{assessment}/pause', [DomainsController::class, 'pause'])->name('learn.domains.test.pause');
     Route::post('domains/{domain}/quiz/{assessment}/submit', [DomainsController::class, 'submit'])->name('learn.domains.test.submit');
     Route::get('domains/{domain}/review/{assessment}', [DomainsController::class, 'review'])->name('learn.domains.test.review');
     Route::get('exams', [ExamsController::class, 'index'])->name('learn.exams.index');
     Route::post('exams/{examSetting}/start', [ExamsController::class, 'start'])->name('learn.exams.start');
-    Route::get('exams/{assessment}/resume', [ExamsController::class, 'resume'])->name('learn.exams.resume.get');
-    Route::post('exams/{assessment}/resume', [ExamsController::class, 'resume'])->name('learn.exams.resume');
+    Route::get('exams/{assessment}/resume', [ExamsController::class, 'resume'])->whereUuid('assessment')->name('learn.exams.resume.get');
+    Route::post('exams/{assessment}/resume', [ExamsController::class, 'resume'])->whereUuid('assessment')->name('learn.exams.resume');
     Route::get('exams/take', [ExamsController::class, 'take'])->name('learn.exams.take');
     Route::post('exams/{assessment}/submit-answer', [ExamsController::class, 'submitAnswer'])
+        ->whereUuid('assessment')
         ->middleware('throttle:90,1')
         ->name('exam.submitAnswer');
     Route::post('exams/{assessment}/pause', [ExamsController::class, 'pause'])
+        ->whereUuid('assessment')
         ->middleware('throttle:10,1')
         ->name('exam.pause');
     Route::post('exams/{assessment}/end', [ExamsController::class, 'end'])
+        ->whereUuid('assessment')
         ->middleware('throttle:10,1')
         ->name('exam.end');
     Route::post('exams/{assessment}/heartbeat', [ExamsController::class, 'heartbeat'])
+        ->whereUuid('assessment')
         ->middleware('throttle:30,1')
         ->name('exam.heartbeat');
-    Route::get('exams/{exam}/results', [ExamsController::class, 'results'])->name('learn.exams.results');
-    Route::get('exams/{exam}/review', [ExamsController::class, 'review'])->name('learn.exams.review');
+    Route::get('exams/{exam}/results', [ExamsController::class, 'results'])->whereUuid('exam')->name('learn.exams.results');
+    Route::get('exams/{exam}/review', [ExamsController::class, 'review'])->whereUuid('exam')->name('learn.exams.review');
     Route::get('resources', [ResourcesController::class, 'index'])->name('learn.resources.index');
     Route::get('resources/flashcards', [FlashcardsController::class, 'index'])->name('learn.resources.flashcards');
     Route::get('resources/videos', [VideosController::class, 'index'])->name('learn.resources.videos');

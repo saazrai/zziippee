@@ -21,7 +21,7 @@ class SimulationEngine implements ExamEngineInterface
 
     public function startAttempt(ExamSetting $setting, User $user, Product $product): ExamState
     {
-        return $this->inner->startAttempt($setting, $user, $product);
+        return $this->inner->startAttempt($setting, $user, $product, examOnly: true);
     }
 
     public function resumeAttempt(Assessment $attempt, Product $product): ?ExamState

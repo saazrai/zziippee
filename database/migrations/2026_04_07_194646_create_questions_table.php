@@ -33,6 +33,7 @@ return new class extends Migration
             $table->float('irt_guessing_c')->nullable(); // IRT: guessing (for 3PL, optional)
 
             $table->enum('status', ['draft', 'published', 'retired'])->default('published');
+            $table->boolean('is_exam')->default(false)->index();
             $table->timestamps();
             $table->softDeletes();
 

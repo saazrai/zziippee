@@ -141,7 +141,7 @@ export default {
         LearnLayout
     },
     setup() {
-        const { isDarkMode } = useTheme()
+        const { isDark: isDarkMode } = useTheme()
         return { isDarkMode }
     },
     props: {

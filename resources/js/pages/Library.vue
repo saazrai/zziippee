@@ -90,15 +90,23 @@ const formatDate = (dateString: string): string => {
             </div>
 
             <section class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white">My Enrolled Courses</h2>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Start by picking a course to continue where you left off.</p>
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">My Enrolled Courses</h2>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Start by picking a course to continue where you left off.</p>
+                    </div>
+                    <Link
+                        :href="route('certifications.index')"
+                        class="shrink-0 inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                        Browse certifications
+                    </Link>
                 </div>
 
                 <div v-if="enrollments.length === 0" class="p-8 text-center">
                     <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">You have not enrolled in a course yet.</p>
                     <Link
-                        :href="route('library.index')"
+                        :href="route('certifications.index')"
                         class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
                     >
                         Browse certifications

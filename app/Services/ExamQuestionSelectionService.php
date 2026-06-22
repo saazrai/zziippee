@@ -31,7 +31,7 @@ class ExamQuestionSelectionService
      * @param  array<int, array{id:int, weight:int}>  $weightedDomains
      * @return array<int>
      */
-    public function selectWeightedQuestionIds(int $courseId, array $weightedDomains, int $limit): array
+    public function selectWeightedQuestionIds(int $courseId, array $weightedDomains, int $limit, bool $examOnly = false): array
     {
         $quotas = $this->buildDomainQuotas($weightedDomains, $limit);
         $selected = [];
@@ -40,7 +40,7 @@ class ExamQuestionSelectionService
             $domainId = (int) ($quota['id'] ?? 0);
             $count = max(0, (int) ($quota['count'] ?? 0));
             for ($i = 0; $i < $count; $i++) {
-                $questionId = $this->pool->randomIdForDomain($domainId, $selected);
+                $questionId = $this->pool->randomIdForDomain($domainId, $selected, $examOnly);
                 if ($questionId === null) {
                     break;
                 }
@@ -49,7 +49,7 @@ class ExamQuestionSelectionService
         }
 
         while (count($selected) < $limit) {
-            $questionId = $this->pool->randomIdForCourse($courseId, $selected);
+            $questionId = $this->pool->randomIdForCourse($courseId, $selected, $examOnly);
             if ($questionId === null) {
                 break;
             }
@@ -111,21 +111,21 @@ class ExamQuestionSelectionService
             ->all();
     }
 
-    public function selectNextWeightedQuestionId(int $courseId, array $weightedDomains, array $excludedQuestionIds): ?int
+    public function selectNextWeightedQuestionId(int $courseId, array $weightedDomains, array $excludedQuestionIds, bool $examOnly = false): ?int
     {
         if (empty($weightedDomains)) {
-            return $this->pool->randomIdForCourse($courseId, $excludedQuestionIds);
+            return $this->pool->randomIdForCourse($courseId, $excludedQuestionIds, $examOnly);
         }
 
         $pickedDomainId = $this->pickDomainByWeight($weightedDomains);
         if ($pickedDomainId !== null) {
-            $domainQuestionId = $this->pool->randomIdForDomain($pickedDomainId, $excludedQuestionIds);
+            $domainQuestionId = $this->pool->randomIdForDomain($pickedDomainId, $excludedQuestionIds, $examOnly);
             if ($domainQuestionId !== null) {
                 return $domainQuestionId;
             }
         }
 
-        return $this->pool->randomIdForCourse($courseId, $excludedQuestionIds);
+        return $this->pool->randomIdForCourse($courseId, $excludedQuestionIds, $examOnly);
     }
 
     private function pickDomainByWeight(array $weightedDomains): ?int

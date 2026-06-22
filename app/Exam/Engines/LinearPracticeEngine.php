@@ -4,6 +4,7 @@ namespace App\Exam\Engines;
 
 use App\Exam\Contracts\ExamEngineInterface;
 use App\Exam\DTO\ExamState;
+use App\Exam\Support\OptionShuffler;
 use App\Models\Assessment;
 use App\Models\AssessmentResponse;
 use App\Models\ExamSetting;
@@ -24,15 +25,16 @@ class LinearPracticeEngine implements ExamEngineInterface
         private readonly ExamQuestionSelectionService $selectionService,
     ) {}
 
-    public function startAttempt(ExamSetting $setting, User $user, Product $product): ExamState
+    public function startAttempt(ExamSetting $setting, User $user, Product $product, bool $examOnly = false): ExamState
     {
         $limit = max(1, (int) $setting->question_count);
         $weightedDomains = $this->selectionService->weightedDomainsForCourse((int) $product->course_id);
         $useWeightedSelection = $limit <= 100 && ! empty($weightedDomains);
         $questionIds = $useWeightedSelection
-            ? $this->selectionService->selectWeightedQuestionIds((int) $product->course_id, $weightedDomains, $limit)
+            ? $this->selectionService->selectWeightedQuestionIds((int) $product->course_id, $weightedDomains, $limit, $examOnly)
             : Question::query()
                 ->where('status', 'published')
+                ->when(! $examOnly, fn ($q) => $q->where('is_exam', false))
                 ->where(function ($q) use ($product) {
                     $q->whereHas('concepts.topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
                         ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $product->course_id))
@@ -72,7 +74,7 @@ class LinearPracticeEngine implements ExamEngineInterface
         $attempt = Assessment::query()->create($payload);
 
         return new ExamState(
-            assessmentId: (int) $attempt->id,
+            assessmentId: (string) $attempt->id,
             examSettingId: (int) $setting->id,
             questionIds: $questionIds,
             currentIndex: 0,
@@ -83,6 +85,7 @@ class LinearPracticeEngine implements ExamEngineInterface
             targetQuestionCount: max(1, count($questionIds)),
             useWeightedSelection: $useWeightedSelection,
             weightedDomains: $weightedDomains,
+            examPoolOnly: $examOnly,
             stateVersion: 0,
             idempotencyKeys: [],
         );
@@ -93,7 +96,7 @@ class LinearPracticeEngine implements ExamEngineInterface
         $metadata = is_array($attempt->metadata) ? $attempt->metadata : [];
         $state = is_array($metadata['exam_state'] ?? null) ? $metadata['exam_state'] : null;
         if (is_array($state) && ! empty($state['question_ids'])) {
-            $state['assessment_id'] = (int) $attempt->id;
+            $state['assessment_id'] = (string) $attempt->id;
             $state['exam_setting_id'] = (int) ($state['exam_setting_id'] ?? $attempt->exam_setting_id ?? 0);
             $state['state_version'] = (int) ($state['state_version'] ?? $attempt->state_version ?? 0);
 
@@ -133,7 +136,7 @@ class LinearPracticeEngine implements ExamEngineInterface
         }
 
         return new ExamState(
-            assessmentId: (int) $attempt->id,
+            assessmentId: (string) $attempt->id,
             examSettingId: (int) ($attempt->exam_setting_id ?? 0),
             questionIds: $questionIds,
             currentIndex: min(count($answeredIds), count($questionIds)),
@@ -165,6 +168,12 @@ class LinearPracticeEngine implements ExamEngineInterface
             return null;
         }
 
+        $shuffled = OptionShuffler::shuffle(
+            $question->id,
+            is_array($question->options) ? $question->options : [],
+            []
+        );
+
         return [
             'id' => $question->id,
             'content' => $question->content,
@@ -173,7 +182,7 @@ class LinearPracticeEngine implements ExamEngineInterface
             'difficulty' => $question->difficulty ? ['id' => $question->difficulty->id, 'name' => $question->difficulty->name] : null,
             'bloom' => $question->bloom ? ['id' => $question->bloom->id, 'name' => $question->bloom->name] : null,
             'topics' => [],
-            'options' => $question->options,
+            'options' => $shuffled['options'],
             'expected_selection_count' => max(1, count(is_array($question->correct_options) ? $question->correct_options : [])),
         ];
     }

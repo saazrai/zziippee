@@ -21,9 +21,22 @@ const defaultPreferences: UiPreferences = {
     animations_enabled: true
 }
 
+// Bootstrap from localStorage immediately so isDark is correct before initializeTheme() is called.
+// This prevents the watch({ immediate: true }) below from applying the wrong default on first mount.
+function bootstrapFromLocalStorage(): UiPreferences {
+    const prefs = { ...defaultPreferences }
+    if (typeof localStorage !== 'undefined') {
+        const t = localStorage.getItem('theme')
+        if (t === 'light' || t === 'dark') prefs.theme = t
+        const at = localStorage.getItem('adminTheme')
+        if (at === 'light' || at === 'dark' || at === 'neo') prefs.admin_theme = at as AdminTheme
+    }
+    return prefs
+}
+
 // Create singleton state outside of the composable function
 const globalState = {
-    uiPreferences: ref<UiPreferences>({ ...defaultPreferences }),
+    uiPreferences: ref<UiPreferences>(bootstrapFromLocalStorage()),
     isLoading: ref(false),
     isInitialized: ref(false)
 }

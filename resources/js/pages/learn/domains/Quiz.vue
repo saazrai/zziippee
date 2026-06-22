@@ -1,5 +1,5 @@
 <template>
-    <div class="min-h-screen bg-gray-300 dark:bg-slate-950">
+    <div class="min-h-screen bg-[#F2F2F7] dark:bg-slate-950">
         <!-- Header -->
         <div class="relative bg-white border-b border-gray-200 shadow-sm dark:bg-slate-900 dark:border-slate-700">
             <div class="absolute inset-0 bg-gray-50/30 dark:bg-slate-800/30"></div>
@@ -39,8 +39,9 @@
                         </button>
                         <Timer
                             ref="timer"
-                            widthClass="w-28"
-                            :totalOnly="true"
+                            widthClass="w-36"
+                            :initialElapsed="assessment.elapsed_seconds ?? 0"
+                            :showLabels="true"
                             class="bg-white rounded-lg px-4 py-2 border border-gray-300 shadow-sm dark:bg-slate-800 dark:border-slate-600"
                         />
                     </div>
@@ -49,7 +50,7 @@
         </div>
 
         <!-- Progress Section -->
-        <div class="px-6 py-4 bg-gray-200 border-b border-gray-300 dark:bg-slate-900 dark:border-slate-700">
+        <div class="px-6 py-4 bg-[#F2F2F7] border-b border-gray-200 dark:bg-slate-900 dark:border-slate-700">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div class="flex items-center space-x-3">
                     <div class="flex items-center justify-center w-8 h-8 bg-indigo-100 dark:bg-indigo-900/40 rounded-full">
@@ -68,9 +69,9 @@
                             {{ progressPercent }}%
                         </span>
                     </div>
-                    <div class="relative w-full h-3.5 rounded-full overflow-hidden bg-gradient-to-r from-slate-200 to-slate-100 dark:from-slate-700 dark:to-slate-800 border border-slate-300/70 dark:border-slate-600/80 shadow-inner">
+                    <div class="w-full h-2 rounded-full overflow-hidden bg-gray-200 dark:bg-slate-700">
                         <div
-                            class="absolute top-0 left-0 h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"
+                            class="h-full rounded-full transition-all duration-500 ease-out bg-[#007AFF] dark:bg-blue-400"
                             :style="{ width: progressPercent + '%' }"
                         ></div>
                     </div>
@@ -94,7 +95,7 @@
         <div v-if="hasReachedEnd" class="w-full flex px-6 py-3">
             <button
                 @click="showPaletteDrawer = true"
-                class="inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-sm bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 lg:hidden"
+                class="inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 lg:hidden"
             >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -215,7 +216,7 @@
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             currentIndex === 0
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
                         ]"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -237,7 +238,7 @@
                         :class="[
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             currentQuestionAnswered
-                                ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                ? 'bg-[#007AFF] hover:bg-[#006AE0] text-white'
                                 : 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
                         ]"
                     >
@@ -256,8 +257,8 @@
                             submitting
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
                                 : allAnswered
-                                    ? 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white hover:shadow-xl hover:-translate-y-0.5'
-                                    : 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                    ? 'bg-[#34C759] hover:bg-[#2AAC4C] text-white'
+                                    : 'bg-[#FF9500] hover:bg-[#E68600] text-white'
                         ]"
                     >
                         <span v-if="submitting">Submitting...</span>
@@ -289,7 +290,7 @@
                     </button>
                     <button
                         @click="confirmPause"
-                        class="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-gray-600 to-gray-700 px-4 py-2.5 text-sm font-semibold text-white hover:from-gray-700 hover:to-gray-800"
+                        class="inline-flex items-center justify-center rounded-lg bg-gray-800 hover:bg-gray-700 px-4 py-2.5 text-sm font-semibold text-white"
                     >
                         Yes, Pause
                     </button>
@@ -317,7 +318,7 @@
                     <button
                         @click="doSubmit"
                         :disabled="submitting"
-                        class="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2.5 text-sm font-semibold text-white hover:from-indigo-600 hover:to-purple-700 disabled:opacity-60"
+                        class="inline-flex items-center justify-center rounded-lg bg-[#007AFF] hover:bg-[#006AE0] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                     >
                         {{ submitting ? 'Submitting...' : 'Submit' }}
                     </button>
@@ -341,7 +342,8 @@ import Type5 from '@/components/quiz-types/Type5.vue'
 export default {
     components: { Head, Link, Timer, Type1, Type2, Type3, Type4, Type5 },
     setup() {
-        const { isDark, toggleTheme } = useTheme()
+        const { isDark, toggleTheme, initializeTheme } = useTheme()
+        initializeTheme()
         return { isDarkMode: isDark, toggleTheme }
     },
     props: {
@@ -419,7 +421,11 @@ export default {
             try {
                 await axios.post(
                     this.route('learn.domains.test.answer', [this.product.slug, this.domain.slug, this.assessment.id]),
-                    { question_id: questionId, selected_options: selectedOptions }
+                    {
+                        question_id: questionId,
+                        selected_options: selectedOptions,
+                        question_elapsed_seconds: this.$refs.timer?.questionTimer ?? null,
+                    }
                 )
             } catch (_) {
                 // Silent — submit() sends all answers as a safety net
@@ -428,19 +434,29 @@ export default {
         navigateNext() {
             this.saveCurrentAnswer()
             this.currentIndex++
+            this.$refs.timer?.resetQuestionTimer()
         },
         navigateBack() {
             this.saveCurrentAnswer()
             this.currentIndex--
+            this.$refs.timer?.resetQuestionTimer()
         },
         navigateTo(idx) {
             this.saveCurrentAnswer()
             this.currentIndex = idx
+            this.$refs.timer?.resetQuestionTimer()
         },
         pauseTest() {
             this.showPauseConfirm = true
         },
-        confirmPause() {
+        async confirmPause() {
+            const elapsed = this.$refs.timer?.totalTimer ?? 0
+            try {
+                await axios.post(
+                    this.route('learn.domains.test.pause', [this.product.slug, this.domain.slug, this.assessment.id]),
+                    { elapsed_seconds: elapsed }
+                )
+            } catch (_) { /* ignore — navigate regardless */ }
             router.get(this.route('learn.domains.test.show', [this.product.slug, this.domain.slug]))
         },
         confirmSubmit() {

@@ -17,9 +17,9 @@ class ExamStatePersistenceService
      *
      * @param  array<string, mixed>  $state
      */
-    public function syncAssessmentState(int $assessmentId, int $userId, array $state): void
+    public function syncAssessmentState(string $assessmentId, int $userId, array $state): void
     {
-        if ($assessmentId <= 0) {
+        if (empty($assessmentId)) {
             return;
         }
 

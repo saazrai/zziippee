@@ -29,8 +29,6 @@ return new class extends Migration
                 ->comment('Partial credit score (0.00-100.00)');
 
             // Timing and review info
-            $table->unsignedInteger('response_time_seconds')->nullable()
-                ->comment('Time spent on this question in seconds');
             $table->boolean('is_flagged')->default(false)
                 ->comment('Whether the user flagged this question for review');
             $table->boolean('is_skipped')->default(false)
@@ -46,6 +44,8 @@ return new class extends Migration
             $table->jsonb('metadata')->nullable()
                 ->comment('Additional data like presentation order, context, etc.');
 
+            $table->timestamp('started_at')->nullable()
+                ->comment('When the question was first presented to the user');
             $table->timestamp('answered_at')->nullable()
                 ->comment('When the user submitted their answer');
             $table->timestamps();
@@ -56,7 +56,6 @@ return new class extends Migration
             $table->index('is_correct');
             $table->index('deleted_at');
             $table->index(['assessment_id', 'is_correct']);
-            $table->index('response_time_seconds');
             $table->index(
                 ['assessment_id', 'questionable_type', 'questionable_id'],
                 'idx_assessment_questionable'

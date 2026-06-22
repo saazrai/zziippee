@@ -381,7 +381,7 @@ import Layout from '@/layouts/LearnLayout.vue'
 import { useTheme } from '@/composables/useTheme'
 
 // Use theme composable for proper dark mode support
-const { isDarkMode } = useTheme()
+const { isDark: isDarkMode } = useTheme()
 
 const props = defineProps({
     product: Object,

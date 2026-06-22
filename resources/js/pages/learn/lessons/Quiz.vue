@@ -1,5 +1,5 @@
 <template>
-    <div class="min-h-screen bg-gray-300">
+    <div class="min-h-screen bg-[#F2F2F7]">
         <!-- Modern Header -->
         <div class="relative bg-white border-b border-gray-200 shadow-sm">
             <div class="absolute inset-0 bg-gray-50/30"></div>
@@ -37,7 +37,7 @@
         </div>
 
         <!-- Progress Section -->
-        <div class="px-6 py-4 bg-gray-200 border-b border-gray-300">
+        <div class="px-6 py-4 bg-[#F2F2F7] border-b border-gray-200">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <!-- Question Counter -->
                 <div class="flex items-center space-x-3">
@@ -56,12 +56,11 @@
                         <span class="text-sm font-medium text-gray-700">Progress</span>
                         <span class="text-sm font-bold text-blue-600">{{ Math.round(currentProgress) }}%</span>
                     </div>
-                    <div class="relative w-full h-3 bg-gray-200 rounded-full overflow-hidden shadow-inner">
-                        <div 
-                            class="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-500 ease-out"
+                    <div class="w-full h-2 rounded-full overflow-hidden bg-gray-200">
+                        <div
+                            class="h-full rounded-full transition-all duration-500 ease-out bg-[#007AFF]"
                             :style="{ width: `${currentProgress}%` }"
                         ></div>
-                        <div class="absolute inset-0 bg-white/20 rounded-full"></div>
                     </div>
                 </div>
 
@@ -217,7 +216,7 @@
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             isFirstQuestion
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
                         ]"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -242,7 +241,7 @@
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             !hasSelection
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                : 'bg-[#34C759] hover:bg-[#2AAC4C] text-white'
                         ]"
                     >
                         <span>Finish Quiz</span>
@@ -258,7 +257,7 @@
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             !hasSelection
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                : 'bg-[#007AFF] hover:bg-[#006AE0] text-white'
                         ]"
                     >
                         <span>Submit</span>
@@ -290,7 +289,8 @@ import { useTheme } from "@/composables/useTheme";
 export default {
     components: { Head, Link, Timer, Type1, Type2, Type3, Type4, Type5 },
     setup() {
-        const { isDark } = useTheme();
+        const { isDark, initializeTheme } = useTheme();
+        initializeTheme();
         return { isDarkMode: isDark };
     },
     props: {

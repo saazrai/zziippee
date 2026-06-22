@@ -81,7 +81,7 @@ class QuestionPoolService
      *
      * @param  int[]  $excludeIds
      */
-    public function randomIdForDomain(int $domainId, array $excludeIds = []): ?int
+    public function randomIdForDomain(int $domainId, array $excludeIds = [], bool $examOnly = false): ?int
     {
         $conceptIds = Concept::query()
             ->whereHas('topics.objective', fn ($q) => $q->where('domain_id', $domainId))
@@ -104,6 +104,50 @@ class QuestionPoolService
                     ->orWhereHas('domains', fn ($q) => $q->where('domains.id', $domainId));
             });
 
+        if (! $examOnly) {
+            $query->where('is_exam', false);
+        }
+
+        if (! empty($excludeIds)) {
+            $query->whereNotIn('id', $excludeIds);
+        }
+
+        $ids = $query->distinct()->pluck('id');
+        $id = $ids->isNotEmpty() ? $ids->shuffle()->first() : null;
+
+        return $id !== null ? (int) $id : null;
+    }
+
+    /**
+     * Random question ID for an objective at a specific difficulty level.
+     * Treats null difficulty_id as medium (3) when difficultyId = 3.
+     * Excludes is_exam = true questions.
+     *
+     * @param  int[]  $excludeIds
+     */
+    public function randomIdForObjectiveAtDifficulty(int $objectiveId, int $difficultyId, array $excludeIds = []): ?int
+    {
+        $topicIds = Topic::query()->where('objective_id', $objectiveId)->pluck('id');
+        $conceptIds = Concept::query()
+            ->whereHas('topics', fn ($q) => $q->where('objective_id', $objectiveId))
+            ->pluck('id');
+
+        $query = Question::query()
+            ->where('status', 'published')
+            ->where('is_exam', false)
+            ->where(function ($q) use ($objectiveId, $topicIds, $conceptIds) {
+                $q->whereHas('objectives', fn ($q) => $q->where('objectives.id', $objectiveId))
+                    ->orWhereHas('topics', fn ($q) => $q->whereIn('topics.id', $topicIds))
+                    ->orWhereHas('concepts', fn ($q) => $q->whereIn('concepts.id', $conceptIds));
+            })
+            ->where(function ($q) use ($difficultyId) {
+                if ($difficultyId === 3) {
+                    $q->where('difficulty_id', 3)->orWhereNull('difficulty_id');
+                } else {
+                    $q->where('difficulty_id', $difficultyId);
+                }
+            });
+
         if (! empty($excludeIds)) {
             $query->whereNotIn('id', $excludeIds);
         }
@@ -119,7 +163,7 @@ class QuestionPoolService
      *
      * @param  int[]  $excludeIds
      */
-    public function randomIdForCourse(int $courseId, array $excludeIds = []): ?int
+    public function randomIdForCourse(int $courseId, array $excludeIds = [], bool $examOnly = false): ?int
     {
         $domainIds = Domain::query()
             ->where('course_id', $courseId)
@@ -145,6 +189,10 @@ class QuestionPoolService
                     ->orWhereHas('objectives', fn ($q) => $q->whereIn('objectives.id', $objectiveIds))
                     ->orWhereHas('domains', fn ($q) => $q->whereIn('domains.id', $domainIds));
             });
+
+        if (! $examOnly) {
+            $query->where('is_exam', false);
+        }
 
         if (! empty($excludeIds)) {
             $query->whereNotIn('id', $excludeIds);

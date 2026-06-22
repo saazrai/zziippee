@@ -109,9 +109,17 @@
                                     ]">{{ optionLabel(optIdx) }}</div>
                                     <div class="flex-1">
                                         <p :class="['text-sm', isDarkMode ? 'text-gray-300' : 'text-gray-700']">{{ optionText }}</p>
+                                        <p v-if="q.justifications?.[optIdx]"
+                                           :class="['text-xs mt-1.5 leading-relaxed',
+                                               q.correct_options.includes(optionText)
+                                                   ? (isDarkMode ? 'text-green-300' : 'text-green-700')
+                                                   : q.selected_options.includes(optionText)
+                                                       ? (isDarkMode ? 'text-blue-300' : 'text-blue-600')
+                                                       : (isDarkMode ? 'text-gray-400' : 'text-gray-500')
+                                           ]">{{ q.justifications[optIdx] }}</p>
                                     </div>
-                                    <span v-if="q.correct_options.includes(optionText)" :class="['text-xs font-medium', isDarkMode ? 'text-green-400' : 'text-green-600']">Correct</span>
-                                    <span v-else-if="q.selected_options.includes(optionText)" :class="['text-xs font-medium', isDarkMode ? 'text-red-400' : 'text-red-600']">Your answer</span>
+                                    <span v-if="q.correct_options.includes(optionText)" :class="['text-xs font-medium flex-shrink-0', isDarkMode ? 'text-green-400' : 'text-green-600']">Correct</span>
+                                    <span v-else-if="q.selected_options.includes(optionText)" :class="['text-xs font-medium flex-shrink-0', isDarkMode ? 'text-red-400' : 'text-red-600']">Your answer</span>
                                 </div>
                             </div>
                         </div>
@@ -138,7 +146,7 @@ import { useTheme } from '@/composables/useTheme'
 export default {
     components: { Head, Link, LearnLayout },
     setup() {
-        const { isDarkMode } = useTheme()
+        const { isDark: isDarkMode } = useTheme()
         return { isDarkMode }
     },
     props: {

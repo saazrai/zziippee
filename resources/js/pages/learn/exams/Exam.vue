@@ -1,5 +1,5 @@
 <template>
-    <div class="min-h-screen bg-gray-300 dark:bg-slate-950">
+    <div class="min-h-screen bg-[#F2F2F7] dark:bg-slate-950">
         <!-- Modern Header -->
         <div class="relative bg-white border-b border-gray-200 shadow-sm dark:bg-slate-900 dark:border-slate-700">
             <div class="absolute inset-0 bg-gray-50/30 dark:bg-slate-800/30"></div>
@@ -54,7 +54,7 @@
         </div>
 
         <!-- Progress Section -->
-        <div class="px-6 py-4 bg-gray-200 border-b border-gray-300 dark:bg-slate-900 dark:border-slate-700">
+        <div class="px-6 py-4 bg-[#F2F2F7] border-b border-gray-200 dark:bg-slate-900 dark:border-slate-700">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <!-- Question Counter -->
                 <div class="flex items-center space-x-3">
@@ -75,12 +75,11 @@
                             {{ Math.round(currentProgress) }}%
                         </span>
                     </div>
-                    <div class="relative w-full h-3.5 rounded-full overflow-hidden bg-gradient-to-r from-slate-200 to-slate-100 dark:from-slate-700 dark:to-slate-800 border border-slate-300/70 dark:border-slate-600/80 shadow-inner">
-                        <div 
-                            class="absolute top-0 left-0 h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500"
+                    <div class="w-full h-2 rounded-full overflow-hidden bg-gray-200 dark:bg-slate-700">
+                        <div
+                            class="h-full rounded-full transition-all duration-500 ease-out bg-[#007AFF] dark:bg-blue-400"
                             :style="{ width: `${currentProgress}%` }"
                         ></div>
-                        <div class="absolute inset-0 rounded-full opacity-70 bg-[linear-gradient(90deg,transparent_0,transparent_14px,rgba(255,255,255,0.22)_14px,rgba(255,255,255,0.22)_15px)]"></div>
                     </div>
                     <p class="mt-1.5 text-[11px] text-gray-500 dark:text-slate-400">
                         {{ answeredQuestionsCount }} / {{ totalQuestionsCount }} answered
@@ -96,7 +95,7 @@
                 <button
                     v-if="showQuestionNavigator && !reviewEnded"
                     @click="showPaletteDrawer = true"
-                    class="inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-sm bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 lg:hidden"
+                    class="inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 lg:hidden"
                 >
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -108,8 +107,8 @@
                     @click="toggleMarkForReview"
                     class="inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-sm"
                     :class="isMarkedForReview
-                        ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                        : 'bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100'"
+                        ? 'bg-[#FF9500] hover:bg-[#E68600] text-white'
+                        : 'bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100'"
                 >
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5v16l7-4 7 4V5a2 2 0 00-2-2H7a2 2 0 00-2 2z"/>
@@ -183,7 +182,7 @@
                                 v-if="showEndReviewButton"
                                 @click="endReview"
                                 class="mt-5 w-full inline-flex items-center justify-center rounded-lg px-4 py-2.5 font-semibold transition-all duration-200"
-                                :class="'bg-gradient-to-r from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700'"
+                                :class="'bg-[#FF9500] hover:bg-[#E68600] text-white'"
                             >
                                 End Review
                             </button>
@@ -242,7 +241,7 @@
                     v-if="showEndReviewButton"
                     @click="endReview"
                     class="mt-5 w-full inline-flex items-center justify-center rounded-lg px-4 py-2.5 font-semibold transition-all duration-200"
-                    :class="'bg-gradient-to-r from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700'"
+                    :class="'bg-[#FF9500] hover:bg-[#E68600] text-white'"
                 >
                     End Review
                 </button>
@@ -256,14 +255,14 @@
                     
                     <!-- Previous Button -->
                     <button
-                        v-if="!reviewEnded"
+                        v-if="canBacktrack && !reviewEnded"
                         @click="prevQuestion"
-                        :disabled="!canBacktrack || isFirstQuestion"
+                        :disabled="isFirstQuestion"
                         :class="[
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
-                            (!canBacktrack || isFirstQuestion)
+                            isFirstQuestion
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
                         ]"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -288,7 +287,7 @@
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             isSubmitDisabled
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                : 'bg-[#007AFF] hover:bg-[#006AE0] text-white'
                         ]"
                     >
                         <span>Next</span>
@@ -305,7 +304,7 @@
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             isBottomEndExamDisabled
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                : 'bg-[#FF3B30] hover:bg-[#E5361C] text-white'
                         ]"
                     >
                         <span>End Exam</span>
@@ -340,7 +339,7 @@
                     </button>
                     <button
                         @click="goToReport()"
-                        class="inline-flex flex-1 items-center justify-center rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:from-blue-700 hover:to-indigo-700"
+                        class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#007AFF] hover:bg-[#006AE0] px-4 py-2.5 text-sm font-semibold text-white"
                     >
                         View Report
                     </button>
@@ -366,7 +365,7 @@
                     </button>
                     <button
                         @click="confirmEndReview"
-                        class="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:from-amber-600 hover:to-amber-700"
+                        class="inline-flex items-center justify-center rounded-lg bg-[#FF9500] hover:bg-[#E68600] px-4 py-2.5 text-sm font-semibold text-white"
                     >
                         End Review
                     </button>
@@ -391,7 +390,8 @@ import { useTheme } from "@/composables/useTheme";
 export default {
     components: { Head, Link, Timer, Type1, Type2, Type3, Type4, Type5 },
     setup() {
-        const { isDark, toggleTheme } = useTheme();
+        const { isDark, toggleTheme, initializeTheme } = useTheme();
+        initializeTheme();
         return { isDarkMode: isDark, toggleTheme };
     },
     props: {

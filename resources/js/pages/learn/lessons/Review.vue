@@ -1,5 +1,5 @@
 <template>
-    <div class="min-h-screen bg-gray-300">
+    <div class="min-h-screen bg-[#F2F2F7]">
         <!-- Modern Header -->
         <div class="relative bg-white border-b border-gray-200 shadow-sm">
             <div class="absolute inset-0 bg-gray-50/30"></div>
@@ -25,7 +25,7 @@
                     <!-- End Review Button -->
                     <Link
                         :href="route('lessons.show', { product: product.slug, lesson: lesson.slug })"
-                        class="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 font-semibold"
+                        class="flex items-center space-x-2 px-6 py-3 bg-[#FF3B30] hover:bg-[#E5361C] text-white rounded-xl transition-all duration-200 font-semibold"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -37,7 +37,7 @@
         </div>
 
         <!-- Progress Section -->
-        <div class="px-6 py-4 bg-gray-200 border-b border-gray-300">
+        <div class="px-6 py-4 bg-[#F2F2F7] border-b border-gray-200">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <!-- Question Counter -->
                 <div class="flex items-center space-x-3">
@@ -56,12 +56,11 @@
                         <span class="text-sm font-medium text-gray-700">Progress</span>
                         <span class="text-sm font-bold text-blue-600">{{ Math.round(progress) }}%</span>
                     </div>
-                    <div class="relative w-full h-3 bg-gray-200 rounded-full overflow-hidden shadow-inner">
-                        <div 
-                            class="absolute top-0 left-0 h-full bg-gradient-to-r from-green-500 to-emerald-500 rounded-full transition-all duration-500 ease-out"
+                    <div class="w-full h-2 rounded-full overflow-hidden bg-gray-200">
+                        <div
+                            class="h-full rounded-full transition-all duration-500 ease-out bg-[#007AFF]"
                             :style="{ width: `${progress}%` }"
                         ></div>
-                        <div class="absolute inset-0 bg-white/20 rounded-full"></div>
                     </div>
                 </div>
 
@@ -258,7 +257,7 @@
                             'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
                             currentQuestionIndex === 0
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white hover:shadow-xl hover:-translate-y-0.5'
+                                : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
                         ]"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -283,7 +282,7 @@
                     <button
                         v-if="isLastQuestion"
                         @click="endReview"
-                        class="flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white hover:shadow-xl hover:-translate-y-0.5"
+                        class="flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 bg-[#34C759] hover:bg-[#2AAC4C] text-white"
                     >
                         <span>End Review</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -293,7 +292,7 @@
                     <button
                         v-else
                         @click="nextQuestion"
-                        class="flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:shadow-xl hover:-translate-y-0.5"
+                        class="flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 bg-[#007AFF] hover:bg-[#006AE0] text-white"
                     >
                         <span>Next Question</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -322,7 +321,8 @@ import { useTheme } from "@/composables/useTheme";
 export default {
     components: { Link, Type1Review, Type2Review, Type3Review, Type4Review, Type5Review },
     setup() {
-        const { isDark } = useTheme();
+        const { isDark, initializeTheme } = useTheme();
+        initializeTheme();
         return { isDarkMode: isDark };
     },
     props: {

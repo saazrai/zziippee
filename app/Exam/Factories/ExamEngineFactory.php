@@ -3,7 +3,6 @@
 namespace App\Exam\Factories;
 
 use App\Exam\Contracts\ExamEngineInterface;
-use App\Exam\Engines\CatAdaptiveEngine;
 use App\Exam\Engines\LinearPracticeEngine;
 use App\Exam\Engines\SimulationEngine;
 use App\Models\ExamSetting;
@@ -12,7 +11,8 @@ use App\Services\ExamPolicyResolver;
 /**
  * Factory that selects the appropriate ExamEngine based on resolved exam policy.
  *
- * Resolution order: adaptive_mode → CatAdaptiveEngine, linear_locked → SimulationEngine(LinearPracticeEngine), else → LinearPracticeEngine.
+ * linear_locked → SimulationEngine, else → LinearPracticeEngine. Adaptive (CAT)
+ * settings are resolved to linear_locked by ExamPolicyResolver until a CAT engine exists.
  */
 class ExamEngineFactory
 {
@@ -24,11 +24,8 @@ class ExamEngineFactory
     public function forSetting(ExamSetting $setting): ExamEngineInterface
     {
         $policy = $this->policyResolver->resolve($setting);
-        if ((bool) ($policy['adaptive_mode'] ?? false)) {
-            return app(CatAdaptiveEngine::class);
-        }
-
         $linear = app(LinearPracticeEngine::class);
+
         $navigationMode = (string) ($policy['navigation_mode'] ?? 'linear_locked');
         if ($navigationMode === 'linear_locked') {
             return new SimulationEngine($linear);

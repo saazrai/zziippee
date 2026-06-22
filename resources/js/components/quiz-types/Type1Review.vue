@@ -4,14 +4,14 @@
             // Small screens: original card styling
             'backdrop-blur-md rounded-3xl border-0',
             // Large screens: match Question Details styling
-            'xl:bg-white/90 xl:dark:bg-gray-800/90 xl:backdrop-blur-xl xl:rounded-2xl xl:shadow-xl xl:border xl:border-gray-200/30 xl:dark:border-gray-700/30',
+            'xl:bg-white xl:dark:bg-gray-800 xl:rounded-2xl xl:shadow-sm xl:border xl:border-gray-200 xl:dark:border-gray-700',
             // Colors for small screens
-            isThemeDark 
-                ? 'bg-gray-800/90' 
-                : 'bg-white/90'
+            isThemeDark
+                ? 'bg-gray-800'
+                : 'bg-white'
          ]">
         <!-- Question Section -->
-        <div class="xl:p-0">
+        <div class="p-3 lg:p-6">
             <div
                 class="text-base lg:text-lg font-medium mb-4 leading-tight lg:leading-normal"
                 :class="isThemeDark 
@@ -30,8 +30,17 @@
                     <!-- Option Header -->
                     <div class="flex items-center justify-between p-3">
                         <!-- Option Content -->
-                        <div class="flex-1 mr-3">
-                            <span class="text-base lg:text-lg leading-relaxed" 
+                        <div class="flex items-start space-x-3 flex-1 mr-3">
+                            <!-- Option Label -->
+                            <span :class="[
+                                'hidden lg:inline-flex items-center justify-center w-8 h-8 text-sm font-bold flex-shrink-0 rounded-full transition-colors',
+                                isCorrectOption(i)
+                                    ? 'bg-green-500 text-white'
+                                    : (isSelectedOptionInReview(option) && isIncorrectOption(option))
+                                        ? 'bg-red-500 text-white'
+                                        : (isThemeDark ? 'bg-gray-500 text-gray-300' : 'bg-gray-100 text-gray-600')
+                            ]">{{ bullets[i] }}</span>
+                            <span class="flex-1 text-base lg:text-lg leading-relaxed"
                                   :class="getOptionTextClasses(option, i)"
                                   v-html="renderMarkdown(option)">
                             </span>
@@ -125,7 +134,8 @@ export default {
     data() {
         return {
             showDetailedExplanations: false,
-            windowWidth: typeof window !== 'undefined' ? window.innerWidth : 1024
+            windowWidth: typeof window !== 'undefined' ? window.innerWidth : 1024,
+            bullets: ["A", "B", "C", "D", "E", "F", "G", "H"],
         };
     },
     computed: {
@@ -184,11 +194,11 @@ export default {
             if (this.isCorrectOption(i)) {
                 return this.isThemeDark 
                     ? 'bg-green-500/10 border border-green-500/30' 
-                    : 'bg-green-50 border border-green-300';
+                    : 'bg-green-50 border border-green-200';
             } else if (this.isSelectedOptionInReview(option) && this.isIncorrectOption(option)) {
                 return this.isThemeDark 
                     ? 'bg-red-500/10 border border-red-500/30' 
-                    : 'bg-red-50 border border-red-300';
+                    : 'bg-red-50 border border-red-200';
             } else {
                 return this.isThemeDark 
                     ? 'bg-gray-700 border border-gray-500' 

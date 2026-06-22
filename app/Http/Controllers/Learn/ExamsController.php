@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Learn;
 use App\Exam\DTO\ExamState;
 use App\Exam\Engines\LinearPracticeEngine;
 use App\Exam\Factories\ExamEngineFactory;
+use App\Exam\Support\OptionShuffler;
 use App\Http\Controllers\Controller;
 use App\Models\Assessment;
 use App\Models\AssessmentResponse;
@@ -16,6 +17,7 @@ use App\Services\ExamQuestionSelectionService;
 use App\Services\ExamSessionManager;
 use App\Services\ExamStateGuardService;
 use App\Services\ExamStatePersistenceService;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -192,7 +194,7 @@ class ExamsController extends Controller
         }
 
         $sessionState = $sessionManager->load($product)?->toSessionArray();
-        if (is_array($sessionState) && (int) ($sessionState['assessment_id'] ?? 0) === (int) $attempt->id) {
+        if (is_array($sessionState) && ($sessionState['assessment_id'] ?? '') === (string) $attempt->id) {
             return redirect()->route('learn.exams.take', $product->slug);
         }
 
@@ -223,26 +225,33 @@ class ExamsController extends Controller
         }
 
         $course = $product->course()->firstOrFail();
-        $assessmentAttempt = isset($state['assessment_id'])
+        $assessmentAttempt = ($state['assessment_id'] ?? '') !== ''
             ? Assessment::query()->find($state['assessment_id'])
             : null;
+
+        // A session without a resolvable attempt (legacy/corrupted payload) can never
+        // submit: its action URLs would fail the whereUuid route constraints before any
+        // controller cleanup runs. Clear it so the user can resume or start fresh.
+        if (! $assessmentAttempt) {
+            $sessionManager->clear($product);
+
+            return redirect()->route('learn.exams.index', $product->slug);
+        }
         $examSetting = isset($state['exam_setting_id']) ? ExamSetting::query()->with('examType')->find((int) $state['exam_setting_id']) : null;
         $policy = $this->policyResolver->resolveFromState($state, $examSetting);
         $durationLimitSeconds = $this->resolveDurationLimitSeconds($state, $assessmentAttempt);
 
         if ($this->isAssessmentExpired($assessmentAttempt, (int) ($state['total_elapsed'] ?? 0), $durationLimitSeconds)) {
-            if ($assessmentAttempt) {
-                $this->finalizeAssessment($assessmentAttempt, (int) ($state['total_elapsed'] ?? 0));
-            }
+            $this->finalizeAssessment($assessmentAttempt, (int) ($state['total_elapsed'] ?? 0));
             $sessionManager->clear($product);
 
-            return redirect()->route('learn.exams.results', [$product->slug, (int) ($state['assessment_id'] ?? 0)]);
+            return redirect()->route('learn.exams.results', [$product->slug, $assessmentAttempt->id]);
         }
 
         $currentIndex = (int) ($state['current_index'] ?? 0);
         $questionId = $state['question_ids'][$currentIndex] ?? null;
         if ($questionId === null) {
-            return redirect()->route('learn.exams.results', [$product->slug, $state['exam_setting_id'] ?? 0]);
+            return redirect()->route('learn.exams.results', [$product->slug, $assessmentAttempt->id]);
         }
 
         $question = ($questionId === 0)
@@ -285,7 +294,7 @@ class ExamsController extends Controller
         return Inertia::render('learn/exams/Exam', [
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
-            'assessment' => ['id' => (int) ($state['assessment_id'] ?? 0)],
+            'assessment' => ['id' => (string) $assessmentAttempt->id],
             'response' => ['id' => $currentIndex + 1],
             'question' => $question,
             'progress' => (($assessmentAttempt?->total_questions ?? 0) > 0)
@@ -305,7 +314,7 @@ class ExamsController extends Controller
     public function submitAnswer(
         Request $request,
         Product $product,
-        int $assessment,
+        string $assessment,
         ExamSessionManager $sessionManager,
         ExamEngineFactory $engineFactory,
         ExamStateGuardService $stateGuard
@@ -315,18 +324,12 @@ class ExamsController extends Controller
             return response()->json(['message' => 'Exam session not found.'], 422);
         }
 
-        if (! isset($state['assessment_id'])) {
-            $state['assessment_id'] = $this->createAssessmentAttempt(
-                $product,
-                (int) ($state['exam_setting_id'] ?? 0),
-                count($state['question_ids'] ?? [])
-            );
-            $sessionManager->persist($product, ExamState::fromSessionArray($state));
-        }
-
-        if ((int) ($state['assessment_id'] ?? 0) !== $assessment) {
+        // Attempts are always created by start(); a session whose assessment_id is
+        // missing (or a legacy non-UUID value normalized away by ExamState) cannot
+        // match the client's attempt, so it falls through to the mismatch handling.
+        if (($state['assessment_id'] ?? '') !== $assessment) {
             $this->logExamIntegrityEvent('assessment_session_mismatch', $product, $assessment, [
-                'state_assessment_id' => (int) ($state['assessment_id'] ?? 0),
+                'state_assessment_id' => (string) ($state['assessment_id'] ?? ''),
             ]);
             $sessionManager->clear($product);
 
@@ -452,7 +455,7 @@ class ExamsController extends Controller
                 fn ($id) => is_int($id) && $id > 0
             ));
             $nextQuestionId = app(ExamQuestionSelectionService::class)
-                ->selectNextWeightedQuestionId((int) $product->course_id, $weightedDomains, $askedQuestionIds);
+                ->selectNextWeightedQuestionId((int) $product->course_id, $weightedDomains, $askedQuestionIds, (bool) ($state['exam_pool_only'] ?? false));
             if ($nextQuestionId !== null) {
                 $state['question_ids'][] = $nextQuestionId;
                 $state['weighted_domains'] = $weightedDomains;
@@ -517,7 +520,7 @@ class ExamsController extends Controller
         ]);
     }
 
-    public function pause(Product $product, int $assessment): JsonResponse
+    public function pause(Product $product, string $assessment): JsonResponse
     {
         $validated = request()->validate([
             'state_version' => ['required', 'integer', 'min:0'],
@@ -577,7 +580,7 @@ class ExamsController extends Controller
         ]);
     }
 
-    public function end(Product $product, int $assessment): JsonResponse
+    public function end(Product $product, string $assessment): JsonResponse
     {
         $validated = request()->validate([
             'state_version' => ['required', 'integer', 'min:0'],
@@ -640,7 +643,7 @@ class ExamsController extends Controller
     public function heartbeat(
         Request $request,
         Product $product,
-        int $assessment,
+        string $assessment,
         ExamSessionManager $sessionManager
     ): JsonResponse {
         $validated = $request->validate([
@@ -671,7 +674,7 @@ class ExamsController extends Controller
         ]);
 
         $state = $sessionManager->load($product)?->toSessionArray();
-        if (is_array($state) && (int) ($state['assessment_id'] ?? 0) === $attempt->id) {
+        if (is_array($state) && ($state['assessment_id'] ?? '') === (string) $attempt->id) {
             $state['total_elapsed'] = max((int) ($state['total_elapsed'] ?? 0), $safeElapsed);
             $sessionManager->persist($product, ExamState::fromSessionArray($state));
             $this->statePersistence->syncAssessmentState($attempt->id, (int) auth()->id(), $state);
@@ -680,7 +683,7 @@ class ExamsController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function results(Product $product, int $exam, ExamSessionManager $sessionManager): RedirectResponse|Response
+    public function results(Product $product, string $exam, ExamSessionManager $sessionManager): RedirectResponse|Response
     {
         $assessment = Assessment::query()
             ->with(['assessmentResponses' => fn ($q) => $q->orderBy('id')->with('questionable'), 'examSetting.examType'])
@@ -692,13 +695,19 @@ class ExamsController extends Controller
             return redirect()->route('learn.exams.index', $product->slug);
         }
 
-        $sessionManager->clear($product);
-
-        foreach ($assessment->assessmentResponses as $response) {
-            if ($response->questionable instanceof Question) {
-                $response->questionable->loadMissing('concepts.topics.objective.domain', 'topics.objective.domain');
-            }
+        // Only clear the session that belongs to this assessment — viewing an old
+        // result must not wipe a different in-progress attempt for the same product.
+        $sessionState = $sessionManager->load($product)?->toSessionArray();
+        if (($sessionState['assessment_id'] ?? '') === (string) $assessment->id) {
+            $sessionManager->clear($product);
         }
+
+        EloquentCollection::make(
+            $assessment->assessmentResponses
+                ->pluck('questionable')
+                ->filter(fn ($questionable) => $questionable instanceof Question)
+                ->values()
+        )->loadMissing('concepts.topics.objective.domain', 'topics.objective.domain');
         $summaries = $this->buildPerformanceSummaries($assessment->assessmentResponses);
         $advancedAnalytics = $this->buildAdvancedAnalytics($assessment->assessmentResponses);
         $historicalAssessments = Assessment::query()
@@ -718,8 +727,35 @@ class ExamsController extends Controller
             ->get();
         $historicalSummary = $this->buildHistoricalSummary($historicalAssessments);
 
+        $routeMap = [
+            'study-notes' => 'learn.study-notes.index',
+            'lesson' => 'learn.lessons.index',
+            'practice-quiz' => 'learn.objectives.index',
+            'exam' => 'learn.exams.index',
+            'flashcards' => 'learn.resources.flashcards',
+            'videos' => 'learn.resources.videos',
+            'resources' => 'learn.resources.index',
+            'activities' => null,
+        ];
+        $types = $product->productTypes()
+            ->where('is_active', true)
+            ->orderBy('product_product_type.sort_order', 'asc')
+            ->orderBy('product_types.name', 'asc')
+            ->get()
+            ->map(fn ($type) => [
+                'id' => $type->id,
+                'name' => $type->name,
+                'slug' => $type->slug,
+                'route' => $routeMap[$type->slug] ?? null,
+            ])
+            ->values()
+            ->all();
+
+        $policy = $this->resolvePolicyFromAssessment($assessment);
+
         return Inertia::render('learn/exams/Report', [
-            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug, 'types' => $types],
+            'can_review' => (bool) ($policy['allow_review_after_submit'] ?? false),
             'passing_percentage' => (float) ($assessment->examSetting?->passing_percentage ?? 70.0),
             'exam_type_name' => $assessment->examSetting?->examType?->name,
             'assessment' => [
@@ -732,27 +768,114 @@ class ExamsController extends Controller
                 'duration_seconds' => (int) ($assessment->duration_seconds ?? 0),
                 'started_at' => optional($assessment->started_at)->toIso8601String(),
                 'completed_at' => optional($assessment->completed_at)->toIso8601String(),
-                'responses' => $assessment->assessmentResponses->map(function ($response) {
-                    $question = $response->questionable;
-
-                    return [
-                        'id' => $response->id,
-                        'question_id' => $response->questionable_id,
-                        'question' => $question?->content,
-                        'selected_options' => $response->selected_options ?? [],
-                        'is_correct' => (bool) $response->is_correct,
-                        'response_time_seconds' => (int) ($response->response_time_seconds ?? 0),
-                        'answered_at' => optional($response->answered_at)->toIso8601String(),
-                    ];
-                })->values()->all(),
             ],
             'summary' => $summaries,
             'advancedAnalytics' => $advancedAnalytics,
             'historicalSummary' => $historicalSummary,
+            'actionPlan' => $this->buildActionPlan($assessment->assessmentResponses),
         ]);
     }
 
-    public function review(Product $product, int $exam): RedirectResponse|Response
+    /**
+     * Group missed questions by domain -> objective so the report can link
+     * each gap straight to its practice quiz. A question may map to several
+     * topics; it is counted once per objective (and once per domain).
+     */
+    private function buildActionPlan(Collection $responses): array
+    {
+        $domains = [];
+
+        foreach ($responses as $response) {
+            $question = $response->questionable;
+            if (! $question instanceof Question) {
+                continue;
+            }
+
+            $objectiveEntries = [];
+            foreach ($question->allTopics() as $topic) {
+                $objective = $topic->objective;
+                $domain = $objective?->domain;
+                if (! $objective || ! $domain) {
+                    continue;
+                }
+
+                $objectiveKey = (string) $objective->id;
+                $objectiveEntries[$objectiveKey] ??= ['objective' => $objective, 'domain' => $domain, 'topics' => []];
+                $objectiveEntries[$objectiveKey]['topics'][(string) $topic->id] = $topic;
+            }
+
+            $countedDomains = [];
+            foreach ($objectiveEntries as $objectiveKey => $entry) {
+                $domain = $entry['domain'];
+                $domainKey = (string) $domain->id;
+                $domains[$domainKey] ??= [
+                    'id' => $domain->id,
+                    'name' => $domain->name,
+                    'total' => 0,
+                    'correct' => 0,
+                    'objectives' => [],
+                ];
+                if (! isset($countedDomains[$domainKey])) {
+                    $countedDomains[$domainKey] = true;
+                    $domains[$domainKey]['total']++;
+                    if ($response->is_correct) {
+                        $domains[$domainKey]['correct']++;
+                    }
+                }
+
+                $objective = $entry['objective'];
+                $domains[$domainKey]['objectives'][$objectiveKey] ??= [
+                    'id' => $objective->id,
+                    'number' => $objective->number,
+                    'name' => $objective->name,
+                    'slug' => $objective->slug,
+                    'total' => 0,
+                    'correct' => 0,
+                    'missedTopics' => [],
+                ];
+                $domains[$domainKey]['objectives'][$objectiveKey]['total']++;
+                if ($response->is_correct) {
+                    $domains[$domainKey]['objectives'][$objectiveKey]['correct']++;
+                } else {
+                    foreach ($entry['topics'] as $topicKey => $topic) {
+                        $domains[$domainKey]['objectives'][$objectiveKey]['missedTopics'][$topicKey] = [
+                            'name' => $topic->name,
+                            'slug' => $topic->slug,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return collect($domains)
+            ->map(function (array $domain) {
+                $objectives = collect($domain['objectives'])
+                    ->filter(fn (array $objective) => $objective['correct'] < $objective['total'])
+                    ->map(fn (array $objective) => [
+                        ...$objective,
+                        'accuracy' => (int) round(($objective['correct'] / $objective['total']) * 100),
+                        'missedTopics' => array_values($objective['missedTopics']),
+                    ])
+                    ->sortBy([['accuracy', 'asc'], ['total', 'desc']])
+                    ->values()
+                    ->all();
+
+                return [
+                    'id' => $domain['id'],
+                    'name' => $domain['name'],
+                    'total' => $domain['total'],
+                    'correct' => $domain['correct'],
+                    'accuracy' => $domain['total'] > 0 ? (int) round(($domain['correct'] / $domain['total']) * 100) : 0,
+                    'objectives' => $objectives,
+                ];
+            })
+            ->filter(fn (array $domain) => count($domain['objectives']) > 0)
+            ->sortBy('accuracy')
+            ->values()
+            ->all();
+    }
+
+    public function review(Product $product, string $exam): RedirectResponse|Response
     {
         $assessment = Assessment::query()
             ->with(['assessmentResponses' => fn ($q) => $q->orderBy('id')->with(['questionable.type', 'questionable.difficulty', 'questionable.bloom', 'questionable.concepts.topics', 'questionable.topics']), 'examSetting.examType'])
@@ -781,21 +904,30 @@ class ExamsController extends Controller
                     'selected_options' => $response->selected_options ?? [],
                     'duration' => (int) ($response->response_time_seconds ?? 0),
                     'is_correct' => (bool) $response->is_correct,
-                    'question' => [
-                        'id' => $question->id,
-                        'content' => $question->content,
-                        'type_id' => $question->type_id,
-                        'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
-                        'difficulty' => $question->difficulty ? ['id' => $question->difficulty->id, 'name' => $question->difficulty->name] : null,
-                        'bloom' => $question->bloom ? ['id' => $question->bloom->id, 'name' => $question->bloom->name] : null,
-                        'topics' => $question->allTopics()->map(fn ($t) => ['id' => $t->id, 'name' => $t->name])->values()->all(),
-                        'options' => $question->options ?? [],
-                        'correct_options' => $question->correct_options ?? [],
-                        'justifications' => $question->justifications ?? [],
-                        'explanation' => is_array($question->justifications)
-                            ? implode("\n\n", array_filter($question->justifications, fn ($j) => is_string($j) && trim($j) !== ''))
-                            : null,
-                    ],
+                    'question' => (function () use ($question): array {
+                        $shuffled = OptionShuffler::shuffle(
+                            $question->id,
+                            is_array($question->options) ? $question->options : [],
+                            is_array($question->justifications) ? $question->justifications : []
+                        );
+
+                        return [
+                            'id' => $question->id,
+                            'content' => $question->content,
+                            'type_id' => $question->type_id,
+                            'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
+                            'difficulty' => $question->difficulty ? ['id' => $question->difficulty->id, 'name' => $question->difficulty->name] : null,
+                            'bloom' => $question->bloom ? ['id' => $question->bloom->id, 'name' => $question->bloom->name] : null,
+                            'topics' => $question->allTopics()->map(fn ($t) => ['id' => $t->id, 'name' => $t->name])->values()->all(),
+                            'options' => $shuffled['options'],
+                            'correct_options' => $question->correct_options ?? [],
+                            'justifications' => $shuffled['justifications'],
+                            'explanation' => implode("\n\n", array_filter(
+                                $shuffled['justifications'],
+                                fn ($j) => is_string($j) && trim($j) !== ''
+                            )),
+                        ];
+                    })(),
                 ];
             })
             ->values()
@@ -822,6 +954,12 @@ class ExamsController extends Controller
             return null;
         }
 
+        $shuffled = OptionShuffler::shuffle(
+            $question->id,
+            is_array($question->options) ? $question->options : [],
+            []
+        );
+
         return [
             'id' => $question->id,
             'content' => $question->content,
@@ -830,7 +968,7 @@ class ExamsController extends Controller
             'difficulty' => $question->difficulty ? ['id' => $question->difficulty->id, 'name' => $question->difficulty->name] : null,
             'bloom' => $question->bloom ? ['id' => $question->bloom->id, 'name' => $question->bloom->name] : null,
             'topics' => [],
-            'options' => $question->options,
+            'options' => $shuffled['options'],
             'expected_selection_count' => max(1, count(is_array($question->correct_options) ? $question->correct_options : [])),
         ];
     }
@@ -899,7 +1037,7 @@ class ExamsController extends Controller
         }
 
         $trend = $assessments->map(fn ($assessment) => [
-            'id' => (int) $assessment->id,
+            'id' => (string) $assessment->id,
             'score' => round((float) ($assessment->score ?? 0), 1),
             'completed_at' => optional($assessment->completed_at)->toIso8601String(),
         ])->values()->all();
@@ -932,30 +1070,6 @@ class ExamsController extends Controller
             ],
             'recommendations' => array_values(array_slice(array_unique($recommendations), 0, 4)),
         ];
-    }
-
-    private function createAssessmentAttempt(Product $product, int $examSettingId, int $totalQuestions): int
-    {
-        $maxDurationSeconds = ((int) (ExamSetting::query()->find($examSettingId)?->duration_minutes ?? 60)) * 60;
-
-        $payload = [
-            'user_id' => auth()->id(),
-            'product_id' => $product->id,
-            'exam_setting_id' => $examSettingId > 0 ? $examSettingId : null,
-            'type' => 'exam',
-            'status' => 'in_progress',
-            'total_questions' => max(1, $totalQuestions),
-            'answered_questions' => 0,
-            'correct_answers' => 0,
-            'duration_seconds' => 0,
-            'max_duration_seconds' => $maxDurationSeconds,
-            'started_at' => now(),
-        ];
-        if (Schema::hasColumn('assessments', 'state_version')) {
-            $payload['state_version'] = 0;
-        }
-
-        return Assessment::query()->create($payload)->id;
     }
 
     private function resolveDurationLimitSeconds(array $state, ?Assessment $assessment): int
@@ -1092,7 +1206,7 @@ class ExamsController extends Controller
         ])->values()->all();
 
         return [
-            'assessment_id' => (int) $attempt->id,
+            'assessment_id' => (string) $attempt->id,
             'exam_setting_id' => (int) ($attempt->exam_setting_id ?? 0),
             'policy' => $policy,
             'question_ids' => $questionIds,
@@ -1121,6 +1235,11 @@ class ExamsController extends Controller
                 continue;
             }
 
+            // A question's topics can share an objective/domain; count each question
+            // once per objective and once per domain so accuracy here matches
+            // buildActionPlan (topics are already unique per question via allTopics()).
+            $countedObjectives = [];
+            $countedDomains = [];
             foreach ($question->allTopics() as $topic) {
                 $topicKey = (string) $topic->id;
                 if (! isset($topicStats[$topicKey])) {
@@ -1138,9 +1257,7 @@ class ExamsController extends Controller
                 }
 
                 $objective = $topic->objective;
-                if (! $objective) {
-                    // keep processing domain stats even if objective is missing
-                } else {
+                if ($objective) {
                     $objectiveKey = (string) $objective->id;
                     if (! isset($objectiveStats[$objectiveKey])) {
                         $objectiveStats[$objectiveKey] = [
@@ -1151,9 +1268,12 @@ class ExamsController extends Controller
                         ];
                     }
 
-                    $objectiveStats[$objectiveKey]['total']++;
-                    if ($response->is_correct) {
-                        $objectiveStats[$objectiveKey]['correct']++;
+                    if (! isset($countedObjectives[$objectiveKey])) {
+                        $countedObjectives[$objectiveKey] = true;
+                        $objectiveStats[$objectiveKey]['total']++;
+                        if ($response->is_correct) {
+                            $objectiveStats[$objectiveKey]['correct']++;
+                        }
                     }
                 }
 
@@ -1169,9 +1289,12 @@ class ExamsController extends Controller
                         ];
                     }
 
-                    $domainStats[$domainKey]['total']++;
-                    if ($response->is_correct) {
-                        $domainStats[$domainKey]['correct']++;
+                    if (! isset($countedDomains[$domainKey])) {
+                        $countedDomains[$domainKey] = true;
+                        $domainStats[$domainKey]['total']++;
+                        if ($response->is_correct) {
+                            $domainStats[$domainKey]['correct']++;
+                        }
                     }
                 }
             }
@@ -1277,7 +1400,7 @@ class ExamsController extends Controller
     /**
      * @param  array<string, mixed>  $context
      */
-    private function logExamIntegrityEvent(string $event, Product $product, int $assessmentId, array $context = []): void
+    private function logExamIntegrityEvent(string $event, Product $product, string $assessmentId, array $context = []): void
     {
         Log::channel('security')->warning('exam_integrity_event', array_merge([
             'event' => $event,

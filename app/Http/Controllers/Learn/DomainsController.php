@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Learn;
 
+use App\Exam\Support\OptionShuffler;
 use App\Http\Controllers\Controller;
 use App\Models\Assessment;
 use App\Models\AssessmentResponse;
@@ -209,6 +210,16 @@ class DomainsController extends Controller
             return redirect()->route('learn.domains.test.review', [$product->slug, $domain->slug, $assessment->id]);
         }
 
+        if ($assessment->status === 'paused') {
+            $elapsedSeconds = (int) $assessment->duration_seconds;
+            $assessment->update(['status' => 'in_progress', 'started_at' => now(), 'paused_at' => null]);
+        } else {
+            $secondsSinceStart = $assessment->started_at
+                ? max(0, now()->timestamp - $assessment->started_at->timestamp)
+                : 0;
+            $elapsedSeconds = (int) $assessment->duration_seconds + $secondsSinceStart;
+        }
+
         $course = $product->course()->firstOrFail();
         $questionIds = $assessment->metadata['question_ids'] ?? [];
 
@@ -227,14 +238,22 @@ class DomainsController extends Controller
         $orderedQuestions = collect($questionIds)
             ->map(fn ($id) => $questions[$id] ?? null)
             ->filter()
-            ->map(fn ($q) => [
-                'id' => $q->id,
-                'content' => $q->content,
-                'options' => $q->options ?? [],
-                'expected_selection_count' => max(1, count(is_array($q->correct_options) ? $q->correct_options : [])),
-                'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
-                'answered' => in_array($q->id, $answeredQuestionIds),
-            ])
+            ->map(function ($q) use ($answeredQuestionIds) {
+                $shuffled = OptionShuffler::shuffle(
+                    $q->id,
+                    is_array($q->options) ? $q->options : [],
+                    []
+                );
+
+                return [
+                    'id' => $q->id,
+                    'content' => $q->content,
+                    'options' => $shuffled['options'],
+                    'expected_selection_count' => max(1, count(is_array($q->correct_options) ? $q->correct_options : [])),
+                    'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
+                    'answered' => in_array($q->id, $answeredQuestionIds),
+                ];
+            })
             ->values()
             ->all();
 
@@ -251,10 +270,26 @@ class DomainsController extends Controller
                 'id' => $assessment->id,
                 'status' => $assessment->status,
                 'total_questions' => $assessment->total_questions,
+                'elapsed_seconds' => $elapsedSeconds,
             ],
             'questions' => $orderedQuestions,
             'savedAnswers' => $savedAnswers,
         ]);
+    }
+
+    public function pause(Request $request, Product $product, Domain $domain, Assessment $assessment): \Illuminate\Http\JsonResponse
+    {
+        abort_if((int) $assessment->user_id !== (int) auth()->id(), 403);
+        abort_if($assessment->status === 'completed', 422);
+
+        $elapsed = max(0, (int) $request->input('elapsed_seconds', 0));
+        $assessment->update([
+            'status' => 'paused',
+            'duration_seconds' => $elapsed,
+            'paused_at' => now(),
+        ]);
+
+        return response()->json(['paused' => true]);
     }
 
     public function saveAnswer(Request $request, Product $product, Domain $domain, Assessment $assessment)
@@ -265,6 +300,7 @@ class DomainsController extends Controller
         $validated = $request->validate([
             'question_id' => ['required', 'integer'],
             'selected_options' => ['present', 'array'],
+            'question_elapsed_seconds' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $questionId = (int) $validated['question_id'];
@@ -280,6 +316,11 @@ class DomainsController extends Controller
             && empty(array_diff($selectedOptions, $correctOptions))
             && empty(array_diff($correctOptions, $selectedOptions));
 
+        $questionElapsed = isset($validated['question_elapsed_seconds'])
+            ? max(0, (int) $validated['question_elapsed_seconds'])
+            : null;
+        $answeredAt = now();
+
         AssessmentResponse::updateOrCreate(
             [
                 'assessment_id' => $assessment->id,
@@ -289,7 +330,10 @@ class DomainsController extends Controller
             [
                 'selected_options' => $selectedOptions,
                 'is_correct' => $isCorrect,
-                'answered_at' => now(),
+                'answered_at' => $answeredAt,
+                'started_at' => $questionElapsed !== null
+                    ? $answeredAt->clone()->subSeconds($questionElapsed)
+                    : null,
             ]
         );
 
@@ -385,13 +429,18 @@ class DomainsController extends Controller
             ->filter()
             ->map(function ($q) use ($responses) {
                 $response = $responses[$q->id] ?? null;
+                $shuffled = OptionShuffler::shuffle(
+                    $q->id,
+                    is_array($q->options) ? $q->options : [],
+                    is_array($q->justifications) ? $q->justifications : []
+                );
 
                 return [
                     'id' => $q->id,
                     'content' => $q->content,
-                    'options' => $q->options ?? [],
+                    'options' => $shuffled['options'],
                     'correct_options' => $q->correct_options ?? [],
-                    'justifications' => $q->justifications ?? [],
+                    'justifications' => $shuffled['justifications'],
                     'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
                     'selected_options' => $response ? ($response->selected_options ?? []) : [],
                     'is_correct' => $response ? $response->is_correct : null,

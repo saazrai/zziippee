@@ -4,7 +4,7 @@
             'transition-all duration-300 w-full backdrop-blur-md rounded-2xl border shadow-xl p-3 lg:p-6',
             isThemeDark 
                 ? 'bg-gray-800 border-gray-700' 
-                : 'bg-white border-slate-300 shadow-slate-200'
+                : 'bg-white border-gray-200 shadow-sm shadow-gray-100'
          ]"
          :data-theme="isThemeDark ? 'dark' : 'light'">
         <div>
@@ -38,7 +38,7 @@
                                 'hidden lg:inline-flex items-center justify-center w-8 h-8 text-sm font-bold transition-colors',
                                 isMultiSelect ? 'rounded-md' : 'rounded-full',
                                 isSelectedOption(option)
-                                    ? (isThemeDark ? 'bg-blue-600 text-white' : 'bg-blue-600 text-white')
+                                    ? (isThemeDark ? 'bg-blue-500 text-white' : 'bg-[#007AFF] text-white')
                                     : (isThemeDark ? 'bg-gray-500 text-gray-300' : 'bg-gray-100 text-gray-600')
                             ]"
                         >
@@ -162,7 +162,7 @@ export default {
                 }
             } else {
                 if (isSelected) {
-                    return 'bg-blue-50 border-2 border-blue-500 shadow-xl shadow-blue-200/50 ring-1 ring-blue-200';
+                    return 'bg-blue-50 border-2 border-[#007AFF]/60 shadow-sm';
                 } else if (isDisabled) {
                     return 'bg-gray-50 border border-gray-200 text-gray-400';
                 } else {

@@ -1,0 +1,234 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Concept;
+use App\Models\Objective;
+use App\Models\Question;
+use App\Models\Topic;
+
+class AdaptivePracticeService
+{
+    public function __construct(private readonly QuestionPoolService $pool) {}
+
+    /**
+     * Compute max/min question bounds based on objective breadth (topics + concepts).
+     *
+     * @return array{max: int, min: int}
+     */
+    public function computeBounds(Objective $objective): array
+    {
+        $topicCount = Topic::where('objective_id', $objective->id)->count();
+        $conceptCount = Concept::whereHas(
+            'topics',
+            fn ($q) => $q->where('objective_id', $objective->id)
+        )->count();
+
+        $breadth = $topicCount + (int) floor($conceptCount / 2);
+        $max = max(8, min(20, (int) ceil($breadth * 1.5)));
+        $min = max(4, (int) ceil($max / 2));
+
+        return ['max' => $max, 'min' => $min];
+    }
+
+    /**
+     * Pick the first adaptive question, starting at medium difficulty (3).
+     */
+    public function firstQuestion(Objective $objective): ?Question
+    {
+        return $this->questionAtDifficulty($objective->id, 3, []);
+    }
+
+    /**
+     * Pick the next question based on the last answer and current adaptive state.
+     *
+     * @param  array<string, mixed>  $adaptiveState
+     */
+    public function nextQuestion(Objective $objective, array $adaptiveState, bool $lastCorrect): ?Question
+    {
+        $currentDifficulty = (int) ($adaptiveState['current_difficulty'] ?? 3);
+        $nextDifficulty = $lastCorrect
+            ? min(5, $currentDifficulty + 1)
+            : max(1, $currentDifficulty - 1);
+
+        $excludeIds = array_values(array_filter(
+            $adaptiveState['question_ids'] ?? [],
+            fn ($id) => is_int($id) && $id > 0
+        ));
+
+        return $this->questionAtDifficulty($objective->id, $nextDifficulty, $excludeIds);
+    }
+
+    /**
+     * Determine if the adaptive quiz should stop.
+     *
+     * @param  array<string, mixed>  $adaptiveState
+     */
+    public function isDone(array $adaptiveState): bool
+    {
+        $answered = count($adaptiveState['question_ids'] ?? []);
+        $max = (int) ($adaptiveState['max_questions'] ?? 10);
+
+        if ($answered >= $max) {
+            return true;
+        }
+
+        $min = (int) ($adaptiveState['min_questions'] ?? 5);
+        if ($answered >= $min && $this->convergenceReached($adaptiveState)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Detect convergence: consistent performance has been established.
+     *
+     * Stops early when:
+     * - 2 consecutive correct at difficulty 5 (expert mastery)
+     * - 2 consecutive incorrect at difficulty 1 (floor confirmed)
+     * - 3 consecutive all correct or all incorrect (trend convergence)
+     *
+     * @param  array<string, mixed>  $adaptiveState
+     */
+    public function convergenceReached(array $adaptiveState): bool
+    {
+        $results = array_values($adaptiveState['result_history'] ?? []);
+        $difficulties = array_values($adaptiveState['difficulty_history'] ?? []);
+        $n = min(count($results), count($difficulties));
+
+        if ($n < 2) {
+            return false;
+        }
+
+        $lastTwoDiff = array_slice($difficulties, -2);
+        $lastTwoRes = array_slice($results, -2);
+
+        if ($lastTwoDiff === [5, 5] && $lastTwoRes === [true, true]) {
+            return true;
+        }
+
+        if ($lastTwoDiff === [1, 1] && $lastTwoRes === [false, false]) {
+            return true;
+        }
+
+        if ($n >= 3) {
+            $lastThree = array_slice($results, -3);
+            if ($lastThree === [true, true, true] || $lastThree === [false, false, false]) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Compute the learner's mastery level from the adaptive session history.
+     *
+     * @param  array<string, mixed>  $adaptiveState
+     * @return array{level: int, label: string}
+     */
+    public function computeMastery(array $adaptiveState): array
+    {
+        $results = array_values($adaptiveState['result_history'] ?? []);
+        $difficulties = array_values($adaptiveState['difficulty_history'] ?? []);
+        $n = min(count($results), count($difficulties));
+
+        if ($n === 0) {
+            return ['level' => 3, 'label' => 'Developing'];
+        }
+
+        // Last 3 at the same difficulty level → use that as the result
+        if ($n >= 3) {
+            $lastDiffs = array_slice($difficulties, -3);
+            $lastRes = array_slice($results, -3);
+            if (count(array_unique($lastDiffs)) === 1) {
+                $level = (int) $lastDiffs[0];
+                if ($lastRes === [true, true, true]) {
+                    return $this->labelForLevel($level);
+                }
+                if ($lastRes === [false, false, false] && $level === 1) {
+                    return ['level' => 1, 'label' => 'Needs Foundation'];
+                }
+            }
+        }
+
+        // Fallback: highest level where accuracy ≥ 66%
+        $byLevel = [];
+        for ($i = 0; $i < $n; $i++) {
+            $d = (int) ($difficulties[$i] ?? 3);
+            $byLevel[$d][] = (bool) ($results[$i] ?? false);
+        }
+
+        for ($level = 5; $level >= 1; $level--) {
+            if (! isset($byLevel[$level])) {
+                continue;
+            }
+            $attempts = count($byLevel[$level]);
+            $correct = count(array_filter($byLevel[$level]));
+            if ($attempts > 0 && ($correct / $attempts) >= 0.66) {
+                return $this->labelForLevel($level);
+            }
+        }
+
+        // No level met 66% — step down one from highest level with any correct answers
+        for ($level = 5; $level >= 1; $level--) {
+            if (isset($byLevel[$level]) && array_sum(array_map(fn ($v) => $v ? 1 : 0, $byLevel[$level])) > 0) {
+                return $this->labelForLevel(max(1, $level - 1));
+            }
+        }
+
+        return ['level' => 1, 'label' => 'Needs Foundation'];
+    }
+
+    /**
+     * @return array{level: int, label: string}
+     */
+    private function labelForLevel(int $level): array
+    {
+        return match ($level) {
+            5 => ['level' => 5, 'label' => 'Expert'],
+            4 => ['level' => 4, 'label' => 'Advanced'],
+            3 => ['level' => 3, 'label' => 'Proficient'],
+            2 => ['level' => 2, 'label' => 'Developing'],
+            default => ['level' => 1, 'label' => 'Needs Foundation'],
+        };
+    }
+
+    /**
+     * Find a question at the target difficulty, cascading to adjacent levels if needed.
+     *
+     * @param  int[]  $excludeIds
+     */
+    private function questionAtDifficulty(int $objectiveId, int $targetDifficulty, array $excludeIds): ?Question
+    {
+        foreach ($this->cascadeOrder($targetDifficulty) as $difficulty) {
+            $id = $this->pool->randomIdForObjectiveAtDifficulty($objectiveId, $difficulty, $excludeIds);
+            if ($id !== null) {
+                return Question::with(['type:id,name'])->find($id);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Build cascade search order: target first, then ±1, ±2, etc.
+     *
+     * @return int[]
+     */
+    private function cascadeOrder(int $target): array
+    {
+        $order = [$target];
+        for ($offset = 1; $offset <= 4; $offset++) {
+            if ($target + $offset <= 5) {
+                $order[] = $target + $offset;
+            }
+            if ($target - $offset >= 1) {
+                $order[] = $target - $offset;
+            }
+        }
+
+        return $order;
+    }
+}

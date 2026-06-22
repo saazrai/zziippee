@@ -2,6 +2,8 @@
 
 namespace App\Exam\DTO;
 
+use Illuminate\Support\Str;
+
 /**
  * Immutable value object representing the full state of an active exam attempt.
  *
@@ -16,7 +18,7 @@ final class ExamState
      * @param  array<int, string>  $idempotencyKeys
      */
     public function __construct(
-        public readonly int $assessmentId,
+        public readonly string $assessmentId,
         public readonly int $examSettingId,
         public readonly array $questionIds,
         public readonly int $currentIndex,
@@ -27,6 +29,7 @@ final class ExamState
         public readonly int $targetQuestionCount = 0,
         public readonly bool $useWeightedSelection = false,
         public readonly array $weightedDomains = [],
+        public readonly bool $examPoolOnly = false,
         public readonly int $stateVersion = 0,
         public readonly array $idempotencyKeys = [],
     ) {}
@@ -48,6 +51,7 @@ final class ExamState
             'target_question_count' => $this->targetQuestionCount,
             'use_weighted_selection' => $this->useWeightedSelection,
             'weighted_domains' => $this->weightedDomains,
+            'exam_pool_only' => $this->examPoolOnly,
             'state_version' => $this->stateVersion,
             'idempotency_keys' => $this->idempotencyKeys,
         ];
@@ -58,8 +62,12 @@ final class ExamState
      */
     public static function fromSessionArray(array $state): self
     {
+        // Legacy payloads stored assessment_id as an int (a UUID truncated by an
+        // old cast); anything that is not a valid UUID is treated as missing.
+        $assessmentId = $state['assessment_id'] ?? '';
+
         return new self(
-            assessmentId: (int) ($state['assessment_id'] ?? 0),
+            assessmentId: Str::isUuid($assessmentId) ? (string) $assessmentId : '',
             examSettingId: (int) ($state['exam_setting_id'] ?? 0),
             questionIds: array_values(array_map('intval', $state['question_ids'] ?? [])),
             currentIndex: (int) ($state['current_index'] ?? 0),
@@ -70,6 +78,7 @@ final class ExamState
             targetQuestionCount: (int) ($state['target_question_count'] ?? count($state['question_ids'] ?? [])),
             useWeightedSelection: (bool) ($state['use_weighted_selection'] ?? false),
             weightedDomains: is_array($state['weighted_domains'] ?? null) ? $state['weighted_domains'] : [],
+            examPoolOnly: (bool) ($state['exam_pool_only'] ?? false),
             stateVersion: (int) ($state['state_version'] ?? 0),
             idempotencyKeys: is_array($state['idempotency_keys'] ?? null) ? $state['idempotency_keys'] : [],
         );

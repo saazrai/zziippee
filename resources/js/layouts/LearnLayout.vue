@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { route } from 'ziggy-js';
+import { computed, onMounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
 import NavigationLoader from '@/components/NavigationLoader.vue';
@@ -8,22 +9,27 @@ import { Button } from '@/components/shadcn/ui/button';
 import { Moon, Sun, ChevronLeft } from 'lucide-vue-next';
 import { useTheme } from '@/composables/useTheme';
 
-const { toggleTheme } = useTheme();
+const { toggleTheme, initializeTheme } = useTheme();
+
+onMounted(async () => {
+    await initializeTheme();
+});
 const page = usePage();
 const props = withDefaults(defineProps<{
     backUrl?: string;
     backText?: string;
 }>(), {
     backUrl: '',
-    backText: 'Course Home',
+    backText: '',
 });
 
 const learnHomeUrl = computed(() => {
     const path = String(page.url ?? '').split('?')[0];
     const segments = path.split('/').filter(Boolean);
 
-    // For learn pages like /learn/{slug}/..., send users back to that course home.
-    if (segments[0] === 'learn' && segments[1]) {
+    // For learn sub-pages like /learn/{slug}/..., send users back to that course home.
+    // From the course home itself (/learn/{slug}), go up to the dashboard.
+    if (segments[0] === 'learn' && segments[1] && segments.length > 2) {
         return `/learn/${segments[1]}`;
     }
 
@@ -31,11 +37,15 @@ const learnHomeUrl = computed(() => {
 });
 
 const resolvedBackUrl = computed(() => props.backUrl || learnHomeUrl.value);
-const resolvedBackText = computed(() => props.backText || 'Course Home');
+const resolvedBackText = computed(() => {
+    if (props.backText) return props.backText;
+    if (!props.backUrl && learnHomeUrl.value === route('dashboard')) return 'Dashboard';
+    return 'Course Home';
+});
 </script>
 
 <template>
-    <div class="min-h-screen flex flex-col bg-gray-200 dark:bg-gray-900">
+    <div class="min-h-screen flex flex-col bg-[#F2F2F7] dark:bg-gray-900">
         <NavigationLoader />
 
         <!-- Minimal top bar -->

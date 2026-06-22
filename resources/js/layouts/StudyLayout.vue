@@ -102,7 +102,7 @@ const showCompleted = ref(true)
 const expandedDomains = ref([])
 const expandedLessons = ref([])
 // Theme management
-const { isDarkMode, toggleTheme } = useTheme()
+const { isDark: isDarkMode, toggleTheme, initializeTheme } = useTheme()
 
 // Provide dark mode and focus mode state to child components
 provide('isDarkMode', isDarkMode)
@@ -700,7 +700,8 @@ watch(() => props.currentTopicId, (newTopicId) => {
 
 
 
-onMounted(() => {
+onMounted(async () => {
+    await initializeTheme()
     updateScreen()
     window.addEventListener('resize', updateScreen)
 
