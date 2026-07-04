@@ -9,6 +9,7 @@ import {
     ChevronDownIcon,
     PlayIcon,
     ClockIcon,
+    ExclamationTriangleIcon,
 } from '@heroicons/vue/24/outline'
 import { CheckCircleIcon as CheckCircleSolid } from '@heroicons/vue/24/solid'
 
@@ -33,6 +34,7 @@ interface Domain {
     id: number
     number: number
     name: string
+    weight_percentage: number
     objectives: Objective[]
 }
 
@@ -44,11 +46,22 @@ interface Assessment {
     total_questions?: number
 }
 
+interface ProficiencyRecord {
+    proficiency_score: number | null
+    proficiency_level: number | null
+    proficiency_label: string | null
+    best_level: number | null
+    attempts_count: number
+    coverage: number | null
+    last_assessed_at: string | null
+}
+
 const props = defineProps<{
     product: { id: number; name: string; slug: string; types: ProductType[] }
     course: { id: number; name: string; code?: string }
     domains: Domain[]
     latestAssessments: Record<number, Assessment>
+    proficiency: Record<string, ProficiencyRecord>
 }>()
 
 // Domain accordion
@@ -86,6 +99,41 @@ const completionPct = computed(() =>
 
 function domainCompletedCount(domain: Domain) {
     return domain.objectives.filter(obj => getLatestAssessment(obj.id)?.status === 'completed').length
+}
+
+// Proficiency helpers
+function getProficiency(scopeType: string, scopeId: number): ProficiencyRecord | null {
+    return props.proficiency[`${scopeType}:${scopeId}`] ?? null
+}
+
+const courseProficiency = computed(() => getProficiency('course', props.course.id))
+
+function proficiencyLevelColor(level: number | null): string {
+    if (!level) return isDark.value ? 'text-gray-500' : 'text-gray-400'
+    if (level >= 4) return isDark.value ? 'text-emerald-400' : 'text-emerald-600'
+    if (level === 3) return isDark.value ? 'text-amber-400' : 'text-amber-600'
+    return isDark.value ? 'text-red-400' : 'text-red-500'
+}
+
+function proficiencyBorderColor(level: number | null, coverage: number | null): string {
+    if (coverage !== null && coverage < 50) return isDark.value ? 'border-amber-700/50' : 'border-amber-300'
+    if (!level) return isDark.value ? 'border-gray-700' : 'border-gray-200'
+    if (level >= 4) return isDark.value ? 'border-emerald-700/50' : 'border-emerald-200'
+    if (level === 3) return isDark.value ? 'border-amber-700/50' : 'border-amber-200'
+    return isDark.value ? 'border-red-700/50' : 'border-red-200'
+}
+
+function proficiencyBgColor(level: number | null, coverage: number | null): string {
+    if (coverage !== null && coverage < 50) return isDark.value ? 'bg-amber-900/20' : 'bg-amber-50'
+    if (!level) return isDark.value ? 'bg-gray-800' : 'bg-gray-50'
+    if (level >= 4) return isDark.value ? 'bg-emerald-900/20' : 'bg-emerald-50'
+    if (level === 3) return isDark.value ? 'bg-amber-900/20' : 'bg-amber-50'
+    return isDark.value ? 'bg-red-900/20' : 'bg-red-50'
+}
+
+function coveredCount(total: number, coverage: number | null): number {
+    if (coverage === null) return 0
+    return Math.round((coverage / 100) * total)
 }
 </script>
 
@@ -165,6 +213,61 @@ function domainCompletedCount(domain: Domain) {
                     </div>
                 </div>
 
+                <!-- Course proficiency banner -->
+                <div
+                    v-if="courseProficiency"
+                    :class="[
+                        'rounded-2xl border p-5',
+                        proficiencyBgColor(courseProficiency.proficiency_level, courseProficiency.coverage),
+                        proficiencyBorderColor(courseProficiency.proficiency_level, courseProficiency.coverage),
+                    ]"
+                >
+                    <div class="flex items-start justify-between gap-4 flex-wrap">
+                        <div>
+                            <p :class="['text-xs font-semibold uppercase tracking-wide mb-1', isDark ? 'text-gray-400' : 'text-gray-500']">
+                                Course Proficiency
+                            </p>
+                            <div class="flex items-center gap-2.5">
+                                <span :class="['text-lg font-bold', proficiencyLevelColor(courseProficiency.proficiency_level)]">
+                                    {{ courseProficiency.proficiency_label }}
+                                </span>
+                                <!-- 5-dot level indicator -->
+                                <div class="flex items-center gap-1">
+                                    <span
+                                        v-for="i in 5"
+                                        :key="i"
+                                        :class="[
+                                            'w-2.5 h-2.5 rounded-full',
+                                            i <= (courseProficiency.proficiency_level ?? 0)
+                                                ? proficiencyLevelColor(courseProficiency.proficiency_level).replace('text-', 'bg-')
+                                                : (isDark ? 'bg-gray-600' : 'bg-gray-200'),
+                                        ]"
+                                    />
+                                </div>
+                                <span :class="['text-sm font-semibold tabular-nums', proficiencyLevelColor(courseProficiency.proficiency_level)]">
+                                    {{ courseProficiency.proficiency_score?.toFixed(1) }}%
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Coverage — prominent, with warning when partial -->
+                        <div
+                            :class="[
+                                'flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium',
+                                (courseProficiency.coverage ?? 0) < 50
+                                    ? (isDark ? 'bg-amber-900/40 text-amber-300' : 'bg-amber-100 text-amber-700')
+                                    : (isDark ? 'bg-gray-700/60 text-gray-300' : 'bg-white/70 text-gray-600'),
+                            ]"
+                        >
+                            <ExclamationTriangleIcon
+                                v-if="(courseProficiency.coverage ?? 0) < 50"
+                                class="w-4 h-4 shrink-0"
+                            />
+                            {{ coveredCount(totalCount, courseProficiency.coverage) }} of {{ totalCount }} objectives assessed
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Domain sections -->
                 <div
                     v-for="domain in domains"
@@ -202,12 +305,45 @@ function domainCompletedCount(domain: Domain) {
                                 <p :class="['text-sm font-semibold truncate', isDark ? 'text-gray-100' : 'text-gray-900']">
                                     {{ domain.name }}
                                 </p>
-                                <p :class="['text-xs mt-0.5', isDark ? 'text-gray-500' : 'text-gray-400']">
-                                    {{ domain.objectives.length }} {{ domain.objectives.length === 1 ? 'quiz' : 'quizzes' }}
-                                    <template v-if="domainCompletedCount(domain) > 0">
-                                        · <span :class="isDark ? 'text-emerald-400' : 'text-emerald-600'">{{ domainCompletedCount(domain) }} completed</span>
+                                <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                                    <p :class="['text-xs', isDark ? 'text-gray-500' : 'text-gray-400']">
+                                        {{ domain.objectives.length }} {{ domain.objectives.length === 1 ? 'quiz' : 'quizzes' }}
+                                        <template v-if="domainCompletedCount(domain) > 0">
+                                            · <span :class="isDark ? 'text-emerald-400' : 'text-emerald-600'">{{ domainCompletedCount(domain) }} completed</span>
+                                        </template>
+                                    </p>
+                                    <!-- Domain proficiency badge -->
+                                    <template v-if="getProficiency('domain', domain.id)">
+                                        <span :class="['text-gray-300', isDark ? 'text-gray-600' : 'text-gray-300']">·</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <div class="flex items-center gap-0.5">
+                                                <span
+                                                    v-for="i in 5"
+                                                    :key="i"
+                                                    :class="[
+                                                        'w-1.5 h-1.5 rounded-full',
+                                                        i <= (getProficiency('domain', domain.id)!.proficiency_level ?? 0)
+                                                            ? proficiencyLevelColor(getProficiency('domain', domain.id)!.proficiency_level).replace('text-', 'bg-')
+                                                            : (isDark ? 'bg-gray-600' : 'bg-gray-300'),
+                                                    ]"
+                                                />
+                                            </div>
+                                            <span :class="['text-xs font-semibold', proficiencyLevelColor(getProficiency('domain', domain.id)!.proficiency_level)]">
+                                                {{ getProficiency('domain', domain.id)!.proficiency_label }}
+                                            </span>
+                                            <span
+                                                :class="[
+                                                    'text-xs',
+                                                    (getProficiency('domain', domain.id)!.coverage ?? 0) < 50
+                                                        ? (isDark ? 'text-amber-400' : 'text-amber-600')
+                                                        : (isDark ? 'text-gray-500' : 'text-gray-400'),
+                                                ]"
+                                            >
+                                                · {{ coveredCount(domain.objectives.length, getProficiency('domain', domain.id)!.coverage) }}/{{ domain.objectives.length }} assessed
+                                            </span>
+                                        </div>
                                     </template>
-                                </p>
+                                </div>
                             </div>
 
                             <!-- Mini pip track -->
@@ -269,7 +405,7 @@ function domainCompletedCount(domain: Domain) {
 
                             <!-- Objective info -->
                             <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-2 mb-0.5">
+                                <div class="flex items-center gap-2 mb-0.5 flex-wrap">
                                     <span :class="['text-xs font-mono font-semibold', isDark ? 'text-indigo-400' : 'text-indigo-500']">
                                         {{ obj.number }}
                                     </span>
@@ -284,6 +420,20 @@ function domainCompletedCount(domain: Domain) {
                                         :class="['text-xs font-medium', isDark ? 'text-amber-400' : 'text-amber-600']"
                                     >
                                         {{ getLatestAssessment(obj.id)!.responses?.length ?? 0 }}/{{ getLatestAssessment(obj.id)!.total_questions ?? obj.questions_count }} answered
+                                    </span>
+                                    <!-- Objective mastery badge -->
+                                    <span
+                                        v-if="getProficiency('objective', obj.id)"
+                                        :class="[
+                                            'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold',
+                                            getProficiency('objective', obj.id)!.proficiency_level! >= 4
+                                                ? (isDark ? 'bg-emerald-900/40 text-emerald-400' : 'bg-emerald-100 text-emerald-700')
+                                                : getProficiency('objective', obj.id)!.proficiency_level === 3
+                                                    ? (isDark ? 'bg-amber-900/40 text-amber-400' : 'bg-amber-100 text-amber-700')
+                                                    : (isDark ? 'bg-red-900/40 text-red-400' : 'bg-red-100 text-red-700'),
+                                        ]"
+                                    >
+                                        {{ getProficiency('objective', obj.id)!.proficiency_label }}
                                     </span>
                                 </div>
                                 <p :class="['text-sm leading-snug', isDark ? 'text-gray-200' : 'text-gray-800']">

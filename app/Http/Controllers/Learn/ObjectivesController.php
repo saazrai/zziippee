@@ -11,6 +11,7 @@ use App\Models\Objective;
 use App\Models\Product;
 use App\Models\Question;
 use App\Services\AdaptivePracticeService;
+use App\Services\LearnerProficiencyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,6 +78,7 @@ class ObjectivesController extends Controller
                 'number' => $domain->number,
                 'name' => $domain->name,
                 'slug' => $domain->slug,
+                'weight_percentage' => $domain->weight_percentage,
                 'objectives' => $objectives
                     ->where('domain_id', $domain->id)
                     ->values()
@@ -117,6 +119,9 @@ class ObjectivesController extends Controller
             ->values()
             ->all();
 
+        $proficiency = app(LearnerProficiencyService::class)
+            ->summaryForProduct(auth()->id(), $product->id);
+
         return Inertia::render('learn/objectives/Index', [
             'product' => [
                 'id' => $product->id,
@@ -127,6 +132,7 @@ class ObjectivesController extends Controller
             'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
             'domains' => $domainsWithObjectives,
             'latestAssessments' => $latestAssessmentsWithResponses,
+            'proficiency' => $proficiency,
         ]);
     }
 
@@ -199,8 +205,8 @@ class ObjectivesController extends Controller
             ->withCount('concepts')
             ->get()
             ->map(fn ($topic) => [
-                'id'             => $topic->id,
-                'name'           => $topic->name,
+                'id' => $topic->id,
+                'name' => $topic->name,
                 'concepts_count' => $topic->concepts_count,
             ])
             ->values()
@@ -535,6 +541,15 @@ class ObjectivesController extends Controller
                 'metadata' => $updatedMetadata,
             ]);
 
+            app(LearnerProficiencyService::class)->recomputeForObjective(
+                auth()->id(),
+                $product->id,
+                $objective->id,
+                $mastery['level'],
+                (string) $assessment->id,
+                $score,
+            );
+
             return response()->json([
                 'saved' => true,
                 'is_correct' => $isCorrect,
@@ -659,14 +674,14 @@ class ObjectivesController extends Controller
         $questionIds = $assessment->metadata['question_ids'] ?? [];
 
         $routeMap = [
-            'study-notes'   => 'learn.study-notes.index',
-            'lesson'        => 'learn.lessons.index',
+            'study-notes' => 'learn.study-notes.index',
+            'lesson' => 'learn.lessons.index',
             'practice-quiz' => 'learn.objectives.index',
-            'exam'          => 'learn.exams.index',
-            'flashcards'    => 'learn.resources.flashcards',
-            'videos'        => 'learn.resources.videos',
-            'resources'     => 'learn.resources.index',
-            'activities'    => null,
+            'exam' => 'learn.exams.index',
+            'flashcards' => 'learn.resources.flashcards',
+            'videos' => 'learn.resources.videos',
+            'resources' => 'learn.resources.index',
+            'activities' => null,
         ];
 
         $types = $product->productTypes()
@@ -675,9 +690,9 @@ class ObjectivesController extends Controller
             ->orderBy('product_types.name', 'asc')
             ->get()
             ->map(fn ($type) => [
-                'id'    => $type->id,
-                'name'  => $type->name,
-                'slug'  => $type->slug,
+                'id' => $type->id,
+                'name' => $type->name,
+                'slug' => $type->slug,
                 'route' => $routeMap[$type->slug] ?? null,
             ])
             ->values()
