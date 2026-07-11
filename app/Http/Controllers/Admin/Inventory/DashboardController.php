@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers\Admin\Inventory;
+
+use App\Enums\ScanLevel;
+use App\Enums\ScanStatus;
+use App\Http\Controllers\Controller;
+use App\Jobs\Inventory\RefreshInventoryJob;
+use App\Models\CourseScan;
+use App\Models\InventoryCourse;
+use App\Models\InventoryVendor;
+use App\Models\WorksheetStatistic;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class DashboardController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $coursesCount = InventoryCourse::where('is_active', true)->count();
+
+        $activeCourseIds = InventoryCourse::where('is_active', true)->pluck('id');
+
+        $productionReadyCount = (int) WorksheetStatistic::whereHas(
+            'worksheet',
+            fn ($q) => $q->whereIn('inventory_course_id', $activeCourseIds)
+        )->sum('ready');
+
+        $needsRegenerationCount = (int) WorksheetStatistic::whereHas(
+            'worksheet',
+            fn ($q) => $q->whereIn('inventory_course_id', $activeCourseIds)
+        )->sum('needs_regeneration');
+
+        $needsValidationCount = (int) WorksheetStatistic::whereHas(
+            'worksheet',
+            fn ($q) => $q->whereIn('inventory_course_id', $activeCourseIds)
+        )->sum('needs_validation');
+
+        $needsMappingCount = (int) WorksheetStatistic::whereHas(
+            'worksheet',
+            fn ($q) => $q->whereIn('inventory_course_id', $activeCourseIds)
+        )->sum('needs_mapping');
+
+        $needsAttentionCount = $needsRegenerationCount + $needsValidationCount + $needsMappingCount;
+
+        $lastInventoryScanAt = InventoryVendor::max('last_inventory_scan_at');
+        $lastCourseScanAt = InventoryCourse::where('is_active', true)->max('last_course_scan_at');
+
+        $recentScans = CourseScan::with(['inventoryCourse.vendor'])
+            ->orderByDesc('started_at')
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get()
+            ->map(fn (CourseScan $scan) => [
+                'id' => $scan->id,
+                'level' => $scan->level,
+                'status' => $scan->status,
+                'error' => $scan->error,
+                'started_at' => $scan->started_at,
+                'finished_at' => $scan->finished_at,
+                'course' => $scan->inventoryCourse ? [
+                    'name' => $scan->inventoryCourse->name,
+                    'code' => $scan->inventoryCourse->code,
+                    'vendor' => $scan->inventoryCourse->vendor ? [
+                        'name' => $scan->inventoryCourse->vendor->name,
+                    ] : null,
+                ] : null,
+            ]);
+
+        return Inertia::render('Admin/Inventory/Dashboard', [
+            'metrics' => [
+                'courses_count' => $coursesCount,
+                'production_ready_count' => $productionReadyCount,
+                'needs_attention_count' => $needsAttentionCount,
+                'needs_regeneration_count' => $needsRegenerationCount,
+                'needs_validation_count' => $needsValidationCount,
+                'needs_mapping_count' => $needsMappingCount,
+                'last_inventory_scan_at' => $lastInventoryScanAt,
+                'last_course_scan_at' => $lastCourseScanAt,
+                'agents_online_count' => 0,
+                'pending_tasks_count' => 0,
+            ],
+            'recent_scans' => $recentScans,
+        ]);
+    }
+
+    public function refresh(Request $request): RedirectResponse|JsonResponse
+    {
+        $scan = CourseScan::create([
+            'level' => ScanLevel::Inventory,
+            'status' => ScanStatus::Queued,
+        ]);
+
+        RefreshInventoryJob::dispatch();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Inventory refresh dispatched.',
+                'scanId' => $scan->id,
+            ]);
+        }
+
+        return back()->with('success', 'Inventory refresh dispatched successfully.');
+    }
+}
