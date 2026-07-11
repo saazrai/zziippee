@@ -84,6 +84,7 @@ class GoogleSheetsService
                         return true;
                     }
                 }
+
                 return false;
             }));
 
@@ -119,6 +120,7 @@ class GoogleSheetsService
                     $names[] = $props->getTitle();
                 }
             }
+
             return $names;
         } catch (\Throwable $e) {
             return [];
@@ -146,6 +148,7 @@ class GoogleSheetsService
                 return true;
             }
         }
+
         return false;
     }
 
@@ -171,6 +174,83 @@ class GoogleSheetsService
         $stripped = preg_replace('/[\s\p{Z}\p{C}]+/u', '', $str);
 
         return $stripped !== '';
+    }
+
+    /**
+     * List direct subfolders of a Drive folder.
+     *
+     * @return array<int, array{id: string, name: string, folderId: string}>
+     */
+    public function listSubfolders(string $folderId): array
+    {
+        $results = $this->drive()->files->listFiles([
+            'q' => "'{$folderId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false",
+            'fields' => 'files(id,name)',
+            'pageSize' => 100,
+        ]);
+
+        $folders = [];
+        foreach ($results->getFiles() ?? [] as $file) {
+            $folders[] = [
+                'id' => $file->getId(),
+                'name' => $file->getName(),
+                'folderId' => $file->getId(),
+            ];
+        }
+
+        return $folders;
+    }
+
+    /**
+     * List spreadsheets inside a Drive folder.
+     *
+     * @return array<int, array{id: string, name: string, folderId: string}>
+     */
+    public function listSpreadsheetsInFolder(string $folderId): array
+    {
+        $results = $this->drive()->files->listFiles([
+            'q' => "'{$folderId}' in parents and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false",
+            'fields' => 'files(id,name)',
+            'pageSize' => 100,
+        ]);
+
+        $spreadsheets = [];
+        foreach ($results->getFiles() ?? [] as $file) {
+            $spreadsheets[] = [
+                'id' => $file->getId(),
+                'name' => $file->getName(),
+                'folderId' => $folderId,
+            ];
+        }
+
+        return $spreadsheets;
+    }
+
+    /**
+     * Get worksheet metadata (titles + row counts) for a spreadsheet.
+     *
+     * @return array<int, array{title: string, gid: string, rowCount: int}>
+     */
+    public function getWorksheetMetadata(string $spreadsheetId): array
+    {
+        $spreadsheet = $this->sheets()->spreadsheets->get($spreadsheetId, [
+            'fields' => 'sheets.properties.title,sheets.properties.gid,sheets.properties.gridProperties.rowCount',
+        ]);
+
+        $metadata = [];
+        foreach ($spreadsheet->getSheets() ?? [] as $sheet) {
+            $properties = $sheet->getProperties();
+            if (! $properties) {
+                continue;
+            }
+            $metadata[] = [
+                'title' => $properties->getTitle() ?? '',
+                'gid' => (string) $properties->getGid(),
+                'rowCount' => (int) ($properties->getRowCount() ?? 0),
+            ];
+        }
+
+        return $metadata;
     }
 
     private function drive(): Drive

@@ -67,9 +67,37 @@ Admin routes under `/admin/*`, protected by `AdminAccess` middleware + spatie ro
 - PHP: Pest (extends PHPUnit) in `tests/Feature/`, `tests/Unit/`, `tests/Browser/` (Laravel Dusk). All tests use `RefreshDatabase` trait with PostgreSQL
 - JS: Vitest in `tests/js/`. Setup at `tests/js/setup.ts`. Tests cover Vue components (`AppShell`, `AppearanceTabs`) and composables (`useInitials`, `useToast`, `useTheme`)
 
+### Test-Driven Development (required)
+
+All new features and bugfixes follow **TDD**. Write the test first, watch it fail, then write the minimum code to make it pass, then refactor — the Red → Green → Refactor loop:
+
+1. **Red** — write a failing test that captures the desired behavior (or reproduces the bug) *before* touching implementation. Run it and confirm it fails for the expected reason.
+2. **Green** — write the simplest code that makes the test pass. No more than the test demands.
+3. **Refactor** — clean up implementation and test with the suite green, then repeat.
+
+Guidance:
+- Do not write implementation code before a failing test exists for it.
+- Bugfixes start with a regression test that fails on the current code.
+- Prefer Pest feature tests for HTTP/domain flows and unit tests for pure logic (e.g. services holding canonical rules). Vue components/composables get Vitest tests.
+- Run the relevant test after each step: `./vendor/bin/pest --filter=<name>` (PHP) or `npm run test` (JS). A task is not "done" until its tests pass and `php artisan pint --test` + `./vendor/bin/phpstan` are clean.
+
 ### Important Conventions
 
 - **Migrations**: During development, modify original migration files rather than creating new ones (see `.cursor/rules/laravel-migrations.mdc`). After changes: `php artisan migrate:fresh --seed`
 - **API versioning**: All public API routes are under `/api/*`
 - **PBQ model**: Central to the assessment system — stores JSON question definition, links to courses/topics via pivot tables, tracks attempts
 - **PII**: `App\Helpers\PIIRedaction` helper for data anonymization
+
+### Course Inventory — Canonical Worksheet Definitions
+
+Laravel is the Management/Control Plane for content production; Content Agents (MacBooks) are the Execution Plane; Google Drive is the source of truth for course spreadsheets. Full design: `docs/plans/2026-07-11-course-inventory-scheduler-design.md`. These per-row definitions for a **question worksheet** are canonical and must live in exactly one place (`WorksheetStatisticsService`) — never duplicate them:
+
+- **Ready** — `production_ready === "Yes"`
+- **Mapped** — `topic_concept_name` is not blank
+- **Importable** — Mapped AND Ready
+- **Needs Mapping** — NOT Mapped
+- **Needs Regeneration** — Mapped AND `production_ready` starts with `"No"` (validation ran and failed)
+- **Needs Validation** — Mapped AND `production_ready` is neither `"Yes"` nor starts with `"No"` (blank / not yet validated)
+- **Progress** — Importable ÷ Rows (data rows only)
+
+Drive layout: root folder **"Courses"** (`GOOGLE_DRIVE_INVENTORY_ROOT_FOLDER_ID`) → one subfolder per vendor → one spreadsheet per course. Loose config sheets at the root (`Vendors`, `Courses`, `Products`, `Product Types`, `ExamTopics`) belong to the existing catalog import, not the inventory scan. The UI reads only Laravel's DB; Drive is contacted only on explicit Refresh Inventory (Level 1) or Refresh Course (Level 2+3).

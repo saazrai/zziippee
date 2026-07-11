@@ -6,14 +6,19 @@ use Database\Factories\BloomFactory;
 use Database\Factories\ConceptFactory;
 use Database\Factories\CourseFactory;
 use Database\Factories\CourseLevelFactory;
+use Database\Factories\CourseScanFactory;
 use Database\Factories\DifficultyLevelFactory;
 use Database\Factories\DomainFactory;
 use Database\Factories\EnrollmentFactory;
+use Database\Factories\InventoryCourseFactory;
+use Database\Factories\InventoryVendorFactory;
 use Database\Factories\PBQFactory;
 use Database\Factories\QuestionTypeFactory;
 use Database\Factories\TopicFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VendorFactory;
+use Database\Factories\WorksheetFactory;
+use Database\Factories\WorksheetStatisticFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -89,6 +94,11 @@ class BaseModel extends Model
             PBQ::class => new PBQFactory,
             Topic::class => new TopicFactory,
             Vendor::class => new VendorFactory,
+            InventoryVendor::class => new InventoryVendorFactory,
+            InventoryCourse::class => new InventoryCourseFactory,
+            CourseScan::class => new CourseScanFactory,
+            Worksheet::class => new WorksheetFactory,
+            WorksheetStatistic::class => new WorksheetStatisticFactory,
             default => null,
         };
     }
