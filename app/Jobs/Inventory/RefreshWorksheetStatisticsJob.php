@@ -19,7 +19,7 @@ class RefreshWorksheetStatisticsJob implements ShouldQueue
     public int $timeout = 300;
 
     public function __construct(
-        private readonly Worksheet $worksheet,
+        public readonly Worksheet $worksheet,
     ) {}
 
     public function handle(WorksheetStatisticsService $statistics): void

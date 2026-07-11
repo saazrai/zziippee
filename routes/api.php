@@ -4,12 +4,14 @@ use App\Http\Controllers\Admin\Catalog\VendorController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\Master\ProductTypeController;
 use App\Http\Controllers\Admin\PBQAdminController;
+use App\Http\Controllers\Api\AgentController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PBQController;
 use App\Http\Controllers\Api\PBQSessionController;
 use App\Http\Controllers\Api\ProfilePreferencesController;
 use App\Http\Controllers\Learn\StudyNotesController;
+use App\Http\Middleware\AuthenticateAgent;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -193,4 +195,16 @@ Route::prefix('vendors')->middleware(['auth', 'admin'])->group(function () {
 Route::prefix('learn/{product}')->middleware(['web', 'auth', 'verified', 'enrolled'])->group(function () {
     Route::post('study-notes/blocks/{block}/track-interaction', [StudyNotesController::class, 'trackInteraction'])
         ->name('api.study-note-blocks.track-interaction');
+});
+
+// Agent Registry & Task Queue API
+Route::prefix('agent')->group(function () {
+    Route::post('/register', [AgentController::class, 'register'])->name('api.agent.register');
+
+    Route::middleware(AuthenticateAgent::class)->group(function () {
+        Route::post('/heartbeat', [AgentController::class, 'heartbeat'])->name('api.agent.heartbeat');
+        Route::post('/tasks/claim', [AgentController::class, 'claim'])->name('api.agent.tasks.claim');
+        Route::post('/tasks/{task}/start', [AgentController::class, 'start'])->name('api.agent.tasks.start');
+        Route::post('/tasks/{task}/result', [AgentController::class, 'result'])->name('api.agent.tasks.result');
+    });
 });

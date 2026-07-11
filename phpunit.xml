@@ -23,6 +23,7 @@
     <php>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:6bW+r6s1C+bYhTXY8LqD/4v9Y6pT3N+P4aZ+M3w/R3Q="/>
+        <env name="AGENT_ENROLLMENT_SECRET" value="test-agent-enrollment-secret"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_STORE" value="array"/>

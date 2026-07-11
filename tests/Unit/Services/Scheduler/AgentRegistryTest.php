@@ -1,0 +1,97 @@
+<?php
+
+use App\Enums\AgentStatus;
+use App\Enums\AgentTaskStatus;
+use App\Enums\AgentTaskType;
+use App\Models\Agent;
+use App\Models\AgentTask;
+use App\Models\InventoryCourse;
+use App\Models\Worksheet;
+use App\Services\Scheduler\AgentRegistry;
+
+test('register creates a new agent and returns plain token', function () {
+    $registry = new AgentRegistry;
+
+    $result = $registry->register('agent-alpha-01', ['generate', 'validate'], ['os' => 'linux']);
+
+    expect($result)->toHaveKeys(['agent', 'token'])
+        ->and(strlen($result['token']))->toBe(40)
+        ->and($result['agent']->name)->toBe('agent-alpha-01')
+        ->and($result['agent']->status)->toBe(AgentStatus::Online)
+        ->and($result['agent']->capabilities)->toBe(['generate', 'validate'])
+        ->and($result['agent']->metadata)->toBe(['os' => 'linux'])
+        ->and($result['agent']->api_token)->toBe(hash('sha256', $result['token']));
+});
+
+test('register throws and never overwrites an agent that already exists', function () {
+    $registry = new AgentRegistry;
+    $first = $registry->register('agent-alpha-01', ['generate']);
+
+    expect(fn () => $registry->register('agent-alpha-01', ['generate', 'validate']))
+        ->toThrow(RuntimeException::class, "Agent name 'agent-alpha-01' is already registered.");
+
+    // The original agent and its token must be completely untouched.
+    expect(Agent::count())->toBe(1)
+        ->and($first['agent']->fresh()->api_token)->toBe($first['agent']->api_token)
+        ->and($first['agent']->fresh()->capabilities)->toBe(['generate']);
+});
+
+test('rotateToken issues a new token for an existing agent without creating a duplicate', function () {
+    $registry = new AgentRegistry;
+    $first = $registry->register('agent-alpha-01', ['generate']);
+    $firstToken = $first['token'];
+
+    $second = $registry->rotateToken($first['agent'], ['generate', 'validate'], ['version' => '2.0']);
+
+    expect($second['agent']->id)->toBe($first['agent']->id)
+        ->and($second['token'])->not->toBe($firstToken)
+        ->and($second['agent']->capabilities)->toBe(['generate', 'validate'])
+        ->and(Agent::count())->toBe(1);
+});
+
+test('heartbeat updates last_seen_at status and optional capabilities', function () {
+    $registry = new AgentRegistry;
+    $reg = $registry->register('agent-beta-01', ['generate']);
+    $agent = $reg['agent'];
+
+    $updated = $registry->heartbeat($agent, AgentStatus::Busy, ['generate', 'regenerate']);
+
+    expect($updated->status)->toBe(AgentStatus::Busy)
+        ->and($updated->capabilities)->toBe(['generate', 'regenerate']);
+});
+
+test('markOfflineInactiveAgents transitions inactive agents offline', function () {
+    $registry = new AgentRegistry;
+    $reg1 = $registry->register('agent-old', ['generate']);
+    $reg2 = $registry->register('agent-recent', ['generate']);
+
+    $reg1['agent']->update(['last_seen_at' => now()->subMinutes(5)]);
+
+    $count = $registry->markOfflineInactiveAgents(120);
+
+    expect($count)->toBe(1)
+        ->and($reg1['agent']->fresh()->status)->toBe(AgentStatus::Offline)
+        ->and($reg2['agent']->fresh()->status)->toBe(AgentStatus::Online);
+});
+
+test('markOfflineInactiveAgents releases the offline agent\'s stuck tasks back to pending', function () {
+    $registry = new AgentRegistry;
+    $reg = $registry->register('agent-crashed', ['generate']);
+    $agent = $reg['agent'];
+    $agent->update(['last_seen_at' => now()->subMinutes(5)]);
+
+    $course = InventoryCourse::factory()->create();
+    $worksheet = Worksheet::factory()->create(['inventory_course_id' => $course->id]);
+
+    $stuckTask = AgentTask::create([
+        'agent_id' => $agent->id,
+        'worksheet_id' => $worksheet->id,
+        'type' => AgentTaskType::Generate,
+        'status' => AgentTaskStatus::Running,
+    ]);
+
+    $registry->markOfflineInactiveAgents(120);
+
+    expect($stuckTask->fresh()->status)->toBe(AgentTaskStatus::Pending)
+        ->and($stuckTask->fresh()->agent_id)->toBeNull();
+});

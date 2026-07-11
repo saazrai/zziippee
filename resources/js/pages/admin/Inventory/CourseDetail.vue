@@ -72,6 +72,9 @@ const props = defineProps<{
 const refreshingCourse = ref(false);
 const refreshingWorksheetId = ref<number | null>(null);
 const importingWorksheetId = ref<number | null>(null);
+const generatingWorksheetId = ref<number | null>(null);
+const validatingWorksheetId = ref<number | null>(null);
+const regeneratingWorksheetId = ref<number | null>(null);
 const selectedCatalogCourseId = ref<number | null>(props.course.catalog_course?.id || null);
 const linkingCourse = ref(false);
 
@@ -135,6 +138,36 @@ function importWorksheet(worksheet: QuestionWorksheet) {
     router.post(route('admin.inventory.worksheets.import', worksheet.id), {}, {
         onFinish: () => {
             importingWorksheetId.value = null;
+        },
+    });
+}
+
+function generateWorksheet(worksheet: QuestionWorksheet) {
+    if (generatingWorksheetId.value !== null) return;
+    generatingWorksheetId.value = worksheet.id;
+    router.post(route('admin.inventory.worksheets.generate', worksheet.id), {}, {
+        onFinish: () => {
+            generatingWorksheetId.value = null;
+        },
+    });
+}
+
+function validateWorksheet(worksheet: QuestionWorksheet) {
+    if (validatingWorksheetId.value !== null) return;
+    validatingWorksheetId.value = worksheet.id;
+    router.post(route('admin.inventory.worksheets.validate', worksheet.id), {}, {
+        onFinish: () => {
+            validatingWorksheetId.value = null;
+        },
+    });
+}
+
+function regenerateWorksheet(worksheet: QuestionWorksheet) {
+    if (regeneratingWorksheetId.value !== null) return;
+    regeneratingWorksheetId.value = worksheet.id;
+    router.post(route('admin.inventory.worksheets.regenerate', worksheet.id), {}, {
+        onFinish: () => {
+            regeneratingWorksheetId.value = null;
         },
     });
 }
@@ -341,20 +374,29 @@ function importWorksheet(worksheet: QuestionWorksheet) {
                                         </button>
                                         <button
                                             v-if="worksheet.can_generate"
-                                            class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition"
+                                            @click="generateWorksheet(worksheet)"
+                                            :disabled="generatingWorksheetId === worksheet.id"
+                                            class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition"
                                         >
+                                            <span v-if="generatingWorksheetId === worksheet.id" class="animate-spin mr-1">↻</span>
                                             Generate
                                         </button>
                                         <button
                                             v-if="worksheet.can_validate"
-                                            class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-lg transition"
+                                            @click="validateWorksheet(worksheet)"
+                                            :disabled="validatingWorksheetId === worksheet.id"
+                                            class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition"
                                         >
+                                            <span v-if="validatingWorksheetId === worksheet.id" class="animate-spin mr-1">↻</span>
                                             Validate
                                         </button>
                                         <button
                                             v-if="worksheet.can_regenerate"
-                                            class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium rounded-lg transition"
+                                            @click="regenerateWorksheet(worksheet)"
+                                            :disabled="regeneratingWorksheetId === worksheet.id"
+                                            class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition"
                                         >
+                                            <span v-if="regeneratingWorksheetId === worksheet.id" class="animate-spin mr-1">↻</span>
                                             Regenerate
                                         </button>
                                         <button

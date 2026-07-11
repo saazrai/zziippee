@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers\Admin\Inventory;
 
+use App\Enums\AgentTaskType;
 use App\Enums\ScanLevel;
 use App\Enums\ScanStatus;
 use App\Enums\WorksheetType;
 use App\Http\Controllers\Controller;
 use App\Jobs\Inventory\RefreshCourseJob;
 use App\Jobs\Inventory\RefreshWorksheetStatisticsJob;
+use App\Models\Agent;
+use App\Models\AgentTask;
 use App\Models\Course;
 use App\Models\CourseScan;
 use App\Models\InventoryCourse;
 use App\Models\Worksheet;
 use App\Services\Inventory\WorksheetImportService;
+use App\Services\Scheduler\AssignmentService;
+use App\Services\Scheduler\TaskQueue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -273,5 +278,66 @@ class CourseController extends Controller
 
             return back()->with('error', 'Worksheet import failed unexpectedly.');
         }
+    }
+
+    public function generateWorksheet(Request $request, Worksheet $worksheet, TaskQueue $queue): JsonResponse|RedirectResponse
+    {
+        $task = $queue->enqueue($worksheet, AgentTaskType::Generate, ['generate']);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Generate task enqueued.',
+                'task' => $task,
+            ]);
+        }
+
+        return back()->with('success', 'Generate task enqueued successfully.');
+    }
+
+    public function validateWorksheet(Request $request, Worksheet $worksheet, TaskQueue $queue): JsonResponse|RedirectResponse
+    {
+        $task = $queue->enqueue($worksheet, AgentTaskType::Validate, ['validate']);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Validate task enqueued.',
+                'task' => $task,
+            ]);
+        }
+
+        return back()->with('success', 'Validate task enqueued successfully.');
+    }
+
+    public function regenerateWorksheet(Request $request, Worksheet $worksheet, TaskQueue $queue): JsonResponse|RedirectResponse
+    {
+        $task = $queue->enqueue($worksheet, AgentTaskType::Regenerate, ['regenerate']);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Regenerate task enqueued.',
+                'task' => $task,
+            ]);
+        }
+
+        return back()->with('success', 'Regenerate task enqueued successfully.');
+    }
+
+    public function assignTask(Request $request, AgentTask $task, AssignmentService $assignmentService): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'agent_id' => ['required', 'integer', 'exists:agents,id'],
+        ]);
+
+        $agent = Agent::findOrFail($validated['agent_id']);
+        $assigned = $assignmentService->assignToAgent($task, $agent);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Task assigned to agent.',
+                'task' => $assigned,
+            ]);
+        }
+
+        return back()->with('success', 'Task assigned to agent successfully.');
     }
 }

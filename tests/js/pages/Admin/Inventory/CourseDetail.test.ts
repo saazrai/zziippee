@@ -92,4 +92,65 @@ describe('CourseDetail.vue', () => {
         expect(wrapper.text()).not.toContain('Regenerate');
         expect(wrapper.text()).toContain('Import');
     });
+
+    it('posts to the generate/validate/regenerate routes when their buttons are clicked', async () => {
+        const { router } = await import('@inertiajs/vue3');
+
+        const questionWorksheets = [
+            {
+                id: 202,
+                title: 'Domain 2 Questions',
+                gid: '222',
+                row_count: 30,
+                last_scanned_at: null,
+                statistics: {
+                    rows: 30,
+                    mapped: 30,
+                    ready: 10,
+                    importable: 10,
+                    needs_mapping: 0,
+                    needs_validation: 10,
+                    needs_regeneration: 10,
+                    progress: 33,
+                },
+                can_generate: true,
+                can_validate: true,
+                can_regenerate: true,
+                can_import: true,
+                google_sheet_url: 'https://docs.google.com/spreadsheets/d/sheet_123/edit#gid=222',
+            },
+        ];
+
+        const wrapper = mount(CourseDetail, {
+            props: {
+                course: mockCourse,
+                ontology_summary: mockOntologySummary,
+                question_worksheets: questionWorksheets,
+            },
+        });
+
+        const buttons = wrapper.findAll('button');
+        const findByText = (text: string) => buttons.find((b) => b.text().includes(text));
+
+        await findByText('Generate')?.trigger('click');
+        expect(router.post).toHaveBeenCalledWith(
+            '/admin/inventory/admin.inventory.worksheets.generate/202',
+            {},
+            expect.any(Object),
+        );
+
+        await findByText('Validate')?.trigger('click');
+        expect(router.post).toHaveBeenCalledWith(
+            '/admin/inventory/admin.inventory.worksheets.validate/202',
+            {},
+            expect.any(Object),
+        );
+
+        await findByText('Regenerate')?.trigger('click');
+        expect(router.post).toHaveBeenCalledWith(
+            '/admin/inventory/admin.inventory.worksheets.regenerate/202',
+            {},
+            expect.any(Object),
+        );
+    });
 });

@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Admin\Inventory;
 
+use App\Enums\AgentStatus;
+use App\Enums\AgentTaskStatus;
 use App\Enums\ScanLevel;
 use App\Enums\ScanStatus;
 use App\Http\Controllers\Controller;
 use App\Jobs\Inventory\RefreshInventoryJob;
+use App\Models\Agent;
+use App\Models\AgentTask;
 use App\Models\CourseScan;
 use App\Models\InventoryCourse;
 use App\Models\InventoryVendor;
@@ -80,8 +84,10 @@ class DashboardController extends Controller
                 'needs_mapping_count' => $needsMappingCount,
                 'last_inventory_scan_at' => $lastInventoryScanAt,
                 'last_course_scan_at' => $lastCourseScanAt,
-                'agents_online_count' => 0,
-                'pending_tasks_count' => 0,
+                'agents_online_count' => Agent::whereIn('status', [AgentStatus::Online->value, AgentStatus::Busy->value])
+                    ->where('last_seen_at', '>=', now()->subSeconds(120))
+                    ->count(),
+                'pending_tasks_count' => AgentTask::where('status', AgentTaskStatus::Pending->value)->count(),
             ],
             'recent_scans' => $recentScans,
         ]);
