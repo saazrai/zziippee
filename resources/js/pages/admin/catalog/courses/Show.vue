@@ -28,6 +28,13 @@
             >
               Import Curriculum
             </Link>
+            <Link
+              :href="`${route('admin.sync.courses.index')}?course_id=${course.id}`"
+              class="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 text-sm font-medium flex items-center gap-1.5"
+            >
+              <GitCompare class="h-4 w-4" />
+              Compare with Sheets
+            </Link>
           </div>
         </div>
 
@@ -185,7 +192,7 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue'
   import { Link, router } from '@inertiajs/vue3'
   import AdminLayout from '@/layouts/AdminLayout.vue'
-  import { BookOpen, ArrowLeft, ChevronRight } from 'lucide-vue-next'
+  import { BookOpen, ArrowLeft, ChevronRight, GitCompare } from 'lucide-vue-next'
 
   interface Topic {
     id: number

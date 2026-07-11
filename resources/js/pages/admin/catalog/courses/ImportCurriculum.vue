@@ -178,7 +178,7 @@ const applyImportEvent = (event: any) => {
     }
     return
   }
-  if (['completed', 'failed'].includes(event.status)) {
+  if (['completed', 'completed_with_errors', 'failed'].includes(event.status)) {
     status.value = 'done'
     addProgressMessage(event.message || 'Import finished.')
     importResult.value = {

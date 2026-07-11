@@ -25,12 +25,16 @@ class ImportConceptsJob implements ShouldQueue
 
     public int $backoff = 0;
 
+    private float $startTime = 0.0;
+
     public function __construct(
         protected string $importId
     ) {}
 
     public function handle(): void
     {
+        $this->startTime = microtime(true);
+
         if (function_exists('ini_set')) {
             @ini_set('memory_limit', '512M');
         }
@@ -116,6 +120,23 @@ class ImportConceptsJob implements ShouldQueue
         $normalizedTotalRows = max(1, (int) max($run->total_rows, $processedRows));
         $progress = (int) min(99, floor(($processedRows / $normalizedTotalRows) * 100));
 
+        $elapsedSeconds = max(0.1, microtime(true) - ($this->startTime ?: microtime(true)));
+        $rowsPerSecond = $processedRows / $elapsedSeconds;
+        $remainingRows = max(0, $normalizedTotalRows - $processedRows);
+        $etaSeconds = (int) round($remainingRows / max(0.1, $rowsPerSecond));
+        $etaText = $this->formatEta($etaSeconds);
+
+        $msg = sprintf(
+            'Importing Concepts: %d / %d concepts synced (%d%%) — ETA: %s — Created: %d, Updated: %d, Errors: %d',
+            $processedRows,
+            $normalizedTotalRows,
+            $progress,
+            $etaText,
+            $snapshot['created_count'] ?? 0,
+            $snapshot['updated_count'] ?? 0,
+            $snapshot['error_count'] ?? 0
+        );
+
         $run->update([
             'total_rows' => $normalizedTotalRows,
             'processed_rows' => $processedRows,
@@ -123,11 +144,27 @@ class ImportConceptsJob implements ShouldQueue
             'updated_count' => $snapshot['updated_count'],
             'error_count' => $snapshot['error_count'],
             'progress' => $progress,
-            'message' => $snapshot['message'] ?? 'Processing import rows.',
+            'message' => $msg,
         ]);
 
         $run->refresh();
         $this->logRunUpdate('processing', $run->message ?? 'Processing import rows.', ['import_id' => $run->id]);
+    }
+
+    private function formatEta(int $seconds): string
+    {
+        if ($seconds <= 0) {
+            return 'almost done';
+        }
+        if ($seconds < 60) {
+            return "~{$seconds}s";
+        }
+        $minutes = (int) floor($seconds / 60);
+        $secs = $seconds % 60;
+        if ($secs > 0) {
+            return "~{$minutes}m {$secs}s";
+        }
+        return "~{$minutes}m";
     }
 
     private function markRunFailed(ConceptImportRun $run, Throwable $exception): void

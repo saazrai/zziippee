@@ -48,6 +48,7 @@ import {
     LayoutDashboard,
     Layers,
     RefreshCw,
+    GitCompare,
 } from 'lucide-vue-next'
 
 // No props needed for the layout
@@ -144,7 +145,8 @@ const menuItems = computed(() => [
         title: 'Data Sync',
         key: 'data-sync',
         items: [
-            { title: 'Sync Data', href: safeRoute('admin.sync.index'), icon: RefreshCw },
+            { title: 'Master Data', href: safeRoute('admin.sync.masters.index'), icon: RefreshCw },
+            { title: 'Course Content', href: safeRoute('admin.sync.courses.index'), icon: GitCompare },
         ]
     },
     {

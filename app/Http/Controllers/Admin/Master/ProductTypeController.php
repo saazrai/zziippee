@@ -12,7 +12,7 @@ class ProductTypeController extends Controller
     public function index(Request $request)
     {
         $productTypes = ProductType::withCount('products')
-            ->orderBy('id')
+            ->orderBy('name')
             ->get();
 
         // Return JSON for API requests

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminStatsController;
 use App\Http\Controllers\Admin\Catalog\ConceptController;
 use App\Http\Controllers\Admin\Catalog\ConceptImportController;
+use App\Http\Controllers\Admin\Catalog\CourseCompareController;
 use App\Http\Controllers\Admin\Catalog\CourseController;
 use App\Http\Controllers\Admin\Catalog\CourseImportController;
 use App\Http\Controllers\Admin\Catalog\CourseLevelController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\ExamTypeController;
 use App\Http\Controllers\Admin\Master\BloomController;
 use App\Http\Controllers\Admin\Master\DifficultyLevelController;
 use App\Http\Controllers\Admin\Master\ProductTypeController;
+use App\Http\Controllers\Admin\Master\ProductTypeImportController;
 use App\Http\Controllers\Admin\Master\QuestionLevelController;
 use App\Http\Controllers\Admin\Master\QuestionTypeController;
 use App\Http\Controllers\Admin\PaymentGatewayController;
@@ -59,8 +61,18 @@ Route::get('/', function () {
 // Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-// Data Sync
-Route::get('/sync', [SyncController::class, 'index'])->name('sync.index');
+// Data & Course Content Sync
+Route::prefix('sync')->name('sync.')->group(function () {
+    Route::get('/', function () {
+        return redirect()->route('admin.sync.masters.index');
+    })->name('index');
+
+    Route::get('/masters', [SyncController::class, 'index'])->name('masters.index');
+    Route::post('/masters/compare', [SyncController::class, 'compare'])->name('masters.compare');
+
+    Route::get('/courses', [CourseCompareController::class, 'index'])->name('courses.index');
+    Route::post('/courses/{course}', [CourseCompareController::class, 'compare'])->name('courses.run');
+});
 
 // PBQ visual builder (protected by auth + AdminAccess via web.php)
 Route::get('pbq-builder/{pbq?}', function (?PBQ $pbq = null) {
@@ -102,6 +114,9 @@ Route::prefix('catalog')->name('catalog.')->middleware('can:manage catalog')->gr
     Route::post('courses/sync-catalog', [CourseImportController::class, 'syncFromSheets'])->name('courses.sync-catalog');
     Route::get('courses/sync-catalog/status/{importId}', [CourseImportController::class, 'status'])->name('courses.sync-catalog-status');
     Route::get('courses/sync-catalog/stream/{importId}', [CourseImportController::class, 'stream'])->name('courses.sync-catalog-stream');
+    Route::get('courses/compare', function () {
+        return redirect()->route('admin.sync.courses.index', request()->query());
+    })->name('courses.compare.index');
     Route::get('courses/{course}/import-curriculum', [CourseController::class, 'importCurriculum'])->name('courses.import-curriculum');
     Route::post('courses/{course}/import-curriculum', [CurriculumImportController::class, 'importAsync'])->name('courses.import-curriculum.store');
     Route::get('courses/{course}/import-curriculum/status/{importId}', [CurriculumImportController::class, 'status'])->name('courses.import-curriculum.status');
@@ -246,6 +261,10 @@ Route::prefix('master/product-types')->name('master.product-types.')->group(func
     Route::put('/{productType}', [ProductTypeController::class, 'update'])->name('update');
     Route::delete('/{productType}', [ProductTypeController::class, 'destroy'])->name('destroy');
     Route::post('/{productType}/status', [ProductTypeController::class, 'toggleStatus'])->name('status.toggle');
+
+    Route::post('/sync-from-sheets', [ProductTypeImportController::class, 'syncFromSheets'])->name('sync-from-sheets');
+    Route::get('/sync-from-sheets/status/{importId}', [ProductTypeImportController::class, 'status'])->name('import-status');
+    Route::get('/sync-from-sheets/stream/{importId}', [ProductTypeImportController::class, 'stream'])->name('import-stream');
 });
 
 // Enrollments

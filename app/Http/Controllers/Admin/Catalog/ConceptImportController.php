@@ -119,6 +119,7 @@ class ConceptImportController
             'importId' => $importId,
             'status' => $run->status,
             'progress' => $run->progress,
+            'message' => $run->message ?? '',
             'data' => $this->buildImportData($run),
         ]);
     }

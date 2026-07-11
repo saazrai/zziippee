@@ -26,6 +26,7 @@ class QuestionImportRun extends BaseModel
         'created_count',
         'updated_count',
         'skipped_count',
+        'not_ready_count',
         'error_count',
         'progress',
         'original_filename',

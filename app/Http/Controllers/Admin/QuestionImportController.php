@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Jobs\ImportQuestionsJob;
+use App\Models\Course;
+use App\Models\Objective;
 use App\Models\QuestionImportRun;
+use App\Models\Topic;
 use App\Services\GoogleSheetsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -85,14 +89,102 @@ class QuestionImportController
         }
 
         $spreadsheetName = $request->input('spreadsheet_name') ?: 'Questions';
-        $tabNames = array_values(array_filter(array_map('trim', explode(',', $request->input('sheet_name') ?: 'MCQs'))));
+        $sheetNameInput = $request->input('sheet_name');
 
         try {
             $googleSheets = app(GoogleSheetsService::class);
             $spreadsheetId = $googleSheets->findSpreadsheetByName($spreadsheetName);
 
+            // Enforce prerequisite: do not allow MCQs sync without Domains, Objectives, Topics, and Concepts imported first (if available in sheet)
+            $course = null;
+            if ($request->filled('course_id')) {
+                $course = Course::find($request->input('course_id'));
+            }
+            if (! $course && ! empty($spreadsheetName)) {
+                $course = Course::where('code', trim((string) $spreadsheetName))->first();
+            }
+
+            if ($course) {
+                $allTabs = [];
+                try {
+                    $allTabs = $googleSheets->getTabNames($spreadsheetId);
+                } catch (\Throwable $e) {
+                    $allTabs = [];
+                }
+
+                $dbDomainCount = $course->domains()->count();
+                $dbObjectiveCount = Objective::whereHas('domain', fn ($q) => $q->where('course_id', $course->id))->count();
+                $courseTopicIds = Topic::where(function ($q) use ($course) {
+                    $q->whereHas('objective.domain', fn ($d) => $d->where('course_id', $course->id))
+                        ->orWhereHas('lessons', fn ($l) => $l->where('course_id', $course->id));
+                })->pluck('id');
+                $dbTopicCount = $courseTopicIds->count();
+                // Each Concepts sheet row represents one topic↔concept mapping, not one unique
+                // concept — the same concept can legitimately be shared across multiple topics
+                // (and courses). Count topic_concept mappings, not distinct Concept rows, or this
+                // check falsely reports "missing" concepts whenever sharing is working as intended.
+                $dbConceptCount = DB::table('topic_concept')->whereIn('topic_id', $courseTopicIds)->count();
+
+                $missingPrereqs = [];
+                $curriculumChecks = [
+                    'Domains' => $dbDomainCount,
+                    'Objectives' => $dbObjectiveCount,
+                    'Topics' => $dbTopicCount,
+                    'Concepts' => $dbConceptCount,
+                ];
+
+                foreach ($curriculumChecks as $tabLabel => $dbCount) {
+                    $matchedTab = null;
+                    foreach ($allTabs as $tName) {
+                        if (strcasecmp(trim((string) $tName), $tabLabel) === 0) {
+                            $matchedTab = $tName;
+                            break;
+                        }
+                    }
+
+                    if ($matchedTab !== null) {
+                        try {
+                            $rows = $googleSheets->readTab($spreadsheetId, $matchedTab);
+                            $sheetCount = ! empty($rows) ? max(0, count($rows) - 1) : 0;
+                            if ($sheetCount > 0 && $dbCount < $sheetCount) {
+                                $missingPrereqs[] = "{$tabLabel} ({$dbCount}/{$sheetCount} in DB)";
+                            }
+                        } catch (\Throwable $e) {
+                            // ignore tab read error during check
+                        }
+                    }
+                }
+
+                if (! empty($missingPrereqs)) {
+                    return response()->json([
+                        'message' => 'Cannot sync MCQs: Please import curriculum hierarchy first. The following curriculum sheets have pending items not yet synced to the database: '.implode(', ', $missingPrereqs),
+                    ], 422);
+                }
+            }
+
+            // Automatically detect all question sheets if not explicitly provided or requested as ALL/AUTO
+            if (empty($sheetNameInput) || strcasecmp(trim((string) $sheetNameInput), 'ALL') === 0 || strcasecmp(trim((string) $sheetNameInput), 'AUTO') === 0) {
+                $allTabs = [];
+                try {
+                    $allTabs = $googleSheets->getTabNames($spreadsheetId);
+                } catch (\Throwable $e) {
+                    $allTabs = [];
+                }
+                $detected = [];
+                foreach ($allTabs as $tName) {
+                    $firstRow = $googleSheets->readTab($spreadsheetId, $tName);
+                    if (! empty($firstRow) && count($firstRow) > 1 && GoogleSheetsService::isQuestionTab($tName, $firstRow[0] ?? [])) {
+                        $detected[] = $tName;
+                    }
+                }
+                $tabNames = ! empty($detected) ? $detected : (empty($sheetNameInput) ? ['MCQs'] : array_values(array_filter(array_map('trim', explode(',', $sheetNameInput)))));
+            } else {
+                $tabNames = array_values(array_filter(array_map('trim', explode(',', $sheetNameInput))));
+            }
+
             // Read each tab; first tab supplies the header, subsequent tabs contribute data rows only.
             $mergedRows = [];
+            $loadedTabs = [];
             foreach ($tabNames as $index => $tabName) {
                 $tabRows = $googleSheets->readTab($spreadsheetId, $tabName);
 
@@ -104,7 +196,8 @@ class QuestionImportController
                     return response()->json(['message' => 'The sheet "'.$tabName.'" in "'.$spreadsheetName.'" has no question rows — only a header was found. Check the tab name or add data below the header row.'], 422);
                 }
 
-                if ($index === 0) {
+                $loadedTabs[] = $tabName;
+                if (empty($mergedRows)) {
                     $mergedRows = $tabRows;
                 } else {
                     // Skip the header row of subsequent tabs
@@ -112,8 +205,12 @@ class QuestionImportController
                 }
             }
 
+            if (empty($mergedRows) || count($mergedRows) <= 1) {
+                return response()->json(['message' => 'No question rows found across the sheets ('.implode(', ', $tabNames).') in spreadsheet "'.$spreadsheetName.'".'], 422);
+            }
+
             $totalRows = count($mergedRows) - 1;
-            $sheetLabel = implode(', ', $tabNames);
+            $sheetLabel = implode(', ', $loadedTabs);
 
             $spreadsheet = new Spreadsheet;
             $sheet = $spreadsheet->getActiveSheet();
@@ -212,6 +309,7 @@ class QuestionImportController
             'importId' => $importId,
             'status' => $run->status,
             'progress' => $run->progress,
+            'message' => $run->message ?? '',
             'data' => $this->buildImportData($run),
         ]);
     }
@@ -369,6 +467,7 @@ class QuestionImportController
             'created' => $run->created_count,
             'updated' => $run->updated_count,
             'skipped' => $run->skipped_count,
+            'notReady' => $run->not_ready_count,
             'processed' => $run->processed_rows,
             'total' => $run->total_rows,
             'errors' => $run->error_count,

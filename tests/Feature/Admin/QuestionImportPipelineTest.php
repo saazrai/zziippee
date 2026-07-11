@@ -367,6 +367,63 @@ it('parses options when a non-breaking space or BOM precedes the bracket', funct
     expect($question->correct_options)->toBe(['Identify data ownership']);
 });
 
+it('only extracts rows marked production_ready and skips the rest', function () {
+    $seed = seedImportRelations();
+
+    $readyRow = importRow([
+        'content' => 'Ready question one',
+        'type_id' => $seed['questionType']->id,
+        'difficulty_id' => $seed['difficulty']->id,
+        'bloom_id' => $seed['bloom']->id,
+        'course_code' => $seed['course']->code,
+        'production_ready' => 'Yes',
+    ]);
+    $blankRow = importRow([
+        'content' => 'Not yet reviewed question',
+        'type_id' => $seed['questionType']->id,
+        'difficulty_id' => $seed['difficulty']->id,
+        'bloom_id' => $seed['bloom']->id,
+        'course_code' => $seed['course']->code,
+        'production_ready' => '',
+    ]);
+    $noRow = importRow([
+        'content' => 'Explicitly rejected question',
+        'type_id' => $seed['questionType']->id,
+        'difficulty_id' => $seed['difficulty']->id,
+        'bloom_id' => $seed['bloom']->id,
+        'course_code' => $seed['course']->code,
+        'production_ready' => 'No — needs rework',
+    ]);
+
+    $import = new QuestionsImport;
+    $import->collection(new Collection([$readyRow, $blankRow, $noRow]));
+
+    expect(Question::count())->toBe(1);
+    expect(Question::first()->content)->toBe('Ready question one');
+    expect(Question::first()->status)->toBe('published');
+    expect($import->createdCount)->toBe(1);
+    expect($import->notReadyCount)->toBe(2);
+});
+
+it('imports everything via is_free fallback when no production_ready column is present', function () {
+    $seed = seedImportRelations();
+
+    $row = importRow([
+        'type_id' => $seed['questionType']->id,
+        'difficulty_id' => $seed['difficulty']->id,
+        'bloom_id' => $seed['bloom']->id,
+        'course_code' => $seed['course']->code,
+        'is_free' => 'false',
+    ]);
+
+    $import = new QuestionsImport;
+    $import->collection(new Collection([$row]));
+
+    expect(Question::count())->toBe(1);
+    expect(Question::first()->status)->toBe('draft');
+    expect($import->notReadyCount)->toBe(0);
+});
+
 it('maps usage from non-standard usage-like column key', function () {
     $seed = seedImportRelations();
     $examUsage = Usage::query()->create(['name' => 'exam']);

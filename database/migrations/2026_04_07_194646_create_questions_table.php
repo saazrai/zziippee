@@ -56,6 +56,7 @@ return new class extends Migration
             $table->unsignedInteger('created_count')->default(0);
             $table->unsignedInteger('updated_count')->default(0);
             $table->unsignedInteger('skipped_count')->default(0);
+            $table->unsignedInteger('not_ready_count')->default(0);
             $table->unsignedInteger('error_count')->default(0);
             $table->unsignedTinyInteger('progress')->default(0);
             $table->string('original_filename');

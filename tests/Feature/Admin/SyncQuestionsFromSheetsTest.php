@@ -42,7 +42,7 @@ test('single tab: queues job and returns importId', function () use ($header, $r
     });
 
     $response = $this->actingAs($this->adminUser)
-        ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
+        ->postJson(route('admin.content.questions.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
             'sheet_name' => 'D1',
         ]);
@@ -75,7 +75,7 @@ test('multiple tabs: merges rows into one run with combined total', function () 
     });
 
     $response = $this->actingAs($this->adminUser)
-        ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
+        ->postJson(route('admin.content.questions.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
             'sheet_name' => 'D1, D2, D3',
         ]);
@@ -104,7 +104,7 @@ test('multiple tabs: subsequent tabs have their header row stripped before merge
     });
 
     $response = $this->actingAs($this->adminUser)
-        ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
+        ->postJson(route('admin.content.questions.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
             'sheet_name' => 'D1, D2',
         ]);
@@ -123,7 +123,7 @@ test('multiple tabs: returns 422 with tab name when one tab is empty', function 
     });
 
     $response = $this->actingAs($this->adminUser)
-        ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
+        ->postJson(route('admin.content.questions.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
             'sheet_name' => 'D1, D2',
         ]);
@@ -140,7 +140,7 @@ test('multiple tabs: returns 422 with tab name when one tab has only a header', 
     });
 
     $response = $this->actingAs($this->adminUser)
-        ->postJson(route('admin.content.questions.import.sync-from-sheets'), [
+        ->postJson(route('admin.content.questions.sync-from-sheets'), [
             'spreadsheet_name' => 'CISSP (2024)',
             'sheet_name' => 'D1, D2',
         ]);
@@ -148,3 +148,32 @@ test('multiple tabs: returns 422 with tab name when one tab has only a header', 
     $response->assertStatus(422);
     $response->assertJsonPath('message', fn ($msg) => str_contains($msg, 'D2'));
 });
+
+test('prerequisite: returns 422 when curriculum hierarchy sheets are present but not yet imported into DB', function () use ($header, $row1) {
+    $course = \App\Models\Course::factory()->create(['code' => 'CISSP (2024)']);
+
+    $this->mock(GoogleSheetsService::class, function ($mock) {
+        $mock->shouldReceive('findSpreadsheetByName')->with('CISSP (2024)')->andReturn('sheet-id');
+        $mock->shouldReceive('getTabNames')->with('sheet-id')->andReturn(['Domains', 'Objectives', 'D1']);
+        // Domains tab has 1 header + 2 data rows (sheetCount = 2, while db count is 0)
+        $mock->shouldReceive('readTab')->with('sheet-id', 'Domains')->andReturn([
+            ['id', 'name'],
+            ['1', 'Domain 1'],
+            ['2', 'Domain 2'],
+        ]);
+        $mock->shouldReceive('readTab')->with('sheet-id', 'Objectives')->andReturn([
+            ['id', 'name'],
+        ]);
+    });
+
+    $response = $this->actingAs($this->adminUser)
+        ->postJson(route('admin.content.questions.sync-from-sheets'), [
+            'spreadsheet_name' => 'CISSP (2024)',
+            'sheet_name' => 'D1',
+            'course_id' => $course->id,
+        ]);
+
+    $response->assertStatus(422);
+    $response->assertJsonPath('message', fn ($msg) => str_contains($msg, 'Please import curriculum hierarchy first') && str_contains($msg, 'Domains (0/2 in DB)'));
+});
+

@@ -311,10 +311,20 @@ class CourseImportService
 
             $type = $allTypes->get($typeName);
             if (! $type) {
-                $errors[] = ['row_number' => $sheetRow, 'message' => "Types row {$sheetRow}: Product type '{$data['type']}' not found"];
-                $progress(['processed' => $rowIndex + 1, 'total' => $total, 'message' => "Types row {$sheetRow}: Error — type '{$data['type']}' not found"]);
+                try {
+                    $type = ProductType::create([
+                        'name' => trim((string) ($data['type'] ?? '')),
+                        'slug' => str()->slug(trim((string) ($data['type'] ?? ''))),
+                        'is_active' => true,
+                    ]);
+                    $allTypes->put($typeName, $type);
+                    $progress(['processed' => $rowIndex + 1, 'total' => $total, 'message' => "Types row {$sheetRow}: Auto-created product type '{$data['type']}'"]);
+                } catch (\Throwable $e) {
+                    $errors[] = ['row_number' => $sheetRow, 'message' => "Types row {$sheetRow}: Error creating product type '{$data['type']}' — {$e->getMessage()}"];
+                    $progress(['processed' => $rowIndex + 1, 'total' => $total, 'message' => "Types row {$sheetRow}: Error — {$e->getMessage()}"]);
 
-                continue;
+                    continue;
+                }
             }
 
             $typeMap[$productKey][$type->id] = ['sort_order' => $sortOrder];

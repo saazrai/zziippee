@@ -86,6 +86,16 @@ class Course extends BaseModel
     }
 
     /**
+     * Get the supporting tasks for the course.
+     *
+     * @return HasMany<SupportingTask, $this>
+     */
+    public function supportingTasks(): HasMany
+    {
+        return $this->hasMany(SupportingTask::class);
+    }
+
+    /**
      * Get the enrollments for the course.
      *
      * @return HasMany<Enrollment, $this>

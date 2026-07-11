@@ -53,16 +53,16 @@ class Topic extends BaseModel
         return $this->hasOneThrough(Domain::class, Objective::class, 'id', 'id', 'objective_id', 'domain_id');
     }
 
-    public function concepts(): BelongsToMany
+    public function lessons(): BelongsToMany
     {
-        return $this->belongsToMany(Concept::class, 'topic_concept')
+        return $this->belongsToMany(Lesson::class, 'lesson_topic')
             ->withPivot('order')
             ->withTimestamps();
     }
 
-    public function lessons(): BelongsToMany
+    public function concepts(): BelongsToMany
     {
-        return $this->belongsToMany(Lesson::class, 'lesson_topic')
+        return $this->belongsToMany(Concept::class, 'topic_concept')
             ->withPivot('order')
             ->withTimestamps();
     }

@@ -27,6 +27,8 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
     public int $skippedCount = 0;
 
+    public int $notReadyCount = 0;
+
     public int $processedRows = 0;
 
     private array $pendingErrors = [];
@@ -78,15 +80,18 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
         // Order by objective_id then order so positional rank can be counted per objective.
         $topicRows = DB::table('topics')
-            ->select(['topics.id', 'topics.objective_id', 'topics.order', 'courses.code as course_code', 'objectives.number as objective_number'])
+            ->select(['topics.id', 'topics.objective_id', 'topics.order', 'courses.code as course_code', 'objectives.number as objective_number', 'domains.id as domain_id', 'domains.number as domain_number'])
             ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
             ->join('domains', 'domains.id', '=', 'objectives.domain_id')
             ->join('courses', 'courses.id', '=', 'domains.course_id')
-            ->orderBy('topics.objective_id')
+            ->orderBy('domains.id')
+            ->orderBy('objectives.id')
             ->orderBy('topics.order')
+            ->orderBy('topics.id')
             ->get();
 
         $topicRankWithinObj = []; // objective_id → running count
+        $topicRankWithinDom = []; // domain_id → running count
         foreach ($topicRows as $topicRow) {
             $courseCode = strtoupper(trim((string) $topicRow->course_code));
             $topicOrder = trim((string) $topicRow->order);
@@ -104,23 +109,41 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                 $rank = $topicRankWithinObj[$objId];
                 $this->topicIdByCourseAndNumber[$courseCode.'|'.$objectiveNumber.'.'.$rank] = (int) $topicRow->id;
             }
+            // Domain hierarchical key: COURSE|DOMAIN_NUMBER.POSITIONAL_RANK (e.g. AAIA|1.1)
+            $domainNumber = trim((string) $topicRow->domain_number);
+            if ($domainNumber !== '') {
+                $domId = (int) $topicRow->domain_id;
+                $topicRankWithinDom[$domId] = ($topicRankWithinDom[$domId] ?? 0) + 1;
+                $rankDom = $topicRankWithinDom[$domId];
+                $this->topicIdByCourseAndNumber[$courseCode.'|'.$domainNumber.'.'.$rankDom] = (int) $topicRow->id;
+            }
         }
 
-        // Build concept lookup by hierarchy: "COURSE|3.1.11.1" → concept_id
-        // The concept_number encodes objective_code.topic_positional_rank.concept_order.
+        // Build concept lookup by hierarchy: "COURSE|3.1.11.1" or "COURSE|1.1.1" → concept_id
+        // The concept_number encodes objective_code.topic_positional_rank.concept_order or domain_number.topic_positional_rank.concept_order.
         // Positional rank uses the same sort-by-topics.order algorithm as importConceptsSheet().
         $topicRankByObjAndId = [];
         $objTopicCount = [];
+        $topicRankByDomainAndId = [];
+        $domTopicCount = [];
         foreach (
             DB::table('topics')
-                ->select(['id', 'objective_id', 'order'])
-                ->orderBy('objective_id')
-                ->orderBy('order')
+                ->select(['topics.id', 'topics.objective_id', 'topics.order', 'objectives.domain_id'])
+                ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+                ->join('domains', 'domains.id', '=', 'objectives.domain_id')
+                ->orderBy('domains.id')
+                ->orderBy('objectives.id')
+                ->orderBy('topics.order')
+                ->orderBy('topics.id')
                 ->get() as $t
         ) {
             $objId = (int) $t->objective_id;
             $objTopicCount[$objId] = ($objTopicCount[$objId] ?? 0) + 1;
             $topicRankByObjAndId[$objId.':'.(int) $t->id] = $objTopicCount[$objId];
+
+            $domId = (int) $t->domain_id;
+            $domTopicCount[$domId] = ($domTopicCount[$domId] ?? 0) + 1;
+            $topicRankByDomainAndId[$domId.':'.(int) $t->id] = $domTopicCount[$domId];
         }
 
         // Track alpha-only course codes (letters only, no digits) → full normalized codes.
@@ -137,6 +160,8 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                     'topics.id as topic_id',
                     'topics.objective_id',
                     'objectives.number as objective_number',
+                    'domains.id as domain_id',
+                    'domains.number as domain_number',
                     'courses.code as course_code',
                 ])
                 ->join('topic_concept', 'topic_concept.concept_id', '=', 'concepts.id')
@@ -144,16 +169,19 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                 ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
                 ->join('domains', 'domains.id', '=', 'objectives.domain_id')
                 ->join('courses', 'courses.id', '=', 'domains.course_id')
-                ->whereNotNull('objectives.number')
                 ->get() as $row
         ) {
-            $topicRank = $topicRankByObjAndId[$row->objective_id.':'.$row->topic_id] ?? null;
-            if ($topicRank === null) {
-                continue;
-            }
             $normalizedCourse = strtoupper((string) preg_replace('/[^a-z0-9]/i', '', (string) $row->course_code));
-            $key = $normalizedCourse.'|'.strtoupper($row->objective_number.'.'.$topicRank.'.'.$row->concept_order);
-            $this->conceptIdByHierarchy[$key] = (int) $row->id;
+            $topicRankObj = $topicRankByObjAndId[$row->objective_id.':'.$row->topic_id] ?? null;
+            if ($topicRankObj !== null && $row->objective_number !== null) {
+                $key = $normalizedCourse.'|'.strtoupper($row->objective_number.'.'.$topicRankObj.'.'.$row->concept_order);
+                $this->conceptIdByHierarchy[$key] = (int) $row->id;
+            }
+            $topicRankDom = $topicRankByDomainAndId[$row->domain_id.':'.$row->topic_id] ?? null;
+            if ($topicRankDom !== null && $row->domain_number !== null) {
+                $keyDom = $normalizedCourse.'|'.strtoupper($row->domain_number.'.'.$topicRankDom.'.'.$row->concept_order);
+                $this->conceptIdByHierarchy[$keyDom] = (int) $row->id;
+            }
 
             // Track alpha-only → full mapping for fallback (letters only, e.g. "CISSP" from "CISSP2024")
             $alphaCode = strtoupper((string) preg_replace('/[^a-z]/i', '', (string) $row->course_code));
@@ -275,17 +303,32 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                 $question = $existingByHash[$preparedRow['hash']] ?? null;
 
                 if ($question) {
-                    if (! empty($preparedRow['questionable_ids'])) {
+                    $wasUpdated = false;
+                    if (! empty($preparedRow['questionable_ids']) &&
+                        ! $question->concepts()->exists() &&
+                        ! $question->topics()->exists() &&
+                        ! $question->objectives()->exists()
+                    ) {
                         match ($preparedRow['questionable_level']) {
-                            'concept' => $question->concepts()->sync($preparedRow['questionable_ids']),
-                            'topic' => $question->topics()->sync($preparedRow['questionable_ids']),
-                            'objective' => $question->objectives()->sync($preparedRow['questionable_ids']),
+                            'concept' => $question->concepts()->syncWithoutDetaching($preparedRow['questionable_ids']),
+                            'topic' => $question->topics()->syncWithoutDetaching($preparedRow['questionable_ids']),
+                            'objective' => $question->objectives()->syncWithoutDetaching($preparedRow['questionable_ids']),
                         };
+                        $wasUpdated = true;
                     }
                     if (! empty($preparedRow['usage_ids'])) {
                         $question->usages()->syncWithoutDetaching($preparedRow['usage_ids']);
                     }
-                    $this->skippedCount++;
+                    if ($question->status !== $preparedRow['status']) {
+                        $question->update(['status' => $preparedRow['status']]);
+                        $wasUpdated = true;
+                    }
+
+                    if ($wasUpdated) {
+                        $this->updatedCount++;
+                    } else {
+                        $this->skippedCount++;
+                    }
 
                     continue;
                 }
@@ -484,16 +527,17 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
     public function chunkSize(): int
     {
-        return 100;
+        return 50;
     }
 
     public function finalMessage(): string
     {
         return sprintf(
-            'Import complete. Created: %d, Updated: %d, Skipped duplicates: %d, Errors: %d.',
+            'Import complete. Created: %d, Updated: %d, Skipped duplicates: %d, Not production-ready (skipped): %d, Errors: %d.',
             $this->createdCount,
             $this->updatedCount,
             $this->skippedCount,
+            $this->notReadyCount,
             $this->errorCount
         );
     }
@@ -503,6 +547,21 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         $content = trim((string) ($row['content'] ?? ''));
         if ($content === '') {
             return null;
+        }
+
+        // Only extract rows the sheet explicitly marks production-ready; sheets without a
+        // production_ready column at all keep the prior behavior (import everything, status
+        // derived from is_free) since there's no readiness signal to filter on.
+        $hasProdReady = is_array($row) ? array_key_exists('production_ready', $row) : (method_exists($row, 'has') && $row->has('production_ready'));
+        if ($hasProdReady) {
+            if (strcasecmp(trim((string) ($row['production_ready'] ?? '')), 'yes') !== 0) {
+                $this->notReadyCount++;
+
+                return null;
+            }
+            $status = 'published';
+        } else {
+            $status = empty($row['is_free']) || filter_var($row['is_free'], FILTER_VALIDATE_BOOLEAN) ? 'published' : 'draft';
         }
 
         $typeId = (int) ($row['type_id'] ?? 0);
@@ -528,7 +587,6 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         $justifications = self::decodeField($row['justifications'] ?? '');
         $settings = $this->decodeSettings($row['settings'] ?? []);
         $bloomId = isset($row['bloom_id']) && $row['bloom_id'] !== '' ? (int) $row['bloom_id'] : null;
-        $status = empty($row['is_free']) || filter_var($row['is_free'], FILTER_VALIDATE_BOOLEAN) ? 'published' : 'draft';
         $isExam = ! empty($row['is_exam']) && filter_var($row['is_exam'], FILTER_VALIDATE_BOOLEAN);
 
         $hashPayload = [
@@ -758,6 +816,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
             'created_count' => $this->createdCount,
             'updated_count' => $this->updatedCount,
             'skipped_count' => $this->skippedCount,
+            'not_ready_count' => $this->notReadyCount,
             'error_count' => $this->errorCount,
             'errors' => $this->pendingErrors,
             'message' => $message,

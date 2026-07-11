@@ -66,6 +66,7 @@ class CurriculumImportController extends Controller
         $validator = Validator::make($request->all(), [
             'sheet_name' => ['nullable', 'string', 'max:255'],
             'delete_missing' => ['nullable', 'boolean'],
+            'tabs' => ['nullable', 'array'],
         ]);
 
         if ($validator->fails()) {
@@ -73,68 +74,43 @@ class CurriculumImportController extends Controller
         }
 
         $sheetName = $request->input('sheet_name') ?: $course->code;
+        $requestedTabs = $request->input('tabs');
+        if (empty($requestedTabs) || ! is_array($requestedTabs)) {
+            $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts', 'Supporting Tasks', 'Supporting Task', 'Tasks'];
+        } else {
+            $tabNames = array_values(array_filter(array_map('trim', $requestedTabs)));
+            if (empty($tabNames)) {
+                $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts', 'Supporting Tasks', 'Supporting Task', 'Tasks'];
+            }
+        }
 
         try {
             $googleSheets = app(GoogleSheetsService::class);
             $spreadsheetId = $googleSheets->findSpreadsheetByName($sheetName);
-
-            $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts'];
-            $spreadsheet = new Spreadsheet;
-            $firstSheet = true;
-
-            foreach ($tabNames as $tabName) {
-                $rows = $googleSheets->readTab($spreadsheetId, $tabName);
-                if (empty($rows)) {
-                    continue;
-                }
-                if ($firstSheet) {
-                    $sheet = $spreadsheet->getActiveSheet();
-                    $sheet->setTitle($tabName);
-                    $firstSheet = false;
-                } else {
-                    $sheet = new Worksheet($spreadsheet, $tabName);
-                    $spreadsheet->addSheet($sheet);
-                }
-                $this->fillSheetAsStrings($sheet, $rows);
-            }
-
-            if ($firstSheet) {
-                return response()->json(['message' => 'No data found in the Google Sheets document. Ensure it has at least a Domains tab with data.'], 422);
-            }
-
-            $importId = (string) Str::uuid();
-            $storedPath = 'imports/curriculum/'.$importId.'.xlsx';
-
-            Storage::makeDirectory('imports/curriculum');
-            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
-            $writer->save(Storage::path($storedPath));
-            $spreadsheet->disconnectWorksheets();
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         } catch (\Throwable $e) {
-            return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
+            return response()->json(['message' => 'Failed to connect to Google Sheets: '.$e->getMessage()], 422);
         }
 
-        try {
-            CurriculumImportRun::create([
-                'id' => $importId,
-                'user_id' => $request->user()->id,
-                'course_id' => $course->id,
-                'delete_missing' => $request->boolean('delete_missing', false),
-                'status' => 'queued',
-                'progress' => 0,
-                'total_rows' => 400,
-                'original_filename' => $sheetName.' (Google Sheets)',
-                'stored_path' => $storedPath,
-                'file_extension' => 'xlsx',
-                'message' => 'Import queued.',
-            ]);
+        $importId = (string) Str::uuid();
+        $storedPath = 'google-sheets:' . $spreadsheetId . ':' . implode(',', $tabNames);
 
-            ImportCurriculumJob::dispatch($importId);
-        } catch (\Throwable $e) {
-            Storage::delete($storedPath);
-            throw $e;
-        }
+        CurriculumImportRun::create([
+            'id' => $importId,
+            'user_id' => $request->user()->id,
+            'course_id' => $course->id,
+            'delete_missing' => $request->boolean('delete_missing', false),
+            'status' => 'queued',
+            'progress' => 0,
+            'total_rows' => 400,
+            'original_filename' => $sheetName.' (Google Sheets → ' . implode(', ', $tabNames) . ')',
+            'stored_path' => $storedPath,
+            'file_extension' => 'xlsx',
+            'message' => 'Import queued from Google Sheets.',
+        ]);
+
+        ImportCurriculumJob::dispatch($importId);
 
         return response()->json([
             'importId' => $importId,
@@ -151,6 +127,7 @@ class CurriculumImportController extends Controller
             'sheet_name' => ['nullable', 'string', 'max:255'],
             'course_name' => ['nullable', 'string', 'max:255'],
             'course_id' => ['nullable', 'integer', 'exists:courses,id'],
+            'tabs' => ['nullable', 'array'],
         ]);
 
         if ($validator->fails()) {
@@ -159,87 +136,59 @@ class CurriculumImportController extends Controller
 
         $sheetName = $request->input('sheet_name') ?: 'Curriculum';
         $courseName = $request->input('course_name');
-
-        $totalRows = 0;
+        $requestedTabs = $request->input('tabs');
+        if (empty($requestedTabs) || ! is_array($requestedTabs)) {
+            $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts'];
+        } else {
+            $tabNames = array_values(array_filter(array_map('trim', $requestedTabs)));
+            if (empty($tabNames)) {
+                $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts'];
+            }
+        }
 
         try {
             $googleSheets = app(GoogleSheetsService::class);
             $spreadsheetId = $googleSheets->findSpreadsheetByName($sheetName);
-
-            $tabNames = ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts'];
-            $spreadsheet = new Spreadsheet;
-            $firstSheet = true;
-
-            foreach ($tabNames as $tabName) {
-                $rows = $googleSheets->readTab($spreadsheetId, $tabName);
-                if (empty($rows)) {
-                    continue;
-                }
-                $totalRows += max(0, count($rows) - 1);
-                if ($firstSheet) {
-                    $sheet = $spreadsheet->getActiveSheet();
-                    $sheet->setTitle($tabName);
-                    $firstSheet = false;
-                } else {
-                    $sheet = new Worksheet($spreadsheet, $tabName);
-                    $spreadsheet->addSheet($sheet);
-                }
-                $this->fillSheetAsStrings($sheet, $rows);
-            }
-
-            if ($firstSheet) {
-                return response()->json(['message' => 'No data found in the Google Sheets document. Ensure it has at least a Domains tab with data.'], 422);
-            }
-
-            $importId = (string) Str::uuid();
-            $storedPath = 'imports/curriculum/'.$importId.'.xlsx';
-
-            Storage::makeDirectory('imports/curriculum');
-            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
-            $writer->save(Storage::path($storedPath));
-            $spreadsheet->disconnectWorksheets();
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         } catch (\Throwable $e) {
-            return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
+            return response()->json(['message' => 'Failed to connect to Google Sheets: '.$e->getMessage()], 422);
         }
 
-        try {
-            if ($request->filled('course_id')) {
-                $course = Course::where('is_active', true)->find($request->input('course_id'));
-            } else {
-                $course = Course::where('is_active', true)
-                    ->where(function ($q) use ($courseName) {
-                        $q->where('code', 'like', '%'.$courseName.'%')
-                            ->orWhere('name', 'like', '%'.$courseName.'%')
-                            ->orWhere('id', $courseName);
-                    })
-                    ->first();
-            }
-
-            if (! $course) {
-                return response()->json(['message' => 'No active course found. Select a course before syncing curriculum.'], 422);
-            }
-
-            CurriculumImportRun::create([
-                'id' => $importId,
-                'user_id' => $request->user()->id,
-                'course_id' => $course->id,
-                'delete_missing' => false,
-                'status' => 'queued',
-                'progress' => 0,
-                'total_rows' => $totalRows,
-                'original_filename' => $sheetName.' (Google Sheets)',
-                'stored_path' => $storedPath,
-                'file_extension' => 'xlsx',
-                'message' => 'Import queued.',
-            ]);
-
-            ImportCurriculumJob::dispatch($importId);
-        } catch (\Throwable $e) {
-            Storage::delete($storedPath);
-            throw $e;
+        if ($request->filled('course_id')) {
+            $course = Course::where('is_active', true)->find($request->input('course_id'));
+        } else {
+            $course = Course::where('is_active', true)
+                ->where(function ($q) use ($courseName) {
+                    $q->where('code', 'like', '%'.$courseName.'%')
+                        ->orWhere('name', 'like', '%'.$courseName.'%')
+                        ->orWhere('id', $courseName);
+                })
+                ->first();
         }
+
+        if (! $course) {
+            return response()->json(['message' => 'No active course found. Select a course before syncing curriculum.'], 422);
+        }
+
+        $importId = (string) Str::uuid();
+        $storedPath = 'google-sheets:' . $spreadsheetId . ':' . implode(',', $tabNames);
+
+        CurriculumImportRun::create([
+            'id' => $importId,
+            'user_id' => $request->user()->id,
+            'course_id' => $course->id,
+            'delete_missing' => false,
+            'status' => 'queued',
+            'progress' => 0,
+            'total_rows' => 400,
+            'original_filename' => $sheetName.' (Google Sheets → ' . implode(', ', $tabNames) . ')',
+            'stored_path' => $storedPath,
+            'file_extension' => 'xlsx',
+            'message' => 'Import queued from Google Sheets.',
+        ]);
+
+        ImportCurriculumJob::dispatch($importId);
 
         return response()->json([
             'importId' => $importId,
@@ -409,17 +358,4 @@ class CurriculumImportController extends Controller
         ]);
     }
 
-    /** @param array<int, array<int, mixed>> $rows */
-    private function fillSheetAsStrings(Worksheet $sheet, array $rows): void
-    {
-        foreach ($rows as $rowIdx => $rowData) {
-            foreach ($rowData as $colIdx => $value) {
-                if ($value === null || $value === '') {
-                    continue;
-                }
-                $col = Coordinate::stringFromColumnIndex($colIdx + 1);
-                $sheet->setCellValueExplicit($col.($rowIdx + 1), (string) $value, DataType::TYPE_STRING);
-            }
-        }
-    }
 }

@@ -13,13 +13,14 @@ return new class extends Migration
             $table->foreignId('objective_id')->constrained('objectives')->cascadeOnDelete()->index();
             $table->text('name');
             $table->string('code')->nullable();
+            $table->string('number', 20)->nullable();
             $table->string('slug');
             $table->unsignedSmallInteger('order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique(['objective_id', 'slug']);
+            $table->index(['objective_id', 'number']);
             $table->index('order', 'topics_order_index');
             $table->index(['objective_id', 'order'], 'topics_objective_id_order_index');
             $table->index('is_active');

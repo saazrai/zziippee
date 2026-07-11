@@ -36,14 +36,14 @@ beforeEach(function () {
 });
 
 test('unauthenticated users are redirected to login', function () {
-    $response = $this->get(route('admin.product-types.index'));
+    $response = $this->get(route('admin.master.product-types.index'));
 
     $response->assertRedirect(route('login'));
 });
 
 test('admin users can access product types index page', function () {
     $response = $this->actingAs($this->adminUser)
-        ->get(route('admin.product-types.index'));
+        ->get(route('admin.master.product-types.index'));
 
     $response->assertStatus(200);
     $response->assertInertia(fn ($page) => $page->has('productTypes'));
@@ -51,7 +51,7 @@ test('admin users can access product types index page', function () {
 
 test('admin users can create product type', function () {
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.product-types.store'), [
+        ->post(route('admin.master.product-types.store'), [
             'name' => 'Subscription',
             'is_active' => true,
         ]);
@@ -66,7 +66,7 @@ test('admin users can create product type', function () {
 
 test('product type creation validates required name', function () {
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.product-types.store'), []);
+        ->post(route('admin.master.product-types.store'), []);
 
     $response->assertSessionHasErrors(['name']);
 });
@@ -75,7 +75,7 @@ test('product type name must be unique', function () {
     ProductType::factory()->create(['name' => 'Subscription']);
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.product-types.store'), [
+        ->post(route('admin.master.product-types.store'), [
             'name' => 'Subscription',
             'is_active' => true,
         ]);
@@ -90,7 +90,7 @@ test('admin users can update product type', function () {
     ]);
 
     $response = $this->actingAs($this->adminUser)
-        ->put(route('admin.product-types.update', $productType), [
+        ->put(route('admin.master.product-types.update', $productType), [
             'name' => 'Updated Type',
             'is_active' => false,
         ]);
@@ -108,7 +108,7 @@ test('product type update validates name uniqueness', function () {
     $productType = ProductType::factory()->create(['name' => 'Current Type']);
 
     $response = $this->actingAs($this->adminUser)
-        ->put(route('admin.product-types.update', $productType), [
+        ->put(route('admin.master.product-types.update', $productType), [
             'name' => 'Existing Type',
         ]);
 
@@ -119,7 +119,7 @@ test('admin users can toggle product type status', function () {
     $productType = ProductType::factory()->create(['is_active' => true]);
 
     $response = $this->actingAs($this->adminUser)
-        ->post(route('admin.product-types.status.toggle', $productType));
+        ->post(route('admin.master.product-types.status.toggle', $productType));
 
     $response->assertRedirect();
     $response->assertSessionHas('success');
@@ -134,7 +134,7 @@ test('cannot delete product type with products', function () {
     $product->productTypes()->attach($productType);
 
     $response = $this->actingAs($this->adminUser)
-        ->delete(route('admin.product-types.destroy', $productType));
+        ->delete(route('admin.master.product-types.destroy', $productType));
 
     $response->assertRedirect();
     $response->assertSessionHas('error');
@@ -145,7 +145,7 @@ test('admin users can delete product type without products', function () {
     $productType = ProductType::factory()->create();
 
     $response = $this->actingAs($this->adminUser)
-        ->delete(route('admin.product-types.destroy', $productType));
+        ->delete(route('admin.master.product-types.destroy', $productType));
 
     $response->assertRedirect();
     $response->assertSessionHas('success');
@@ -156,7 +156,7 @@ test('admin users can view product types as JSON API', function () {
     ProductType::factory()->count(3)->create();
 
     $response = $this->actingAs($this->adminUser)
-        ->getJson(route('admin.product-types.index'));
+        ->getJson(route('admin.master.product-types.index'));
 
     $response->assertStatus(200);
     $response->assertJsonStructure([
@@ -180,7 +180,7 @@ test('product types are ordered by name', function () {
     ProductType::factory()->create(['name' => 'Mango']);
 
     $response = $this->actingAs($this->adminUser)
-        ->getJson(route('admin.product-types.index'));
+        ->getJson(route('admin.master.product-types.index'));
 
     $response->assertStatus(200);
     $names = $response->json('data.*.name');
@@ -193,7 +193,7 @@ test('product types include product count', function () {
     $product->productTypes()->attach($productType);
 
     $response = $this->actingAs($this->adminUser)
-        ->getJson(route('admin.product-types.index'));
+        ->getJson(route('admin.master.product-types.index'));
 
     $response->assertStatus(200);
     $data = $response->json('data');

@@ -59,7 +59,7 @@ abstract class DuskTestCase extends BaseTestCase
             '--incognito',
         ];
 
-        $headlessValue = $_ENV['DUSK_HEADLESS'] ?? $_SERVER['DUSK_HEADLESS'] ?? env('DUSK_HEADLESS', 'false');
+        $headlessValue = $_ENV['DUSK_HEADLESS'] ?? $_SERVER['DUSK_HEADLESS'] ?? env('DUSK_HEADLESS', 'true');
         $isHeadless = filter_var($headlessValue, FILTER_VALIDATE_BOOL);
 
         if ($isHeadless) {

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, watch, onUnmounted } from 'vue'
+import { ref, computed, watch, onUnmounted, onMounted } from 'vue'
 import { route } from 'ziggy-js'
 import { Head, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useTheme } from '@/composables/useTheme'
-import { CheckCircle, XCircle, Loader2, Clock, MinusCircle, RefreshCw } from 'lucide-vue-next'
+import { CheckCircle, XCircle, Loader2, Clock, MinusCircle, RefreshCw, Layers, CheckCircle2, AlertCircle, Database, FileSpreadsheet, Eye, CheckCheck, Upload } from 'lucide-vue-next'
 import axios from 'axios'
 
 const { isAdminDark } = useTheme()
@@ -27,7 +27,6 @@ interface EntityState {
     spreadsheetName: string
     sheetName: string
     courseId: number | null
-    checked: boolean
     status: EntityStatus
     progress: number
     message: string
@@ -44,7 +43,6 @@ const entities = ref<EntityState[]>([
         spreadsheetName: 'Vendors',
         sheetName: '',
         courseId: null,
-        checked: true,
         status: 'idle',
         progress: 0,
         message: '',
@@ -54,12 +52,11 @@ const entities = ref<EntityState[]>([
     },
     {
         key: 'courses',
-        label: 'Courses',
-        description: 'Certification exam courses (requires Vendors)',
+        label: 'Courses & Exam Settings',
+        description: 'Certification exam courses, settings & types',
         spreadsheetName: 'Courses',
         sheetName: '',
         courseId: null,
-        checked: true,
         status: 'idle',
         progress: 0,
         message: '',
@@ -70,11 +67,10 @@ const entities = ref<EntityState[]>([
     {
         key: 'products',
         label: 'Products & Prices',
-        description: 'Products + pricing plans (requires Courses)',
+        description: 'Products + pricing plans & types',
         spreadsheetName: 'Products',
         sheetName: '',
         courseId: null,
-        checked: true,
         status: 'idle',
         progress: 0,
         message: '',
@@ -83,28 +79,12 @@ const entities = ref<EntityState[]>([
         importId: '',
     },
     {
-        key: 'curriculum',
-        label: 'Curriculum',
-        description: 'Domains, Objectives, Lessons, Topics, Concepts',
-        spreadsheetName: 'Curriculum',
+        key: 'product_types',
+        label: 'Product Types',
+        description: 'Master dictionary of product types',
+        spreadsheetName: 'Product Types',
         sheetName: '',
         courseId: null,
-        checked: true,
-        status: 'idle',
-        progress: 0,
-        message: '',
-        stats: {},
-        errors: [],
-        importId: '',
-    },
-    {
-        key: 'questions',
-        label: 'Questions',
-        description: 'MCQ question bank (requires Curriculum)',
-        spreadsheetName: 'Questions',
-        sheetName: 'MCQs',
-        courseId: null,
-        checked: true,
         status: 'idle',
         progress: 0,
         message: '',
@@ -125,41 +105,171 @@ const SYNC_CONFIG: Record<string, { post: string; stream: string; status: string
         stream: 'admin.catalog.courses.sync-catalog-stream',
         status: 'admin.catalog.courses.sync-catalog-status',
     },
+    product_types: {
+        post: 'admin.master.product-types.sync-from-sheets',
+        stream: 'admin.master.product-types.import-stream',
+        status: 'admin.master.product-types.import-status',
+    },
     products: {
         post: 'admin.products.sync-catalog',
         stream: 'admin.products.sync-catalog-stream',
         status: 'admin.products.sync-catalog-status',
     },
-    curriculum: {
-        post: 'admin.catalog.curriculum.sync-from-sheets',
-        stream: 'admin.catalog.curriculum.import-stream',
-        status: 'admin.catalog.curriculum.import-status',
-    },
-    questions: {
-        post: 'admin.content.questions.sync-from-sheets',
-        stream: 'admin.content.questions.import-stream',
-        status: 'admin.content.questions.import-status',
-    },
 }
 
-const masterRunning = ref(false)
-const contentRunning = ref(false)
-const anyRunning = computed(() => masterRunning.value || contentRunning.value)
+const isAnyRunning = computed(() => entities.value.some(e => e.status === 'running' || e.status === 'pending') || (showSyncModal.value && (syncStatus.value === 'queued' || syncStatus.value === 'processing')))
+const activeSyncEntity = computed(() => entities.value.find(e => e.status !== 'idle'))
+
+// SSE & Modal Sync State
+const showSyncModal = ref<boolean>(false)
+const syncMode = ref<'single' | 'all'>('single')
+const currentAllStep = ref<number>(1)
+const syncType = ref<string>('vendors')
+const syncStatus = ref<'queued' | 'processing' | 'done' | 'failed' | 'timed_out'>('queued')
+const syncProgress = ref<number>(0)
+const syncMessage = ref<string>('')
+const syncLogs = ref<string[]>([])
+const syncErrors = ref<string[]>([])
+const syncSummary = ref<Record<string, any> | null>(null)
+const syncModalTitle = ref<string>('')
+const syncSubtitle = ref<string>('')
+let lastSyncKey = ''
+let lastSyncLabel = ''
+
+// Smooth Progress & ETA State
+const syncStartTime = ref<number>(0)
+const elapsedSeconds = ref<number>(0)
+const etaSeconds = ref<number | null>(null)
+let progressTimer: ReturnType<typeof setInterval> | null = null
+
+function formatDuration(sec: number): string {
+    if (sec === Infinity || isNaN(sec) || sec < 0) return '0:00'
+    const mins = Math.floor(sec / 60)
+    const secs = Math.floor(sec % 60)
+    return `${mins}:${secs.toString().padStart(2, '0')}`
+}
+
+function getStepBoundaries(step: number): { min: number; max: number } {
+    switch (step) {
+        case 1: return { min: 2, max: 12 }   // vendors
+        case 2: return { min: 12, max: 40 }  // courses & exam settings
+        case 3: return { min: 40, max: 58 }  // product_types
+        case 4: return { min: 58, max: 98 }  // products & prices
+        default: return { min: 0, max: 98 }
+    }
+}
+
+function startProgressTimer() {
+    stopProgressTimer()
+    syncStartTime.value = Date.now()
+    elapsedSeconds.value = 0
+    etaSeconds.value = null
+    progressTimer = setInterval(() => {
+        if (syncStatus.value !== 'processing' && syncStatus.value !== 'queued') {
+            return
+        }
+        const now = Date.now()
+        elapsedSeconds.value = Math.floor((now - syncStartTime.value) / 1000)
+
+        // Asymptotic smooth progress simulation to prevent freezing while waiting for chunks
+        if (syncStatus.value === 'processing' && syncProgress.value < 98) {
+            const upperBound = syncMode.value === 'all'
+                ? getStepBoundaries(currentAllStep.value).max
+                : 98
+            
+            if (syncProgress.value < upperBound - 0.5) {
+                const inc = Math.max(0.15, (upperBound - syncProgress.value) * 0.015)
+                syncProgress.value = Math.min(upperBound - 0.5, syncProgress.value + inc)
+            }
+        }
+
+        // Compute estimated remaining time (ETA)
+        if (syncProgress.value >= 3 && syncProgress.value < 100 && elapsedSeconds.value >= 2) {
+            const totalEst = elapsedSeconds.value / (syncProgress.value / 100)
+            const remaining = Math.max(0, Math.round(totalEst - elapsedSeconds.value))
+            etaSeconds.value = etaSeconds.value === null ? remaining : Math.round((etaSeconds.value * 0.7) + (remaining * 0.3))
+        } else if (syncProgress.value >= 100) {
+            etaSeconds.value = 0
+        }
+    }, 400)
+}
+
+function stopProgressTimer() {
+    if (progressTimer) {
+        clearInterval(progressTimer)
+        progressTimer = null
+    }
+}
+
+watch(syncStatus, (newVal) => {
+    if (newVal === 'done' || newVal === 'failed' || newVal === 'timed_out') {
+        stopProgressTimer()
+    }
+})
+
+const isAllSkipped = computed(() => {
+    if (syncStatus.value !== 'done' || !syncSummary.value) return false
+    const created = getSummaryStat(syncSummary.value, 'created')
+    const updated = getSummaryStat(syncSummary.value, 'updated')
+    const errors = getSummaryStat(syncSummary.value, 'errors')
+    return created === 0 && updated === 0 && errors === 0
+})
+
+function getSummaryStat(summary: Record<string, any> | null, type: 'created' | 'updated' | 'errors' | 'skipped'): number {
+    if (!summary) return 0
+    if (type === 'created') {
+        return (summary.created || 0) + (summary.price_created || 0) + (summary.type_synced || 0)
+    }
+    if (type === 'updated') {
+        return (summary.updated || 0) + (summary.price_updated || 0)
+    }
+    if (type === 'errors') {
+        return (summary.errors || 0)
+    }
+    if (type === 'skipped') {
+        return (summary.skipped || 0)
+    }
+    return 0
+}
+
+function getTotalProcessed(summary: Record<string, any> | null): number {
+    if (!summary) return 0
+    return (summary.processed || summary.total || 0) || (getSummaryStat(summary, 'created') + getSummaryStat(summary, 'updated') + getSummaryStat(summary, 'errors') + getSummaryStat(summary, 'skipped'))
+}
 
 const allStreams: EventSource[] = []
 const allPolls: ReturnType<typeof setInterval>[] = []
 
-const masterEntities = computed(() => entities.value.filter(e => ['vendors', 'courses', 'products'].includes(e.key)))
-const contentEntities = computed(() => entities.value.filter(e => ['curriculum', 'questions'].includes(e.key)))
+// Comparison state
+const comparisonData = ref<any>(null)
+const loadingComparison = ref(false)
+const comparisonError = ref('')
+const activeTab = ref('vendors')
+const activeView = ref<'db' | 'sheet'>('db')
+const vendorsSheetName = ref('Vendors')
+const coursesSheetName = ref('Courses')
+const productsSheetName = ref('Products')
+const productTypesSheetName = ref('Product Types')
 
-const masterSelectedCount = computed(() => masterEntities.value.filter(e => e.checked).length)
-const contentSelectedCount = computed(() => contentEntities.value.filter(e => e.checked).length)
+onMounted(() => {
+    runComparison()
+})
 
 watch(
     () => entities.value.find(e => e.key === 'courses')?.status,
     (status) => {
-        if (status === 'done') router.reload({ only: ['courses'] })
+        if (status === 'done') {
+            router.reload({ only: ['courses'] })
+            runComparison()
+        }
     },
+)
+
+watch(
+    () => entities.value.some(e => e.status === 'done'),
+    () => {
+        runComparison()
+    }
 )
 
 function resetSection(sectionEntities: EntityState[]) {
@@ -175,26 +285,72 @@ function resetSection(sectionEntities: EntityState[]) {
 
 function applySnapshot(entity: EntityState, data: Record<string, unknown>) {
     entity.progress = (data.progress as number) ?? 0
-    entity.message = (data.message as string) ?? ''
+    const msg = (data.message as string) ?? ''
+    if (msg && msg !== entity.message) {
+        entity.message = msg
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        syncLogs.value.unshift(`[${timestamp}] [${entity.label}] ${msg}`)
+        if (syncMode.value === 'single') {
+            syncMessage.value = msg
+        } else {
+            syncMessage.value = `[${entity.label}] ${msg}`
+        }
+    } else {
+        entity.message = msg
+    }
     const d = (data.data as Record<string, unknown>) ?? {}
     entity.stats = Object.fromEntries(
         Object.entries(d).filter(([, v]) => typeof v === 'number') as [string, number][],
     )
-    entity.errors = (d.errorMessages as string[]) ?? []
-    if (data.status === 'completed') entity.status = 'done'
-    else if (data.status === 'failed') entity.status = 'error'
+    const errs = (d.errorMessages as string[]) ?? (data.errorMessages as string[]) ?? []
+    if (errs.length > 0) {
+        entity.errors = errs
+        for (const err of errs) {
+            if (!syncErrors.value.includes(err)) {
+                syncErrors.value.push(err)
+            }
+        }
+    }
+    
+    if (syncMode.value === 'single') {
+        if (data.progress !== undefined) syncProgress.value = Math.max(syncProgress.value, Number(data.progress))
+        if (Object.keys(entity.stats).length > 0) {
+            syncSummary.value = { ...entity.stats }
+        }
+    } else {
+        if (data.progress !== undefined) {
+            const p = Number(data.progress)
+            const bounds = getStepBoundaries(currentAllStep.value)
+            const target = bounds.min + ((bounds.max - bounds.min) * (p / 100))
+            syncProgress.value = Math.max(syncProgress.value, target)
+        }
+    }
+
+    if (data.status === 'completed' || data.status === 'completed_with_errors') {
+        entity.status = 'done'
+        if (syncMode.value === 'single') {
+            syncStatus.value = 'done'
+            if (Object.keys(entity.stats).length > 0) {
+                syncSummary.value = { ...entity.stats }
+            }
+        }
+    } else if (data.status === 'failed') {
+        entity.status = 'error'
+        if (syncMode.value === 'single') {
+            syncStatus.value = 'failed'
+        }
+    } else {
+        if (syncStatus.value === 'queued') {
+            syncStatus.value = 'processing'
+        }
+    }
 }
 
 function syncOneEntity(entity: EntityState): Promise<boolean> {
     return new Promise((resolve) => {
         const cfg = SYNC_CONFIG[entity.key]
-        const params: Record<string, string | number> = {}
-
-        if (entity.key === 'questions') {
-            params.spreadsheet_name = entity.spreadsheetName
-            if (entity.sheetName) params.sheet_name = entity.sheetName
-        } else {
-            params.sheet_name = entity.spreadsheetName
+        const params: Record<string, string | number> = {
+            sheet_name: entity.spreadsheetName,
         }
 
         if (entity.courseId) params.course_id = entity.courseId
@@ -210,9 +366,9 @@ function syncOneEntity(entity: EntityState): Promise<boolean> {
                     try {
                         const data = JSON.parse(e.data)
                         applySnapshot(entity, data)
-                        if (data.status === 'completed' || data.status === 'failed') {
+                        if (['completed', 'completed_with_errors', 'failed'].includes(data.status)) {
                             stream.close()
-                            resolve(data.status === 'completed')
+                            resolve(['completed', 'completed_with_errors'].includes(data.status))
                         }
                     } catch { /* ignore */ }
                 })
@@ -223,9 +379,9 @@ function syncOneEntity(entity: EntityState): Promise<boolean> {
                         try {
                             const r = await axios.get(route(cfg.status, { importId: entity.importId }))
                             applySnapshot(entity, r.data)
-                            if (r.data.status === 'completed' || r.data.status === 'failed') {
+                            if (['completed', 'completed_with_errors', 'failed'].includes(r.data.status)) {
                                 clearInterval(poll)
-                                resolve(r.data.status === 'completed')
+                                resolve(['completed', 'completed_with_errors'].includes(r.data.status))
                             }
                         } catch { /* ignore */ }
                     }, 2000)
@@ -237,79 +393,220 @@ function syncOneEntity(entity: EntityState): Promise<boolean> {
                 entity.message = axios.isAxiosError(err)
                     ? (err.response?.data?.message ?? 'Failed to start sync.')
                     : 'Failed to start sync.'
+                const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                syncLogs.value.unshift(`[${timestamp}] [${entity.label}] Error — ${entity.message}`)
+                syncMessage.value = entity.message
                 resolve(false)
             })
     })
 }
 
-async function runSync(sectionEntities: EntityState[], setRunning: (v: boolean) => void) {
-    resetSection(sectionEntities)
-    setRunning(true)
+async function triggerSingleSync(key: string, customLabel?: string) {
+    const entity = entities.value.find(e => e.key === key)
+    if (!entity || isAnyRunning.value) return
 
-    const selected = sectionEntities.filter(e => e.checked)
-    const unselected = sectionEntities.filter(e => !e.checked)
-    unselected.forEach(e => { e.status = 'skipped' })
+    lastSyncKey = key
+    lastSyncLabel = customLabel || entity.label
 
-    const missingCourse = selected.find(
-        e => (e.key === 'curriculum' || e.key === 'questions') && !e.courseId,
-    )
-    if (missingCourse) {
-        missingCourse.status = 'error'
-        missingCourse.message = 'Select a course before syncing.'
-        selected.filter(e => e !== missingCourse).forEach(e => { e.status = 'skipped' })
-        setRunning(false)
-        return
+    resetSection(entities.value)
+    syncMode.value = 'single'
+    syncType.value = key
+    syncStatus.value = 'queued'
+    syncProgress.value = 2
+    startProgressTimer()
+    syncModalTitle.value = `Syncing ${lastSyncLabel}`
+    syncSubtitle.value = `${entity.description} · Google Sheet: ${entity.spreadsheetName || key}`
+    syncMessage.value = `Connecting to Google Drive to sync ${lastSyncLabel}...`
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    syncLogs.value = [`[${timestamp}] Initiating sync for ${lastSyncLabel} (Sheet: ${entity.spreadsheetName || key})...`]
+    syncErrors.value = []
+    syncSummary.value = null
+    showSyncModal.value = true
+
+    entity.status = 'running'
+    entity.progress = 0
+    entity.message = `Connecting to Google Drive to sync ${entity.label}...`
+    if (key === 'vendors') entity.spreadsheetName = vendorsSheetName.value
+    if (key === 'courses') entity.spreadsheetName = coursesSheetName.value
+    if (key === 'products') entity.spreadsheetName = productsSheetName.value
+    if (key === 'product_types') entity.spreadsheetName = productTypesSheetName.value
+
+    await syncOneEntity(entity)
+    if (entity.status === 'done' || entity.status === 'error') {
+        if (Object.keys(entity.stats).length > 0) {
+            syncSummary.value = { ...entity.stats }
+        }
+        syncStatus.value = entity.status === 'done' ? 'done' : 'failed'
     }
+    stopProgressTimer()
+    runComparison()
+}
 
-    selected.forEach(e => { e.status = 'pending' })
+async function triggerAllSync() {
+    if (isAnyRunning.value) return
 
-    for (const entity of selected) {
+    lastSyncKey = 'all'
+    lastSyncLabel = 'All Master Data'
+
+    resetSection(entities.value)
+    syncMode.value = 'all'
+    syncType.value = 'all'
+    syncStatus.value = 'queued'
+    syncProgress.value = 2
+    startProgressTimer()
+    syncModalTitle.value = 'Syncing All Master Data'
+    syncSubtitle.value = 'Sequential synchronization of Vendors, Courses & Exam Settings, Product Types, and Products & Prices.'
+    syncMessage.value = 'Queuing sequential synchronization for all master data sheets...'
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    syncLogs.value = [`[${timestamp}] Initiating sequential master data sync (Vendors → Courses → Product Types → Products)...`]
+    syncErrors.value = []
+    syncSummary.value = { created: 0, updated: 0, price_created: 0, price_updated: 0, type_synced: 0, deleted: 0, skipped: 0, errors: 0, processed: 0 }
+    showSyncModal.value = true
+
+    const sequence = ['vendors', 'courses', 'product_types', 'products']
+    let stepNum = 1
+    for (const key of sequence) {
+        currentAllStep.value = stepNum
+        const entity = entities.value.find(e => e.key === key)
+        if (!entity) continue
+
+        if (key === 'vendors') entity.spreadsheetName = vendorsSheetName.value
+        if (key === 'courses') entity.spreadsheetName = coursesSheetName.value
+        if (key === 'product_types') entity.spreadsheetName = productTypesSheetName.value
+        if (key === 'products') entity.spreadsheetName = productsSheetName.value
+
+        const stepTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        syncLogs.value.unshift(`[${stepTime}] --- Synchronizing ${entity.label} (${stepNum} of ${sequence.length}) ---`)
+        syncMessage.value = `Synchronizing ${entity.label}...`
         entity.status = 'running'
         entity.progress = 0
 
-        const success = await syncOneEntity(entity)
-        entity.checked = false
+        await syncOneEntity(entity)
 
-        if (!success) {
-            selected
-                .filter(e => e.status === 'pending')
-                .forEach(e => { e.status = 'skipped' })
-            break
+        if (entity.stats && Object.keys(entity.stats).length > 0) {
+            if (!syncSummary.value) syncSummary.value = {}
+            for (const [k, val] of Object.entries(entity.stats)) {
+                const num = typeof val === 'number' ? val : 0
+                syncSummary.value[k] = (syncSummary.value[k] || 0) + num
+            }
         }
+        stepNum++
     }
 
-    setRunning(false)
+    syncProgress.value = 100
+    stopProgressTimer()
+    const endTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    syncLogs.value.unshift(`[${endTime}] ✓ Completed sequential master data synchronization.`)
+    syncMessage.value = 'All master data synchronized successfully.'
+    syncStatus.value = syncErrors.value.length > 0 && syncSummary.value && (getSummaryStat(syncSummary.value, 'created') + getSummaryStat(syncSummary.value, 'updated') === 0) ? 'failed' : 'done'
+
+    runComparison()
 }
 
-function startMasterSync() {
-    runSync(masterEntities.value, (v) => { masterRunning.value = v })
+const retryLastSync = () => {
+    if (lastSyncKey === 'all') {
+        triggerAllSync()
+    } else if (lastSyncKey) {
+        triggerSingleSync(lastSyncKey, lastSyncLabel)
+    }
 }
 
-function startContentSync() {
-    runSync(contentEntities.value, (v) => { contentRunning.value = v })
+const closeSyncModal = () => {
+    stopProgressTimer()
+    showSyncModal.value = false
+    if (syncStatus.value === 'done') {
+        runComparison()
+    }
 }
 
-function resetMaster() {
-    resetSection(masterEntities.value)
-    masterEntities.value.forEach(e => { e.checked = true })
+async function triggerEntitySync(key: string) {
+    return triggerSingleSync(key)
 }
 
-function resetContent() {
-    resetSection(contentEntities.value)
-    contentEntities.value.forEach(e => { e.checked = true })
+async function runComparison() {
+    loadingComparison.value = true
+    comparisonError.value = ''
+    try {
+        const res = await axios.post(route('admin.sync.masters.compare'), {
+            vendors_sheet: vendorsSheetName.value,
+            courses_sheet: coursesSheetName.value,
+            products_sheet: productsSheetName.value,
+            product_types_sheet: productTypesSheetName.value,
+        })
+        comparisonData.value = res.data
+    } catch (err: any) {
+        comparisonError.value = axios.isAxiosError(err) && err.response?.data?.message
+            ? err.response.data.message
+            : 'Failed to inspect Google Sheets and compare data.'
+    } finally {
+        loadingComparison.value = false
+    }
 }
 
-function onCourseSelect(entity: EntityState) {
-    const course = (props.courses ?? []).find(c => c.id === entity.courseId)
-    if (course) entity.spreadsheetName = course.code
+function needsSync(dbCount: number, sheetCount: number): boolean {
+    return sheetCount > 0 && dbCount !== sheetCount
 }
+
+function getStatusText(dbCount: number, sheetCount: number): string {
+    if (sheetCount === 0 && dbCount === 0) return 'No Data'
+    if (sheetCount === 0) return 'Not in Sheet'
+    if (dbCount === sheetCount) return 'In Sync'
+    if (sheetCount > dbCount) return `+${sheetCount - dbCount} in Sheet`
+    return `${dbCount - sheetCount} extra in DB`
+}
+
+function getStatusBadgeClass(dbCount: number, sheetCount: number): string {
+    if (sheetCount === 0 && dbCount === 0) return 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 px-2.5 py-0.5 rounded-full text-xs font-medium'
+    if (sheetCount === 0) return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 px-2.5 py-0.5 rounded-full text-xs font-medium'
+    if (dbCount === sheetCount) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 px-2.5 py-0.5 rounded-full text-xs font-medium'
+    if (sheetCount > dbCount) return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 px-2.5 py-0.5 rounded-full text-xs font-medium'
+    return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400 px-2.5 py-0.5 rounded-full text-xs font-medium'
+}
+
+function getSheetRowCount(tabKey: string): number {
+    if (!comparisonData.value?.sheets) return 0
+    const s = comparisonData.value.sheets
+    if (tabKey === 'Vendors') return s.vendors?.tabs?.Vendors?.row_count ?? 0
+    if (tabKey === 'Courses') return s.courses?.tabs?.Courses?.row_count ?? 0
+    if (tabKey === 'Exam Settings') return s.courses?.tabs?.['Exam Settings']?.row_count ?? 0
+    if (tabKey === 'Products') return s.products?.tabs?.Products?.row_count ?? 0
+    if (tabKey === 'Prices') return s.products?.tabs?.Prices?.row_count ?? 0
+    if (tabKey === 'Product Types') return s.product_types?.tabs?.['Product Types']?.row_count || s.product_types?.tabs?.['Types']?.row_count || 0
+    if (tabKey === 'Product Type Links') return s.products?.tabs?.Types?.row_count ?? 0
+    return 0
+}
+
+const activeSheetPreview = computed(() => {
+    if (!comparisonData.value?.sheets) return { header: [], rows: [], row_count: 0, error: null }
+    const s = comparisonData.value.sheets
+    if (activeTab.value === 'vendors') return s.vendors?.tabs?.Vendors ?? { header: [], rows: [], row_count: 0 }
+    if (activeTab.value === 'courses') return s.courses?.tabs?.Courses ?? { header: [], rows: [], row_count: 0 }
+    if (activeTab.value === 'exam_settings') return s.courses?.tabs?.['Exam Settings'] ?? { header: [], rows: [], row_count: 0 }
+    if (activeTab.value === 'products') return s.products?.tabs?.Products ?? { header: [], rows: [], row_count: 0 }
+    if (activeTab.value === 'prices') return s.products?.tabs?.Prices ?? { header: [], rows: [], row_count: 0 }
+    if (activeTab.value === 'product_types') return (s.product_types?.tabs?.['Product Types']?.row_count ? s.product_types.tabs['Product Types'] : null) ?? s.product_types?.tabs?.['Types'] ?? s.product_types?.tabs?.['Product Types'] ?? { header: [], rows: [], row_count: 0 }
+    if (activeTab.value === 'product_type_links') return s.products?.tabs?.Types ?? { header: [], rows: [], row_count: 0 }
+    return { header: [], rows: [], row_count: 0 }
+})
+
+const activeDbItems = computed(() => {
+    if (!comparisonData.value?.db) return []
+    const db = comparisonData.value.db
+    if (activeTab.value === 'vendors') return db.vendors?.items ?? []
+    if (activeTab.value === 'courses') return db.courses?.items ?? []
+    if (activeTab.value === 'exam_settings') return db.exam_settings?.items ?? []
+    if (activeTab.value === 'products') return db.products?.items ?? []
+    if (activeTab.value === 'prices') return db.prices?.items ?? []
+    if (activeTab.value === 'product_types') return db.product_types?.items ?? []
+    if (activeTab.value === 'product_type_links') return db.product_type_links?.items ?? []
+    return []
+})
 
 onUnmounted(() => {
+    stopProgressTimer()
     allStreams.forEach(s => s.close())
     allPolls.forEach(p => clearInterval(p))
 })
-
-// ── Helpers ────────────────────────────────────────────────────────────────
 
 function statusIcon(status: EntityStatus) {
     return {
@@ -371,260 +668,677 @@ function statColor(key: string): string {
 
 <template>
     <AdminLayout>
-        <Head title="Data Sync" />
+        <Head title="Master Data Sync & Comparison" />
 
-        <div class="p-6 max-w-4xl mx-auto space-y-8">
+        <div class="p-6 max-w-7xl mx-auto space-y-8">
 
             <!-- Header -->
-            <div>
-                <h1 :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">Data Sync</h1>
-                <p :class="['text-sm mt-1', isDark ? 'text-gray-400' : 'text-gray-500']">
-                    Sync catalog data from Google Sheets. Within each section, entities run in order and stop on first failure.
-                </p>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 :class="['text-3xl font-extrabold tracking-tight', isDark ? 'text-white' : 'text-gray-900']">Master Data Sync & Comparison</h1>
+                    <p :class="['text-sm mt-1', isDark ? 'text-gray-400' : 'text-gray-500']">
+                        Real-time comparison between PostgreSQL database records and Google Sheets. Click "Sync" whenever an item is out of sync.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button
+                        @click="runComparison()"
+                        :disabled="loadingComparison || isAnyRunning"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 disabled:opacity-50"
+                    >
+                        <RefreshCw :class="['w-4 h-4', loadingComparison ? 'animate-spin' : '']" />
+                        <span>Refresh from Drive</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- ── Section 1: Masters ─────────────────────────────────────── -->
-            <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 :class="['text-base font-semibold', isDark ? 'text-white' : 'text-gray-900']">Master Data</h2>
-                        <p :class="['text-xs mt-0.5', isDark ? 'text-gray-500' : 'text-gray-400']">Vendors → Courses → Products & Prices</p>
+            <!-- Google Sheet Names Selector Form -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-50 dark:bg-gray-800/80 p-3.5 rounded-xl border border-gray-200 dark:border-gray-700 text-xs">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+                        <FileSpreadsheet class="w-4 h-4 text-green-600 dark:text-green-400" />
+                        <span>Connected Master Sheets:</span>
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-gray-500 dark:text-gray-400">Vendors:</span>
+                        <input v-model="vendorsSheetName" @change="runComparison()" :disabled="isAnyRunning" class="w-28 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
                     </div>
-                    <div class="flex gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-gray-500 dark:text-gray-400">Courses:</span>
+                        <input v-model="coursesSheetName" @change="runComparison()" :disabled="isAnyRunning" class="w-28 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-gray-500 dark:text-gray-400">Products:</span>
+                        <input v-model="productsSheetName" @change="runComparison()" :disabled="isAnyRunning" class="w-28 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-gray-500 dark:text-gray-400">Product Types:</span>
+                        <input v-model="productTypesSheetName" @change="runComparison()" :disabled="isAnyRunning" class="w-32 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
+                    </div>
+                </div>
+                <button
+                    @click="runComparison()"
+                    :disabled="loadingComparison || isAnyRunning"
+                    class="px-3.5 py-1.5 bg-gray-900 hover:bg-black dark:bg-gray-700 dark:hover:bg-gray-600 text-white rounded-lg font-semibold transition disabled:opacity-50"
+                >Inspect Drive</button>
+            </div>
+
+
+
+            <!-- Error Alert -->
+            <div v-if="comparisonError" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300 flex items-start gap-3 shadow-sm">
+                <AlertCircle class="h-5 w-5 shrink-0 text-red-500 mt-0.5" />
+                <div>
+                    <h4 class="font-semibold mb-1">Inspection Error</h4>
+                    <p>{{ comparisonError }}</p>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div v-if="loadingComparison" class="py-16 text-center rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                <Loader2 class="mx-auto mb-4 h-10 w-10 animate-spin text-blue-500" />
+                <h3 class="text-base font-semibold text-gray-800 dark:text-gray-200">Inspecting Google Sheets & Database...</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Connecting to Drive API and counting database records...</p>
+            </div>
+
+            <!-- Comparison Dashboard Content -->
+            <div v-else-if="comparisonData" class="space-y-8">
+                <!-- Action Bar: Sync Commands -->
+                <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-900 p-5 text-white shadow-md">
+                    <div>
+                        <h3 class="text-lg font-bold flex items-center gap-2">
+                            <Layers class="h-5 w-5 text-blue-300" />
+                            <span>Direct Master Data Synchronization</span>
+                        </h3>
+                        <p class="text-xs text-blue-200 mt-0.5">
+                            Sync all master data (Vendors, Courses, Products, Prices & Types) or individual cards directly from connected Google Sheets into your database.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
                         <button
-                            v-if="masterEntities.some(e => e.status !== 'idle')"
-                            @click="resetMaster"
-                            :disabled="masterRunning"
-                            :class="['px-3 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-40', isDark ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']"
-                        >Reset</button>
-                        <button
-                            @click="startMasterSync"
-                            :disabled="anyRunning || masterSelectedCount === 0"
-                            class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold transition-colors"
+                            @click="triggerAllSync"
+                            :disabled="isAnyRunning"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-blue-500 hover:bg-blue-600 px-4 py-2 text-sm font-medium text-white transition shadow-sm disabled:opacity-50"
                         >
-                            <RefreshCw :class="['w-3.5 h-3.5', masterRunning ? 'animate-spin' : '']" />
-                            {{ masterRunning ? 'Syncing…' : `Sync${masterSelectedCount > 0 ? ` ${masterSelectedCount}` : ''} Selected` }}
+                            <Upload class="h-4 w-4" />
+                            <span>Sync All Master Data</span>
                         </button>
                     </div>
                 </div>
 
-                <div :class="['rounded-2xl divide-y overflow-hidden', isDark ? 'bg-gray-800 border border-gray-700 divide-gray-700' : 'bg-white border border-gray-200 divide-gray-100 shadow-sm']">
-                    <div
-                        v-for="entity in masterEntities"
-                        :key="entity.key"
-                        :class="['p-5 transition-colors', entity.status === 'running' ? (isDark ? 'bg-blue-950/30' : 'bg-blue-50/60') : '']"
-                    >
-                        <div class="flex items-start gap-4">
-                            <input
-                                type="checkbox"
-                                v-model="entity.checked"
-                                :disabled="anyRunning"
-                                class="mt-1 h-4 w-4 rounded border-gray-400 text-blue-600 cursor-pointer disabled:cursor-not-allowed"
-                            />
-                            <div class="flex-1 min-w-0">
-                                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                                    <div class="flex-1">
-                                        <span :class="['font-semibold text-sm', isDark ? 'text-white' : 'text-gray-900', !entity.checked ? 'opacity-40' : '']">
-                                            {{ entity.label }}
-                                        </span>
-                                        <span :class="['ml-2 text-xs', isDark ? 'text-gray-500' : 'text-gray-400', !entity.checked ? 'opacity-40' : '']">
-                                            {{ entity.description }}
-                                        </span>
-                                    </div>
-
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <span :class="['text-xs', isDark ? 'text-gray-500' : 'text-gray-400']">File:</span>
-                                        <input
-                                            v-model="entity.spreadsheetName"
-                                            type="text"
-                                            :disabled="anyRunning || !entity.checked"
-                                            :class="['text-xs px-2 py-1 rounded border w-36 transition-opacity', isDark ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-gray-50 border-gray-300 text-gray-900', !entity.checked || anyRunning ? 'opacity-40' : '']"
-                                        />
-                                    </div>
-
-                                    <div class="flex items-center gap-1.5 shrink-0 min-w-[90px] justify-end">
-                                        <component
-                                            :is="statusIcon(entity.status)"
-                                            v-if="statusIcon(entity.status)"
-                                            :class="['w-4 h-4 shrink-0', statusColor(entity.status), entity.status === 'running' ? 'animate-spin' : '']"
-                                        />
-                                        <span :class="['text-xs font-medium', statusColor(entity.status)]">
-                                            {{ statusLabel(entity) }}
-                                        </span>
-                                    </div>
+                <!-- KPI Comparison Grid (7 Cards) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Card 1: Vendors -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Vendors</span>
+                                <span :class="getStatusBadgeClass(comparisonData.db.vendors.count, getSheetRowCount('Vendors'))">
+                                    {{ getStatusText(comparisonData.db.vendors.count, getSheetRowCount('Vendors')) }}
+                                </span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <div class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ comparisonData.db.vendors.count }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Database</div>
                                 </div>
-
-                                <div v-if="entity.status === 'running'" class="mt-3">
-                                    <div :class="['h-1.5 rounded-full overflow-hidden', isDark ? 'bg-gray-700' : 'bg-gray-200']">
-                                        <div class="h-full bg-blue-500 transition-all duration-500" :style="{ width: entity.progress + '%' }" />
-                                    </div>
-                                    <p v-if="entity.message" :class="['text-xs mt-1.5', isDark ? 'text-gray-400' : 'text-gray-500']">{{ entity.message }}</p>
-                                </div>
-
-                                <div v-if="entity.status === 'done' && Object.keys(entity.stats).length" class="mt-3 flex flex-wrap gap-3">
-                                    <template v-for="(val, key) in entity.stats" :key="key">
-                                        <span
-                                            v-if="['created','updated','price_created','price_updated','type_synced','deleted','skipped','errors'].includes(key as string)"
-                                            class="text-xs"
-                                        >
-                                            <span :class="['font-semibold', statColor(key as string)]">{{ val }}</span>
-                                            <span :class="isDark ? 'text-gray-500' : 'text-gray-400'"> {{ statLabel(key as string) }}</span>
-                                        </span>
-                                    </template>
-                                </div>
-
-                                <p v-if="entity.status === 'error' && entity.message" class="mt-2 text-xs text-red-400">{{ entity.message }}</p>
-
-                                <div v-if="entity.errors.length" class="mt-2 space-y-1 max-h-24 overflow-y-auto">
-                                    <p v-for="(msg, i) in entity.errors" :key="i" class="text-xs text-red-400 bg-red-900/20 rounded px-2 py-0.5">{{ msg }}</p>
+                                <div class="text-right">
+                                    <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">{{ getSheetRowCount('Vendors') }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Google Sheet</div>
                                 </div>
                             </div>
                         </div>
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex justify-end">
+                            <button
+                                @click="triggerSingleSync('vendors', 'Vendors')"
+                                :disabled="isAnyRunning"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 dark:text-blue-400 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 transition shadow-sm disabled:opacity-50"
+                            >
+                                <Upload class="w-3.5 h-3.5" />
+                                <span>Sync</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Courses -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Courses</span>
+                                <span :class="getStatusBadgeClass(comparisonData.db.courses.count, getSheetRowCount('Courses'))">
+                                    {{ getStatusText(comparisonData.db.courses.count, getSheetRowCount('Courses')) }}
+                                </span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <div class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ comparisonData.db.courses.count }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Database</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">{{ getSheetRowCount('Courses') }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Google Sheet</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex justify-end">
+                            <button
+                                @click="triggerSingleSync('courses', 'Courses')"
+                                :disabled="isAnyRunning"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 dark:text-blue-400 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 transition shadow-sm disabled:opacity-50"
+                            >
+                                <Upload class="w-3.5 h-3.5" />
+                                <span>Sync</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Exam Settings -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Exam Settings</span>
+                                <span :class="getStatusBadgeClass(comparisonData.db.exam_settings.count, getSheetRowCount('Exam Settings'))">
+                                    {{ getStatusText(comparisonData.db.exam_settings.count, getSheetRowCount('Exam Settings')) }}
+                                </span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <div class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ comparisonData.db.exam_settings.count }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Database</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">{{ getSheetRowCount('Exam Settings') }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Google Sheet</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex justify-end">
+                            <button
+                                @click="triggerSingleSync('courses', 'Exam Settings')"
+                                :disabled="isAnyRunning"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 dark:text-blue-400 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 transition shadow-sm disabled:opacity-50"
+                            >
+                                <Upload class="w-3.5 h-3.5" />
+                                <span>Sync</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Products -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Products</span>
+                                <span :class="getStatusBadgeClass(comparisonData.db.products.count, getSheetRowCount('Products'))">
+                                    {{ getStatusText(comparisonData.db.products.count, getSheetRowCount('Products')) }}
+                                </span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <div class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ comparisonData.db.products.count }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Database</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">{{ getSheetRowCount('Products') }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Google Sheet</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex justify-end">
+                            <button
+                                @click="triggerSingleSync('products', 'Products')"
+                                :disabled="isAnyRunning"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 dark:text-blue-400 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 transition shadow-sm disabled:opacity-50"
+                            >
+                                <Upload class="w-3.5 h-3.5" />
+                                <span>Sync</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Prices -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Prices</span>
+                                <span :class="getStatusBadgeClass(comparisonData.db.prices.count, getSheetRowCount('Prices'))">
+                                    {{ getStatusText(comparisonData.db.prices.count, getSheetRowCount('Prices')) }}
+                                </span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <div class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ comparisonData.db.prices.count }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Database</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">{{ getSheetRowCount('Prices') }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Google Sheet</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex justify-end">
+                            <button
+                                @click="triggerSingleSync('products', 'Prices')"
+                                :disabled="isAnyRunning"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 dark:text-blue-400 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 transition shadow-sm disabled:opacity-50"
+                            >
+                                <Upload class="w-3.5 h-3.5" />
+                                <span>Sync</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 6: Product Types (separate spreadsheet) -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product Types</span>
+                                <span :class="getStatusBadgeClass(comparisonData.db.product_types.count, getSheetRowCount('Product Types'))">
+                                    {{ getStatusText(comparisonData.db.product_types.count, getSheetRowCount('Product Types')) }}
+                                </span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <div class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ comparisonData.db.product_types.count }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Database</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">{{ getSheetRowCount('Product Types') }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Google Sheet</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex justify-end">
+                            <button
+                                @click="triggerSingleSync('product_types', 'Product Types')"
+                                :disabled="isAnyRunning"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 dark:text-blue-400 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 transition shadow-sm disabled:opacity-50"
+                            >
+                                <Upload class="w-3.5 h-3.5" />
+                                <span>Sync</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 7: Product ↔ Type Links (Types tab in Products sheet) -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product ↔ Type Links</span>
+                                <span :class="getStatusBadgeClass(comparisonData.db.product_type_links.count, getSheetRowCount('Product Type Links'))">
+                                    {{ getStatusText(comparisonData.db.product_type_links.count, getSheetRowCount('Product Type Links')) }}
+                                </span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <div class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ comparisonData.db.product_type_links.count }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Database</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">{{ getSheetRowCount('Product Type Links') }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">in Google Sheet</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex justify-end">
+                            <button
+                                @click="triggerSingleSync('products', 'Product ↔ Type Links')"
+                                :disabled="isAnyRunning"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 dark:text-blue-400 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 transition shadow-sm disabled:opacity-50"
+                            >
+                                <Upload class="w-3.5 h-3.5" />
+                                <span>Sync</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expandable Deep-Dive Inspection Section -->
+                <div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 overflow-hidden">
+                    <!-- Navigation Tabs -->
+                    <div class="border-b border-gray-200 bg-gray-50 px-4 dark:border-gray-700 dark:bg-gray-800/50">
+                        <nav class="-mb-px flex space-x-6 overflow-x-auto">
+                            <button
+                                v-for="tab in [
+                                    { id: 'vendors', label: 'Vendors', count: comparisonData.db.vendors.count },
+                                    { id: 'courses', label: 'Courses', count: comparisonData.db.courses.count },
+                                    { id: 'exam_settings', label: 'Exam Settings', count: comparisonData.db.exam_settings.count },
+                                    { id: 'products', label: 'Products', count: comparisonData.db.products.count },
+                                    { id: 'prices', label: 'Prices', count: comparisonData.db.prices.count },
+                                    { id: 'product_types', label: 'Product Types', count: comparisonData.db.product_types.count },
+                                    { id: 'product_type_links', label: 'Type Links', count: comparisonData.db.product_type_links.count }
+                                ]"
+                                :key="tab.id"
+                                @click="activeTab = tab.id"
+                                class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition flex items-center gap-2"
+                                :class="activeTab === tab.id
+                                    ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'"
+                            >
+                                <span>{{ tab.label }}</span>
+                                <span class="rounded-full px-2 py-0.5 text-xs" :class="activeTab === tab.id ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300'">
+                                    {{ tab.count }}
+                                </span>
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Sub-toolbar: View Switcher & Action -->
+                    <div class="p-4 bg-gray-50/50 dark:bg-gray-900/30 border-b border-gray-100 dark:border-gray-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">View Mode:</span>
+                            <div class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 dark:border-gray-700 dark:bg-gray-800">
+                                <button
+                                    @click="activeView = 'db'"
+                                    class="inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition"
+                                    :class="activeView === 'db' ? 'bg-blue-500 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'"
+                                >
+                                    <Database class="h-3.5 w-3.5" />
+                                    <span>Database Records ({{ activeDbItems.length }})</span>
+                                </button>
+                                <button
+                                    @click="activeView = 'sheet'"
+                                    class="inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition"
+                                    :class="activeView === 'sheet' ? 'bg-blue-500 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'"
+                                >
+                                    <FileSpreadsheet class="h-3.5 w-3.5" />
+                                    <span>Google Sheet Preview ({{ activeSheetPreview.row_count }})</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button
+                                v-if="['vendors', 'courses', 'products', 'prices', 'exam_settings', 'product_types', 'product_type_links'].includes(activeTab)"
+                                @click="triggerSingleSync(activeTab === 'vendors' ? 'vendors' : (activeTab === 'product_types' ? 'product_types' : (['products', 'prices', 'product_type_links'].includes(activeTab) ? 'products' : 'courses')), activeTab === 'vendors' ? 'Vendors' : (activeTab === 'product_types' ? 'Product Types' : (['products', 'prices', 'product_type_links'].includes(activeTab) ? 'Products & Prices' : 'Courses & Exam Settings')))"
+                                :disabled="isAnyRunning"
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 transition disabled:opacity-50"
+                                title="Force sync this section from Google Sheets"
+                            >
+                                <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isAnyRunning }" />
+                                <span>Force Sync Section</span>
+                            </button>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 font-mono hidden sm:inline">
+                                <span v-if="activeView === 'db'">Source: PostgreSQL Database</span>
+                                <span v-else>Source: Google Drive API (Top 100 rows)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Database Table View -->
+                    <div v-if="activeView === 'db'" class="p-4 overflow-x-auto">
+                        <div v-if="activeDbItems.length === 0" class="py-12 text-center text-sm text-gray-500 dark:text-gray-400">
+                            No records found in the database for this section.
+                        </div>
+                        <table v-else class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-left text-xs">
+                            <thead class="bg-gray-50 dark:bg-gray-800 font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                <tr v-if="activeTab === 'vendors'">
+                                    <th class="py-3 px-4">ID</th>
+                                    <th class="py-3 px-4">Code</th>
+                                    <th class="py-3 px-4">Name</th>
+                                    <th class="py-3 px-4">Website</th>
+                                    <th class="py-3 px-4">Order</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                                <tr v-else-if="activeTab === 'courses'">
+                                    <th class="py-3 px-4">ID</th>
+                                    <th class="py-3 px-4">Code</th>
+                                    <th class="py-3 px-4">Name</th>
+                                    <th class="py-3 px-4">Vendor</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                                <tr v-else-if="activeTab === 'exam_settings'">
+                                    <th class="py-3 px-4">ID</th>
+                                    <th class="py-3 px-4">Course</th>
+                                    <th class="py-3 px-4">Exam Type</th>
+                                    <th class="py-3 px-4">Questions</th>
+                                    <th class="py-3 px-4">Duration</th>
+                                    <th class="py-3 px-4">Passing %</th>
+                                </tr>
+                                <tr v-else-if="activeTab === 'products'">
+                                    <th class="py-3 px-4">ID</th>
+                                    <th class="py-3 px-4">Name</th>
+                                    <th class="py-3 px-4">Course</th>
+                                    <th class="py-3 px-4">Slug</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                                <tr v-else-if="activeTab === 'prices'">
+                                    <th class="py-3 px-4">ID</th>
+                                    <th class="py-3 px-4">Product</th>
+                                    <th class="py-3 px-4">Amount</th>
+                                    <th class="py-3 px-4">Currency</th>
+                                    <th class="py-3 px-4">Cycle</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                                <tr v-else-if="activeTab === 'product_types'">
+                                    <th class="py-3 px-4">ID</th>
+                                    <th class="py-3 px-4">Slug</th>
+                                    <th class="py-3 px-4">Name</th>
+                                    <th class="py-3 px-4">Description</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                                <tr v-else-if="activeTab === 'product_type_links'">
+                                    <th class="py-3 px-4">ID</th>
+                                    <th class="py-3 px-4">Product</th>
+                                    <th class="py-3 px-4">Type</th>
+                                    <th class="py-3 px-4">Sort Order</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-700 dark:text-gray-300">
+                                <tr v-for="item in activeDbItems" :key="item.id" class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                    <template v-if="activeTab === 'vendors'">
+                                        <td class="py-2.5 px-4 font-mono">{{ item.id }}</td>
+                                        <td class="py-2.5 px-4 font-bold text-blue-600 dark:text-blue-400">{{ item.code }}</td>
+                                        <td class="py-2.5 px-4 font-medium">{{ item.name }}</td>
+                                        <td class="py-2.5 px-4 text-gray-500">{{ item.website || '—' }}</td>
+                                        <td class="py-2.5 px-4">{{ item.sort_order }}</td>
+                                        <td class="py-2.5 px-4">
+                                            <span :class="item.is_active ? 'text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400' : 'text-gray-500 bg-gray-100 dark:bg-gray-700'" class="px-2 py-0.5 rounded text-xs">
+                                                {{ item.is_active ? 'Active' : 'Inactive' }}
+                                            </span>
+                                        </td>
+                                    </template>
+                                    <template v-else-if="activeTab === 'courses'">
+                                        <td class="py-2.5 px-4 font-mono">{{ item.id }}</td>
+                                        <td class="py-2.5 px-4 font-bold text-blue-600 dark:text-blue-400">{{ item.code }}</td>
+                                        <td class="py-2.5 px-4 font-medium">{{ item.name }}</td>
+                                        <td class="py-2.5 px-4">{{ item.vendor?.name || item.vendor?.code || '—' }}</td>
+                                        <td class="py-2.5 px-4">
+                                            <span :class="item.is_active ? 'text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400' : 'text-gray-500 bg-gray-100 dark:bg-gray-700'" class="px-2 py-0.5 rounded text-xs">
+                                                {{ item.is_active ? 'Active' : 'Inactive' }}
+                                            </span>
+                                        </td>
+                                    </template>
+                                    <template v-else-if="activeTab === 'exam_settings'">
+                                        <td class="py-2.5 px-4 font-mono">{{ item.id }}</td>
+                                        <td class="py-2.5 px-4 font-semibold">{{ item.course?.code }} - {{ item.course?.name }}</td>
+                                        <td class="py-2.5 px-4">{{ item.exam_type?.name || item.exam_type_id }}</td>
+                                        <td class="py-2.5 px-4">{{ item.question_count }} questions</td>
+                                        <td class="py-2.5 px-4">{{ item.duration_minutes }} mins</td>
+                                        <td class="py-2.5 px-4 font-bold text-green-600 dark:text-green-400">{{ item.passing_percentage }}%</td>
+                                    </template>
+                                    <template v-else-if="activeTab === 'products'">
+                                        <td class="py-2.5 px-4 font-mono">{{ item.id }}</td>
+                                        <td class="py-2.5 px-4 font-bold">{{ item.name }}</td>
+                                        <td class="py-2.5 px-4">{{ item.course?.code || '—' }}</td>
+                                        <td class="py-2.5 px-4 font-mono text-gray-500">{{ item.slug }}</td>
+                                        <td class="py-2.5 px-4">
+                                            <span class="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                                                {{ item.status || 'Active' }}
+                                            </span>
+                                        </td>
+                                    </template>
+                                    <template v-else-if="activeTab === 'prices'">
+                                        <td class="py-2.5 px-4 font-mono">{{ item.id }}</td>
+                                        <td class="py-2.5 px-4 font-semibold">{{ item.product?.name || item.product_id }}</td>
+                                        <td class="py-2.5 px-4 font-bold text-green-600 dark:text-green-400">{{ item.price || item.amount }}</td>
+                                        <td class="py-2.5 px-4">{{ item.currency_code || item.currency }}</td>
+                                        <td class="py-2.5 px-4 capitalize">{{ item.plan || item.billing_cycle || 'One-time' }}</td>
+                                        <td class="py-2.5 px-4">
+                                            <span :class="item.is_active !== false ? 'text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400' : 'text-gray-500 bg-gray-100 dark:bg-gray-700'" class="px-2 py-0.5 rounded text-xs">
+                                                {{ item.is_active !== false ? 'Active' : 'Inactive' }}
+                                            </span>
+                                        </td>
+                                    </template>
+                                    <template v-else-if="activeTab === 'product_types'">
+                                        <td class="py-2.5 px-4 font-mono">{{ item.id }}</td>
+                                        <td class="py-2.5 px-4 font-bold text-blue-600 dark:text-blue-400">{{ item.slug || '—' }}</td>
+                                        <td class="py-2.5 px-4 font-medium">{{ item.name }}</td>
+                                        <td class="py-2.5 px-4 text-gray-500">{{ item.description || '—' }}</td>
+                                        <td class="py-2.5 px-4">
+                                            <span :class="item.is_active !== false ? 'text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400' : 'text-gray-500 bg-gray-100 dark:bg-gray-700'" class="px-2 py-0.5 rounded text-xs">
+                                                {{ item.is_active !== false ? 'Active' : 'Inactive' }}
+                                            </span>
+                                        </td>
+                                    </template>
+                                    <template v-else-if="activeTab === 'product_type_links'">
+                                        <td class="py-2.5 px-4 font-mono">{{ item.id }}</td>
+                                        <td class="py-2.5 px-4 font-semibold">{{ item.product_name }}</td>
+                                        <td class="py-2.5 px-4 font-medium text-purple-600 dark:text-purple-400">{{ item.type_name }}</td>
+                                        <td class="py-2.5 px-4">{{ item.sort_order }}</td>
+                                    </template>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tab Content: Google Sheets Preview View -->
+                    <div v-else class="p-4 overflow-x-auto">
+                        <div v-if="activeSheetPreview.error" class="py-8 text-center text-red-500 text-sm">
+                            Error reading tab from Google Drive: {{ activeSheetPreview.error }}
+                        </div>
+                        <div v-else-if="!activeSheetPreview.header || activeSheetPreview.header.length === 0" class="py-12 text-center text-sm text-gray-500 dark:text-gray-400">
+                            No rows found in this Google Sheet tab.
+                        </div>
+                        <table v-else class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-left text-xs">
+                            <thead class="bg-gray-50 dark:bg-gray-800 font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                <tr>
+                                    <th class="py-3 px-3 w-12 text-gray-400">#</th>
+                                    <th v-for="(col, idx) in activeSheetPreview.header" :key="idx" class="py-3 px-4">
+                                        {{ col || `Col ${idx + 1}` }}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-700 dark:text-gray-300">
+                                <tr v-for="(row, rIdx) in activeSheetPreview.rows" :key="rIdx" class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                    <td class="py-2 px-3 font-mono text-gray-400">{{ rIdx + 2 }}</td>
+                                    <td v-for="(col, cIdx) in activeSheetPreview.header" :key="cIdx" class="py-2 px-4 whitespace-nowrap">
+                                        {{ row[cIdx] !== undefined && row[cIdx] !== null ? row[cIdx] : '—' }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
 
-            <!-- ── Section 2: Curriculum & Questions ─────────────────────── -->
-            <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 :class="['text-base font-semibold', isDark ? 'text-white' : 'text-gray-900']">Curriculum & Questions</h2>
-                        <p :class="['text-xs mt-0.5', isDark ? 'text-gray-500' : 'text-gray-400']">Course-specific content — select a course for each item</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <button
-                            v-if="contentEntities.some(e => e.status !== 'idle')"
-                            @click="resetContent"
-                            :disabled="contentRunning"
-                            :class="['px-3 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-40', isDark ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']"
-                        >Reset</button>
-                        <button
-                            @click="startContentSync"
-                            :disabled="anyRunning || contentSelectedCount === 0"
-                            class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold transition-colors"
-                        >
-                            <RefreshCw :class="['w-3.5 h-3.5', contentRunning ? 'animate-spin' : '']" />
-                            {{ contentRunning ? 'Syncing…' : `Sync${contentSelectedCount > 0 ? ` ${contentSelectedCount}` : ''} Selected` }}
-                        </button>
-                    </div>
-                </div>
+            <!-- SSE Real-Time Sync Overlay Modal -->
+            <Transition
+                enter-active-class="transition ease-out duration-200"
+                enter-from-class="opacity-0"
+                enter-to-class="opacity-100"
+                leave-active-class="transition ease-in duration-150"
+                leave-from-class="opacity-100"
+                leave-to-class="opacity-0"
+            >
+                <div v-if="showSyncModal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-4 backdrop-blur-sm">
+                    <div class="w-full max-w-xl rounded-xl bg-white p-8 text-center shadow-2xl dark:bg-gray-800 border dark:border-gray-700">
+                        <Loader2 v-if="syncStatus === 'queued' || syncStatus === 'processing'" class="mx-auto mb-5 h-14 w-14 animate-spin text-blue-500" />
+                        <XCircle v-else-if="syncStatus === 'failed' || syncStatus === 'timed_out'" class="mx-auto mb-5 h-14 w-14 text-red-500" />
+                        <AlertCircle v-else-if="syncStatus === 'done' && syncErrors.length > 0" class="mx-auto mb-5 h-14 w-14 text-yellow-500" />
+                        <CheckCheck v-else-if="isAllSkipped" class="mx-auto mb-5 h-14 w-14 text-blue-500" />
+                        <CheckCircle v-else-if="syncStatus === 'done'" class="mx-auto mb-5 h-14 w-14 text-green-500" />
 
-                <div :class="['rounded-2xl divide-y overflow-hidden', isDark ? 'bg-gray-800 border border-gray-700 divide-gray-700' : 'bg-white border border-gray-200 divide-gray-100 shadow-sm']">
-                    <div
-                        v-for="entity in contentEntities"
-                        :key="entity.key"
-                        :class="['p-5 transition-colors', entity.status === 'running' ? (isDark ? 'bg-indigo-950/30' : 'bg-indigo-50/60') : '']"
-                    >
-                        <div class="flex items-start gap-4">
-                            <input
-                                type="checkbox"
-                                v-model="entity.checked"
-                                :disabled="anyRunning"
-                                class="mt-1 h-4 w-4 rounded border-gray-400 text-indigo-600 cursor-pointer disabled:cursor-not-allowed"
-                            />
-                            <div class="flex-1 min-w-0">
-                                <div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-wrap">
-                                    <div class="flex-1">
-                                        <span :class="['font-semibold text-sm', isDark ? 'text-white' : 'text-gray-900', !entity.checked ? 'opacity-40' : '']">
-                                            {{ entity.label }}
-                                        </span>
-                                        <span :class="['ml-2 text-xs', isDark ? 'text-gray-500' : 'text-gray-400', !entity.checked ? 'opacity-40' : '']">
-                                            {{ entity.description }}
-                                        </span>
-                                    </div>
+                        <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">{{ syncModalTitle }}</h3>
+                        <p class="mb-4 text-xs font-medium text-gray-500 dark:text-gray-400">{{ syncSubtitle }}</p>
 
-                                    <!-- File input (non-questions) -->
-                                    <div v-if="entity.key !== 'questions'" class="flex items-center gap-1.5 shrink-0">
-                                        <span :class="['text-xs', isDark ? 'text-gray-500' : 'text-gray-400']">File:</span>
-                                        <input
-                                            v-model="entity.spreadsheetName"
-                                            type="text"
-                                            :disabled="anyRunning || !entity.checked"
-                                            :class="['text-xs px-2 py-1 rounded border w-36 transition-opacity', isDark ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-gray-50 border-gray-300 text-gray-900', !entity.checked || anyRunning ? 'opacity-40' : '']"
-                                        />
-                                    </div>
-
-                                    <!-- File + Sheet inputs (Questions) -->
-                                    <template v-if="entity.key === 'questions'">
-                                        <div class="flex items-center gap-1.5 shrink-0">
-                                            <span :class="['text-xs', isDark ? 'text-gray-500' : 'text-gray-400']">File:</span>
-                                            <input
-                                                v-model="entity.spreadsheetName"
-                                                type="text"
-                                                :disabled="anyRunning || !entity.checked"
-                                                :class="['text-xs px-2 py-1 rounded border w-32 transition-opacity', isDark ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-gray-50 border-gray-300 text-gray-900', !entity.checked || anyRunning ? 'opacity-40' : '']"
-                                            />
-                                        </div>
-                                        <div class="flex items-center gap-1.5 shrink-0">
-                                            <span :class="['text-xs', isDark ? 'text-gray-500' : 'text-gray-400']">Sheet:</span>
-                                            <input
-                                                v-model="entity.sheetName"
-                                                type="text"
-                                                placeholder="MCQs"
-                                                :disabled="anyRunning || !entity.checked"
-                                                :class="['text-xs px-2 py-1 rounded border w-28 transition-opacity', isDark ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-gray-50 border-gray-300 text-gray-900', !entity.checked || anyRunning ? 'opacity-40' : '']"
-                                            />
-                                        </div>
+                        <div v-if="syncStatus === 'queued' || syncStatus === 'processing'" class="mb-6">
+                            <div class="mb-2.5 h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700 shadow-inner">
+                                <div class="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 transition-all duration-700 ease-out shadow-sm" :style="{ width: `${syncProgress}%` }"></div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                <span class="truncate pr-2 text-left">{{ syncMessage }}</span>
+                                <span class="flex-shrink-0 font-mono text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700/60 px-2 py-0.5 rounded-md">
+                                    {{ Math.round(syncProgress) }}%
+                                    <template v-if="syncStatus === 'processing' || syncStatus === 'queued'">
+                                        · {{ formatDuration(elapsedSeconds) }} elapsed<template v-if="etaSeconds !== null"> · ~{{ formatDuration(etaSeconds) }} left</template>
                                     </template>
+                                </span>
+                            </div>
+                        </div>
 
-                                    <!-- Course dropdown -->
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <span :class="['text-xs', isDark ? 'text-gray-500' : 'text-gray-400']">Course:</span>
-                                        <select
-                                            v-model="entity.courseId"
-                                            @change="onCourseSelect(entity)"
-                                            :disabled="anyRunning || !entity.checked"
-                                            :class="['text-xs px-2 py-1 rounded border w-48 transition-opacity', isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-gray-50 border-gray-300 text-gray-900', !entity.checked || anyRunning ? 'opacity-40' : '']"
-                                        >
-                                            <option :value="null" disabled>Select a course</option>
-                                            <option v-for="course in props.courses ?? []" :key="course.id" :value="course.id">
-                                                {{ course.code }} – {{ course.name }}
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div class="flex items-center gap-1.5 shrink-0 min-w-[90px] justify-end">
-                                        <component
-                                            :is="statusIcon(entity.status)"
-                                            v-if="statusIcon(entity.status)"
-                                            :class="['w-4 h-4 shrink-0', statusColor(entity.status), entity.status === 'running' ? 'animate-spin' : '']"
-                                        />
-                                        <span :class="['text-xs font-medium', statusColor(entity.status)]">
-                                            {{ statusLabel(entity) }}
-                                        </span>
-                                    </div>
+                        <div v-if="syncStatus === 'done' && syncSummary" class="mb-6 rounded-xl border border-gray-200 bg-gray-50/80 p-4 dark:border-gray-700 dark:bg-gray-900/60 shadow-sm text-left">
+                            <div class="flex items-center justify-between mb-3 border-b border-gray-200/60 pb-2 dark:border-gray-700/60">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
+                                    <CheckCircle2 class="h-4 w-4 text-green-500" />
+                                    <span>Post-Sync Summary Results</span>
+                                </span>
+                                <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
+                                    {{ getTotalProcessed(syncSummary) }} Rows Processed
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3 text-center">
+                                <div class="rounded-lg bg-green-50 p-2.5 dark:bg-green-950/30 border border-green-200/60 dark:border-green-800/40">
+                                    <div class="text-lg font-extrabold text-green-700 dark:text-green-400">{{ getSummaryStat(syncSummary, 'created') }}</div>
+                                    <div class="text-[11px] font-medium text-green-800 dark:text-green-300">New Created</div>
                                 </div>
-
-                                <div v-if="entity.status === 'running'" class="mt-3">
-                                    <div :class="['h-1.5 rounded-full overflow-hidden', isDark ? 'bg-gray-700' : 'bg-gray-200']">
-                                        <div class="h-full bg-indigo-500 transition-all duration-500" :style="{ width: entity.progress + '%' }" />
-                                    </div>
-                                    <p v-if="entity.message" :class="['text-xs mt-1.5', isDark ? 'text-gray-400' : 'text-gray-500']">{{ entity.message }}</p>
+                                <div class="rounded-lg bg-blue-50 p-2.5 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-800/40">
+                                    <div class="text-lg font-extrabold text-blue-700 dark:text-blue-400">{{ getSummaryStat(syncSummary, 'updated') }}</div>
+                                    <div class="text-[11px] font-medium text-blue-800 dark:text-blue-300">Updated</div>
                                 </div>
-
-                                <div v-if="entity.status === 'done' && Object.keys(entity.stats).length" class="mt-3 flex flex-wrap gap-3">
-                                    <template v-for="(val, key) in entity.stats" :key="key">
-                                        <span
-                                            v-if="['created','updated','price_created','price_updated','type_synced','deleted','skipped','errors'].includes(key as string)"
-                                            class="text-xs"
-                                        >
-                                            <span :class="['font-semibold', statColor(key as string)]">{{ val }}</span>
-                                            <span :class="isDark ? 'text-gray-500' : 'text-gray-400'"> {{ statLabel(key as string) }}</span>
-                                        </span>
-                                    </template>
-                                </div>
-
-                                <p v-if="entity.status === 'error' && entity.message" class="mt-2 text-xs text-red-400">{{ entity.message }}</p>
-
-                                <div v-if="entity.errors.length" class="mt-2 space-y-1 max-h-24 overflow-y-auto">
-                                    <p v-for="(msg, i) in entity.errors" :key="i" class="text-xs text-red-400 bg-red-900/20 rounded px-2 py-0.5">{{ msg }}</p>
+                                <div
+                                    class="rounded-lg p-2.5 border"
+                                    :class="
+                                        getSummaryStat(syncSummary, 'errors') > 0
+                                            ? 'bg-red-50 dark:bg-red-950/30 border-red-200/60 dark:border-red-800/40 text-red-700 dark:text-red-400'
+                                            : isAllSkipped
+                                            ? 'bg-indigo-50 dark:bg-indigo-950/30 border-indigo-200/60 dark:border-indigo-800/40 text-indigo-700 dark:text-indigo-400'
+                                            : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-400'
+                                    "
+                                >
+                                    <div class="text-lg font-extrabold">{{ getSummaryStat(syncSummary, 'errors') + getSummaryStat(syncSummary, 'skipped') }}</div>
+                                    <div class="text-[11px] font-medium" :class="isAllSkipped ? 'text-indigo-800 dark:text-indigo-300' : ''">{{ getSummaryStat(syncSummary, 'errors') > 0 ? 'Errors Encountered' : 'Skipped / Unchanged' }}</div>
                                 </div>
                             </div>
+                            <div v-if="isAllSkipped" class="mt-3 rounded-lg bg-blue-100/60 dark:bg-blue-900/30 border border-blue-200/60 dark:border-blue-800/40 p-2.5 text-xs text-blue-800 dark:text-blue-200 flex items-center gap-2 font-medium">
+                                <CheckCheck class="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                                <span>All inspected items already exist in your database with identical content. Zero duplicate records were created.</span>
+                            </div>
+                        </div>
+
+                        <div v-if="syncLogs.length > 0" class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-3 text-left dark:border-gray-700 dark:bg-gray-900/50 max-h-48 overflow-y-auto">
+                            <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400">Activity Log</p>
+                            <ul class="space-y-1 text-xs text-gray-700 dark:text-gray-300 font-mono">
+                                <li v-for="(log, idx) in syncLogs" :key="idx">{{ log }}</li>
+                            </ul>
+                        </div>
+
+                        <div v-if="syncErrors.length > 0" class="mb-6 rounded-lg bg-red-50 p-3 text-left dark:bg-red-900/20 max-h-32 overflow-y-auto">
+                            <p class="mb-1 text-xs font-bold text-red-800 dark:text-red-300">Errors Encountered:</p>
+                            <ul class="list-inside list-disc text-xs text-red-700 dark:text-red-300">
+                                <li v-for="(err, idx) in syncErrors" :key="idx">{{ err }}</li>
+                            </ul>
+                        </div>
+
+                        <div class="flex justify-center gap-3">
+                            <button
+                                v-if="syncStatus === 'failed' || syncStatus === 'timed_out'"
+                                type="button"
+                                @click="retryLastSync"
+                                class="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-500 transition"
+                            >
+                                Retry Sync
+                            </button>
+                            <button
+                                type="button"
+                                @click="closeSyncModal"
+                                class="rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 transition"
+                            >
+                                {{ syncStatus === 'done' ? 'Done' : (syncStatus === 'failed' || syncStatus === 'timed_out' ? 'Close & Review' : 'Dismiss') }}
+                            </button>
                         </div>
                     </div>
                 </div>
-            </div>
-
+            </Transition>
         </div>
     </AdminLayout>
 </template>

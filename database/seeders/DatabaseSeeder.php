@@ -40,19 +40,15 @@ class DatabaseSeeder extends Seeder
         $this->call([
             QuestionTypesSeeder::class,
             UsageSeeder::class,
-            ProductTypeSeeder::class,
         ]);
 
         // Seed exam configuration
-        // ExamSettingSeeder silently skips when no courses exist.
-        // Run `php artisan db:seed --class=ExamSettingSeeder` after Google Sync.
         $this->call([
             ExamTypesSeeder::class,
-            ExamSettingSeeder::class,
         ]);
 
-        // Vendors, Courses, Products, Curriculum (PBQs), and Questions
+        // Vendors, Courses, Exam Settings, Products, Product Types, Product Type Links,
+        // Curriculum (Topics, Modules, Lessons, Supporting Tasks), and Questions
         // are populated via Google Sync: http://localhost:8000/admin/sync
-
     }
 }

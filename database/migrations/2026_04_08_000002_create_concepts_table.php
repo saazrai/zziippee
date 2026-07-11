@@ -19,6 +19,8 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
+
+            $table->unique('slug');
         });
 
         Schema::create('topic_concept', function (Blueprint $table) {
