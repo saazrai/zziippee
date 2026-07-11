@@ -18,6 +18,7 @@ return new class extends Migration
             $table->unsignedInteger('updated_count')->default(0);
             $table->unsignedInteger('price_created_count')->default(0);
             $table->unsignedInteger('price_updated_count')->default(0);
+            $table->integer('type_synced_count')->default(0);
             $table->unsignedInteger('error_count')->default(0);
             $table->unsignedTinyInteger('progress')->default(0);
             $table->string('original_filename')->nullable();

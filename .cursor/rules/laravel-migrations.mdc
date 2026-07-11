@@ -9,7 +9,9 @@ alwaysApply: true
 ## ✅ New table migrations are allowed in development
 
 **Create a new migration when adding a brand-new table.**
-**Modify the original migration file when changing an existing table.**
+**Modify the original migration file when changing an existing table — including renames and removals.**
+
+**End state**: the migrations directory should only contain `create_x_table.php` files. No `add_x_to_y`, `modify_x`, `rename_x`, or `remove_x` bolt-on files.
 
 ```php
 // ❌ WRONG — creating a new migration to add a column on an existing table
@@ -19,9 +21,28 @@ php artisan make:migration add_slug_to_pbqs_table
 // File: 2026_04_02_000001_create_pbqs_table.php
 $table->string('slug', 100)->unique()->nullable(); // Added: human-readable ID
 
+// ❌ WRONG — a standalone migration to rename or drop a column
+php artisan make:migration rename_name_to_title_on_pbqs_table
+php artisan make:migration remove_legacy_flag_from_pbqs_table
+
+// ✅ CORRECT — edit the original create_x_table migration so the column
+//    definition simply reflects the new name, or is no longer there at all.
+
 // ✅ CORRECT — create a new migration for a new table
 php artisan make:migration create_objectives_table
 ```
+
+### Renaming a table
+
+If a table itself is renamed, do both in the same change:
+1. Edit the original migration in place (`Schema::create('new_name', ...)`, and `down()`'s `dropIfExists('new_name')`).
+2. Rename the **migration file** itself so it keeps matching Laravel's `create_{table}_table` convention for whatever the table is currently called — e.g. `create_product_types_table.php` must be renamed if `product_types` is renamed, so the filename never lies about what it creates.
+
+### One-off data fixes (renamed/removed seed rows, backfills)
+
+These are **not** exempt from the "no bolt-on migration" rule just because they touch data instead of schema:
+- If the rows come from a Laravel seeder, fold the fix into the seeder — don't leave a patch migration.
+- If the rows come from an external sync (e.g. a Google Drive/Sheets-driven import), the migration is the wrong layer entirely. Fix the import source/mapping, and once a fresh environment no longer reproduces the bad rows, delete the one-time patch migration rather than keeping it around indefinitely.
 
 After modifying original migrations or adding new table migrations, reset with:
 ```bash
@@ -32,9 +53,17 @@ php artisan migrate:fresh --seed
 - ✅ Active development (before production deployment)
 - ✅ Working on feature branches
 - ✅ Before first production deployment
-- ❌ NOT in production (use new migrations for live systems with real data)
+- ❌ NOT in production, and NOT on any shared environment with real data people depend on
+  (this includes UAT/staging, not just production — use a new incremental migration
+  and don't `migrate:fresh` an environment someone else's data lives in)
 
 ## Why
 - Keeps schema updates for existing tables in one place
 - Allows clean, explicit creation history for new tables
 - `migrate:fresh` always reflects the true intended schema
+- **Consequence of violating this**: a bolt-on `add_x_to_y_table.php` migration that runs
+  inconsistently across environments (manual `ALTER TABLE`, partial reset, etc. on one
+  environment but not another) causes that environment's `migrations` table to drift from
+  its real schema. `php artisan migrate` then fails with "column already exists" — the
+  column is genuinely there, but the tracking row isn't. Merging the change into the
+  original `create_x_table` migration means there's no separate file left to drift.

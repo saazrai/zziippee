@@ -83,7 +83,19 @@ Guidance:
 
 ### Important Conventions
 
-- **Migrations**: During development, modify original migration files rather than creating new ones (see `.cursor/rules/laravel-migrations.mdc`). After changes: `php artisan migrate:fresh --seed`
+- **Migrations** (see `.cursor/rules/laravel-migrations.mdc` for the canonical version). Goal: the migrations directory should only ever contain `create_x_table.php` files — no `add_x_to_y`, `rename_x`, `remove_x`, `modify_x` bolt-ons.
+  - **New table** → new migration file.
+  - **Add/change/drop a column, index, or FK on an existing table** → edit the original migration that created that table. Do NOT create `add_x_to_y_table.php` / `modify_x_table.php`.
+  - **Rename or remove a column** → same rule: edit the original `create_x_table` migration so it simply no longer has the old column/name. Do NOT create `rename_x_table.php` / `remove_x_table.php`.
+  - **Rename a table** → edit the original migration in place (table name, `Schema::create('new_name', ...)`, `down()`'s `dropIfExists`) AND rename the migration *file itself* so its name still matches Laravel's `create_{current_table_name}_table` convention (e.g. `2026_04_11_000001_create_product_types_table.php` stays named after `product_types` for as long as that's the table's name — if it were renamed to `catalog_types`, the file becomes `..._create_catalog_types_table.php`).
+    ```php
+    // ❌ WRONG: php artisan make:migration add_course_id_to_question_import_runs_table
+    // ✅ RIGHT: open 2026_04_07_194646_create_questions_table.php and add the column
+    //           to the question_import_runs Schema::create() block directly.
+    ```
+  - **One-off *data* fixes** (renaming/removing seed *rows*, backfills) are not exempt either — don't leave them as standalone migrations. If the data comes from a Laravel seeder, fix the seeder. If it comes from an external sync (e.g. the Google Drive/Sheets product-type import), the migration isn't the right layer at all — fix the source data/import mapping and delete the one-time patch migration once its effect no longer needs reproducing on a fresh environment.
+  - **Why this matters**: a bolt-on migration that's applied inconsistently across environments (e.g. someone runs a manual `ALTER TABLE` or a partial `migrate:fresh` in one place but not another) causes the `migrations` tracking table to drift from the real schema — `php artisan migrate` then fails with "column already exists" on an environment where the column is real but the tracking row is missing. Consolidating avoids the bolt-on file ever existing to drift in the first place.
+  - After modifying an original migration: `php artisan migrate:fresh --seed`. This is a **dev-only** convention — once an environment has real data people depend on (including UAT, not just production), don't `migrate:fresh` it; use new incremental migrations instead and fix any tracking drift with a targeted `migrations` table correction, not a reset.
 - **API versioning**: All public API routes are under `/api/*`
 - **PBQ model**: Central to the assessment system — stores JSON question definition, links to courses/topics via pivot tables, tracks attempts
 - **PII**: `App\Helpers\PIIRedaction` helper for data anonymization
