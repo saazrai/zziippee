@@ -49,6 +49,8 @@ import {
     Layers,
     RefreshCw,
     GitCompare,
+    BookOpen,
+    Cpu,
 } from 'lucide-vue-next'
 
 // No props needed for the layout
@@ -167,6 +169,15 @@ const menuItems = computed(() => [
             { title: 'Concepts', href: safeRoute('admin.catalog.concepts.index'), icon: Layers },
         ],
      },
+    {
+        title: 'Course Inventory',
+        key: 'inventory',
+        items: [
+            { title: 'Dashboard', href: safeRoute('admin.inventory.dashboard'), icon: LayoutDashboard },
+            { title: 'Courses', href: safeRoute('admin.inventory.courses.index'), icon: BookOpen },
+            { title: 'Agents', href: safeRoute('admin.inventory.agents.index'), icon: Cpu },
+        ],
+    },
     {
         title: 'Learn Content',
         key: 'learn-content',
