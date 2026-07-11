@@ -41,7 +41,7 @@ class Worksheet extends BaseModel
     /** @return BelongsTo<InventoryCourse, $this> */
     public function course(): BelongsTo
     {
-        return $this->belongsTo(InventoryCourse::class);
+        return $this->belongsTo(InventoryCourse::class, 'inventory_course_id');
     }
 
     protected function casts(): array

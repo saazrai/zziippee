@@ -1,0 +1,389 @@
+<script setup lang="ts">
+import { Head, router, usePage } from '@inertiajs/vue3';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import { ref, watch } from 'vue';
+
+interface OntologySummary {
+    domains: number;
+    objectives: number;
+    topics: number;
+    concepts: number;
+    supporting_tasks: number;
+    exam_blueprint: number;
+}
+
+interface WorksheetStats {
+    rows: number;
+    mapped: number;
+    ready: number;
+    importable: number;
+    needs_mapping: number;
+    needs_validation: number;
+    needs_regeneration: number;
+    progress: number;
+}
+
+interface QuestionWorksheet {
+    id: number;
+    title: string;
+    gid: string | null;
+    row_count: number;
+    last_scanned_at: string | null;
+    statistics: WorksheetStats;
+    can_generate: boolean;
+    can_validate: boolean;
+    can_regenerate: boolean;
+    can_import: boolean;
+    google_sheet_url: string;
+}
+
+interface CatalogCourseOption {
+    id: number;
+    name: string;
+    code?: string;
+}
+
+interface Course {
+    id: number;
+    name: string;
+    code: string;
+    slug: string;
+    spreadsheet_id: string;
+    is_active: boolean;
+    status: string;
+    vendor: {
+        id: number;
+        name: string;
+        code: string;
+    } | null;
+    catalog_course: {
+        id: number;
+        name: string;
+    } | null;
+}
+
+const props = defineProps<{
+    course: Course;
+    ontology_summary: OntologySummary;
+    question_worksheets: QuestionWorksheet[];
+    available_catalog_courses: CatalogCourseOption[];
+}>();
+
+const refreshingCourse = ref(false);
+const refreshingWorksheetId = ref<number | null>(null);
+const importingWorksheetId = ref<number | null>(null);
+const selectedCatalogCourseId = ref<number | null>(props.course.catalog_course?.id || null);
+const linkingCourse = ref(false);
+
+const page = usePage();
+const flashSuccess = ref<string | null>((page.props.flash as any)?.success ?? null);
+const flashError = ref<string | null>((page.props.flash as any)?.error ?? null);
+const dismissFlash = () => {
+    flashSuccess.value = null;
+    flashError.value = null;
+};
+// link/import redirect back to this same page rather than reloading it, so the
+// flash prop must be watched — a one-time ref read would miss every message
+// after the first page load.
+watch(
+    () => (page.props.flash as any),
+    (flash) => {
+        flashSuccess.value = flash?.success ?? null;
+        flashError.value = flash?.error ?? null;
+    },
+);
+
+function refreshCourse() {
+    if (refreshingCourse.value) return;
+    refreshingCourse.value = true;
+    router.post(route('admin.inventory.courses.refresh', props.course.id), {}, {
+        onFinish: () => {
+            refreshingCourse.value = false;
+        },
+    });
+}
+
+function refreshWorksheet(worksheet: QuestionWorksheet) {
+    if (refreshingWorksheetId.value !== null) return;
+    refreshingWorksheetId.value = worksheet.id;
+    router.post(route('admin.inventory.worksheets.refresh', worksheet.id), {}, {
+        onFinish: () => {
+            refreshingWorksheetId.value = null;
+        },
+    });
+}
+
+function linkCatalogCourse() {
+    if (linkingCourse.value) return;
+    linkingCourse.value = true;
+    router.post(route('admin.inventory.courses.link-catalog', props.course.id), {
+        catalog_course_id: selectedCatalogCourseId.value,
+    }, {
+        onFinish: () => {
+            linkingCourse.value = false;
+        },
+    });
+}
+
+function importWorksheet(worksheet: QuestionWorksheet) {
+    if (!props.course.catalog_course) {
+        alert('Please link this inventory course to a Catalog Course before importing worksheets.');
+        return;
+    }
+    if (importingWorksheetId.value !== null) return;
+    importingWorksheetId.value = worksheet.id;
+    router.post(route('admin.inventory.worksheets.import', worksheet.id), {}, {
+        onFinish: () => {
+            importingWorksheetId.value = null;
+        },
+    });
+}
+</script>
+
+<template>
+    <Head :title="`${course.name} - Inventory Detail`" />
+
+    <AdminLayout>
+        <div class="space-y-6">
+            <!-- Flash Message -->
+            <div
+                v-if="flashSuccess"
+                class="rounded-lg p-4 text-sm font-medium flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-900/20 dark:border-emerald-800 dark:text-emerald-400"
+            >
+                <span>{{ flashSuccess }}</span>
+                <button @click="dismissFlash" class="ml-4 text-emerald-500 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 text-lg leading-none">&times;</button>
+            </div>
+            <div
+                v-if="flashError"
+                class="rounded-lg p-4 text-sm font-medium flex items-center justify-between bg-rose-50 border border-rose-200 text-rose-700 dark:bg-rose-900/20 dark:border-rose-800 dark:text-rose-400"
+            >
+                <span>{{ flashError }}</span>
+                <button @click="dismissFlash" class="ml-4 text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 text-lg leading-none">&times;</button>
+            </div>
+
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <div class="text-xs uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400">
+                        {{ course.vendor?.name || 'Vendor' }}
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+                        {{ course.name }} <span class="text-gray-400 font-mono text-lg">({{ course.code }})</span>
+                    </h1>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button
+                        @click="refreshCourse"
+                        :disabled="refreshingCourse"
+                        class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition shadow-sm flex items-center gap-2"
+                    >
+                        <span v-if="refreshingCourse" class="animate-spin">↻</span>
+                        Refresh Course Inventory
+                    </button>
+                </div>
+            </div>
+
+            <!-- Catalog Course Link Banner -->
+            <div
+                v-if="!course.catalog_course"
+                class="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+            >
+                <div>
+                    <h3 class="text-sm font-semibold text-amber-800 dark:text-amber-300">
+                        Not Linked to a Catalog Course
+                    </h3>
+                    <p class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+                        Link this inventory course to a Catalog Course before triggering worksheet imports.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <select
+                        v-model="selectedCatalogCourseId"
+                        class="text-xs rounded-lg border-amber-300 dark:border-amber-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-3 py-1.5 focus:ring-amber-500"
+                    >
+                        <option :value="null">Select a Catalog Course...</option>
+                        <option
+                            v-for="cat in available_catalog_courses"
+                            :key="cat.id"
+                            :value="cat.id"
+                        >
+                            {{ cat.name }} {{ cat.code ? `(${cat.code})` : '' }}
+                        </option>
+                    </select>
+                    <button
+                        @click="linkCatalogCourse"
+                        :disabled="linkingCourse || !selectedCatalogCourseId"
+                        class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition"
+                    >
+                        Link Course
+                    </button>
+                </div>
+            </div>
+
+            <div
+                v-else
+                class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+            >
+                <div>
+                    <h3 class="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+                        Linked to Catalog Course: {{ course.catalog_course.name }}
+                    </h3>
+                    <p class="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
+                        Worksheet imports will orchestrate import jobs targeting this course in the commerce catalog.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select
+                        v-model="selectedCatalogCourseId"
+                        class="text-xs rounded-lg border-emerald-300 dark:border-emerald-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-3 py-1.5"
+                    >
+                        <option
+                            v-for="cat in available_catalog_courses"
+                            :key="cat.id"
+                            :value="cat.id"
+                        >
+                            {{ cat.name }} {{ cat.code ? `(${cat.code})` : '' }}
+                        </option>
+                    </select>
+                    <button
+                        @click="linkCatalogCourse"
+                        :disabled="linkingCourse || selectedCatalogCourseId === course.catalog_course.id"
+                        class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition"
+                    >
+                        Change Link
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ontology Summary Grid -->
+            <div>
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Ontology Summary</h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div class="admin-panel p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Domains</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ ontology_summary.domains }}</p>
+                    </div>
+                    <div class="admin-panel p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Objectives</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ ontology_summary.objectives }}</p>
+                    </div>
+                    <div class="admin-panel p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Topics</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ ontology_summary.topics }}</p>
+                    </div>
+                    <div class="admin-panel p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Concepts</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ ontology_summary.concepts }}</p>
+                    </div>
+                    <div class="admin-panel p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Supporting Tasks</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ ontology_summary.supporting_tasks }}</p>
+                    </div>
+                    <div class="admin-panel p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Exam Blueprint</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ ontology_summary.exam_blueprint }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Worksheets Table -->
+            <div class="admin-panel bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Question Worksheets</h2>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th class="py-3 px-4">Worksheet Title</th>
+                                <th class="py-3 px-4">Rows</th>
+                                <th class="py-3 px-4">Ready / Importable</th>
+                                <th class="py-3 px-4">Needs Action</th>
+                                <th class="py-3 px-4 text-right">Lifecycle Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                            <tr v-for="worksheet in question_worksheets" :key="worksheet.id" class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <td class="py-4 px-4">
+                                    <div class="font-medium text-gray-900 dark:text-white">{{ worksheet.title }}</div>
+                                    <div class="text-xs text-gray-400 font-mono">GID: {{ worksheet.gid || '0' }}</div>
+                                </td>
+                                <td class="py-4 px-4 font-semibold text-gray-900 dark:text-white">
+                                    {{ worksheet.statistics.rows }}
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-emerald-600 dark:text-emerald-400 font-semibold">
+                                        {{ worksheet.statistics.ready }} Ready
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        {{ worksheet.statistics.importable }} Importable
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-xs space-y-1">
+                                    <div v-if="worksheet.statistics.needs_validation > 0" class="text-amber-600">
+                                        {{ worksheet.statistics.needs_validation }} Needs Validation
+                                    </div>
+                                    <div v-if="worksheet.statistics.needs_regeneration > 0" class="text-rose-600">
+                                        {{ worksheet.statistics.needs_regeneration }} Needs Regeneration
+                                    </div>
+                                    <div v-if="worksheet.statistics.needs_mapping > 0" class="text-indigo-600">
+                                        {{ worksheet.statistics.needs_mapping }} Needs Mapping
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right">
+                                    <div class="flex items-center justify-end flex-wrap gap-2">
+                                        <button
+                                            @click="refreshWorksheet(worksheet)"
+                                            :disabled="refreshingWorksheetId === worksheet.id"
+                                            class="px-2.5 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 text-xs font-medium rounded-lg transition"
+                                        >
+                                            <span v-if="refreshingWorksheetId === worksheet.id" class="animate-spin mr-1">↻</span>
+                                            Refresh Stats
+                                        </button>
+                                        <button
+                                            v-if="worksheet.can_generate"
+                                            class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition"
+                                        >
+                                            Generate
+                                        </button>
+                                        <button
+                                            v-if="worksheet.can_validate"
+                                            class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-lg transition"
+                                        >
+                                            Validate
+                                        </button>
+                                        <button
+                                            v-if="worksheet.can_regenerate"
+                                            class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium rounded-lg transition"
+                                        >
+                                            Regenerate
+                                        </button>
+                                        <button
+                                            v-if="worksheet.can_import"
+                                            @click="importWorksheet(worksheet)"
+                                            :disabled="importingWorksheetId === worksheet.id"
+                                            class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition"
+                                        >
+                                            <span v-if="importingWorksheetId === worksheet.id" class="animate-spin mr-1">↻</span>
+                                            Import
+                                        </button>
+                                        <a
+                                            :href="worksheet.google_sheet_url"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="px-2.5 py-1.5 border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-medium rounded-lg transition"
+                                        >
+                                            Open Sheet ↗
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr v-if="question_worksheets.length === 0">
+                                <td colspan="5" class="py-6 text-center text-gray-400">No question worksheets found for this course.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </AdminLayout>
+</template>

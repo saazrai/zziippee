@@ -18,6 +18,9 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\ExamSettingController;
 use App\Http\Controllers\Admin\ExamTypeController;
+use App\Http\Controllers\Admin\Inventory\CourseController as InventoryCourseController;
+use App\Http\Controllers\Admin\Inventory\DashboardController as InventoryDashboardController;
+use App\Http\Controllers\Admin\Inventory\ScanController as InventoryScanController;
 use App\Http\Controllers\Admin\Master\BloomController;
 use App\Http\Controllers\Admin\Master\DifficultyLevelController;
 use App\Http\Controllers\Admin\Master\ProductTypeController;
@@ -368,4 +371,21 @@ Route::prefix('api/refunds')->name('api.refunds.')->middleware('admin')->group(f
     Route::post('/{payment}/partial', [RefundController::class, 'partialRefund'])->name('partial');
     Route::post('/{payment}/full', [RefundController::class, 'fullRefund'])->name('full');
     Route::get('/stats', [RefundController::class, 'getStats'])->name('stats');
+});
+
+// Course Inventory & Management Plane
+Route::prefix('inventory')->name('inventory.')->middleware('can:manage catalog')->group(function () {
+    Route::get('/', function () {
+        return redirect()->route('admin.inventory.dashboard');
+    });
+    Route::get('/dashboard', [InventoryDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/refresh', [InventoryDashboardController::class, 'refresh'])->name('refresh');
+    Route::get('/courses', [InventoryCourseController::class, 'index'])->name('courses.index');
+    Route::get('/courses/{course}', [InventoryCourseController::class, 'show'])->name('courses.show');
+    Route::post('/courses/{course}/refresh', [InventoryCourseController::class, 'refresh'])->name('courses.refresh');
+    Route::post('/courses/{course}/link-catalog', [InventoryCourseController::class, 'linkCatalogCourse'])->name('courses.link-catalog');
+    Route::post('/worksheets/{worksheet}/refresh', [InventoryCourseController::class, 'refreshWorksheet'])->name('worksheets.refresh');
+    Route::post('/worksheets/{worksheet}/import', [InventoryCourseController::class, 'importWorksheet'])->name('worksheets.import');
+    Route::get('/scans/{scan}/status', [InventoryScanController::class, 'status'])->name('scans.status');
+    Route::get('/scans/{scan}/stream', [InventoryScanController::class, 'stream'])->name('scans.stream');
 });
