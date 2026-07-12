@@ -17,16 +17,16 @@ class AuthenticateAgent
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $token = $request->bearerToken();
-
-        if (! $token) {
-            return new JsonResponse(['message' => 'Unauthorized. Bearer token missing.'], 401);
+        if (config('app.env') === 'production' && ! $request->secure()) {
+            return new JsonResponse(['message' => 'HTTPS required.'], 403);
         }
 
-        $hashed = hash('sha256', $token);
-        $agent = Agent::where('api_token_hash', $hashed)->first();
+        [$id, $secret] = explode('|', (string) $request->bearerToken(), 2) + [null, null];
 
-        if (! $agent) {
+        $agent = ($id !== null && $id !== '' && ctype_digit($id)) ? Agent::find((int) $id) : null;
+
+        if (! $agent || ! $secret || ! $agent->api_token_hash
+            || ! hash_equals($agent->api_token_hash, hash('sha256', $secret))) {
             return new JsonResponse(['message' => 'Unauthorized. Invalid token.'], 401);
         }
 
