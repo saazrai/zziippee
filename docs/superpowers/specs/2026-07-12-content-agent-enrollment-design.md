@@ -99,6 +99,7 @@ public function handle(Request $request, Closure $next): Response
 - Any authenticated call with a token whose agent was reset → `401`; the agent must re-run enrollment with the new code.
 - Resetting an agent with in-flight tasks → tasks release to `Pending` via the existing `AgentRegistry` release path; no new release logic needed.
 - Two machines racing to redeem the same code → clearing `enrollment_code_hash` happens in the same transaction as issuing the token, so the loser finds it already null and gets the generic `422`.
+- A `Pending` agent that's never been redeemed has `last_seen_at = null`; `AgentRegistry::markOfflineInactiveAgents()` filters `last_seen_at < now() - 120s`, which is `NULL` (not true) in Postgres for an unset timestamp, so unredeemed agents are correctly excluded from the stale-offline sweep. Verified against the existing query, no change needed there.
 
 ## Testing
 
