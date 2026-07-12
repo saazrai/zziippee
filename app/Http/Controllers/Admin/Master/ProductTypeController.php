@@ -65,14 +65,18 @@ class ProductTypeController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', new ProductType);
+
         $request->validate([
             'name' => 'required|string|max:255|unique:product_types',
             'is_active' => 'boolean',
         ]);
 
-        $productType = ProductType::create(array_merge($request->all(), [
+        $productType = ProductType::create([
+            'name' => $request->name,
+            'is_active' => $request->boolean('is_active'),
             'slug' => str()->slug($request->name),
-        ]));
+        ]);
 
         // Return JSON for API requests
         if ($request->expectsJson() || $request->is('api/*')) {
@@ -90,12 +94,14 @@ class ProductTypeController extends Controller
      */
     public function update(Request $request, ProductType $productType)
     {
+        $this->authorize('update', $productType);
+
         $request->validate([
             'name' => 'required|string|max:255|unique:product_types,name,'.$productType->id,
             'is_active' => 'boolean',
         ]);
 
-        $productType->update($request->all());
+        $productType->update($request->only(['name', 'is_active']));
 
         // Return JSON for API requests
         if ($request->expectsJson() || $request->is('api/*')) {
@@ -113,6 +119,8 @@ class ProductTypeController extends Controller
      */
     public function destroy(Request $request, ProductType $productType)
     {
+        $this->authorize('delete', $productType);
+
         // Check if product type is being used
         if ($productType->products()->exists()) {
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -141,6 +149,8 @@ class ProductTypeController extends Controller
      */
     public function toggleStatus(ProductType $productType)
     {
+        $this->authorize('toggleStatus', $productType);
+
         $productType->update([
             'is_active' => ! $productType->is_active,
         ]);

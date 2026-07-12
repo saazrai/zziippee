@@ -112,12 +112,13 @@ test('inventory dashboard renders component with correct metrics from DB only', 
     );
 });
 
-test('refresh inventory endpoint dispatches RefreshInventoryJob', function () {
+test('refresh inventory endpoint dispatches RefreshInventoryJob and returns json scanId', function () {
     Queue::fake();
 
     $response = $this->actingAs($this->adminUser)
         ->post(route('admin.inventory.refresh'));
 
-    $response->assertRedirect();
+    $response->assertSuccessful()
+        ->assertJsonStructure(['message', 'scanId']);
     Queue::assertPushed(RefreshInventoryJob::class);
 });

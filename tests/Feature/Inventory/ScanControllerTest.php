@@ -58,6 +58,10 @@ test('scan status endpoint returns current scan state as json', function () {
         'inventory_course_id' => $course->id,
         'level' => ScanLevel::Worksheet,
         'status' => ScanStatus::Running,
+        'stage' => 'scanning_worksheets',
+        'message' => 'Scanning worksheets...',
+        'progress' => 40,
+        'stats' => ['worksheets' => 5],
         'started_at' => now(),
     ]);
 
@@ -69,6 +73,10 @@ test('scan status endpoint returns current scan state as json', function () {
             'scanId' => $scan->id,
             'level' => 'worksheet',
             'status' => 'running',
+            'stage' => 'scanning_worksheets',
+            'message' => 'Scanning worksheets...',
+            'progress' => 40,
+            'stats' => ['worksheets' => 5],
         ]);
 });
 

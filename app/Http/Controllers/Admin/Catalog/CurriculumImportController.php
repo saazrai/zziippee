@@ -9,14 +9,9 @@ use App\Models\CurriculumImportRun;
 use App\Services\GoogleSheetsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
-use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CurriculumImportController extends Controller
@@ -94,7 +89,7 @@ class CurriculumImportController extends Controller
         }
 
         $importId = (string) Str::uuid();
-        $storedPath = 'google-sheets:' . $spreadsheetId . ':' . implode(',', $tabNames);
+        $storedPath = 'google-sheets:'.$spreadsheetId.':'.implode(',', $tabNames);
 
         CurriculumImportRun::create([
             'id' => $importId,
@@ -104,7 +99,7 @@ class CurriculumImportController extends Controller
             'status' => 'queued',
             'progress' => 0,
             'total_rows' => 400,
-            'original_filename' => $sheetName.' (Google Sheets → ' . implode(', ', $tabNames) . ')',
+            'original_filename' => $sheetName.' (Google Sheets → '.implode(', ', $tabNames).')',
             'stored_path' => $storedPath,
             'file_extension' => 'xlsx',
             'message' => 'Import queued from Google Sheets.',
@@ -172,7 +167,7 @@ class CurriculumImportController extends Controller
         }
 
         $importId = (string) Str::uuid();
-        $storedPath = 'google-sheets:' . $spreadsheetId . ':' . implode(',', $tabNames);
+        $storedPath = 'google-sheets:'.$spreadsheetId.':'.implode(',', $tabNames);
 
         CurriculumImportRun::create([
             'id' => $importId,
@@ -182,7 +177,7 @@ class CurriculumImportController extends Controller
             'status' => 'queued',
             'progress' => 0,
             'total_rows' => 400,
-            'original_filename' => $sheetName.' (Google Sheets → ' . implode(', ', $tabNames) . ')',
+            'original_filename' => $sheetName.' (Google Sheets → '.implode(', ', $tabNames).')',
             'stored_path' => $storedPath,
             'file_extension' => 'xlsx',
             'message' => 'Import queued from Google Sheets.',
@@ -357,5 +352,4 @@ class CurriculumImportController extends Controller
             'X-Accel-Buffering' => 'no',
         ]);
     }
-
 }

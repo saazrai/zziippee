@@ -12,8 +12,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $inventory_course_id
  * @property ScanLevel $level
  * @property ScanStatus $status
- * @property array<int, mixed>|null $cursor
- * @property array<int, mixed>|null $stats
+ * @property string|null $stage
+ * @property string|null $message
+ * @property int $progress
+ * @property array<string, mixed>|null $cursor
+ * @property array<string, mixed>|null $stats
  * @property string|null $error
  * @property Carbon|null $started_at
  * @property Carbon|null $finished_at
@@ -26,6 +29,9 @@ class CourseScan extends BaseModel
         'inventory_course_id',
         'level',
         'status',
+        'stage',
+        'message',
+        'progress',
         'cursor',
         'stats',
         'error',
@@ -45,6 +51,7 @@ class CourseScan extends BaseModel
             ...parent::casts(),
             'level' => ScanLevel::class,
             'status' => ScanStatus::class,
+            'progress' => 'integer',
             'cursor' => 'array',
             'stats' => 'array',
             'started_at' => 'datetime',

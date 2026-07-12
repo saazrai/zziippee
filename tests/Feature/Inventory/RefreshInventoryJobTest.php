@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\InventoryCourseStatus;
-use App\Enums\ScanLevel;
 use App\Enums\ScanStatus;
 use App\Jobs\Inventory\RefreshInventoryJob;
 use App\Models\CourseScan;
@@ -53,15 +52,21 @@ test('refresh inventory job discovers vendors and courses idempotently', functio
     });
 
     // Execute job twice to verify idempotency
-    $job1 = new RefreshInventoryJob;
+    $scan1 = CourseScan::factory()->inventory()->create();
+    $job1 = new RefreshInventoryJob($scan1);
     $job1->handle(app(DriveDiscoveryService::class));
 
-    $job2 = new RefreshInventoryJob;
+    $scan2 = CourseScan::factory()->inventory()->create();
+    $job2 = new RefreshInventoryJob($scan2);
     $job2->handle(app(DriveDiscoveryService::class));
 
     // After two runs: should have 2 vendors and 4 courses (1 archived)
     expect(InventoryVendor::count())->toBe(2)
         ->and(InventoryCourse::count())->toBe(4);
+
+    expect($scan1->fresh()->status)->toBe(ScanStatus::Completed)
+        ->and($scan1->fresh()->progress)->toBe(100)
+        ->and($scan1->fresh()->stats)->toBe(['vendors' => 2, 'courses' => 4]);
 
     // Archived course should be inactive by default
     $archived = InventoryCourse::where('name', 'Security+_OLD')->first();
@@ -80,7 +85,8 @@ test('refresh inventory job handles Drive API failure gracefully', function () {
             ->andThrow(new RuntimeException('Drive API error: rate limited'));
     });
 
-    $job = new RefreshInventoryJob;
+    $scan = CourseScan::factory()->inventory()->create();
+    $job = new RefreshInventoryJob($scan);
 
     try {
         $job->handle(app(DriveDiscoveryService::class));
@@ -88,12 +94,11 @@ test('refresh inventory job handles Drive API failure gracefully', function () {
         // Expected — Drive API throws
     }
 
-    // Should have created a failed scan record
-    $failedScan = CourseScan::where('level', ScanLevel::Inventory)
-        ->where('status', ScanStatus::Failed)
-        ->first();
+    // Should have updated our scan record to failed
+    $failedScan = $scan->fresh();
 
     expect($failedScan)->not->toBeNull()
+        ->and($failedScan->status)->toBe(ScanStatus::Failed)
         ->and($failedScan->error)->toContain('rate limited');
 });
 
@@ -112,7 +117,8 @@ test('refresh inventory job stamps last_inventory_scan_at on vendors', function 
             ->andReturn([]); // no courses
     });
 
-    (new RefreshInventoryJob)->handle(app(DriveDiscoveryService::class));
+    $scan = CourseScan::factory()->inventory()->create();
+    (new RefreshInventoryJob($scan))->handle(app(DriveDiscoveryService::class));
 
     $vendor = InventoryVendor::first();
     expect($vendor)->not->toBeNull()
@@ -140,7 +146,8 @@ test('refresh inventory job generates unique codes for real-world ISC2-style cou
             ));
     });
 
-    (new RefreshInventoryJob)->handle(app(DriveDiscoveryService::class));
+    $scan = CourseScan::factory()->inventory()->create();
+    (new RefreshInventoryJob($scan))->handle(app(DriveDiscoveryService::class));
 
     $codes = InventoryCourse::pluck('code');
 
@@ -166,7 +173,8 @@ test('refresh inventory job appends a numeric suffix when two names reduce to th
             ]);
     });
 
-    (new RefreshInventoryJob)->handle(app(DriveDiscoveryService::class));
+    $scan = CourseScan::factory()->inventory()->create();
+    (new RefreshInventoryJob($scan))->handle(app(DriveDiscoveryService::class));
 
     $codes = InventoryCourse::orderBy('id')->pluck('code')->all();
 
@@ -192,7 +200,8 @@ test('refresh inventory job preserves vanished spreadsheets (no auto-delete)', f
             ]);
     });
 
-    (new RefreshInventoryJob)->handle(app(DriveDiscoveryService::class));
+    $scan1 = CourseScan::factory()->inventory()->create();
+    (new RefreshInventoryJob($scan1))->handle(app(DriveDiscoveryService::class));
 
     expect(InventoryVendor::count())->toBe(1)
         ->and(InventoryCourse::count())->toBe(1);
@@ -210,7 +219,8 @@ test('refresh inventory job preserves vanished spreadsheets (no auto-delete)', f
             ->andReturn([]); // course deleted from Drive
     });
 
-    (new RefreshInventoryJob)->handle(app(DriveDiscoveryService::class));
+    $scan2 = CourseScan::factory()->inventory()->create();
+    (new RefreshInventoryJob($scan2))->handle(app(DriveDiscoveryService::class));
 
     // Vendor should still exist, course should still exist (not auto-deleted)
     expect(InventoryVendor::count())->toBe(1)

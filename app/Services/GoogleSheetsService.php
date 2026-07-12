@@ -234,7 +234,7 @@ class GoogleSheetsService
     public function getWorksheetMetadata(string $spreadsheetId): array
     {
         $spreadsheet = $this->sheets()->spreadsheets->get($spreadsheetId, [
-            'fields' => 'sheets.properties.title,sheets.properties.gid,sheets.properties.gridProperties.rowCount',
+            'fields' => 'sheets.properties.title,sheets.properties.sheetId,sheets.properties.gridProperties.rowCount',
         ]);
 
         $metadata = [];
@@ -243,10 +243,11 @@ class GoogleSheetsService
             if (! $properties) {
                 continue;
             }
+            $gridProperties = $properties->getGridProperties();
             $metadata[] = [
                 'title' => $properties->getTitle() ?? '',
-                'gid' => (string) $properties->getGid(),
-                'rowCount' => (int) ($properties->getRowCount() ?? 0),
+                'gid' => (string) ($properties->getSheetId() ?? ''),
+                'rowCount' => (int) ($gridProperties?->getRowCount() ?? 0),
             ];
         }
 

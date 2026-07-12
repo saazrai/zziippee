@@ -25,6 +25,9 @@ class CourseScanFactory extends Factory
             'inventory_course_id' => InventoryCourse::factory(),
             'level' => 'worksheet',
             'status' => 'queued',
+            'stage' => null,
+            'message' => null,
+            'progress' => 0,
             'cursor' => null,
             'stats' => null,
             'error' => null,
@@ -67,6 +70,7 @@ class CourseScanFactory extends Factory
     public function inventory(): static
     {
         return $this->state(fn (array $attributes) => [
+            'inventory_course_id' => null,
             'level' => 'inventory',
         ]);
     }

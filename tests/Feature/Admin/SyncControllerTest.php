@@ -136,7 +136,7 @@ test('sync compare endpoint returns db counts and google sheet comparison data',
 test('sync compare endpoint handles missing google sheets gracefully without failing 500', function () {
     $this->mock(GoogleSheetsService::class, function ($mock) {
         $mock->shouldReceive('findSpreadsheetByName')
-            ->andThrow(new RuntimeException("Google Sheets document not found."));
+            ->andThrow(new RuntimeException('Google Sheets document not found.'));
     });
 
     $response = $this->actingAs($this->adminUser)
@@ -147,7 +147,7 @@ test('sync compare endpoint handles missing google sheets gracefully without fai
         ]);
 
     $response->assertStatus(200);
-    expect($response->json('sheets.vendors.error'))->toContain("Google Sheets document not found.");
-    expect($response->json('sheets.courses.error'))->toContain("Google Sheets document not found.");
-    expect($response->json('sheets.products.error'))->toContain("Google Sheets document not found.");
+    expect($response->json('sheets.vendors.error'))->toContain('Google Sheets document not found.');
+    expect($response->json('sheets.courses.error'))->toContain('Google Sheets document not found.');
+    expect($response->json('sheets.products.error'))->toContain('Google Sheets document not found.');
 });

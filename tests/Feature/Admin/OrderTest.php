@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\OrderStatus;
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
@@ -115,7 +116,7 @@ test('admin users can update order status', function () {
     $response->assertSessionHas('success');
 
     $order->refresh();
-    expect($order->status)->toEqual('processing');
+    expect($order->status)->toEqual(OrderStatus::Processing);
 });
 
 test('order status update validates status is valid', function () {
@@ -233,4 +234,59 @@ test('admin can filter orders by multiple criteria', function () {
 
     $response->assertStatus(200);
     $response->assertInertia(fn ($page) => $page->has('filters'));
+});
+
+// ── Authorization gates ──────────────────────────────────────────
+
+test('admin without manage orders permission cannot view single order', function () {
+    $limitedRole = Role::create(['name' => 'limited-admin']);
+    $limitedRole->givePermissionTo(['access admin panel']);
+
+    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser->assignRole('limited-admin');
+
+    $order = Order::factory()->create();
+
+    $response = $this->actingAs($limitedUser)
+        ->get(route('admin.orders.show', $order->id));
+
+    $response->assertForbidden();
+});
+
+test('admin without manage orders permission cannot update order status', function () {
+    $limitedRole = Role::create(['name' => 'limited-admin']);
+    $limitedRole->givePermissionTo(['access admin panel']);
+
+    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser->assignRole('limited-admin');
+
+    $order = Order::factory()->create(['status' => 'pending']);
+
+    $response = $this->actingAs($limitedUser)
+        ->post(route('admin.orders.update-status', $order->id), ['status' => 'processing']);
+
+    $response->assertForbidden();
+});
+
+test('admin with manage orders permission can view single order', function () {
+    $order = Order::factory()->create();
+
+    $response = $this->actingAs($this->adminUser)
+        ->get(route('admin.orders.show', $order->id));
+
+    $response->assertOk();
+    $response->assertInertia(fn ($page) => $page->has('order'));
+});
+
+test('admin with manage orders permission can update order status', function () {
+    $order = Order::factory()->create(['status' => 'pending']);
+
+    $response = $this->actingAs($this->adminUser)
+        ->post(route('admin.orders.update-status', $order->id), ['status' => 'processing']);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    $order->refresh();
+    expect($order->status)->toEqual(OrderStatus::Processing);
 });

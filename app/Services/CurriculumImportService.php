@@ -19,76 +19,76 @@ class CurriculumImportService
     public function import(string $absolutePath, Course $course, bool $deleteMissing, callable $progress): array
     {
         $spreadsheet = IOFactory::load($absolutePath);
-            $domainsSheet = $spreadsheet->getSheetByName('Domains');
-            $objectivesSheet = $spreadsheet->getSheetByName('Objectives');
-            $lessonsSheet = $spreadsheet->getSheetByName('Lessons');
-            $topicsSheet = $spreadsheet->getSheetByName('Topics');
-            $conceptsSheet = $spreadsheet->getSheetByName('Concepts');
-            $supportingTasksSheet = $spreadsheet->getSheetByName('Supporting Tasks')
-                ?? $spreadsheet->getSheetByName('Supporting Task')
-                ?? $spreadsheet->getSheetByName('Tasks');
+        $domainsSheet = $spreadsheet->getSheetByName('Domains');
+        $objectivesSheet = $spreadsheet->getSheetByName('Objectives');
+        $lessonsSheet = $spreadsheet->getSheetByName('Lessons');
+        $topicsSheet = $spreadsheet->getSheetByName('Topics');
+        $conceptsSheet = $spreadsheet->getSheetByName('Concepts');
+        $supportingTasksSheet = $spreadsheet->getSheetByName('Supporting Tasks')
+            ?? $spreadsheet->getSheetByName('Supporting Task')
+            ?? $spreadsheet->getSheetByName('Tasks');
 
-            if ($domainsSheet) {
-                [$domainMaps, $domainStats] = $this->importDomainsSheet($course, $domainsSheet->toArray(null, true, true, true), $progress);
-            } else {
-                $domainMaps = ['byNumber' => [], 'byName' => []];
-                foreach (DB::table('domains')->where('course_id', $course->id)->whereNull('deleted_at')->get(['id', 'number', 'name']) as $d) {
-                    $domainMaps['byNumber'][(int) $d->number] = (int) $d->id;
-                    $domainMaps['byName'][mb_strtolower((string) $d->name)] = (int) $d->id;
-                }
-                $domainStats = ['created' => 0, 'updated' => 0, 'processed' => 0];
+        if ($domainsSheet) {
+            [$domainMaps, $domainStats] = $this->importDomainsSheet($course, $domainsSheet->toArray(null, true, true, true), $progress);
+        } else {
+            $domainMaps = ['byNumber' => [], 'byName' => []];
+            foreach (DB::table('domains')->where('course_id', $course->id)->whereNull('deleted_at')->get(['id', 'number', 'name']) as $d) {
+                $domainMaps['byNumber'][(int) $d->number] = (int) $d->id;
+                $domainMaps['byName'][mb_strtolower((string) $d->name)] = (int) $d->id;
             }
-            $availableSheets = [
-                'domains' => $domainsSheet !== null,
-                'objectives' => $objectivesSheet !== null,
-                'lessons' => $lessonsSheet !== null,
-                'topics' => $topicsSheet !== null,
-            ];
+            $domainStats = ['created' => 0, 'updated' => 0, 'processed' => 0];
+        }
+        $availableSheets = [
+            'domains' => $domainsSheet !== null,
+            'objectives' => $objectivesSheet !== null,
+            'lessons' => $lessonsSheet !== null,
+            'topics' => $topicsSheet !== null,
+        ];
 
-            [$objectiveStats, $objectiveCodeMap] = $objectivesSheet
-                ? $this->importObjectivesSheet($domainMaps, $objectivesSheet->toArray(null, true, true, true), $progress)
-                : [['created' => 0, 'updated' => 0, 'processed' => 0], []];
+        [$objectiveStats, $objectiveCodeMap] = $objectivesSheet
+            ? $this->importObjectivesSheet($domainMaps, $objectivesSheet->toArray(null, true, true, true), $progress)
+            : [['created' => 0, 'updated' => 0, 'processed' => 0], []];
 
-            [$lessonStats, $lessonCodeMap] = $lessonsSheet
-                ? $this->importLessonsSheet($domainMaps, $lessonsSheet->toArray(null, true, true, true), $progress)
-                : [['created' => 0, 'updated' => 0, 'processed' => 0], []];
+        [$lessonStats, $lessonCodeMap] = $lessonsSheet
+            ? $this->importLessonsSheet($domainMaps, $lessonsSheet->toArray(null, true, true, true), $progress)
+            : [['created' => 0, 'updated' => 0, 'processed' => 0], []];
 
-            $topicStats = $topicsSheet
-                ? $this->importTopicsSheet($domainMaps, $topicsSheet->toArray(null, true, true, true), $progress)
-                : ['created' => 0, 'updated' => 0, 'processed' => 0, 'topicIdMap' => [], 'topicLookup' => []];
+        $topicStats = $topicsSheet
+            ? $this->importTopicsSheet($domainMaps, $topicsSheet->toArray(null, true, true, true), $progress)
+            : ['created' => 0, 'updated' => 0, 'processed' => 0, 'topicIdMap' => [], 'topicLookup' => []];
 
-            $conceptStats = $conceptsSheet
-                ? $this->importConceptsSheet($course, $conceptsSheet->toArray(null, true, true, true), $progress, $topicStats['topicLookup'] ?? [])
-                : ['created' => 0, 'updated' => 0, 'processed' => 0, 'unmatched' => 0, 'unmatchedDetails' => []];
+        $conceptStats = $conceptsSheet
+            ? $this->importConceptsSheet($course, $conceptsSheet->toArray(null, true, true, true), $progress, $topicStats['topicLookup'] ?? [])
+            : ['created' => 0, 'updated' => 0, 'processed' => 0, 'unmatched' => 0, 'unmatchedDetails' => []];
 
-            $supportingTaskStats = $supportingTasksSheet
-                ? $this->importSupportingTasksSheet($course, $supportingTasksSheet->toArray(null, true, true, true), $progress)
-                : ['created' => 0, 'updated' => 0, 'processed' => 0];
+        $supportingTaskStats = $supportingTasksSheet
+            ? $this->importSupportingTasksSheet($course, $supportingTasksSheet->toArray(null, true, true, true), $progress)
+            : ['created' => 0, 'updated' => 0, 'processed' => 0];
 
-            $deleted = ['domains' => 0, 'objectives' => 0, 'lessons' => 0, 'topics' => 0];
-            if ($deleteMissing) {
-                $deleted = $this->deleteMissingCurriculumRecords(
-                    $course,
-                    array_values($domainMaps['byNumber']),
-                    $objectiveCodeMap,
-                    $lessonCodeMap,
-                    $topicStats['topicIdMap'],
-                    $availableSheets
-                );
-            }
+        $deleted = ['domains' => 0, 'objectives' => 0, 'lessons' => 0, 'topics' => 0];
+        if ($deleteMissing) {
+            $deleted = $this->deleteMissingCurriculumRecords(
+                $course,
+                array_values($domainMaps['byNumber']),
+                $objectiveCodeMap,
+                $lessonCodeMap,
+                $topicStats['topicIdMap'],
+                $availableSheets
+            );
+        }
 
-            return [
-                'domains' => $domainStats,
-                'objectives' => $objectiveStats,
-                'lessons' => $lessonStats,
-                'topics' => [
-                    'created' => $topicStats['created'],
-                    'updated' => $topicStats['updated'],
-                ],
-                'concepts' => $conceptStats,
-                'supporting_tasks' => $supportingTaskStats,
-                'deleted' => $deleted,
-            ];
+        return [
+            'domains' => $domainStats,
+            'objectives' => $objectiveStats,
+            'lessons' => $lessonStats,
+            'topics' => [
+                'created' => $topicStats['created'],
+                'updated' => $topicStats['updated'],
+            ],
+            'concepts' => $conceptStats,
+            'supporting_tasks' => $supportingTaskStats,
+            'deleted' => $deleted,
+        ];
     }
 
     /** @return array{byNumber: array<int,int>, byName: array<string,int>} */

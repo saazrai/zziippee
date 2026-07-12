@@ -3,7 +3,6 @@
 namespace App\Jobs\Inventory;
 
 use App\Enums\InventoryCourseStatus;
-use App\Enums\ScanLevel;
 use App\Enums\ScanStatus;
 use App\Models\CourseScan;
 use App\Models\InventoryCourse;
@@ -27,14 +26,11 @@ class RefreshCourseJob implements ShouldQueue
 
     public function __construct(
         private readonly InventoryCourse $course,
+        private readonly CourseScan $scan,
     ) {}
 
     /**
      * Run Level 2 (worksheet scan) then Level 3 (statistics) for one course.
-     *
-     * Each level gets its own CourseScan audit row so a failure in either stage is
-     * traceable. The course's status only becomes Scanned once both stages succeed;
-     * a failure in either stage sets it to Error rather than leaving a stale value.
      *
      * @return array{worksheets: int, questionCount: int, snapshot_path: string}
      */
@@ -44,55 +40,44 @@ class RefreshCourseJob implements ShouldQueue
         SnapshotService $snapshot,
     ): array {
         $course = $this->course;
+        $scan = $this->scan;
 
         $course->status = InventoryCourseStatus::Scanning;
         $course->save();
 
-        $scanResult = $this->runStage(
-            $course,
-            ScanLevel::Worksheet,
-            fn (): array => $worksheetScan->scan($course),
-        );
-
-        ['snapshot_path' => $snapshotPath] = $this->runStage(
-            $course,
-            ScanLevel::Statistics,
-            function () use ($statistics, $snapshot, $course): array {
-                $statistics->computeAll($course);
-
-                return ['snapshot_path' => $snapshot->export($course)];
-            },
-        );
-
-        $course->status = InventoryCourseStatus::Scanned;
-        $course->last_course_scan_at = now();
-        $course->last_stats_scan_at = now();
-        $course->save();
-
-        return array_merge($scanResult, ['snapshot_path' => $snapshotPath]);
-    }
-
-    /**
-     * Run one scan stage under a CourseScan audit row, marking the course Error
-     * and re-throwing on failure so the queue's failure handling still applies.
-     */
-    private function runStage(InventoryCourse $course, ScanLevel $level, callable $stage): mixed
-    {
-        $scan = new CourseScan;
-        $scan->inventory_course_id = $course->id;
-        $scan->level = $level;
         $scan->status = ScanStatus::Running;
-        $scan->started_at = now();
+        $scan->stage = 'scanning_worksheets';
+        $scan->message = 'Scanning worksheets...';
+        $scan->started_at ??= now();
+        $scan->progress = 0;
         $scan->save();
 
         try {
-            $result = $stage();
+            $scanResult = $worksheetScan->scan($course);
+
+            $scan->stage = 'computing_statistics';
+            $scan->message = 'Computing statistics...';
+            $scan->progress = 50;
+            $scan->save();
+
+            $statistics->computeAll($course);
+            $snapshotPath = $snapshot->export($course);
 
             $scan->status = ScanStatus::Completed;
+            $scan->stats = [
+                'worksheets' => $scanResult['worksheets'] ?? 0,
+                'questionCount' => $scanResult['questionCount'] ?? 0,
+            ];
+            $scan->progress = 100;
             $scan->finished_at = now();
             $scan->save();
 
-            return $result;
+            $course->status = InventoryCourseStatus::Scanned;
+            $course->last_course_scan_at = now();
+            $course->last_stats_scan_at = now();
+            $course->save();
+
+            return array_merge($scanResult, ['snapshot_path' => $snapshotPath]);
         } catch (Throwable $e) {
             $scan->status = ScanStatus::Failed;
             $scan->error = $e->getMessage();

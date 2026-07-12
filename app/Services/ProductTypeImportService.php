@@ -59,6 +59,7 @@ class ProductTypeImportService
             $name = $data['name'] ?? ($data['type'] ?? '');
             if ($name === '') {
                 $progress(['processed' => $processed, 'total' => $total, 'message' => "Row {$sheetRow}: Skipped (no name)"]);
+
                 continue;
             }
 

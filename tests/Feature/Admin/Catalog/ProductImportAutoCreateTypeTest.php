@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Course;
-use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\User;
 use App\Services\ProductImportService;
@@ -30,8 +29,8 @@ test('ProductImportService auto-creates missing product types when linking', fun
 
     $course = Course::factory()->create(['code' => 'SY0-701']);
 
-    $spreadsheet = new Spreadsheet();
-    
+    $spreadsheet = new Spreadsheet;
+
     // Products Sheet
     $sheet1 = $spreadsheet->getActiveSheet();
     $sheet1->setTitle('Products');
@@ -56,7 +55,7 @@ test('ProductImportService auto-creates missing product types when linking', fun
     expect(ProductType::where('name', 'Practice Quiz')->exists())->toBeFalse()
         ->and(ProductType::where('name', 'Practice Exam')->exists())->toBeFalse();
 
-    $service = new ProductImportService();
+    $service = new ProductImportService;
     $summary = $service->import($path, function ($progress) {});
 
     expect($summary['errors'])->toBeEmpty()

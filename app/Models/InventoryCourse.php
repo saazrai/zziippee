@@ -65,6 +65,21 @@ class InventoryCourse extends BaseModel
         return $this->hasMany(Worksheet::class);
     }
 
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field) {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        return $this->where(function ($query) use ($value): void {
+            if (is_numeric($value)) {
+                $query->where('id', $value);
+            } else {
+                $query->where('slug', $value);
+            }
+        })->firstOrFail();
+    }
+
     protected function casts(): array
     {
         return [

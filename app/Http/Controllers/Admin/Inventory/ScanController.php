@@ -12,14 +12,7 @@ class ScanController extends Controller
 {
     public function status(Request $request, CourseScan $scan): JsonResponse
     {
-        return response()->json([
-            'scanId' => $scan->id,
-            'level' => $scan->level->value,
-            'status' => $scan->status->value,
-            'error' => $scan->error,
-            'started_at' => $scan->started_at,
-            'finished_at' => $scan->finished_at,
-        ]);
+        return response()->json($this->formatPayload($scan));
     }
 
     public function stream(Request $request, CourseScan $scan): StreamedResponse
@@ -48,14 +41,7 @@ class ScanController extends Controller
                 }
 
                 echo "event: progress\n";
-                echo 'data: '.json_encode([
-                    'scanId' => $currentScan->id,
-                    'level' => $currentScan->level->value,
-                    'status' => $currentScan->status->value,
-                    'error' => $currentScan->error,
-                    'started_at' => $currentScan->started_at,
-                    'finished_at' => $currentScan->finished_at,
-                ])."\n\n";
+                echo 'data: '.json_encode($this->formatPayload($currentScan))."\n\n";
 
                 if (in_array($currentScan->status->value, ['completed', 'failed'], true)) {
                     break;
@@ -69,5 +55,24 @@ class ScanController extends Controller
             'Connection' => 'keep-alive',
             'X-Accel-Buffering' => 'no',
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formatPayload(CourseScan $scan): array
+    {
+        return [
+            'scanId' => $scan->id,
+            'level' => $scan->level->value,
+            'status' => $scan->status->value,
+            'stage' => $scan->stage,
+            'message' => $scan->message,
+            'progress' => (int) $scan->progress,
+            'stats' => $scan->stats,
+            'error' => $scan->error,
+            'started_at' => $scan->started_at,
+            'finished_at' => $scan->finished_at,
+        ];
     }
 }

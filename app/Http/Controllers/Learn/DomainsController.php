@@ -10,6 +10,7 @@ use App\Models\Domain;
 use App\Models\Lesson;
 use App\Models\Product;
 use App\Models\Question;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -277,7 +278,7 @@ class DomainsController extends Controller
         ]);
     }
 
-    public function pause(Request $request, Product $product, Domain $domain, Assessment $assessment): \Illuminate\Http\JsonResponse
+    public function pause(Request $request, Product $product, Domain $domain, Assessment $assessment): JsonResponse
     {
         abort_if((int) $assessment->user_id !== (int) auth()->id(), 403);
         abort_if($assessment->status === 'completed', 422);

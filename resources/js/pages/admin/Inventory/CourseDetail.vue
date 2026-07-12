@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import ScanStatusModal from '@/Components/Inventory/ScanStatusModal.vue';
+import axios from 'axios';
 import { ref, watch } from 'vue';
 
 interface OntologySummary {
@@ -96,24 +99,60 @@ watch(
     },
 );
 
-function refreshCourse() {
+const activeScanId = ref<number | null>(null);
+const showScanModal = ref(false);
+const scanModalTitle = ref('Course Scan Status');
+let activeRetry: (() => void) | null = null;
+let activeScanScope: 'course' | 'worksheet' = 'course';
+
+async function refreshCourse() {
     if (refreshingCourse.value) return;
     refreshingCourse.value = true;
-    router.post(route('admin.inventory.courses.refresh', props.course.id), {}, {
-        onFinish: () => {
-            refreshingCourse.value = false;
-        },
-    });
+    activeRetry = () => refreshCourse();
+    activeScanScope = 'course';
+    try {
+        const response = await axios.post(route('admin.inventory.courses.refresh', props.course.id));
+        activeScanId.value = response.data.scanId;
+        scanModalTitle.value = `Scanning Course: ${props.course.name}`;
+        showScanModal.value = true;
+    } catch (e) {
+        console.error('Failed to dispatch course scan:', e);
+    } finally {
+        refreshingCourse.value = false;
+    }
 }
 
-function refreshWorksheet(worksheet: QuestionWorksheet) {
+async function refreshWorksheet(worksheet: QuestionWorksheet) {
     if (refreshingWorksheetId.value !== null) return;
     refreshingWorksheetId.value = worksheet.id;
-    router.post(route('admin.inventory.worksheets.refresh', worksheet.id), {}, {
-        onFinish: () => {
-            refreshingWorksheetId.value = null;
-        },
-    });
+    activeRetry = () => refreshWorksheet(worksheet);
+    activeScanScope = 'worksheet';
+    try {
+        const response = await axios.post(route('admin.inventory.worksheets.refresh', worksheet.id));
+        activeScanId.value = response.data.scanId;
+        scanModalTitle.value = `Refreshing Worksheet: ${worksheet.title}`;
+        showScanModal.value = true;
+    } catch (e) {
+        console.error('Failed to dispatch worksheet scan:', e);
+    } finally {
+        refreshingWorksheetId.value = null;
+    }
+}
+
+function handleScanModalClose() {
+    showScanModal.value = false;
+    activeScanId.value = null;
+}
+
+function handleScanCompleted() {
+    const only = activeScanScope === 'course'
+        ? ['course', 'ontology_summary', 'question_worksheets']
+        : ['question_worksheets'];
+    router.reload({ only });
+}
+
+function handleScanRetry() {
+    activeRetry?.();
 }
 
 function linkCatalogCourse() {
@@ -426,6 +465,15 @@ function regenerateWorksheet(worksheet: QuestionWorksheet) {
                     </table>
                 </div>
             </div>
+
+            <ScanStatusModal
+                :show="showScanModal"
+                :scan-id="activeScanId"
+                :title="scanModalTitle"
+                @close="handleScanModalClose"
+                @completed="handleScanCompleted"
+                @retry="handleScanRetry"
+            />
         </div>
     </AdminLayout>
 </template>

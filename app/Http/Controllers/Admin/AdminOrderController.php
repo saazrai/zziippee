@@ -100,6 +100,8 @@ class AdminOrderController extends InertiaController
      */
     public function show(Order $order)
     {
+        $this->authorize('view', $order);
+
         $order->load([
             'user:id,name,email,created_at',
             'items' => function ($q) {
@@ -122,8 +124,10 @@ class AdminOrderController extends InertiaController
      */
     public function updateStatus(Request $request, Order $order)
     {
+        $this->authorize('updateStatus', $order);
+
         $request->validate([
-            'status' => 'required|'.implode('|', array_map(fn ($s) => "in:{$s}", OrderStatus::values())),
+            'status' => 'required|in:'.implode(',', OrderStatus::values()),
         ]);
 
         $order->update([

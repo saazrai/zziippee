@@ -2,7 +2,6 @@
 
 namespace App\Services\Inventory;
 
-use App\Enums\ScanLevel;
 use App\Enums\ScanStatus;
 use App\Models\CourseScan;
 use App\Models\InventoryCourse;
@@ -24,13 +23,26 @@ class DriveDiscoveryService
      *
      * @return array{vendors: int, courses: int}
      */
-    public function run(): array
+    public function run(CourseScan $scan): array
     {
         $rootFolderId = config('inventory.root_folder_id');
+
+        $scan->status = ScanStatus::Running;
+        $scan->started_at = now();
+        $scan->stage = 'discovering_vendors';
+        $scan->message = 'Listing vendor folders...';
+        $scan->progress = 0;
+        $scan->save();
 
         try {
             // Step 1: List vendor subfolders of root
             $vendorFolders = $this->googleSheets->listSubfolders($rootFolderId);
+
+            $folderCount = count($vendorFolders);
+            $scan->stage = 'discovering_courses';
+            $scan->message = "Scanning {$folderCount} vendor folders...";
+            $scan->progress = 40;
+            $scan->save();
 
             $vendorCount = 0;
             $courseCount = 0;
@@ -52,12 +64,9 @@ class DriveDiscoveryService
             InventoryVendor::whereIn('drive_folder_id', array_column($vendorFolders, 'id'))
                 ->update(['last_inventory_scan_at' => now()]);
 
-            // Record successful scan (use individual setters due to BaseModel's $guarded)
-            $scan = new CourseScan;
-            $scan->inventory_course_id = null; // Level 1 is inventory-wide
-            $scan->level = ScanLevel::Inventory;
             $scan->status = ScanStatus::Completed;
-            $scan->started_at = now();
+            $scan->stats = ['vendors' => $vendorCount, 'courses' => $courseCount];
+            $scan->progress = 100;
             $scan->finished_at = now();
             $scan->save();
 
@@ -66,15 +75,10 @@ class DriveDiscoveryService
                 'courses' => $courseCount,
             ];
         } catch (RuntimeException $e) {
-            // Record failed scan with error (use individual setters due to BaseModel's $guarded)
-            $failedScan = new CourseScan;
-            $failedScan->inventory_course_id = null;
-            $failedScan->level = ScanLevel::Inventory;
-            $failedScan->status = ScanStatus::Failed;
-            $failedScan->error = $e->getMessage();
-            $failedScan->started_at = now();
-            $failedScan->finished_at = now();
-            $failedScan->save();
+            $scan->status = ScanStatus::Failed;
+            $scan->error = $e->getMessage();
+            $scan->finished_at = now();
+            $scan->save();
 
             throw $e;
         }

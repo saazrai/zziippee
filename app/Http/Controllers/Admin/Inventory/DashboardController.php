@@ -15,8 +15,8 @@ use App\Models\InventoryCourse;
 use App\Models\InventoryVendor;
 use App\Models\WorksheetStatistic;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Process;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,9 +24,9 @@ class DashboardController extends Controller
 {
     public function index(Request $request): Response
     {
-        $coursesCount = InventoryCourse::where('is_active', true)->count();
-
         $activeCourseIds = InventoryCourse::where('is_active', true)->pluck('id');
+
+        $coursesCount = $activeCourseIds->count();
 
         $productionReadyCount = (int) WorksheetStatistic::whereHas(
             'worksheet',
@@ -93,22 +93,25 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function refresh(Request $request): RedirectResponse|JsonResponse
+    public function refresh(Request $request): JsonResponse
     {
         $scan = CourseScan::create([
             'level' => ScanLevel::Inventory,
             'status' => ScanStatus::Queued,
         ]);
 
-        RefreshInventoryJob::dispatch();
-
-        if ($request->wantsJson()) {
-            return response()->json([
-                'message' => 'Inventory refresh dispatched.',
-                'scanId' => $scan->id,
-            ]);
+        if (config('queue.default') === 'sync') {
+            RefreshInventoryJob::dispatchAfterResponse($scan);
+        } else {
+            RefreshInventoryJob::dispatch($scan);
+            if (app()->environment('local') && config('queue.default') === 'database') {
+                Process::path(base_path())->start('php artisan queue:work --stop-when-empty');
+            }
         }
 
-        return back()->with('success', 'Inventory refresh dispatched successfully.');
+        return response()->json([
+            'message' => 'Inventory refresh dispatched.',
+            'scanId' => $scan->id,
+        ]);
     }
 }

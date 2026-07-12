@@ -9,6 +9,7 @@ vi.mock('@inertiajs/vue3', () => ({
     },
     router: {
         post: vi.fn(),
+        reload: vi.fn(),
     },
     usePage: vi.fn(() => ({
         props: {},
@@ -23,8 +24,13 @@ vi.mock('@/layouts/AdminLayout.vue', () => ({
     },
 }));
 
-// Mock route helper
-globalThis.route = vi.fn((name: string, id?: any) => `/admin/inventory/${name}/${id || ''}`) as any;
+// Mock route helper — CourseDetail.vue imports `route` directly from 'ziggy-js', so this
+// must mock that module rather than globalThis.route, otherwise it silently falls through
+// to the real ziggy-js implementation, which depends on a `window.Ziggy` global that's only
+// populated (and order-dependent) when another test file happens to set it first.
+vi.mock('ziggy-js', () => ({
+    route: vi.fn((name: string, id?: any) => `/admin/inventory/${name}/${id || ''}`),
+}));
 
 describe('CourseDetail.vue', () => {
     const mockCourse = {

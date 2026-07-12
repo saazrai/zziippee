@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\InventoryCourseStatus;
-use App\Enums\ScanLevel;
 use App\Enums\ScanStatus;
 use App\Jobs\Inventory\RefreshCourseJob;
 use App\Models\CourseScan;
@@ -41,7 +40,9 @@ test('refresh course job scans worksheets, computes stats, and marks the course 
             ]);
     });
 
-    (new RefreshCourseJob($course))->handle(
+    $scan = CourseScan::factory()->create(['inventory_course_id' => $course->id]);
+
+    (new RefreshCourseJob($course, $scan))->handle(
         app(WorksheetScanService::class),
         app(WorksheetStatisticsService::class),
         app(SnapshotService::class),
@@ -59,9 +60,11 @@ test('refresh course job scans worksheets, computes stats, and marks the course 
     expect($statistic)->not->toBeNull()
         ->and($statistic->ready)->toBe(1);
 
-    $scans = CourseScan::where('inventory_course_id', $course->id)->get();
-    expect($scans->where('level', ScanLevel::Worksheet)->first()->status)->toBe(ScanStatus::Completed)
-        ->and($scans->where('level', ScanLevel::Statistics)->first()->status)->toBe(ScanStatus::Completed);
+    expect(CourseScan::count())->toBe(1);
+    $freshScan = $scan->fresh();
+    expect($freshScan->status)->toBe(ScanStatus::Completed)
+        ->and($freshScan->progress)->toBe(100)
+        ->and($freshScan->stats)->toBeArray();
 });
 
 test('refresh course job marks the course Error and records a failed scan when Level 2 throws', function () {
@@ -74,8 +77,10 @@ test('refresh course job marks the course Error and records a failed scan when L
             ->andThrow(new RuntimeException('Drive API error'));
     });
 
+    $scan = CourseScan::factory()->create(['inventory_course_id' => $course->id]);
+
     try {
-        (new RefreshCourseJob($course))->handle(
+        (new RefreshCourseJob($course, $scan))->handle(
             app(WorksheetScanService::class),
             app(WorksheetStatisticsService::class),
             app(SnapshotService::class),
@@ -87,17 +92,11 @@ test('refresh course job marks the course Error and records a failed scan when L
     $course->refresh();
     expect($course->status)->toBe(InventoryCourseStatus::Error);
 
-    $failedScan = CourseScan::where('inventory_course_id', $course->id)
-        ->where('level', ScanLevel::Worksheet)
-        ->where('status', ScanStatus::Failed)
-        ->first();
-
-    expect($failedScan)->not->toBeNull()
+    expect(CourseScan::count())->toBe(1);
+    $failedScan = $scan->fresh();
+    expect($failedScan->status)->toBe(ScanStatus::Failed)
+        ->and($failedScan->progress)->toBe(0)
         ->and($failedScan->error)->toContain('Drive API error');
-
-    // Level 3 must never have started since Level 2 failed first
-    expect(CourseScan::where('inventory_course_id', $course->id)->where('level', ScanLevel::Statistics)->exists())
-        ->toBeFalse();
 });
 
 test('refresh course job marks the course Error when Level 3 statistics computation throws', function () {
@@ -113,8 +112,6 @@ test('refresh course job marks the course Error when Level 3 statistics computat
                 ['title' => 'Questions', 'gid' => '1', 'rowCount' => 10],
             ]);
 
-        // First call is Level 2's header-marker check (must succeed so the sheet
-        // classifies as "question"); second call is Level 3's real data read, which fails.
         $mock->shouldReceive('readTab')
             ->with('sheet-3', 'Questions')
             ->andReturnUsing(function () use (&$callCount) {
@@ -127,8 +124,10 @@ test('refresh course job marks the course Error when Level 3 statistics computat
             });
     });
 
+    $scan = CourseScan::factory()->create(['inventory_course_id' => $course->id]);
+
     try {
-        (new RefreshCourseJob($course))->handle(
+        (new RefreshCourseJob($course, $scan))->handle(
             app(WorksheetScanService::class),
             app(WorksheetStatisticsService::class),
             app(SnapshotService::class),
@@ -140,12 +139,11 @@ test('refresh course job marks the course Error when Level 3 statistics computat
     $course->refresh();
     expect($course->status)->toBe(InventoryCourseStatus::Error);
 
-    $worksheetScan = CourseScan::where('inventory_course_id', $course->id)->where('level', ScanLevel::Worksheet)->first();
-    expect($worksheetScan->status)->toBe(ScanStatus::Completed);
-
-    $statsScan = CourseScan::where('inventory_course_id', $course->id)->where('level', ScanLevel::Statistics)->first();
-    expect($statsScan->status)->toBe(ScanStatus::Failed)
-        ->and($statsScan->error)->toContain('Sheets read failed');
+    expect(CourseScan::count())->toBe(1);
+    $failedScan = $scan->fresh();
+    expect($failedScan->status)->toBe(ScanStatus::Failed)
+        ->and($failedScan->progress)->toBe(50)
+        ->and($failedScan->error)->toContain('Sheets read failed');
 });
 
 function refreshCourseJobVendor(): InventoryVendor

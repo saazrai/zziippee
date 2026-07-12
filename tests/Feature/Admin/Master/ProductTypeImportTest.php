@@ -26,7 +26,7 @@ test('ProductTypeImportService imports new and updates existing product types', 
     Storage::fake('local');
     $path = Storage::path('test_product_types.xlsx');
 
-    $spreadsheet = new Spreadsheet();
+    $spreadsheet = new Spreadsheet;
     $sheet = $spreadsheet->getActiveSheet();
     $sheet->fromArray([
         ['name', 'slug', 'description', 'is_active'],
@@ -38,7 +38,7 @@ test('ProductTypeImportService imports new and updates existing product types', 
     $writer->save($path);
     $spreadsheet->disconnectWorksheets();
 
-    $service = new ProductTypeImportService();
+    $service = new ProductTypeImportService;
     $summary = $service->import($path, function ($progress) {});
 
     expect($summary['created'])->toBe(2)
@@ -47,7 +47,7 @@ test('ProductTypeImportService imports new and updates existing product types', 
         ->and(ProductType::where('name', 'Practice Exam')->exists())->toBeTrue();
 
     // Now update one and create another
-    $spreadsheet2 = new Spreadsheet();
+    $spreadsheet2 = new Spreadsheet;
     $sheet2 = $spreadsheet2->getActiveSheet();
     $sheet2->fromArray([
         ['name', 'slug', 'description', 'is_active'],

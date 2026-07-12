@@ -179,7 +179,7 @@ test('course detail page show renders ontology summary and question worksheets w
     );
 });
 
-test('refresh course endpoint dispatches RefreshCourseJob', function () {
+test('refresh course endpoint dispatches RefreshCourseJob and returns json scanId', function () {
     Queue::fake();
 
     $vendor = InventoryVendor::create([
@@ -202,11 +202,12 @@ test('refresh course endpoint dispatches RefreshCourseJob', function () {
     $response = $this->actingAs($this->adminUser)
         ->post(route('admin.inventory.courses.refresh', $course));
 
-    $response->assertRedirect();
+    $response->assertSuccessful()
+        ->assertJsonStructure(['message', 'scanId']);
     Queue::assertPushed(RefreshCourseJob::class);
 });
 
-test('refresh worksheet endpoint dispatches RefreshWorksheetStatisticsJob', function () {
+test('refresh worksheet endpoint dispatches RefreshWorksheetStatisticsJob and returns json scanId', function () {
     Queue::fake();
 
     $vendor = InventoryVendor::create([
@@ -236,6 +237,7 @@ test('refresh worksheet endpoint dispatches RefreshWorksheetStatisticsJob', func
     $response = $this->actingAs($this->adminUser)
         ->post(route('admin.inventory.worksheets.refresh', $worksheet));
 
-    $response->assertRedirect();
+    $response->assertSuccessful()
+        ->assertJsonStructure(['message', 'scanId']);
     Queue::assertPushed(RefreshWorksheetStatisticsJob::class);
 });

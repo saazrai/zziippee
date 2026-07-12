@@ -47,6 +47,9 @@ return new class extends Migration
             $table->foreignId('inventory_course_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('level'); // ScanLevel enum value
             $table->string('status')->default('queued'); // ScanStatus enum value
+            $table->string('stage')->nullable();
+            $table->string('message')->nullable();
+            $table->unsignedTinyInteger('progress')->default(0);
             $table->json('cursor')->nullable();
             $table->json('stats')->nullable();
             $table->text('error')->nullable();

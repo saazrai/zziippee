@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin\Catalog;
 
 use App\Http\Controllers\Controller;
-use App\Models\Course;
 use App\Models\Concept;
+use App\Models\Course;
 use App\Models\Domain;
 use App\Models\Lesson;
 use App\Models\Objective;
@@ -45,11 +45,11 @@ class CourseCompareController extends Controller
     {
         $sheetName = trim((string) $request->input('sheet_name')) ?: $course->code;
         $refresh = $request->boolean('refresh', false);
-        $cacheKey = "course_sheet_compare_{$course->id}_" . md5(strtolower($sheetName));
+        $cacheKey = "course_sheet_compare_{$course->id}_".md5(strtolower($sheetName));
 
         $sheetData = null;
 
-        if (!$refresh && Cache::has($cacheKey)) {
+        if (! $refresh && Cache::has($cacheKey)) {
             $sheetData = Cache::get($cacheKey);
         } else {
             try {
@@ -59,14 +59,14 @@ class CourseCompareController extends Controller
                 $allTabs = [];
                 try {
                     $allTabs = $googleSheets->getTabNames($spreadsheetId);
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     $allTabs = [];
                 }
-                $possibleTabs = !empty($allTabs) ? $allTabs : [
+                $possibleTabs = ! empty($allTabs) ? $allTabs : [
                     'Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts',
                     'Supporting Tasks', 'Supporting Task', 'Tasks',
                     'MCQs', 'Questions',
-                    'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10'
+                    'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10',
                 ];
 
                 $sheetTabs = [];
@@ -79,26 +79,26 @@ class CourseCompareController extends Controller
                 $allCourseQuestions = Question::query()
                     ->where(function ($q) use ($course) {
                         $q->whereHas('courses', fn ($c) => $c->where('courses.id', $course->id))
-                          ->orWhereHas('domains', fn ($d) => $d->where('domains.course_id', $course->id))
-                          ->orWhereHas('objectives.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                          ->orWhereHas('topics', fn ($t) => $t->where(function ($t2) use ($course) {
-                              $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                                 ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
-                          }))
-                          ->orWhereHas('concepts.topics', fn ($t) => $t->where(function ($t2) use ($course) {
-                              $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                                 ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
-                          }));
+                            ->orWhereHas('domains', fn ($d) => $d->where('domains.course_id', $course->id))
+                            ->orWhereHas('objectives.domain', fn ($d) => $d->where('domains.course_id', $course->id))
+                            ->orWhereHas('topics', fn ($t) => $t->where(function ($t2) use ($course) {
+                                $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
+                                    ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
+                            }))
+                            ->orWhereHas('concepts.topics', fn ($t) => $t->where(function ($t2) use ($course) {
+                                $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
+                                    ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
+                            }));
                     })
                     ->get(['id', 'uuid', 'content']);
 
                 $dbUuids = [];
                 $dbContents = [];
                 foreach ($allCourseQuestions as $q) {
-                    if (!empty($q->uuid)) {
+                    if (! empty($q->uuid)) {
                         $dbUuids[strtolower(trim((string) $q->uuid))] = true;
                     }
-                    if (!empty($q->content)) {
+                    if (! empty($q->content)) {
                         $clean = strtolower(trim((string) preg_replace('/\s+/', ' ', strip_tags((string) $q->content))));
                         if ($clean !== '') {
                             $dbContents[$clean] = true;
@@ -108,11 +108,11 @@ class CourseCompareController extends Controller
 
                 foreach ($possibleTabs as $tabName) {
                     $rows = $googleSheets->readTab($spreadsheetId, $tabName);
-                    if (!empty($rows)) {
+                    if (! empty($rows)) {
                         $count = max(0, count($rows) - 1);
-                        
-                        $rowsToStore = in_array($tabName, ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts', 'Supporting Tasks', 'Supporting Task', 'Tasks']) 
-                            ? array_slice($rows, 1) 
+
+                        $rowsToStore = in_array($tabName, ['Domains', 'Objectives', 'Lessons', 'Topics', 'Concepts', 'Supporting Tasks', 'Supporting Task', 'Tasks'])
+                            ? array_slice($rows, 1)
                             : array_slice($rows, 1, 100);
 
                         $sheetTabs[$tabName] = [
@@ -179,13 +179,13 @@ class CourseCompareController extends Controller
                                 }
 
                                 $inDb = false;
-                                if ($uuidColIdx !== null && !empty($rows[$r][$uuidColIdx])) {
+                                if ($uuidColIdx !== null && ! empty($rows[$r][$uuidColIdx])) {
                                     $rowUuid = strtolower(trim((string) $rows[$r][$uuidColIdx]));
                                     if (isset($dbUuids[$rowUuid])) {
                                         $inDb = true;
                                     }
                                 }
-                                if (!$inDb && $contentColIdx !== null && !empty($rows[$r][$contentColIdx])) {
+                                if (! $inDb && $contentColIdx !== null && ! empty($rows[$r][$contentColIdx])) {
                                     $rowContent = strtolower(trim((string) preg_replace('/\s+/', ' ', strip_tags((string) $rows[$r][$contentColIdx]))));
                                     if ($rowContent !== '' && isset($dbContents[$rowContent])) {
                                         $inDb = true;
@@ -224,7 +224,7 @@ class CourseCompareController extends Controller
             } catch (Throwable $e) {
                 return response()->json([
                     'error' => true,
-                    'message' => 'Failed to connect to Google Sheets: ' . $e->getMessage(),
+                    'message' => 'Failed to connect to Google Sheets: '.$e->getMessage(),
                 ], 422);
             }
         }
@@ -247,20 +247,21 @@ class CourseCompareController extends Controller
         $dbTopics = Topic::with(['objective:id,code,number', 'lessons:id,number,name'])
             ->where(function ($q) use ($course) {
                 $q->whereHas('objective.domain', fn ($d) => $d->where('course_id', $course->id))
-                  ->orWhereHas('lessons', fn ($l) => $l->where('course_id', $course->id));
+                    ->orWhereHas('lessons', fn ($l) => $l->where('course_id', $course->id));
             })
             ->orderBy('order')
             ->get(['id', 'objective_id', 'code', 'name', 'order'])
             ->map(function ($t) {
                 $l = $t->lessons->first();
                 $t->lesson = $l ? ['id' => $l->id, 'number' => $l->number, 'name' => $l->name] : null;
+
                 return $t;
             });
 
         $dbConcepts = Concept::with(['topics:id,code,name'])
             ->whereHas('topics', fn ($q) => $q->where(function ($q2) use ($course) {
                 $q2->whereHas('objective.domain', fn ($d) => $d->where('course_id', $course->id))
-                   ->orWhereHas('lessons', fn ($l) => $l->where('course_id', $course->id));
+                    ->orWhereHas('lessons', fn ($l) => $l->where('course_id', $course->id));
             }))
             ->orderBy('name')
             ->get(['id', 'name', 'canonical_concept', 'is_active']);
@@ -279,16 +280,16 @@ class CourseCompareController extends Controller
         $allQuestions = Question::query()
             ->where(function ($q) use ($course) {
                 $q->whereHas('courses', fn ($c) => $c->where('courses.id', $course->id))
-                  ->orWhereHas('domains', fn ($d) => $d->where('domains.course_id', $course->id))
-                  ->orWhereHas('objectives.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                  ->orWhereHas('topics', fn ($t) => $t->where(function ($t2) use ($course) {
-                      $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                         ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
-                  }))
-                  ->orWhereHas('concepts.topics', fn ($t) => $t->where(function ($t2) use ($course) {
-                      $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                         ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
-                  }));
+                    ->orWhereHas('domains', fn ($d) => $d->where('domains.course_id', $course->id))
+                    ->orWhereHas('objectives.domain', fn ($d) => $d->where('domains.course_id', $course->id))
+                    ->orWhereHas('topics', fn ($t) => $t->where(function ($t2) use ($course) {
+                        $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
+                            ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
+                    }))
+                    ->orWhereHas('concepts.topics', fn ($t) => $t->where(function ($t2) use ($course) {
+                        $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
+                            ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
+                    }));
             })
             ->get(['id', 'status', 'difficulty_id', 'bloom_id', 'is_exam']);
 
@@ -304,9 +305,9 @@ class CourseCompareController extends Controller
             $dQuestions = Question::query()
                 ->where(function ($q) use ($domain) {
                     $q->whereHas('domains', fn ($d) => $d->where('domains.id', $domain->id))
-                      ->orWhereHas('objectives', fn ($o) => $o->where('objectives.domain_id', $domain->id))
-                      ->orWhereHas('topics.objective', fn ($o) => $o->where('objectives.domain_id', $domain->id))
-                      ->orWhereHas('concepts.topics.objective', fn ($o) => $o->where('objectives.domain_id', $domain->id));
+                        ->orWhereHas('objectives', fn ($o) => $o->where('objectives.domain_id', $domain->id))
+                        ->orWhereHas('topics.objective', fn ($o) => $o->where('objectives.domain_id', $domain->id))
+                        ->orWhereHas('concepts.topics.objective', fn ($o) => $o->where('objectives.domain_id', $domain->id));
                 })
                 ->get(['id', 'status']);
 
@@ -322,10 +323,10 @@ class CourseCompareController extends Controller
         }
 
         // Ensure domain tabs (D1, D2, ...) accurately reflect database domain counts or row matches
-        if (!empty($sheetData['tabs']) && is_array($sheetData['tabs'])) {
+        if (! empty($sheetData['tabs']) && is_array($sheetData['tabs'])) {
             $domainCountByNum = [];
             foreach ($domainBreakdown as $dbDom) {
-                $domainCountByNum[(string)$dbDom['domain_number']] = $dbDom['total'];
+                $domainCountByNum[(string) $dbDom['domain_number']] = $dbDom['total'];
             }
             foreach ($sheetData['tabs'] as $tName => &$tInfo) {
                 if (preg_match('/^D(\d+)$/i', $tName, $m) || preg_match('/^Domain\s*(\d+)$/i', $tName, $m)) {

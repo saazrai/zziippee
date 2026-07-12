@@ -164,6 +164,7 @@ class ImportConceptsJob implements ShouldQueue
         if ($secs > 0) {
             return "~{$minutes}m {$secs}s";
         }
+
         return "~{$minutes}m";
     }
 

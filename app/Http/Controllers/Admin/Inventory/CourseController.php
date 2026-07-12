@@ -21,6 +21,7 @@ use App\Services\Scheduler\TaskQueue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Process;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
@@ -175,7 +176,7 @@ class CourseController extends Controller
         ]);
     }
 
-    public function refresh(Request $request, InventoryCourse $course): RedirectResponse|JsonResponse
+    public function refresh(Request $request, InventoryCourse $course): JsonResponse
     {
         $scan = CourseScan::create([
             'inventory_course_id' => $course->id,
@@ -183,19 +184,22 @@ class CourseController extends Controller
             'status' => ScanStatus::Queued,
         ]);
 
-        RefreshCourseJob::dispatch($course);
-
-        if ($request->wantsJson()) {
-            return response()->json([
-                'message' => 'Course scan dispatched.',
-                'scanId' => $scan->id,
-            ]);
+        if (config('queue.default') === 'sync') {
+            RefreshCourseJob::dispatchAfterResponse($course, $scan);
+        } else {
+            RefreshCourseJob::dispatch($course, $scan);
+            if (app()->environment('local') && config('queue.default') === 'database') {
+                Process::path(base_path())->start('php artisan queue:work --stop-when-empty');
+            }
         }
 
-        return back()->with('success', 'Course scan dispatched successfully.');
+        return response()->json([
+            'message' => 'Course scan dispatched.',
+            'scanId' => $scan->id,
+        ]);
     }
 
-    public function refreshWorksheet(Request $request, Worksheet $worksheet): RedirectResponse|JsonResponse
+    public function refreshWorksheet(Request $request, Worksheet $worksheet): JsonResponse
     {
         $scan = CourseScan::create([
             'inventory_course_id' => $worksheet->inventory_course_id,
@@ -203,16 +207,19 @@ class CourseController extends Controller
             'status' => ScanStatus::Queued,
         ]);
 
-        RefreshWorksheetStatisticsJob::dispatch($worksheet);
-
-        if ($request->wantsJson()) {
-            return response()->json([
-                'message' => 'Worksheet scan dispatched.',
-                'scanId' => $scan->id,
-            ]);
+        if (config('queue.default') === 'sync') {
+            RefreshWorksheetStatisticsJob::dispatchAfterResponse($worksheet, $scan);
+        } else {
+            RefreshWorksheetStatisticsJob::dispatch($worksheet, $scan);
+            if (app()->environment('local') && config('queue.default') === 'database') {
+                Process::path(base_path())->start('php artisan queue:work --stop-when-empty');
+            }
         }
 
-        return back()->with('success', 'Worksheet scan dispatched successfully.');
+        return response()->json([
+            'message' => 'Worksheet scan dispatched.',
+            'scanId' => $scan->id,
+        ]);
     }
 
     public function linkCatalogCourse(Request $request, InventoryCourse $course): RedirectResponse

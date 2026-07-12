@@ -207,3 +207,69 @@ test('product types include product count', function () {
     }
     expect($found)->toBeTrue();
 });
+
+// ── Authorization gates ──────────────────────────────────────────
+
+test('admin without manage system settings permission cannot create product type', function () {
+    $limitedRole = Role::create(['name' => 'limited-admin']);
+    $limitedRole->givePermissionTo(['access admin panel']);
+
+    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser->assignRole('limited-admin');
+
+    $response = $this->actingAs($limitedUser)
+        ->post(route('admin.master.product-types.store'), [
+            'name' => 'Test Type',
+            'is_active' => true,
+        ]);
+
+    $response->assertForbidden();
+});
+
+test('admin without manage system settings permission cannot update product type', function () {
+    $limitedRole = Role::create(['name' => 'limited-admin']);
+    $limitedRole->givePermissionTo(['access admin panel']);
+
+    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser->assignRole('limited-admin');
+
+    $productType = ProductType::factory()->create(['name' => 'Original']);
+
+    $response = $this->actingAs($limitedUser)
+        ->put(route('admin.master.product-types.update', $productType), [
+            'name' => 'Modified',
+            'is_active' => false,
+        ]);
+
+    $response->assertForbidden();
+});
+
+test('admin without manage system settings permission cannot delete product type', function () {
+    $limitedRole = Role::create(['name' => 'limited-admin']);
+    $limitedRole->givePermissionTo(['access admin panel']);
+
+    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser->assignRole('limited-admin');
+
+    $productType = ProductType::factory()->create();
+
+    $response = $this->actingAs($limitedUser)
+        ->delete(route('admin.master.product-types.destroy', $productType));
+
+    $response->assertForbidden();
+});
+
+test('admin without manage system settings permission cannot toggle product type status', function () {
+    $limitedRole = Role::create(['name' => 'limited-admin']);
+    $limitedRole->givePermissionTo(['access admin panel']);
+
+    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser->assignRole('limited-admin');
+
+    $productType = ProductType::factory()->create(['is_active' => true]);
+
+    $response = $this->actingAs($limitedUser)
+        ->post(route('admin.master.product-types.status.toggle', $productType));
+
+    $response->assertForbidden();
+});

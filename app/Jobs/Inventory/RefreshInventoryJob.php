@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Inventory;
 
+use App\Models\CourseScan;
 use App\Services\Inventory\DriveDiscoveryService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -17,16 +18,15 @@ class RefreshInventoryJob implements ShouldQueue
 
     public int $timeout = 600;
 
-    public function __construct()
-    {
-        // No arguments needed — Level 1 scans the entire inventory root
-    }
+    public function __construct(
+        private readonly CourseScan $scan,
+    ) {}
 
     /**
      * @return array{vendors: int, courses: int}
      */
     public function handle(DriveDiscoveryService $discovery): array
     {
-        return $discovery->run();
+        return $discovery->run($this->scan);
     }
 }

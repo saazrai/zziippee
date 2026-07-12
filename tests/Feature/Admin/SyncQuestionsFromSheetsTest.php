@@ -4,6 +4,7 @@ use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Jobs\ImportQuestionsJob;
+use App\Models\Course;
 use App\Models\User;
 use App\Services\GoogleSheetsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -149,8 +150,8 @@ test('multiple tabs: returns 422 with tab name when one tab has only a header', 
     $response->assertJsonPath('message', fn ($msg) => str_contains($msg, 'D2'));
 });
 
-test('prerequisite: returns 422 when curriculum hierarchy sheets are present but not yet imported into DB', function () use ($header, $row1) {
-    $course = \App\Models\Course::factory()->create(['code' => 'CISSP (2024)']);
+test('prerequisite: returns 422 when curriculum hierarchy sheets are present but not yet imported into DB', function () {
+    $course = Course::factory()->create(['code' => 'CISSP (2024)']);
 
     $this->mock(GoogleSheetsService::class, function ($mock) {
         $mock->shouldReceive('findSpreadsheetByName')->with('CISSP (2024)')->andReturn('sheet-id');
@@ -176,4 +177,3 @@ test('prerequisite: returns 422 when curriculum hierarchy sheets are present but
     $response->assertStatus(422);
     $response->assertJsonPath('message', fn ($msg) => str_contains($msg, 'Please import curriculum hierarchy first') && str_contains($msg, 'Domains (0/2 in DB)'));
 });
-

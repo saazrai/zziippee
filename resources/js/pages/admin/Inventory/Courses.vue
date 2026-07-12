@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import ScanStatusModal from '@/Components/Inventory/ScanStatusModal.vue';
+import axios from 'axios';
 import { ref } from 'vue';
 
 interface CourseItem {
@@ -41,15 +44,38 @@ const props = defineProps<{
 }>();
 
 const refreshingCourseId = ref<number | null>(null);
+const activeScanId = ref<number | null>(null);
+const showScanModal = ref(false);
+let activeCourse: CourseItem | null = null;
 
-function refreshCourse(course: CourseItem) {
+async function refreshCourse(course: CourseItem) {
     if (refreshingCourseId.value !== null) return;
     refreshingCourseId.value = course.id;
-    router.post(route('admin.inventory.courses.refresh', course.id), {}, {
-        onFinish: () => {
-            refreshingCourseId.value = null;
-        },
-    });
+    activeCourse = course;
+    try {
+        const response = await axios.post(route('admin.inventory.courses.refresh', course.id));
+        activeScanId.value = response.data.scanId;
+        showScanModal.value = true;
+    } catch (e) {
+        console.error('Failed to dispatch course scan:', e);
+    } finally {
+        refreshingCourseId.value = null;
+    }
+}
+
+function handleScanModalClose() {
+    showScanModal.value = false;
+    activeScanId.value = null;
+}
+
+function handleScanCompleted() {
+    router.reload({ only: ['courses'] });
+}
+
+function handleScanRetry() {
+    if (activeCourse) {
+        refreshCourse(activeCourse);
+    }
 }
 </script>
 
@@ -134,6 +160,15 @@ function refreshCourse(course: CourseItem) {
                     </table>
                 </div>
             </div>
+
+            <ScanStatusModal
+                :show="showScanModal"
+                :scan-id="activeScanId"
+                title="Course Worksheet Scan"
+                @close="handleScanModalClose"
+                @completed="handleScanCompleted"
+                @retry="handleScanRetry"
+            />
         </div>
     </AdminLayout>
 </template>

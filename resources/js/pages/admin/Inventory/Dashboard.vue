@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import ScanStatusModal from '@/Components/Inventory/ScanStatusModal.vue';
+import axios from 'axios';
 import { ref } from 'vue';
 
 interface Metrics {
@@ -37,15 +40,34 @@ const props = defineProps<{
 }>();
 
 const refreshing = ref(false);
+const activeScanId = ref<number | null>(null);
+const showScanModal = ref(false);
 
-function refreshInventory() {
+async function refreshInventory() {
     if (refreshing.value) return;
     refreshing.value = true;
-    router.post(route('admin.inventory.refresh'), {}, {
-        onFinish: () => {
-            refreshing.value = false;
-        },
-    });
+    try {
+        const response = await axios.post(route('admin.inventory.refresh'));
+        activeScanId.value = response.data.scanId;
+        showScanModal.value = true;
+    } catch (e) {
+        console.error('Failed to start inventory scan:', e);
+    } finally {
+        refreshing.value = false;
+    }
+}
+
+function handleScanModalClose() {
+    showScanModal.value = false;
+    activeScanId.value = null;
+}
+
+function handleScanCompleted() {
+    router.reload({ only: ['metrics', 'recent_scans'] });
+}
+
+function handleScanRetry() {
+    refreshInventory();
 }
 </script>
 
@@ -151,6 +173,15 @@ function refreshInventory() {
                     </table>
                 </div>
             </div>
+
+            <ScanStatusModal
+                :show="showScanModal"
+                :scan-id="activeScanId"
+                title="Inventory Discovery Scan"
+                @close="handleScanModalClose"
+                @completed="handleScanCompleted"
+                @retry="handleScanRetry"
+            />
         </div>
     </AdminLayout>
 </template>
