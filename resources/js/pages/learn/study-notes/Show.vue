@@ -399,6 +399,7 @@
 import { ref, computed, inject, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { showToast } from '@/utils/dialogService'
 import { renderStudyNoteMarkdown } from '@/utils/studyNoteMarkdown'
+import DOMPurify from 'dompurify'
 import StudyLayout from '@/layouts/StudyLayout.vue'
 // import ExamObjectivesBlock from '@/components/learn/ExamObjectivesBlock.vue'
 import Type1 from '@/components/quiz-types/Type1.vue'
@@ -1113,7 +1114,7 @@ const parseObjectives = (objectives) => {
         // Remove any leading bullet points or numbers
         const cleanedLine = line.replace(/^[\d\-\*\.]+\s*/, '').trim()
         if (cleanedLine) {
-            html += `<li>${cleanedLine}</li>`
+            html += `<li>${DOMPurify.sanitize(cleanedLine, {USE_PROFILES: {html: false}})}</li>`
         }
     })
     html += '</ul>'

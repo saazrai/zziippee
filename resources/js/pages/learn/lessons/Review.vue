@@ -316,6 +316,7 @@ import Type3Review from "@/components/quiz-types/Type3Review.vue";
 import Type4Review from "@/components/quiz-types/Type4Review.vue";
 import Type5Review from "@/components/quiz-types/Type5Review.vue";
 import { marked } from "marked";
+import DOMPurify from "dompurify";
 import { useTheme } from "@/composables/useTheme";
 
 export default {
@@ -408,7 +409,7 @@ export default {
         },
         renderMarkdown(text) {
             if (!text) return "";
-            return marked(text);
+            return DOMPurify.sanitize(marked(text));
         },
     },
 };
