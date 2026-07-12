@@ -4,6 +4,7 @@ namespace App\Enums;
 
 enum AgentStatus: string
 {
+    case Pending = 'pending';
     case Online = 'online';
     case Busy = 'busy';
     case Offline = 'offline';
@@ -11,6 +12,7 @@ enum AgentStatus: string
     public function label(): string
     {
         return match ($this) {
+            self::Pending => 'Pending',
             self::Online => 'Online',
             self::Busy => 'Busy',
             self::Offline => 'Offline',

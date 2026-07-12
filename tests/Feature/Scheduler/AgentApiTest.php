@@ -57,7 +57,7 @@ test('register rejects re-registering an existing name without the current token
     $second->assertStatus(409);
 
     expect(Agent::count())->toBe(1)
-        ->and(Agent::first()->api_token)->toBe(hash('sha256', $first->json('token')));
+        ->and(Agent::first()->api_token_hash)->toBe(hash('sha256', $first->json('token')));
 });
 
 test('register rotates the token when the current token is presented for an existing name', function () {
@@ -73,7 +73,7 @@ test('register rotates the token when the current token is presented for an exis
 
     expect(Agent::count())->toBe(1)
         ->and($second->json('token'))->not->toBe($firstToken)
-        ->and(Agent::first()->api_token)->toBe(hash('sha256', $second->json('token')));
+        ->and(Agent::first()->api_token_hash)->toBe(hash('sha256', $second->json('token')));
 });
 
 test('heartbeat requires authentication and updates agent status and last_seen_at', function () {

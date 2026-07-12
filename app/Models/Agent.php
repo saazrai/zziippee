@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property string $name
- * @property string $api_token
+ * @property string|null $api_token_hash
+ * @property string|null $enrollment_code_hash
+ * @property Carbon|null $enrollment_code_created_at
  * @property AgentStatus $status
  * @property array<string, mixed>|null $capabilities
  * @property array<string, mixed>|null $metadata
@@ -21,7 +23,9 @@ class Agent extends BaseModel
 {
     protected $fillable = [
         'name',
-        'api_token',
+        'api_token_hash',
+        'enrollment_code_hash',
+        'enrollment_code_created_at',
         'status',
         'capabilities',
         'metadata',
@@ -29,7 +33,8 @@ class Agent extends BaseModel
     ];
 
     protected $hidden = [
-        'api_token',
+        'api_token_hash',
+        'enrollment_code_hash',
     ];
 
     protected function casts(): array

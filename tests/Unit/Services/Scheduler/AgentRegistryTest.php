@@ -20,7 +20,7 @@ test('register creates a new agent and returns plain token', function () {
         ->and($result['agent']->status)->toBe(AgentStatus::Online)
         ->and($result['agent']->capabilities)->toBe(['generate', 'validate'])
         ->and($result['agent']->metadata)->toBe(['os' => 'linux'])
-        ->and($result['agent']->api_token)->toBe(hash('sha256', $result['token']));
+        ->and($result['agent']->api_token_hash)->toBe(hash('sha256', $result['token']));
 });
 
 test('register throws and never overwrites an agent that already exists', function () {
@@ -32,7 +32,7 @@ test('register throws and never overwrites an agent that already exists', functi
 
     // The original agent and its token must be completely untouched.
     expect(Agent::count())->toBe(1)
-        ->and($first['agent']->fresh()->api_token)->toBe($first['agent']->api_token)
+        ->and($first['agent']->fresh()->api_token_hash)->toBe($first['agent']->api_token_hash)
         ->and($first['agent']->fresh()->capabilities)->toBe(['generate']);
 });
 

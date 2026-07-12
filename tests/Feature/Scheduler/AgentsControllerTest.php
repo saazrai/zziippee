@@ -40,7 +40,7 @@ beforeEach(function () {
 test('agents index renders registered agents and pending tasks from db', function () {
     Agent::create([
         'name' => 'agent-online',
-        'api_token' => hash('sha256', 'token-online'),
+        'api_token_hash' => hash('sha256', 'token-online'),
         'status' => AgentStatus::Online,
         'capabilities' => ['generate', 'validate'],
         'last_seen_at' => now(),

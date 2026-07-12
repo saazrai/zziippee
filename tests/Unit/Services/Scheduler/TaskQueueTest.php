@@ -39,7 +39,7 @@ test('claim claims highest priority task matching agent capabilities', function 
 
     $agent = Agent::create([
         'name' => 'worker-1',
-        'api_token' => hash('sha256', 'token-1'),
+        'api_token_hash' => hash('sha256', 'token-1'),
         'status' => AgentStatus::Online,
         'capabilities' => ['generate', 'validate'],
     ]);
@@ -62,7 +62,7 @@ test('claim skips tasks requiring capabilities agent lacks', function () {
 
     $agent = Agent::create([
         'name' => 'cpu-worker',
-        'api_token' => hash('sha256', 'token-cpu'),
+        'api_token_hash' => hash('sha256', 'token-cpu'),
         'status' => AgentStatus::Online,
         'capabilities' => ['generate'],
     ]);
@@ -83,7 +83,7 @@ test('complete marks task completed and dispatches RefreshWorksheetStatisticsJob
 
     $agent = Agent::create([
         'name' => 'worker-2',
-        'api_token' => hash('sha256', 'token-2'),
+        'api_token_hash' => hash('sha256', 'token-2'),
         'status' => AgentStatus::Online,
         'capabilities' => [],
     ]);
@@ -110,7 +110,7 @@ test('fail resets task to pending if under max attempts or marks permanently fai
 
     $agent = Agent::create([
         'name' => 'worker-3',
-        'api_token' => hash('sha256', 'token-3'),
+        'api_token_hash' => hash('sha256', 'token-3'),
         'status' => AgentStatus::Online,
         'capabilities' => [],
     ]);

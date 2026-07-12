@@ -86,7 +86,7 @@ test('assign task endpoint manually assigns task to agent and dispatches TaskAva
 
     $agent = Agent::create([
         'name' => 'manual-agent',
-        'api_token' => hash('sha256', 'manual-token'),
+        'api_token_hash' => hash('sha256', 'manual-token'),
         'status' => AgentStatus::Online,
         'capabilities' => ['generate'],
     ]);
@@ -112,14 +112,14 @@ test('dashboard returns live count of online agents and pending tasks from DB', 
 
     Agent::create([
         'name' => 'online-agent-1',
-        'api_token' => hash('sha256', 'token-on-1'),
+        'api_token_hash' => hash('sha256', 'token-on-1'),
         'status' => AgentStatus::Online,
         'last_seen_at' => now(),
     ]);
 
     Agent::create([
         'name' => 'offline-agent-2',
-        'api_token' => hash('sha256', 'token-off-2'),
+        'api_token_hash' => hash('sha256', 'token-off-2'),
         'status' => AgentStatus::Offline,
         'last_seen_at' => now()->subHours(5),
     ]);

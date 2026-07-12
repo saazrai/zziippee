@@ -36,7 +36,7 @@ class AgentRegistry
         try {
             $agent = Agent::create([
                 'name' => $name,
-                'api_token' => hash('sha256', $plainToken),
+                'api_token_hash' => hash('sha256', $plainToken),
                 'status' => AgentStatus::Online,
                 'capabilities' => $capabilities,
                 'metadata' => $metadata,
@@ -67,7 +67,7 @@ class AgentRegistry
         $plainToken = Str::random(40);
 
         $agent->update([
-            'api_token' => hash('sha256', $plainToken),
+            'api_token_hash' => hash('sha256', $plainToken),
             'status' => AgentStatus::Online,
             'capabilities' => $capabilities,
             'metadata' => $metadata,

@@ -24,7 +24,7 @@ class AuthenticateAgent
         }
 
         $hashed = hash('sha256', $token);
-        $agent = Agent::where('api_token', $hashed)->first();
+        $agent = Agent::where('api_token_hash', $hashed)->first();
 
         if (! $agent) {
             return new JsonResponse(['message' => 'Unauthorized. Invalid token.'], 401);

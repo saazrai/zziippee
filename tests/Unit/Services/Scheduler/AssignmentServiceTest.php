@@ -30,7 +30,7 @@ test('assignToAgent assigns task to agent and dispatches TaskAvailableEvent nudg
 
     $agent = Agent::create([
         'name' => 'agent-assign-01',
-        'api_token' => hash('sha256', 'token-1'),
+        'api_token_hash' => hash('sha256', 'token-1'),
         'status' => AgentStatus::Online,
         'capabilities' => ['generate'],
     ]);
@@ -71,7 +71,7 @@ test('autoAssignPendingTasks matches capabilities and assigns pending tasks to o
 
     $cpuAgent = Agent::create([
         'name' => 'cpu-agent',
-        'api_token' => hash('sha256', 'token-cpu'),
+        'api_token_hash' => hash('sha256', 'token-cpu'),
         'status' => AgentStatus::Online,
         'capabilities' => ['validate'],
     ]);
@@ -107,7 +107,7 @@ test('autoAssignPendingTasks respects one active task per agent', function () {
 
     $agent = Agent::create([
         'name' => 'single-agent',
-        'api_token' => hash('sha256', 'token-single'),
+        'api_token_hash' => hash('sha256', 'token-single'),
         'status' => AgentStatus::Online,
         'capabilities' => ['generate'],
     ]);

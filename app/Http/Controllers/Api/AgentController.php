@@ -38,7 +38,7 @@ class AgentController extends Controller
         if ($existing) {
             $presentedToken = $request->bearerToken();
 
-            if (! $presentedToken || ! hash_equals($existing->api_token, hash('sha256', $presentedToken))) {
+            if (! $presentedToken || ! hash_equals($existing->api_token_hash, hash('sha256', $presentedToken))) {
                 return response()->json([
                     'message' => "Agent name '{$validated['name']}' is already registered. Present its current token to rotate it.",
                 ], 409);

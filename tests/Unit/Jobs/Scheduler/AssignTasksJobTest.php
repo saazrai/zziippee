@@ -27,7 +27,7 @@ test('AssignTasksJob executes auto assignment and dispatches TaskAvailableEvent 
 
     $agent = Agent::create([
         'name' => 'job-worker',
-        'api_token' => hash('sha256', 'token-job'),
+        'api_token_hash' => hash('sha256', 'token-job'),
         'status' => AgentStatus::Online,
         'capabilities' => ['generate'],
     ]);
