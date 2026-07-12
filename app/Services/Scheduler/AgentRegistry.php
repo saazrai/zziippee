@@ -54,6 +54,27 @@ class AgentRegistry
     }
 
     /**
+     * Admin-side: create a named agent slot ahead of enrollment. No token
+     * exists yet — the operator still needs to redeem an enrollment code
+     * on the actual MacBook via issueEnrollmentCode()/redeemEnrollmentCode().
+     */
+    public function createPending(string $name): Agent
+    {
+        if (Agent::where('name', $name)->exists()) {
+            throw new RuntimeException("Agent name '{$name}' is already registered.");
+        }
+
+        try {
+            return Agent::create([
+                'name' => $name,
+                'status' => AgentStatus::Pending,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw new RuntimeException("Agent name '{$name}' is already registered.");
+        }
+    }
+
+    /**
      * Rotate an existing agent's token. Callers must independently verify the
      * requester actually owns this agent (e.g. presented its current token)
      * before calling this — it does not check ownership itself.

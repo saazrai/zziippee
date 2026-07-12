@@ -95,3 +95,33 @@ test('markOfflineInactiveAgents releases the offline agent\'s stuck tasks back t
     expect($stuckTask->fresh()->status)->toBe(AgentTaskStatus::Pending)
         ->and($stuckTask->fresh()->agent_id)->toBeNull();
 });
+
+test('createPending creates an agent with Pending status and no token', function () {
+    $registry = new AgentRegistry;
+
+    $agent = $registry->createPending('agent-alpha-01');
+
+    expect($agent->name)->toBe('agent-alpha-01')
+        ->and($agent->status)->toBe(AgentStatus::Pending)
+        ->and($agent->api_token_hash)->toBeNull();
+});
+
+test('createPending throws for a duplicate name', function () {
+    $registry = new AgentRegistry;
+    $registry->createPending('agent-alpha-01');
+
+    expect(fn () => $registry->createPending('agent-alpha-01'))
+        ->toThrow(RuntimeException::class, "Agent name 'agent-alpha-01' is already registered.");
+
+    expect(Agent::count())->toBe(1);
+});
+
+test('a never-redeemed Pending agent is excluded from the stale-offline sweep', function () {
+    $registry = new AgentRegistry;
+    $registry->createPending('agent-never-enrolled');
+
+    $count = $registry->markOfflineInactiveAgents(120);
+
+    expect($count)->toBe(0)
+        ->and(Agent::first()->status)->toBe(AgentStatus::Pending);
+});
