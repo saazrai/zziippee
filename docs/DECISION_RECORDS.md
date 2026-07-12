@@ -81,7 +81,7 @@ Add new ADRs at the top with the next number. A decision belongs here when it co
 ## ADR-011 — Strict security posture: CSP, consent middleware, PII redaction, auditing
 
 - **Decision**: Global CSP header middleware (strict enough that Inertia's progress bar is disabled), cookie/privacy-consent middleware, `PIIRedaction` on gateway payloads, `laravel-auditing` on sensitive models, security log channel with rate-limited admin-access logging.
-- **Context**: GDPR posture + payment data. See [../SECURITY.md](../SECURITY.md).
+- **Context**: GDPR posture + payment data. See [../.github/SECURITY.md](../.github/SECURITY.md).
 - **Consequences**: Frontend can't use inline styles/scripts; DOMPurify mandatory on `v-html`; SVG uploads blocked.
 
 ## ADR-012 — Brevo for transactional mail via custom transport

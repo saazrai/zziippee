@@ -104,7 +104,7 @@ Use `LoggingService` with structured context arrays; full guide: [LOGGING-GUIDE.
 
 ## Security
 
-Full policy: [../SECURITY.md](../SECURITY.md). In-code essentials:
+Full policy: [../.github/SECURITY.md](../.github/SECURITY.md). In-code essentials:
 
 - Middleware stack correct on every new route; ownership checks on user-scoped resources; policies for admin-managed models.
 - CSRF on all state-changing web routes (webhooks are the only registered exceptions); signature verification on all webhooks; timing-safe comparisons (`hash_equals`).

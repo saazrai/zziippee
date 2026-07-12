@@ -34,7 +34,7 @@ Sell certification exam prep to IT security professionals (CompTIA, ISC2, ISACA,
 - **Follow the neighborhood.** New code should look like the code around it — same naming, same layering, same response shapes.
 - **Small, verifiable steps.** Each change keeps the quality gate green (tests + Pint + PHPStan + ESLint).
 - **Document decisions, not just code.** Behavior changes update docs; architectural choices get ADRs.
-- **Security is a feature.** Ownership checks, throttles, PII redaction, CSP — see [../SECURITY.md](../SECURITY.md).
+- **Security is a feature.** Ownership checks, throttles, PII redaction, CSP — see [../.github/SECURITY.md](../.github/SECURITY.md).
 
 ## 5. Technology Stack
 
