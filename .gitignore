@@ -35,3 +35,9 @@ yarn-error.log
 # Puppeteer browser download cache
 /.cache/
 
+# Local tool state (Claude Code skills, REPL history) — not project content
+/.config/
+/.superpowers/
+/graphify-out/
+/memory/
+

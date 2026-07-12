@@ -1,2 +1,0 @@
-- [Migration Dev Changes](feedback_migration_changes.md) — Always modify original migration files in development
-- [ls vs Glob for directory listings](feedback_ls_glob.md) — Use Glob tool instead of Bash(ls:*) due to space characters in project path
