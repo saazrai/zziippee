@@ -5,9 +5,12 @@ namespace App\Services\Scheduler;
 use App\Enums\AgentStatus;
 use App\Enums\AgentTaskStatus;
 use App\Enums\AgentTaskType;
+use App\Enums\ScanLevel;
+use App\Enums\ScanStatus;
 use App\Jobs\Inventory\RefreshWorksheetStatisticsJob;
 use App\Models\Agent;
 use App\Models\AgentTask;
+use App\Models\CourseScan;
 use App\Models\Worksheet;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -132,7 +135,13 @@ class TaskQueue
 
         $task->loadMissing('worksheet');
         if ($task->worksheet) {
-            RefreshWorksheetStatisticsJob::dispatch($task->worksheet);
+            $scan = CourseScan::create([
+                'inventory_course_id' => $task->worksheet->inventory_course_id,
+                'level' => ScanLevel::Statistics,
+                'status' => ScanStatus::Queued,
+            ]);
+
+            RefreshWorksheetStatisticsJob::dispatch($task->worksheet, $scan);
         }
 
         return $task;
