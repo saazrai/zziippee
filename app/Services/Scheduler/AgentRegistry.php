@@ -148,4 +148,21 @@ class AgentRegistry
             'status' => AgentStatus::Offline->value,
         ]);
     }
+
+    /**
+     * Issue a fresh one-time enrollment code for an agent slot (new or reset).
+     * Returns the plaintext code exactly once; only its secret's hash is
+     * persisted, matching how bearer tokens are stored.
+     */
+    public function issueEnrollmentCode(Agent $agent): string
+    {
+        $secret = Str::random(32);
+
+        $agent->update([
+            'enrollment_code_hash' => hash('sha256', $secret),
+            'enrollment_code_created_at' => now(),
+        ]);
+
+        return "{$agent->id}|{$secret}";
+    }
 }

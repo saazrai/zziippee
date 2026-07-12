@@ -125,3 +125,17 @@ test('a never-redeemed Pending agent is excluded from the stale-offline sweep', 
     expect($count)->toBe(0)
         ->and(Agent::first()->status)->toBe(AgentStatus::Pending);
 });
+
+test('issueEnrollmentCode stores only the hash and returns the plaintext code once', function () {
+    $registry = new AgentRegistry;
+    $agent = $registry->createPending('agent-alpha-01');
+
+    $code = $registry->issueEnrollmentCode($agent);
+
+    [$id, $secret] = explode('|', $code, 2);
+
+    expect($id)->toBe((string) $agent->id)
+        ->and($agent->fresh()->enrollment_code_hash)->toBe(hash('sha256', $secret))
+        ->and($agent->fresh()->enrollment_code_hash)->not->toBe($code)
+        ->and($agent->fresh()->enrollment_code_created_at)->not->toBeNull();
+});
