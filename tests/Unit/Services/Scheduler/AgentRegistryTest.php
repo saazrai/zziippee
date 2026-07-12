@@ -139,3 +139,54 @@ test('issueEnrollmentCode stores only the hash and returns the plaintext code on
         ->and($agent->fresh()->enrollment_code_hash)->not->toBe($code)
         ->and($agent->fresh()->enrollment_code_created_at)->not->toBeNull();
 });
+
+test('redeemEnrollmentCode issues a bearer token and clears the code on valid redemption', function () {
+    $registry = new AgentRegistry;
+    $agent = $registry->createPending('agent-alpha-01');
+    $code = $registry->issueEnrollmentCode($agent);
+
+    $result = $registry->redeemEnrollmentCode($code, ['generate'], ['agent_version' => '1.0.0']);
+
+    expect($result)->not->toBeNull()
+        ->and($result['agent']->id)->toBe($agent->id)
+        ->and($result['agent']->status)->toBe(AgentStatus::Online)
+        ->and($result['agent']->capabilities)->toBe(['generate'])
+        ->and($result['agent']->metadata)->toBe(['agent_version' => '1.0.0'])
+        ->and($result['agent']->api_token_hash)->not->toBeNull()
+        ->and($result['agent']->enrollment_code_hash)->toBeNull();
+
+    [, $tokenSecret] = explode('|', $result['token'], 2);
+    expect($result['agent']->api_token_hash)->toBe(hash('sha256', $tokenSecret));
+});
+
+test('redeemEnrollmentCode rejects an already-consumed code', function () {
+    $registry = new AgentRegistry;
+    $agent = $registry->createPending('agent-alpha-01');
+    $code = $registry->issueEnrollmentCode($agent);
+
+    $registry->redeemEnrollmentCode($code);
+    $second = $registry->redeemEnrollmentCode($code);
+
+    expect($second)->toBeNull();
+});
+
+test('redeemEnrollmentCode rejects an unknown agent id', function () {
+    $registry = new AgentRegistry;
+
+    expect($registry->redeemEnrollmentCode('999999|nonexistent-secret'))->toBeNull();
+});
+
+test('redeemEnrollmentCode rejects a tampered secret for a real agent id', function () {
+    $registry = new AgentRegistry;
+    $agent = $registry->createPending('agent-alpha-01');
+    $registry->issueEnrollmentCode($agent);
+
+    expect($registry->redeemEnrollmentCode("{$agent->id}|wrong-secret"))->toBeNull();
+});
+
+test('redeemEnrollmentCode rejects a malformed or non-numeric-id code without a database error', function () {
+    $registry = new AgentRegistry;
+
+    expect($registry->redeemEnrollmentCode('not-a-valid-code'))->toBeNull()
+        ->and($registry->redeemEnrollmentCode('abc|some-secret'))->toBeNull();
+});

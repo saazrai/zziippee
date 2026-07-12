@@ -7,6 +7,7 @@ use App\Enums\AgentTaskStatus;
 use App\Models\Agent;
 use App\Models\AgentTask;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -164,5 +165,48 @@ class AgentRegistry
         ]);
 
         return "{$agent->id}|{$secret}";
+    }
+
+    /**
+     * Redeem a one-time enrollment code, issuing a real bearer token.
+     * Runs inside a row-locked transaction so two agents racing to redeem the
+     * same code can never both succeed — the loser sees enrollment_code_hash
+     * already null and gets a clean null back, never a duplicate token.
+     *
+     * @param  array<string, mixed>  $capabilities
+     * @param  array<string, mixed>  $metadata
+     * @return array{agent: Agent, token: string}|null
+     */
+    public function redeemEnrollmentCode(string $code, array $capabilities = [], array $metadata = []): ?array
+    {
+        [$id, $secret] = explode('|', $code, 2) + [null, null];
+
+        if (! $id || ! $secret || ! ctype_digit($id)) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($id, $secret, $capabilities, $metadata) {
+            $agent = Agent::whereKey((int) $id)->lockForUpdate()->first();
+
+            if (! $agent || ! $agent->enrollment_code_hash
+                || ! hash_equals($agent->enrollment_code_hash, hash('sha256', $secret))) {
+                return null;
+            }
+
+            $tokenSecret = Str::random(40);
+            $plainToken = "{$agent->id}|{$tokenSecret}";
+
+            $agent->update([
+                'api_token_hash' => hash('sha256', $tokenSecret),
+                'enrollment_code_hash' => null,
+                'enrollment_code_created_at' => null,
+                'status' => AgentStatus::Online,
+                'capabilities' => $capabilities,
+                'metadata' => array_merge($agent->metadata ?? [], $metadata),
+                'last_seen_at' => now(),
+            ]);
+
+            return ['agent' => $agent, 'token' => $plainToken];
+        });
     }
 }
