@@ -190,3 +190,40 @@ test('redeemEnrollmentCode rejects a malformed or non-numeric-id code without a 
     expect($registry->redeemEnrollmentCode('not-a-valid-code'))->toBeNull()
         ->and($registry->redeemEnrollmentCode('abc|some-secret'))->toBeNull();
 });
+
+test('resetEnrollment revokes the current token immediately and issues a new code', function () {
+    $registry = new AgentRegistry;
+    $agent = $registry->createPending('agent-alpha-01');
+    $firstCode = $registry->issueEnrollmentCode($agent);
+    $registry->redeemEnrollmentCode($firstCode);
+
+    $newCode = $registry->resetEnrollment($agent->fresh());
+
+    $fresh = $agent->fresh();
+    expect($fresh->api_token_hash)->toBeNull()
+        ->and($fresh->status)->toBe(AgentStatus::Pending)
+        ->and($fresh->enrollment_code_hash)->not->toBeNull()
+        ->and($newCode)->not->toBe($firstCode);
+});
+
+test('resetEnrollment releases the agent\'s in-flight tasks back to pending', function () {
+    $registry = new AgentRegistry;
+    $agent = $registry->createPending('agent-alpha-01');
+    $code = $registry->issueEnrollmentCode($agent);
+    $result = $registry->redeemEnrollmentCode($code);
+    $onlineAgent = $result['agent'];
+
+    $course = InventoryCourse::factory()->create();
+    $worksheet = Worksheet::factory()->create(['inventory_course_id' => $course->id]);
+    $task = AgentTask::create([
+        'agent_id' => $onlineAgent->id,
+        'worksheet_id' => $worksheet->id,
+        'type' => AgentTaskType::Generate,
+        'status' => AgentTaskStatus::Running,
+    ]);
+
+    $registry->resetEnrollment($onlineAgent);
+
+    expect($task->fresh()->status)->toBe(AgentTaskStatus::Pending)
+        ->and($task->fresh()->agent_id)->toBeNull();
+});

@@ -138,16 +138,46 @@ class AgentRegistry
             return 0;
         }
 
-        AgentTask::whereIn('agent_id', $inactiveAgentIds)
+        $this->releaseAgentTasks($inactiveAgentIds->all());
+
+        return Agent::whereIn('id', $inactiveAgentIds)->update([
+            'status' => AgentStatus::Offline->value,
+        ]);
+    }
+
+    /**
+     * Release any tasks assigned/running on the given agent(s) back to pending
+     * so another agent can pick them up. Shared by the stale-agent sweep and
+     * resetEnrollment() — both cases mean "this agent can't finish what it had."
+     *
+     * @param  int|array<int, int>  $agentIds
+     */
+    private function releaseAgentTasks(int|array $agentIds): void
+    {
+        AgentTask::whereIn('agent_id', (array) $agentIds)
             ->whereIn('status', [AgentTaskStatus::Assigned->value, AgentTaskStatus::Running->value])
             ->update([
                 'status' => AgentTaskStatus::Pending->value,
                 'agent_id' => null,
             ]);
+    }
 
-        return Agent::whereIn('id', $inactiveAgentIds)->update([
-            'status' => AgentStatus::Offline->value,
+    /**
+     * Revoke an agent's current token immediately and issue a fresh enrollment
+     * code, releasing any in-flight tasks. Used both for lost-token recovery
+     * and routine re-provisioning — a lost token is treated as possibly
+     * compromised, not merely missing, so revocation is immediate.
+     */
+    public function resetEnrollment(Agent $agent): string
+    {
+        $this->releaseAgentTasks($agent->id);
+
+        $agent->update([
+            'api_token_hash' => null,
+            'status' => AgentStatus::Pending,
         ]);
+
+        return $this->issueEnrollmentCode($agent);
     }
 
     /**
