@@ -227,3 +227,26 @@ test('resetEnrollment releases the agent\'s in-flight tasks back to pending', fu
     expect($task->fresh()->status)->toBe(AgentTaskStatus::Pending)
         ->and($task->fresh()->agent_id)->toBeNull();
 });
+
+test('heartbeat merges metadata instead of replacing it', function () {
+    $registry = new AgentRegistry;
+    $reg = $registry->register('agent-beta-01', ['generate'], ['os' => 'macos']);
+    $agent = $reg['agent'];
+
+    $updated = $registry->heartbeat($agent, null, null, ['agent_version' => '1.2.0']);
+
+    expect($updated->metadata)->toBe(['os' => 'macos', 'agent_version' => '1.2.0']);
+});
+
+test('markOfflineInactiveAgents defaults its threshold from config', function () {
+    config(['agents.offline_after' => 60]);
+
+    $registry = new AgentRegistry;
+    $reg = $registry->register('agent-old', ['generate']);
+    $reg['agent']->update(['last_seen_at' => now()->subSeconds(90)]);
+
+    $count = $registry->markOfflineInactiveAgents();
+
+    expect($count)->toBe(1)
+        ->and($reg['agent']->fresh()->status)->toBe(AgentStatus::Offline);
+});

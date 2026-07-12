@@ -106,8 +106,9 @@ class AgentRegistry
      * Record a heartbeat from an agent.
      *
      * @param  array<string, mixed>|null  $capabilities
+     * @param  array<string, mixed>|null  $metadata
      */
-    public function heartbeat(Agent $agent, ?AgentStatus $status = null, ?array $capabilities = null): Agent
+    public function heartbeat(Agent $agent, ?AgentStatus $status = null, ?array $capabilities = null, ?array $metadata = null): Agent
     {
         $attributes = [
             'status' => $status ?? AgentStatus::Online,
@@ -116,6 +117,10 @@ class AgentRegistry
 
         if ($capabilities !== null) {
             $attributes['capabilities'] = $capabilities;
+        }
+
+        if ($metadata !== null) {
+            $attributes['metadata'] = array_merge($agent->metadata ?? [], $metadata);
         }
 
         $agent->update($attributes);
@@ -128,8 +133,10 @@ class AgentRegistry
      * and release any task stuck on them back to pending so another agent can
      * pick it up — otherwise a crashed agent's in-flight task is stuck forever.
      */
-    public function markOfflineInactiveAgents(int $inactiveSeconds = 120): int
+    public function markOfflineInactiveAgents(?int $inactiveSeconds = null): int
     {
+        $inactiveSeconds ??= (int) config('agents.offline_after', 120);
+
         $inactiveAgentIds = Agent::where('status', '!=', AgentStatus::Offline->value)
             ->where('last_seen_at', '<', now()->subSeconds($inactiveSeconds))
             ->pluck('id');
