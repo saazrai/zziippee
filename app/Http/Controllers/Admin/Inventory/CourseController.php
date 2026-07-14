@@ -148,6 +148,27 @@ class CourseController extends Controller
                 ];
             })->values();
 
+        $worksheetIds = $course->worksheets->pluck('id');
+        $agentTasks = \App\Models\AgentTask::with(['agent:id,name', 'worksheet:id,title'])
+            ->whereIn('worksheet_id', $worksheetIds)
+            ->latest()
+            ->take(15)
+            ->get()
+            ->map(fn (\App\Models\AgentTask $t) => [
+                'id' => $t->id,
+                'worksheet_title' => $t->worksheet?->title ?? 'Unknown Worksheet',
+                'type' => $t->type->value,
+                'status' => $t->status->value,
+                'agent_name' => $t->agent?->name ?? 'Pending Assignment',
+                'attempt_count' => $t->attempt_count,
+                'max_attempts' => $t->max_attempts,
+                'events' => $t->result_summary['events'] ?? [],
+                'error' => $t->error,
+                'created_at' => $t->created_at?->toDateTimeString(),
+                'started_at' => $t->started_at?->toDateTimeString(),
+                'completed_at' => $t->completed_at?->toDateTimeString(),
+            ]);
+
         return Inertia::render('Admin/Inventory/CourseDetail', [
             'course' => [
                 'id' => $course->id,
@@ -172,6 +193,7 @@ class CourseController extends Controller
             ],
             'ontology_summary' => $ontologySummary,
             'question_worksheets' => $questionWorksheets,
+            'agent_tasks' => $agentTasks,
             'available_catalog_courses' => Course::select('id', 'name', 'code')->orderBy('name')->get(),
         ]);
     }

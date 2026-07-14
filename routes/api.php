@@ -205,6 +205,7 @@ Route::prefix('agent')->group(function () {
         Route::post('/heartbeat', [AgentController::class, 'heartbeat'])->name('api.agent.heartbeat');
         Route::post('/tasks/claim', [AgentController::class, 'claim'])->name('api.agent.tasks.claim');
         Route::post('/tasks/{task}/start', [AgentController::class, 'start'])->name('api.agent.tasks.start');
+        Route::post('/tasks/{task}/events', [AgentController::class, 'events'])->name('api.agent.tasks.events');
         Route::post('/tasks/{task}/result', [AgentController::class, 'result'])->name('api.agent.tasks.result');
     });
 });

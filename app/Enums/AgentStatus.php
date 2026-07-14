@@ -7,6 +7,8 @@ enum AgentStatus: string
     case Pending = 'pending';
     case Online = 'online';
     case Busy = 'busy';
+    case Paused = 'paused';
+    case Throttled = 'throttled';
     case Offline = 'offline';
 
     public function label(): string
@@ -15,6 +17,8 @@ enum AgentStatus: string
             self::Pending => 'Pending',
             self::Online => 'Online',
             self::Busy => 'Busy',
+            self::Paused => 'Paused',
+            self::Throttled => 'Throttled',
             self::Offline => 'Offline',
         };
     }

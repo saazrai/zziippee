@@ -62,7 +62,7 @@ class TaskQueue
                 ->lockForUpdate()
                 ->get();
 
-            $agentCapabilities = $agent->capabilities ?? [];
+            $agentCapabilities = $agent->getTaskCapabilities();
             $matchedTask = null;
 
             foreach ($tasks as $task) {

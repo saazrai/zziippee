@@ -52,4 +52,15 @@ class Agent extends BaseModel
     {
         return $this->hasMany(AgentTask::class);
     }
+
+    /** @return list<string> */
+    public function getTaskCapabilities(): array
+    {
+        $caps = $this->capabilities ?? [];
+        if (isset($caps['tasks']) && is_array($caps['tasks'])) {
+            return array_keys($caps['tasks']);
+        }
+
+        return array_values(array_filter($caps, 'is_string'));
+    }
 }

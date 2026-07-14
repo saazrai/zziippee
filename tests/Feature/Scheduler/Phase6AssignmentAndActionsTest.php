@@ -13,6 +13,7 @@ use App\Models\AgentTask;
 use App\Models\InventoryCourse;
 use App\Models\User;
 use App\Models\Worksheet;
+use App\Services\Scheduler\AgentRegistry;
 use App\Services\Scheduler\TaskQueue;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -155,8 +156,10 @@ test('failed task returns to pending within retry cap and can be re-claimed by a
     $task = $queue->enqueue($worksheet, AgentTaskType::Generate);
     $task->update(['max_attempts' => 3]);
 
-    $agent1Reg = $this->withHeader('X-Agent-Enrollment-Secret', config('services.agent.enrollment_secret'))
-        ->postJson('/api/agent/register', ['name' => 'worker-alpha']);
+    $registry = app(AgentRegistry::class);
+    $agent1 = $registry->createPending('worker-alpha');
+    $code1 = $registry->issueEnrollmentCode($agent1);
+    $agent1Reg = $this->postJson('/api/agent/register', ['code' => $code1]);
     $token1 = $agent1Reg->json('token');
 
     $claim1 = $this->withHeader('Authorization', "Bearer {$token1}")
@@ -174,8 +177,9 @@ test('failed task returns to pending within retry cap and can be re-claimed by a
         ->assertJsonPath('task.status', AgentTaskStatus::Pending->value)
         ->assertJsonPath('task.attempt_count', 1);
 
-    $agent2Reg = $this->withHeader('X-Agent-Enrollment-Secret', config('services.agent.enrollment_secret'))
-        ->postJson('/api/agent/register', ['name' => 'worker-beta']);
+    $agent2 = $registry->createPending('worker-beta');
+    $code2 = $registry->issueEnrollmentCode($agent2);
+    $agent2Reg = $this->postJson('/api/agent/register', ['code' => $code2]);
     $token2 = $agent2Reg->json('token');
 
     $claim2 = $this->withHeader('Authorization', "Bearer {$token2}")

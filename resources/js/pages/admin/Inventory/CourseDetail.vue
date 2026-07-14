@@ -3,6 +3,7 @@ import { Head, router, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import ScanStatusModal from '@/Components/Inventory/ScanStatusModal.vue';
+import TaskDetailsModal from '@/components/Inventory/TaskDetailsModal.vue';
 import axios from 'axios';
 import { ref, watch } from 'vue';
 
@@ -65,10 +66,26 @@ interface Course {
     } | null;
 }
 
+interface AgentTaskItem {
+    id: number;
+    worksheet_title: string;
+    type: string;
+    status: string;
+    agent_name: string;
+    attempt_count: number;
+    max_attempts: number;
+    events: any[];
+    error?: string | null;
+    created_at?: string;
+    started_at?: string;
+    completed_at?: string;
+}
+
 const props = defineProps<{
     course: Course;
     ontology_summary: OntologySummary;
     question_worksheets: QuestionWorksheet[];
+    agent_tasks?: AgentTaskItem[];
     available_catalog_courses: CatalogCourseOption[];
 }>();
 
@@ -80,6 +97,7 @@ const validatingWorksheetId = ref<number | null>(null);
 const regeneratingWorksheetId = ref<number | null>(null);
 const selectedCatalogCourseId = ref<number | null>(props.course.catalog_course?.id || null);
 const linkingCourse = ref(false);
+const selectedTaskForDetails = ref<any | null>(null);
 
 const page = usePage();
 const flashSuccess = ref<string | null>((page.props.flash as any)?.success ?? null);
@@ -466,6 +484,81 @@ function regenerateWorksheet(worksheet: QuestionWorksheet) {
                 </div>
             </div>
 
+            <!-- Agent Execution Tasks & Progress Table -->
+            <div v-if="agent_tasks && agent_tasks.length > 0" class="admin-panel bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Agent Execution Tasks & Live Progress</h2>
+                    <span class="text-xs text-gray-500">Auto-updating on heartbeat & event relay</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th class="py-3 px-4">Task ID & Type</th>
+                                <th class="py-3 px-4">Worksheet</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4">Assigned Agent</th>
+                                <th class="py-3 px-4">Latest Progress / Event</th>
+                                <th class="py-3 px-4 text-right">Time</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                            <tr v-for="task in agent_tasks" :key="task.id" class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                <td class="py-3 px-4 font-medium text-gray-900 dark:text-white">
+                                    #{{ task.id }} — <span class="capitalize">{{ task.type }}</span>
+                                </td>
+                                <td class="py-3 px-4 text-xs text-gray-600 dark:text-gray-300">
+                                    {{ task.worksheet_title }}
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span
+                                        class="px-2 py-0.5 rounded-full text-xs font-medium"
+                                        :class="{
+                                            'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300': task.status === 'completed',
+                                            'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 animate-pulse': task.status === 'running' || task.status === 'assigned',
+                                            'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300': task.status === 'pending',
+                                            'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300': task.status === 'failed',
+                                        }"
+                                    >
+                                        {{ task.status }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-xs font-medium text-gray-700 dark:text-gray-300">
+                                    {{ task.agent_name }}
+                                </td>
+                                <td class="py-3 px-4 text-xs text-gray-600 dark:text-gray-400">
+                                    <div v-if="task.error" class="text-rose-600 dark:text-rose-400 font-medium">
+                                        Error: {{ task.error }}
+                                    </div>
+                                    <div v-else-if="task.events && task.events.length > 0" class="font-mono text-xs text-indigo-600 dark:text-indigo-400">
+                                        {{ task.events[task.events.length - 1].stage || task.events[task.events.length - 1].type }}
+                                        <span v-if="task.events[task.events.length - 1].percentage">({{ task.events[task.events.length - 1].percentage }}%)</span>
+                                    </div>
+                                    <div v-else-if="task.status === 'completed'" class="text-emerald-600 dark:text-emerald-400">
+                                        Finished execution successfully
+                                    </div>
+                                    <div v-else class="text-gray-400">
+                                        Waiting for execution events...
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4 text-right text-xs text-gray-500 dark:text-gray-400">
+                                    {{ task.completed_at || task.started_at || task.created_at || 'Just now' }}
+                                </td>
+                                <td class="py-3 px-4 text-right">
+                                    <button
+                                        @click="selectedTaskForDetails = task"
+                                        class="px-2.5 py-1 text-xs font-medium text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 rounded-lg transition"
+                                    >
+                                        View Details
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <ScanStatusModal
                 :show="showScanModal"
                 :scan-id="activeScanId"
@@ -473,6 +566,12 @@ function regenerateWorksheet(worksheet: QuestionWorksheet) {
                 @close="handleScanModalClose"
                 @completed="handleScanCompleted"
                 @retry="handleScanRetry"
+            />
+
+            <TaskDetailsModal
+                v-if="selectedTaskForDetails"
+                :task="selectedTaskForDetails"
+                @close="selectedTaskForDetails = null"
             />
         </div>
     </AdminLayout>

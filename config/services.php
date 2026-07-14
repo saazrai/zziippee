@@ -75,8 +75,4 @@ return [
         'stream_name' => env('GOOGLE_ANALYTICS_STREAM_NAME', 'zziippee'),
     ],
 
-    'agent' => [
-        'enrollment_secret' => env('AGENT_ENROLLMENT_SECRET'),
-    ],
-
 ];

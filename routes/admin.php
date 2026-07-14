@@ -392,6 +392,8 @@ Route::prefix('inventory')->name('inventory.')->middleware('can:manage catalog')
     Route::post('/worksheets/{worksheet}/regenerate', [InventoryCourseController::class, 'regenerateWorksheet'])->name('worksheets.regenerate');
     Route::post('/tasks/{task}/assign', [InventoryCourseController::class, 'assignTask'])->name('tasks.assign');
     Route::get('/agents', [InventoryAgentsController::class, 'index'])->name('agents.index');
+    Route::post('/agents', [InventoryAgentsController::class, 'store'])->name('agents.store');
+    Route::post('/agents/{agent}/reset-enrollment', [InventoryAgentsController::class, 'resetEnrollment'])->name('agents.reset-enrollment');
     Route::get('/scans/{scan}/status', [InventoryScanController::class, 'status'])->name('scans.status');
     Route::get('/scans/{scan}/stream', [InventoryScanController::class, 'stream'])->name('scans.stream');
 });

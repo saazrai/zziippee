@@ -60,7 +60,8 @@ Project vocabulary: business terms, technical terms, abbreviations, internal cod
 | **Agent Task** | One unit of AI work on a worksheet: generate, validate, or regenerate. |
 | **Inventory** | Laravel's mirror of the Drive "Courses" folder tree (`inventory_*` tables). |
 | **Scan Level 1/2/3** | Inventory (folders) / Worksheet (tabs) / Statistics (rows) refresh depth. |
-| **Worksheet** | One tab of a course spreadsheet (`ontology`, `question`, or `ignored`). |
+| **Worksheet** | One tab of a course spreadsheet (`ontology`, `question`, or `ignored` today — see ADR-014 for how a new content type like flashcard/study-note gets its own `WorksheetType` case). |
+| **Content type** | What kind of learning artifact a worksheet holds (MCQ = `question` today; flashcard/study-note planned). Classification-driven (`WorksheetScanService`), not a hardcoded schema field — see ADR-014 and content-agent's `docs/DECISIONS.md` D14 for the paired Laravel/runtime extension model. |
 | **Ready / Mapped / Importable / Needs Mapping / Needs Regeneration / Needs Validation** | Canonical per-row worksheet states — defined once in `WorksheetStatisticsService` (see [CLAUDE.md](../CLAUDE.md#course-inventory--canonical-worksheet-definitions)). |
 | **production_ready** | Worksheet column: `"Yes"`, `"No…"` (failed validation), or blank (not yet validated). |
 | **Import Run** | Persisted record of one sync execution with child error rows (`*_import_runs`/`*_import_errors`). |

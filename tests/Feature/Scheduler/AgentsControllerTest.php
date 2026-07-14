@@ -89,3 +89,51 @@ test('agents index excludes non-pending tasks', function () {
         ->has('pending_tasks', 0)
     );
 });
+
+test('admin can create a pending agent and receive an enrollment code', function () {
+    $response = $this->actingAs($this->admin)->post(route('admin.inventory.agents.store'), [
+        'name' => 'macbook-pro-01',
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+    $response->assertSessionHas('enrollment_code');
+
+    $agent = Agent::where('name', 'macbook-pro-01')->firstOrFail();
+    expect($agent->status)->toBe(AgentStatus::Pending)
+        ->and($agent->enrollment_code_hash)->not->toBeNull()
+        ->and(session('enrollment_code'))->toStartWith("{$agent->id}|");
+});
+
+test('admin can reset enrollment for an agent revoking token and releasing tasks', function () {
+    $agent = Agent::create([
+        'name' => 'macbook-pro-02',
+        'api_token_hash' => hash('sha256', 'old-secret'),
+        'status' => AgentStatus::Online,
+    ]);
+
+    $course = InventoryCourse::factory()->create();
+    $worksheet = Worksheet::factory()->create(['inventory_course_id' => $course->id]);
+    $task = AgentTask::create([
+        'agent_id' => $agent->id,
+        'worksheet_id' => $worksheet->id,
+        'type' => AgentTaskType::Generate,
+        'status' => AgentTaskStatus::Assigned,
+    ]);
+
+    $response = $this->actingAs($this->admin)->post(route('admin.inventory.agents.reset-enrollment', $agent));
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+    $response->assertSessionHas('enrollment_code');
+
+    $agent->refresh();
+    $task->refresh();
+
+    expect($agent->api_token_hash)->toBeNull()
+        ->and($agent->status)->toBe(AgentStatus::Pending)
+        ->and($agent->enrollment_code_hash)->not->toBeNull()
+        ->and(session('enrollment_code'))->toStartWith("{$agent->id}|")
+        ->and($task->status)->toBe(AgentTaskStatus::Pending)
+        ->and($task->agent_id)->toBeNull();
+});

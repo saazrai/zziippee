@@ -8,6 +8,17 @@ Add new ADRs at the top with the next number. A decision belongs here when it co
 
 ---
 
+## ADR-014 — Worksheet content-type is classification-driven, not a schema field; extend it the same way for flashcards/study notes
+
+- **Decision**: `Worksheet.type` (`WorksheetType`: `ontology` / `question` / `ignored`) is derived by `WorksheetScanService::classifySheet()` from the tab's title (ontology name match) and header row (`config('inventory.question_markers')` — currently `['production_ready', 'topic_concept_name']`, both `question` markers). A future content type (flashcard, study note, ...) gets its own `WorksheetType` case plus its own marker config array and a matching branch in `classifySheet()` — never overload `question`'s markers or infer a new type from `question`'s classification path.
+- **Context**: content-agent (the Python runtime that generates/validates/regenerates content) is being extended beyond MCQs — see content-agent's `docs/DECISIONS.md` D14 for the full two-axis (operation × content-type) model this pairs with. Content type needs to be knowable on both sides of the API boundary without either side hardcoding the other's internals.
+- **Alternatives**: (a) Add an explicit `content_type` column to `AgentTask` instead of relying on `Worksheet.type` + tab title inference — considered, not chosen yet (see content-agent D14's open question — this is a paired decision, make both sides together). (b) One generic "content" worksheet type with a discriminator field — rejected: mirrors the "one Task class with an internal type branch" anti-pattern D14 explicitly rejects on the Python side, for the same reason (a shared classification path accumulates content-type-specific assumptions that become load-bearing).
+- **Chosen**: Keep `Worksheet.type` classification-driven and additive — new type = new enum case + new marker config + new `classifySheet()` branch, zero changes to existing `question`/`ontology` handling. `AgentTaskType` (`generate`/`validate`/`regenerate`) stays content-type-agnostic — it already doesn't know what it's operating on, and should keep not knowing.
+- **Consequences**: `AgentTask::enqueue()` call sites (`InventoryCourseController::generateWorksheet/validateWorksheet/regenerateWorksheet`) need **no changes** to support a new content type — they already just pass `$worksheet` through. The only Laravel-side work for a new content type is: new `WorksheetType` case, new marker config, new `classifySheet()` branch, and (if UI-visible) new badge/label handling in `InventoryCourseController`/`CourseDetail.vue` equivalents to what exists for `question`-type worksheets today.
+- **Unknowns**: Whether one spreadsheet can mix multiple non-`question` content types on different tabs of the *same* course (e.g. an MCQs tab and a Flashcards tab side by side) — today's classification runs per-tab so this should already work, but it's untested since only one content type (`question`) exists. Also unresolved: the content-agent-side routing question from D14 (does the Python daemon infer content type from the tab name it's told, or does Laravel need to send an explicit `content_type` alongside `task.type`?) — resolve on both sides together, not independently.
+
+---
+
 ## ADR-001 — Inertia.js monolith instead of SPA + API
 
 - **Decision**: Serve Vue 3 pages through Inertia from a single Laravel app.

@@ -64,7 +64,7 @@ class AssignmentService
                     ->lockForUpdate()
                     ->get();
 
-                $agentCapabilities = $agent->capabilities ?? [];
+                $agentCapabilities = $agent->getTaskCapabilities();
 
                 foreach ($tasks as $task) {
                     $required = $task->required_capabilities ?? [];

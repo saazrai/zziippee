@@ -11,7 +11,6 @@ use App\Services\Scheduler\TaskQueue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use RuntimeException;
 
 class AgentController extends Controller
 {
@@ -22,65 +21,36 @@ class AgentController extends Controller
 
     public function register(Request $request): JsonResponse
     {
-        if (! $this->hasValidEnrollmentSecret($request)) {
-            return response()->json(['message' => 'Unauthorized. Missing or invalid enrollment secret.'], 401);
-        }
-
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string'],
             'capabilities' => ['nullable', 'array'],
-            'capabilities.*' => ['string'],
-            'metadata' => ['nullable', 'array'],
+            'agent_version' => ['nullable', 'string', 'max:64'],
+            'protocol_version' => ['nullable'],
+            'platform' => ['nullable', 'string', 'max:128'],
         ]);
 
-        $existing = Agent::where('name', $validated['name'])->first();
+        $metadata = array_filter([
+            'agent_version' => $validated['agent_version'] ?? null,
+            'protocol_version' => $validated['protocol_version'] ?? null,
+            'platform' => $validated['platform'] ?? null,
+        ], fn ($v) => $v !== null);
 
-        if ($existing) {
-            $presentedToken = $request->bearerToken();
+        $result = $this->registry->redeemEnrollmentCode(
+            $validated['code'],
+            $validated['capabilities'] ?? [],
+            $metadata
+        );
 
-            if (! $presentedToken || ! hash_equals($existing->api_token_hash, hash('sha256', $presentedToken))) {
-                return response()->json([
-                    'message' => "Agent name '{$validated['name']}' is already registered. Present its current token to rotate it.",
-                ], 409);
-            }
-
-            $result = $this->registry->rotateToken(
-                $existing,
-                $validated['capabilities'] ?? [],
-                $validated['metadata'] ?? []
-            );
-        } else {
-            try {
-                $result = $this->registry->register(
-                    $validated['name'],
-                    $validated['capabilities'] ?? [],
-                    $validated['metadata'] ?? []
-                );
-            } catch (RuntimeException $e) {
-                return response()->json(['message' => $e->getMessage()], 409);
-            }
+        if (! $result) {
+            return response()->json([
+                'message' => 'Invalid or already consumed enrollment code.',
+            ], 422);
         }
-
-        $agent = $result['agent'];
 
         return response()->json([
             'token' => $result['token'],
-            'agent' => [
-                'id' => $agent->id,
-                'name' => $agent->name,
-                'status' => $agent->status->value,
-                'capabilities' => $agent->capabilities,
-                'metadata' => $agent->metadata,
-            ],
-        ], 201);
-    }
-
-    private function hasValidEnrollmentSecret(Request $request): bool
-    {
-        $expected = (string) config('services.agent.enrollment_secret');
-        $provided = (string) $request->header('X-Agent-Enrollment-Secret', '');
-
-        return $expected !== '' && hash_equals($expected, $provided);
+            'policy' => $this->policy(),
+        ], 200);
     }
 
     public function heartbeat(Request $request): JsonResponse
@@ -91,18 +61,43 @@ class AgentController extends Controller
         $validated = $request->validate([
             'status' => ['nullable', Rule::in(AgentStatus::values())],
             'capabilities' => ['nullable', 'array'],
-            'capabilities.*' => ['string'],
+            'agent_version' => ['nullable', 'string', 'max:64'],
+            'protocol_version' => ['nullable'],
+            'platform' => ['nullable', 'string', 'max:128'],
         ]);
 
         $statusEnum = isset($validated['status']) ? AgentStatus::from($validated['status']) : null;
         $capabilities = $validated['capabilities'] ?? null;
 
-        $updated = $this->registry->heartbeat($agent, $statusEnum, $capabilities);
+        $metadata = array_filter([
+            'agent_version' => $validated['agent_version'] ?? null,
+            'protocol_version' => $validated['protocol_version'] ?? null,
+            'platform' => $validated['platform'] ?? null,
+        ], fn ($v) => $v !== null);
+
+        $this->registry->heartbeat(
+            $agent,
+            $statusEnum,
+            $capabilities,
+            ! empty($metadata) ? $metadata : null
+        );
 
         return response()->json([
-            'status' => $updated->status->value,
-            'last_seen_at' => $updated->last_seen_at?->toIso8601String(),
+            'status' => 'ok',
+            'policy' => $this->policy(),
         ]);
+    }
+
+    /**
+     * @return array{heartbeat_interval: int, claim_interval: int, offline_after: int}
+     */
+    private function policy(): array
+    {
+        return [
+            'heartbeat_interval' => (int) config('agents.heartbeat_interval', 45),
+            'claim_interval' => (int) config('agents.claim_interval', 15),
+            'offline_after' => (int) config('agents.offline_after', 120),
+        ];
     }
 
     public function claim(Request $request): JsonResponse
@@ -111,9 +106,17 @@ class AgentController extends Controller
         $agent = $request->attributes->get('agent');
 
         $task = $this->taskQueue->claim($agent);
+        $taskData = null;
+
+        if ($task) {
+            $task->loadMissing('worksheet.course');
+            $taskData = $task->toArray();
+            $taskData['course'] = $task->worksheet?->course?->name ?? 'Course';
+            $taskData['worksheet'] = $task->worksheet?->title ?? 'Worksheet';
+        }
 
         return response()->json([
-            'task' => $task,
+            'task' => $taskData,
         ]);
     }
 
@@ -148,6 +151,33 @@ class AgentController extends Controller
 
         return response()->json([
             'task' => $finished,
+        ]);
+    }
+
+    public function events(Request $request, AgentTask $task): JsonResponse
+    {
+        /** @var Agent $agent */
+        $agent = $request->attributes->get('agent');
+
+        $validated = $request->validate([
+            'events' => ['required', 'array'],
+        ]);
+
+        $agent->update(['last_seen_at' => now()]);
+
+        $currentSummary = $task->result_summary ?? [];
+        $existingEvents = $currentSummary['events'] ?? [];
+        $mergedEvents = array_slice(array_merge($existingEvents, $validated['events']), -100);
+
+        $task->update([
+            'result_summary' => array_merge($currentSummary, [
+                'events' => $mergedEvents,
+                'last_event_at' => now()->toIso8601String(),
+            ]),
+        ]);
+
+        return response()->json([
+            'status' => 'ok',
         ]);
     }
 }
