@@ -1,0 +1,7 @@
+/Users/saaz/Projects/zziippee/docs/CODING_STANDARDS.md
+/Users/saaz/Projects/zziippee/docs/DECISION_RECORDS.md
+/Users/saaz/Projects/zziippee/docs/FEATURE_DEVELOPMENT.md
+/Users/saaz/Projects/zziippee/docs/GLOSSARY.md
+/Users/saaz/Projects/zziippee/docs/LOGGING-GUIDE.md
+/Users/saaz/Projects/zziippee/docs/ONBOARDING.md
+/Users/saaz/Projects/zziippee/docs/TESTING_GUIDE.md

@@ -1,0 +1,1462 @@
+{
+  "app/Console/Commands/AddSystemLogsPermission.php": {
+    "mtime": 1776261181.7079594,
+    "ast_hash": "baade5929bb2107d9f9cf32114bd9f9e",
+    "semantic_hash": "baade5929bb2107d9f9cf32114bd9f9e"
+  },
+  "app/Console/Commands/CleanupAuditLogs.php": {
+    "mtime": 1776261181.708048,
+    "ast_hash": "c0ccaa0bbbeae6748afc130805251e35",
+    "semantic_hash": "c0ccaa0bbbeae6748afc130805251e35"
+  },
+  "app/Console/Commands/FixAdminPermissions.php": {
+    "mtime": 1776261181.7081363,
+    "ast_hash": "8e0df0001a37c13d098820cf8458a99b",
+    "semantic_hash": "8e0df0001a37c13d098820cf8458a99b"
+  },
+  "app/Console/Commands/ProficiencyRebuild.php": {
+    "mtime": 1784025734.0255768,
+    "ast_hash": "ef182d61f574dad1ca78e2290aaecd0e",
+    "semantic_hash": "ef182d61f574dad1ca78e2290aaecd0e"
+  },
+  "app/Contracts/PaymentGatewayInterface.php": {
+    "mtime": 1776261181.7082615,
+    "ast_hash": "6a0af81398153586ad41058a4def3714",
+    "semantic_hash": "6a0af81398153586ad41058a4def3714"
+  },
+  "app/Enums/AgentStatus.php": {
+    "mtime": 1784025734.0257304,
+    "ast_hash": "ac5f31f334d9426e003162d8a7ec5e8b",
+    "semantic_hash": "ac5f31f334d9426e003162d8a7ec5e8b"
+  },
+  "app/Enums/AgentTaskStatus.php": {
+    "mtime": 1784025734.0258799,
+    "ast_hash": "98456f7755e69f1ea0e1bfe11879f870",
+    "semantic_hash": "98456f7755e69f1ea0e1bfe11879f870"
+  },
+  "app/Enums/AgentTaskType.php": {
+    "mtime": 1784025734.0260592,
+    "ast_hash": "133a6805b7964a8973ad0a33dba6f11c",
+    "semantic_hash": "133a6805b7964a8973ad0a33dba6f11c"
+  },
+  "app/Enums/EnrollmentStatus.php": {
+    "mtime": 1776261181.708392,
+    "ast_hash": "a964572fc1fe31666f35082a9a83ff8d",
+    "semantic_hash": "a964572fc1fe31666f35082a9a83ff8d"
+  },
+  "app/Enums/InventoryCourseStatus.php": {
+    "mtime": 1784025734.026199,
+    "ast_hash": "1838e370d9a063bea1f8f3d3b65b0783",
+    "semantic_hash": "1838e370d9a063bea1f8f3d3b65b0783"
+  },
+  "app/Enums/OntologyKind.php": {
+    "mtime": 1784025734.0263195,
+    "ast_hash": "f969ec42219db70167752d4485d65ad4",
+    "semantic_hash": "f969ec42219db70167752d4485d65ad4"
+  },
+  "app/Enums/OrderStatus.php": {
+    "mtime": 1776261181.7084725,
+    "ast_hash": "8b2a6587939ed3d9d4f9f293579aa30e",
+    "semantic_hash": "8b2a6587939ed3d9d4f9f293579aa30e"
+  },
+  "app/Enums/PaymentGateway.php": {
+    "mtime": 1777619479.317769,
+    "ast_hash": "9e7b68f603c165266f60235521ada5d9",
+    "semantic_hash": "9e7b68f603c165266f60235521ada5d9"
+  },
+  "app/Enums/PaymentStatus.php": {
+    "mtime": 1776261181.7086167,
+    "ast_hash": "81fa8e458a12467d4a8c3c6cb7050877",
+    "semantic_hash": "81fa8e458a12467d4a8c3c6cb7050877"
+  },
+  "app/Enums/ScanLevel.php": {
+    "mtime": 1784025734.026412,
+    "ast_hash": "33a68c6f2765e007c3eec6ba523a3eba",
+    "semantic_hash": "33a68c6f2765e007c3eec6ba523a3eba"
+  },
+  "app/Enums/ScanStatus.php": {
+    "mtime": 1784025734.0265071,
+    "ast_hash": "c2160b7390ef44a62532df8b322fbbeb",
+    "semantic_hash": "c2160b7390ef44a62532df8b322fbbeb"
+  },
+  "app/Enums/WorksheetType.php": {
+    "mtime": 1784025734.0265903,
+    "ast_hash": "b8f02f4c967f0cdc5792dcdbec2d7bef",
+    "semantic_hash": "b8f02f4c967f0cdc5792dcdbec2d7bef"
+  },
+  "app/Events/EnrollmentCreatedEvent.php": {
+    "mtime": 1776261181.7088084,
+    "ast_hash": "ab77e8b32a4173c528765afab2e66958",
+    "semantic_hash": "ab77e8b32a4173c528765afab2e66958"
+  },
+  "app/Events/PaymentConfirmedEvent.php": {
+    "mtime": 1776261181.7089033,
+    "ast_hash": "b8a0b1d3794bb2d4f4adcaefc3b8d506",
+    "semantic_hash": "b8a0b1d3794bb2d4f4adcaefc3b8d506"
+  },
+  "app/Events/RefundProcessedEvent.php": {
+    "mtime": 1776261181.70899,
+    "ast_hash": "97a56c04f2965cbe582755de422e3be2",
+    "semantic_hash": "97a56c04f2965cbe582755de422e3be2"
+  },
+  "app/Events/Scheduler/TaskAvailableEvent.php": {
+    "mtime": 1784025734.0267673,
+    "ast_hash": "247363960aa6d227cdd53bd6327e58db",
+    "semantic_hash": "247363960aa6d227cdd53bd6327e58db"
+  },
+  "app/Exam/Contracts/ExamEngineInterface.php": {
+    "mtime": 1784025734.0424254,
+    "ast_hash": "8c25f72039c30d72846fde025ec5aaf2",
+    "semantic_hash": "8c25f72039c30d72846fde025ec5aaf2"
+  },
+  "app/Exam/DTO/ExamState.php": {
+    "mtime": 1784025734.0426242,
+    "ast_hash": "e694d6a286743f594ce6a36e788bcb53",
+    "semantic_hash": "e694d6a286743f594ce6a36e788bcb53"
+  },
+  "app/Exam/Engines/LinearPracticeEngine.php": {
+    "mtime": 1784025734.042816,
+    "ast_hash": "2a0b5511cba2b6ba6f7826c4bc27f3e6",
+    "semantic_hash": "2a0b5511cba2b6ba6f7826c4bc27f3e6"
+  },
+  "app/Exam/Engines/SimulationEngine.php": {
+    "mtime": 1784025734.0430193,
+    "ast_hash": "2d3e6c0aede6dc0953eda67a9ae2ae16",
+    "semantic_hash": "2d3e6c0aede6dc0953eda67a9ae2ae16"
+  },
+  "app/Exam/Factories/ExamEngineFactory.php": {
+    "mtime": 1784025734.0431955,
+    "ast_hash": "a2c68b7d00c22a3b6781738b3b37d16d",
+    "semantic_hash": "a2c68b7d00c22a3b6781738b3b37d16d"
+  },
+  "app/Exam/Support/OptionShuffler.php": {
+    "mtime": 1784025734.0433495,
+    "ast_hash": "dcb12fd786875acc9728120ba5a628ce",
+    "semantic_hash": "dcb12fd786875acc9728120ba5a628ce"
+  },
+  "app/Exceptions/AIGenerationException.php": {
+    "mtime": 1776934026.3954601,
+    "ast_hash": "8bee6709f755f9891c9b561a4b4ef930",
+    "semantic_hash": "8bee6709f755f9891c9b561a4b4ef930"
+  },
+  "app/Helpers/PIIRedaction.php": {
+    "mtime": 1776261181.7091355,
+    "ast_hash": "d4078faa480cf5b322336ae726996703",
+    "semantic_hash": "d4078faa480cf5b322336ae726996703"
+  },
+  "app/Http/Controllers/Admin/AdminOrderController.php": {
+    "mtime": 1784025734.0436294,
+    "ast_hash": "be9acbfe68de227598aa69b4c4e55236",
+    "semantic_hash": "be9acbfe68de227598aa69b4c4e55236"
+  },
+  "app/Http/Controllers/Admin/AdminStatsController.php": {
+    "mtime": 1776549740.032709,
+    "ast_hash": "d7b8e4e3acc057bb4ae01fee48218f29",
+    "semantic_hash": "d7b8e4e3acc057bb4ae01fee48218f29"
+  },
+  "app/Http/Controllers/Admin/AuditController.php": {
+    "mtime": 1776261181.7095747,
+    "ast_hash": "f23be7ac7eaa83a6fa717d9b26e5d25e",
+    "semantic_hash": "f23be7ac7eaa83a6fa717d9b26e5d25e"
+  },
+  "app/Http/Controllers/Admin/Catalog/ConceptController.php": {
+    "mtime": 1784025734.043814,
+    "ast_hash": "f1b4fae334451de0280a323aafedff46",
+    "semantic_hash": "f1b4fae334451de0280a323aafedff46"
+  },
+  "app/Http/Controllers/Admin/Catalog/ConceptImportController.php": {
+    "mtime": 1784025734.0439954,
+    "ast_hash": "69b76e310d0fc909dcabf2c0cbe89436",
+    "semantic_hash": "69b76e310d0fc909dcabf2c0cbe89436"
+  },
+  "app/Http/Controllers/Admin/Catalog/CourseCompareController.php": {
+    "mtime": 1784025734.0441222,
+    "ast_hash": "84cb7871ff6059632e570abb7fae0b11",
+    "semantic_hash": "84cb7871ff6059632e570abb7fae0b11"
+  },
+  "app/Http/Controllers/Admin/Catalog/CourseController.php": {
+    "mtime": 1784025734.044476,
+    "ast_hash": "6e3a3b0790f309cf8d704c7af9b1d79d",
+    "semantic_hash": "6e3a3b0790f309cf8d704c7af9b1d79d"
+  },
+  "app/Http/Controllers/Admin/Catalog/CourseImportController.php": {
+    "mtime": 1784025734.0446253,
+    "ast_hash": "b9999ed41992163bd645c230eb831644",
+    "semantic_hash": "b9999ed41992163bd645c230eb831644"
+  },
+  "app/Http/Controllers/Admin/Catalog/CourseLevelController.php": {
+    "mtime": 1776261181.7098076,
+    "ast_hash": "c2f555f299d09134d0dd4c020e68bf1d",
+    "semantic_hash": "c2f555f299d09134d0dd4c020e68bf1d"
+  },
+  "app/Http/Controllers/Admin/Catalog/CurriculumImportController.php": {
+    "mtime": 1784025734.0448258,
+    "ast_hash": "4b2433ea12cb138f02dc4bfcfd0e32b9",
+    "semantic_hash": "4b2433ea12cb138f02dc4bfcfd0e32b9"
+  },
+  "app/Http/Controllers/Admin/Catalog/DomainController.php": {
+    "mtime": 1776261181.7099056,
+    "ast_hash": "c611556f4bf5b2e8f5981ef3eb9b9433",
+    "semantic_hash": "c611556f4bf5b2e8f5981ef3eb9b9433"
+  },
+  "app/Http/Controllers/Admin/Catalog/PBQController.php": {
+    "mtime": 1779832741.1263404,
+    "ast_hash": "615f25d90dca27cc10d0211cca5e90d7",
+    "semantic_hash": "615f25d90dca27cc10d0211cca5e90d7"
+  },
+  "app/Http/Controllers/Admin/Catalog/TopicController.php": {
+    "mtime": 1776261181.7100973,
+    "ast_hash": "57ddb42f9800cc5a481dac231c8d66b0",
+    "semantic_hash": "57ddb42f9800cc5a481dac231c8d66b0"
+  },
+  "app/Http/Controllers/Admin/Catalog/VendorController.php": {
+    "mtime": 1776261181.7102048,
+    "ast_hash": "26ebc2c661c6b026f42ac1ca646fc354",
+    "semantic_hash": "26ebc2c661c6b026f42ac1ca646fc354"
+  },
+  "app/Http/Controllers/Admin/Catalog/VendorImportController.php": {
+    "mtime": 1784025734.0449426,
+    "ast_hash": "3e30226d1f47b9c4131cebcda06c1821",
+    "semantic_hash": "3e30226d1f47b9c4131cebcda06c1821"
+  },
+  "app/Http/Controllers/Admin/DashboardController.php": {
+    "mtime": 1784025734.0450943,
+    "ast_hash": "8a9df97a337fdc540f7b8ddec578d062",
+    "semantic_hash": "8a9df97a337fdc540f7b8ddec578d062"
+  },
+  "app/Http/Controllers/Admin/EnrollmentController.php": {
+    "mtime": 1779826532.2794495,
+    "ast_hash": "089bc8f52bff1d0a3176255493c2c364",
+    "semantic_hash": "089bc8f52bff1d0a3176255493c2c364"
+  },
+  "app/Http/Controllers/Admin/ExamSettingController.php": {
+    "mtime": 1784025734.0457716,
+    "ast_hash": "d87ba5227c30f8554908d706c63c8e83",
+    "semantic_hash": "d87ba5227c30f8554908d706c63c8e83"
+  },
+  "app/Http/Controllers/Admin/ExamTypeController.php": {
+    "mtime": 1777619479.319687,
+    "ast_hash": "2ef19a6d852f8b058471c33a6ac5dfad",
+    "semantic_hash": "2ef19a6d852f8b058471c33a6ac5dfad"
+  },
+  "app/Http/Controllers/Admin/InertiaController.php": {
+    "mtime": 1777619479.319807,
+    "ast_hash": "f29da82604f916eef1a2a58863dd0e2a",
+    "semantic_hash": "f29da82604f916eef1a2a58863dd0e2a"
+  },
+  "app/Http/Controllers/Admin/Inventory/AgentsController.php": {
+    "mtime": 1784025734.045915,
+    "ast_hash": "96c84699a515cc3eb5864b0fabdcd54a",
+    "semantic_hash": "96c84699a515cc3eb5864b0fabdcd54a"
+  },
+  "app/Http/Controllers/Admin/Inventory/CourseController.php": {
+    "mtime": 1784025734.0460117,
+    "ast_hash": "e315620830f77fe8373712fd500a2d6c",
+    "semantic_hash": "e315620830f77fe8373712fd500a2d6c"
+  },
+  "app/Http/Controllers/Admin/Inventory/DashboardController.php": {
+    "mtime": 1784025734.0461211,
+    "ast_hash": "584eaf1b3707d20bbff57ba4dbf73c82",
+    "semantic_hash": "584eaf1b3707d20bbff57ba4dbf73c82"
+  },
+  "app/Http/Controllers/Admin/Inventory/ScanController.php": {
+    "mtime": 1784025734.0462427,
+    "ast_hash": "7f41529e0f9b348312450a1fcb962570",
+    "semantic_hash": "7f41529e0f9b348312450a1fcb962570"
+  },
+  "app/Http/Controllers/Admin/Master/BloomController.php": {
+    "mtime": 1779826532.2796311,
+    "ast_hash": "e2557a1b89836a3b826bec85f34f22f9",
+    "semantic_hash": "e2557a1b89836a3b826bec85f34f22f9"
+  },
+  "app/Http/Controllers/Admin/Master/DifficultyLevelController.php": {
+    "mtime": 1776261181.7111197,
+    "ast_hash": "8dbb9cb1a43f9bc203023c3d34ab8166",
+    "semantic_hash": "8dbb9cb1a43f9bc203023c3d34ab8166"
+  },
+  "app/Http/Controllers/Admin/Master/ProductTypeController.php": {
+    "mtime": 1784025734.0472682,
+    "ast_hash": "f333e194fc01cd30fbb214444b1be9af",
+    "semantic_hash": "f333e194fc01cd30fbb214444b1be9af"
+  },
+  "app/Http/Controllers/Admin/Master/ProductTypeImportController.php": {
+    "mtime": 1784025734.047437,
+    "ast_hash": "542bb95ed9fbafdf7784ff3e6ede4b3a",
+    "semantic_hash": "542bb95ed9fbafdf7784ff3e6ede4b3a"
+  },
+  "app/Http/Controllers/Admin/Master/QuestionLevelController.php": {
+    "mtime": 1777619479.3201668,
+    "ast_hash": "aa26b899e1bf5652865cabfa0e0e599d",
+    "semantic_hash": "aa26b899e1bf5652865cabfa0e0e599d"
+  },
+  "app/Http/Controllers/Admin/Master/QuestionTypeController.php": {
+    "mtime": 1779826532.2798002,
+    "ast_hash": "66e431c00cf1f7004572e11adca189ad",
+    "semantic_hash": "66e431c00cf1f7004572e11adca189ad"
+  },
+  "app/Http/Controllers/Admin/Master/QuestionUsageController.php": {
+    "mtime": 1776549740.0338297,
+    "ast_hash": "bd9812f683366028390630118223b55e",
+    "semantic_hash": "bd9812f683366028390630118223b55e"
+  },
+  "app/Http/Controllers/Admin/PBQAdminController.php": {
+    "mtime": 1779832741.1265328,
+    "ast_hash": "d7afc151ec8369e62f959da04e882f0d",
+    "semantic_hash": "d7afc151ec8369e62f959da04e882f0d"
+  },
+  "app/Http/Controllers/Admin/PaymentGatewayController.php": {
+    "mtime": 1776261181.7117488,
+    "ast_hash": "697dd6e861f6de79cd31835df0cae358",
+    "semantic_hash": "697dd6e861f6de79cd31835df0cae358"
+  },
+  "app/Http/Controllers/Admin/PaymentTransactionController.php": {
+    "mtime": 1776261181.7118664,
+    "ast_hash": "1d141769dd6a635f05bfcca1859774b1",
+    "semantic_hash": "1d141769dd6a635f05bfcca1859774b1"
+  },
+  "app/Http/Controllers/Admin/PermissionController.php": {
+    "mtime": 1776261181.711954,
+    "ast_hash": "46f883c9b10ad890a7cbd5bdac9953f2",
+    "semantic_hash": "46f883c9b10ad890a7cbd5bdac9953f2"
+  },
+  "app/Http/Controllers/Admin/ProductController.php": {
+    "mtime": 1784025734.0476475,
+    "ast_hash": "52071a9195af077f06521880a1bffd4d",
+    "semantic_hash": "52071a9195af077f06521880a1bffd4d"
+  },
+  "app/Http/Controllers/Admin/ProductImportController.php": {
+    "mtime": 1784025734.0477712,
+    "ast_hash": "5b77fa5e4e97c5a593bc7fec92989e55",
+    "semantic_hash": "5b77fa5e4e97c5a593bc7fec92989e55"
+  },
+  "app/Http/Controllers/Admin/QuestionController.php": {
+    "mtime": 1784025734.0479698,
+    "ast_hash": "2603506cb963ad402bfec4d92e9b8e2b",
+    "semantic_hash": "2603506cb963ad402bfec4d92e9b8e2b"
+  },
+  "app/Http/Controllers/Admin/QuestionImportController.php": {
+    "mtime": 1784025734.0481253,
+    "ast_hash": "2750b30d5b168c31d1f21d7888604e06",
+    "semantic_hash": "2750b30d5b168c31d1f21d7888604e06"
+  },
+  "app/Http/Controllers/Admin/RefundController.php": {
+    "mtime": 1777619479.3207684,
+    "ast_hash": "6bf88d529fa221334abaa57aada565c8",
+    "semantic_hash": "6bf88d529fa221334abaa57aada565c8"
+  },
+  "app/Http/Controllers/Admin/StudyNoteBlockController.php": {
+    "mtime": 1784025734.048296,
+    "ast_hash": "29188950fee9d6e14cccf85eb6c41cac",
+    "semantic_hash": "29188950fee9d6e14cccf85eb6c41cac"
+  },
+  "app/Http/Controllers/Admin/StudyNoteController.php": {
+    "mtime": 1784025734.0484898,
+    "ast_hash": "1c825806133f46a0f5909734a5d5f10d",
+    "semantic_hash": "1c825806133f46a0f5909734a5d5f10d"
+  },
+  "app/Http/Controllers/Admin/SyncController.php": {
+    "mtime": 1784025734.0486212,
+    "ast_hash": "fb600164b46f101ea00219b87d7851f2",
+    "semantic_hash": "fb600164b46f101ea00219b87d7851f2"
+  },
+  "app/Http/Controllers/Admin/System/LogController.php": {
+    "mtime": 1776261181.7125065,
+    "ast_hash": "39dc1419f92c44cfc908b6021bf3653a",
+    "semantic_hash": "39dc1419f92c44cfc908b6021bf3653a"
+  },
+  "app/Http/Controllers/Admin/UserController.php": {
+    "mtime": 1776261181.712597,
+    "ast_hash": "d2b34f44861e53e6993359ae38e14015",
+    "semantic_hash": "d2b34f44861e53e6993359ae38e14015"
+  },
+  "app/Http/Controllers/Api/AgentController.php": {
+    "mtime": 1784025734.04876,
+    "ast_hash": "e040940d96c9d9961f5d1328bdfb3146",
+    "semantic_hash": "e040940d96c9d9961f5d1328bdfb3146"
+  },
+  "app/Http/Controllers/Api/ApiController.php": {
+    "mtime": 1776261181.7127335,
+    "ast_hash": "63c0f1012bfd94e35651dd854c5577db",
+    "semantic_hash": "63c0f1012bfd94e35651dd854c5577db"
+  },
+  "app/Http/Controllers/Api/CourseController.php": {
+    "mtime": 1784025734.0489743,
+    "ast_hash": "db5cb6747ad61dde3770550aba7412f1",
+    "semantic_hash": "db5cb6747ad61dde3770550aba7412f1"
+  },
+  "app/Http/Controllers/Api/LibraryController.php": {
+    "mtime": 1784025734.049153,
+    "ast_hash": "64e7b4505144fd9f2cd29aaa09aa9c9d",
+    "semantic_hash": "64e7b4505144fd9f2cd29aaa09aa9c9d"
+  },
+  "app/Http/Controllers/Api/OrderController.php": {
+    "mtime": 1784025734.049412,
+    "ast_hash": "c769994fd05426ef3c5bac2fa746ee78",
+    "semantic_hash": "c769994fd05426ef3c5bac2fa746ee78"
+  },
+  "app/Http/Controllers/Api/PBQController.php": {
+    "mtime": 1779832741.1267116,
+    "ast_hash": "3d93ce8ccde0640aa55b647e1e2a0125",
+    "semantic_hash": "3d93ce8ccde0640aa55b647e1e2a0125"
+  },
+  "app/Http/Controllers/Api/PBQSessionController.php": {
+    "mtime": 1779832741.1268942,
+    "ast_hash": "d7596576888b9015cafd909399506fbc",
+    "semantic_hash": "d7596576888b9015cafd909399506fbc"
+  },
+  "app/Http/Controllers/Api/PaymentController.php": {
+    "mtime": 1776261181.7132893,
+    "ast_hash": "246b663baebe623c4b0404d7e2864966",
+    "semantic_hash": "246b663baebe623c4b0404d7e2864966"
+  },
+  "app/Http/Controllers/Api/ProfilePreferencesController.php": {
+    "mtime": 1776261181.713514,
+    "ast_hash": "db71062e7a0360dfdbdc9d4650dbaba2",
+    "semantic_hash": "db71062e7a0360dfdbdc9d4650dbaba2"
+  },
+  "app/Http/Controllers/Assessments/AssessmentController.php": {
+    "mtime": 1784025734.0495687,
+    "ast_hash": "b75a52f7a8f5d55c239100ebd100cba9",
+    "semantic_hash": "b75a52f7a8f5d55c239100ebd100cba9"
+  },
+  "app/Http/Controllers/Auth/AuthenticatedSessionController.php": {
+    "mtime": 1776261181.7137032,
+    "ast_hash": "c07e0dcd9d2546ca6fe50a6e266ca6e8",
+    "semantic_hash": "c07e0dcd9d2546ca6fe50a6e266ca6e8"
+  },
+  "app/Http/Controllers/Auth/ConfirmablePasswordController.php": {
+    "mtime": 1776261181.7138045,
+    "ast_hash": "bdc6634f4eaad8b6f41ad91621ff0350",
+    "semantic_hash": "bdc6634f4eaad8b6f41ad91621ff0350"
+  },
+  "app/Http/Controllers/Auth/EmailVerificationController.php": {
+    "mtime": 1776261181.7139044,
+    "ast_hash": "65a2952dffff8eb6194414ae714d9832",
+    "semantic_hash": "65a2952dffff8eb6194414ae714d9832"
+  },
+  "app/Http/Controllers/Auth/EmailVerificationNotificationController.php": {
+    "mtime": 1776261181.7139966,
+    "ast_hash": "68ced5fefa7a2362391bc17048d150a4",
+    "semantic_hash": "68ced5fefa7a2362391bc17048d150a4"
+  },
+  "app/Http/Controllers/Auth/EmailVerificationPromptController.php": {
+    "mtime": 1776261181.7140846,
+    "ast_hash": "9ef78569777d6006e14af3ec5a49cb31",
+    "semantic_hash": "9ef78569777d6006e14af3ec5a49cb31"
+  },
+  "app/Http/Controllers/Auth/NewPasswordController.php": {
+    "mtime": 1776261181.7141576,
+    "ast_hash": "aa7850e5d0ddbc6f5f41bd8ab50d6fd6",
+    "semantic_hash": "aa7850e5d0ddbc6f5f41bd8ab50d6fd6"
+  },
+  "app/Http/Controllers/Auth/PasswordResetLinkController.php": {
+    "mtime": 1776261181.714238,
+    "ast_hash": "f882624ff4f3128e2e4883d2243c2ef8",
+    "semantic_hash": "f882624ff4f3128e2e4883d2243c2ef8"
+  },
+  "app/Http/Controllers/Auth/RegisteredUserController.php": {
+    "mtime": 1776261181.7143269,
+    "ast_hash": "59a15b6515d699c28d36369d720f3004",
+    "semantic_hash": "59a15b6515d699c28d36369d720f3004"
+  },
+  "app/Http/Controllers/Auth/SocialAuthController.php": {
+    "mtime": 1777619479.321489,
+    "ast_hash": "ac5f81d04a53f065fcb606cebcb7a71b",
+    "semantic_hash": "ac5f81d04a53f065fcb606cebcb7a71b"
+  },
+  "app/Http/Controllers/Auth/VerifyEmailController.php": {
+    "mtime": 1776261181.714477,
+    "ast_hash": "e407abf3ad10af6f430d3fd0d2f66b2e",
+    "semantic_hash": "e407abf3ad10af6f430d3fd0d2f66b2e"
+  },
+  "app/Http/Controllers/Catalog/CatalogController.php": {
+    "mtime": 1784025734.0497267,
+    "ast_hash": "6614c1b396badb82d45b2b0516401ed3",
+    "semantic_hash": "6614c1b396badb82d45b2b0516401ed3"
+  },
+  "app/Http/Controllers/CheckoutController.php": {
+    "mtime": 1776261181.714758,
+    "ast_hash": "f367d164887b5131411e4dfc32e8d14d",
+    "semantic_hash": "f367d164887b5131411e4dfc32e8d14d"
+  },
+  "app/Http/Controllers/Controller.php": {
+    "mtime": 1776261181.7148318,
+    "ast_hash": "43edc8ea08c870ebe09d4e98672e7ed6",
+    "semantic_hash": "43edc8ea08c870ebe09d4e98672e7ed6"
+  },
+  "app/Http/Controllers/DashboardController.php": {
+    "mtime": 1784025734.0498788,
+    "ast_hash": "1cf7c84bdea14c0621706c1a27efe6fb",
+    "semantic_hash": "1cf7c84bdea14c0621706c1a27efe6fb"
+  },
+  "app/Http/Controllers/Learn/DomainsController.php": {
+    "mtime": 1784025734.05008,
+    "ast_hash": "898eac9dbfbad1ac039e96660e279357",
+    "semantic_hash": "898eac9dbfbad1ac039e96660e279357"
+  },
+  "app/Http/Controllers/Learn/ExamsController.php": {
+    "mtime": 1784025734.0503373,
+    "ast_hash": "c3295effec872809bea538e67bb5fb86",
+    "semantic_hash": "c3295effec872809bea538e67bb5fb86"
+  },
+  "app/Http/Controllers/Learn/FlashcardsController.php": {
+    "mtime": 1784025734.0504975,
+    "ast_hash": "5945b85e1f6e2cd395a0a5dbe89b5f28",
+    "semantic_hash": "5945b85e1f6e2cd395a0a5dbe89b5f28"
+  },
+  "app/Http/Controllers/Learn/LearnController.php": {
+    "mtime": 1784025734.050689,
+    "ast_hash": "7de99a1a56fe395585b6e7cde9d126ab",
+    "semantic_hash": "7de99a1a56fe395585b6e7cde9d126ab"
+  },
+  "app/Http/Controllers/Learn/LessonsController.php": {
+    "mtime": 1784025734.0508592,
+    "ast_hash": "c75766d47f67887e154cb0f539bdd600",
+    "semantic_hash": "c75766d47f67887e154cb0f539bdd600"
+  },
+  "app/Http/Controllers/Learn/ObjectivesController.php": {
+    "mtime": 1784025734.051098,
+    "ast_hash": "25a9390da25f82d4de2964ce2428a9e5",
+    "semantic_hash": "25a9390da25f82d4de2964ce2428a9e5"
+  },
+  "app/Http/Controllers/Learn/ResourcesController.php": {
+    "mtime": 1776261181.7154784,
+    "ast_hash": "113ba21394e64b06bf832541e123ec1b",
+    "semantic_hash": "113ba21394e64b06bf832541e123ec1b"
+  },
+  "app/Http/Controllers/Learn/StudyNotesController.php": {
+    "mtime": 1784025734.0513527,
+    "ast_hash": "f5241e1265e382d968ec1225e08c8075",
+    "semantic_hash": "f5241e1265e382d968ec1225e08c8075"
+  },
+  "app/Http/Controllers/Learn/StudyPlanController.php": {
+    "mtime": 1784025734.0515196,
+    "ast_hash": "4ce028f9fdbbf3fdc590fbc9b337cf2b",
+    "semantic_hash": "4ce028f9fdbbf3fdc590fbc9b337cf2b"
+  },
+  "app/Http/Controllers/Learn/VideosController.php": {
+    "mtime": 1784025734.05169,
+    "ast_hash": "6c4d296ae8d03f2ba54eb7f42809d69a",
+    "semantic_hash": "6c4d296ae8d03f2ba54eb7f42809d69a"
+  },
+  "app/Http/Controllers/Legal/PrivacyController.php": {
+    "mtime": 1776261181.7158642,
+    "ast_hash": "b5fa44b7500c67580e2e9d8b3d459e77",
+    "semantic_hash": "b5fa44b7500c67580e2e9d8b3d459e77"
+  },
+  "app/Http/Controllers/ProductController.php": {
+    "mtime": 1784025734.051837,
+    "ast_hash": "d7ffea1e45acbd3cf47b3abc67d9332c",
+    "semantic_hash": "d7ffea1e45acbd3cf47b3abc67d9332c"
+  },
+  "app/Http/Controllers/Settings/PasswordController.php": {
+    "mtime": 1776261181.716068,
+    "ast_hash": "477a4579cfba2d83b8046c19fc3f8962",
+    "semantic_hash": "477a4579cfba2d83b8046c19fc3f8962"
+  },
+  "app/Http/Controllers/Settings/ProfileController.php": {
+    "mtime": 1776261181.7161372,
+    "ast_hash": "74b5dc807bf1ec60fbc0dbfd8bce1b6d",
+    "semantic_hash": "74b5dc807bf1ec60fbc0dbfd8bce1b6d"
+  },
+  "app/Http/Controllers/Tools/AESController.php": {
+    "mtime": 1779826532.280785,
+    "ast_hash": "ffb7b6daf784a842ea46677740fa767b",
+    "semantic_hash": "ffb7b6daf784a842ea46677740fa767b"
+  },
+  "app/Http/Controllers/Tools/BcryptController.php": {
+    "mtime": 1779826532.280939,
+    "ast_hash": "db5726c23964b479f105e6f568c6d68d",
+    "semantic_hash": "db5726c23964b479f105e6f568c6d68d"
+  },
+  "app/Http/Controllers/Tools/DigitalSignatureController.php": {
+    "mtime": 1776549740.035372,
+    "ast_hash": "6305a6d29eb6f046e7937d56b2a60723",
+    "semantic_hash": "6305a6d29eb6f046e7937d56b2a60723"
+  },
+  "app/Http/Controllers/Tools/ECCController.php": {
+    "mtime": 1777619479.3223507,
+    "ast_hash": "25b6636c3683ee3950de8e55bd8855c7",
+    "semantic_hash": "25b6636c3683ee3950de8e55bd8855c7"
+  },
+  "app/Http/Controllers/Tools/HMACController.php": {
+    "mtime": 1776549740.0364077,
+    "ast_hash": "0a5424e45d41fe5c5cfefe5a6ebf51fe",
+    "semantic_hash": "0a5424e45d41fe5c5cfefe5a6ebf51fe"
+  },
+  "app/Http/Controllers/Tools/HashController.php": {
+    "mtime": 1777619479.3227777,
+    "ast_hash": "6ec3b914e953f80ecab30d8e5d47cfef",
+    "semantic_hash": "6ec3b914e953f80ecab30d8e5d47cfef"
+  },
+  "app/Http/Controllers/Tools/JWTController.php": {
+    "mtime": 1777619479.323077,
+    "ast_hash": "8b46e7a10b283133ea7f9bbb93fa6947",
+    "semantic_hash": "8b46e7a10b283133ea7f9bbb93fa6947"
+  },
+  "app/Http/Controllers/Tools/PGPController.php": {
+    "mtime": 1776549740.0374336,
+    "ast_hash": "3258502d92e021e7678f1333f42e0fca",
+    "semantic_hash": "3258502d92e021e7678f1333f42e0fca"
+  },
+  "app/Http/Controllers/Tools/RSAController.php": {
+    "mtime": 1777619479.3235574,
+    "ast_hash": "f04e40e2eead57f1e46b266423b72ca5",
+    "semantic_hash": "f04e40e2eead57f1e46b266423b72ca5"
+  },
+  "app/Http/Controllers/Tools/RainbowTableController.php": {
+    "mtime": 1777619479.323832,
+    "ast_hash": "3e46231265a119be63a2ba2513471c63",
+    "semantic_hash": "3e46231265a119be63a2ba2513471c63"
+  },
+  "app/Http/Controllers/WebhookController.php": {
+    "mtime": 1776261181.7167122,
+    "ast_hash": "501c9ec686358282fffe7433f6549317",
+    "semantic_hash": "501c9ec686358282fffe7433f6549317"
+  },
+  "app/Http/Middleware/AdminAccess.php": {
+    "mtime": 1776261181.7168376,
+    "ast_hash": "ece39838f8e7d2c2177c9a04d4a77da3",
+    "semantic_hash": "ece39838f8e7d2c2177c9a04d4a77da3"
+  },
+  "app/Http/Middleware/AuthenticateAgent.php": {
+    "mtime": 1784025734.0519443,
+    "ast_hash": "1c40c5cb76f53f914ef9670fe89d55c3",
+    "semantic_hash": "1c40c5cb76f53f914ef9670fe89d55c3"
+  },
+  "app/Http/Middleware/CheckCookieConsent.php": {
+    "mtime": 1777619479.3239908,
+    "ast_hash": "11688b9299593625b11d81ed0ba46978",
+    "semantic_hash": "11688b9299593625b11d81ed0ba46978"
+  },
+  "app/Http/Middleware/CheckPrivacyConsent.php": {
+    "mtime": 1776261181.7169852,
+    "ast_hash": "f21641b66c40aff2b4fcb066e2174032",
+    "semantic_hash": "f21641b66c40aff2b4fcb066e2174032"
+  },
+  "app/Http/Middleware/CheckUserActive.php": {
+    "mtime": 1776261181.7170675,
+    "ast_hash": "a97cef124a580bf60f0e6fd309709d94",
+    "semantic_hash": "a97cef124a580bf60f0e6fd309709d94"
+  },
+  "app/Http/Middleware/ContentSecurityPolicy.php": {
+    "mtime": 1784025734.0520885,
+    "ast_hash": "3e7fd47f88ab62eb254ea579c13ccc5a",
+    "semantic_hash": "3e7fd47f88ab62eb254ea579c13ccc5a"
+  },
+  "app/Http/Middleware/EnforceConsentForAnalyticsAndMarketing.php": {
+    "mtime": 1776261181.7172222,
+    "ast_hash": "2944723eee103926c1f0f598910d4af6",
+    "semantic_hash": "2944723eee103926c1f0f598910d4af6"
+  },
+  "app/Http/Middleware/EnsureUserEnrolled.php": {
+    "mtime": 1776261181.7173674,
+    "ast_hash": "872a6a7fedf149602e63acb503731db8",
+    "semantic_hash": "872a6a7fedf149602e63acb503731db8"
+  },
+  "app/Http/Middleware/HandleAppearance.php": {
+    "mtime": 1776261181.7174406,
+    "ast_hash": "2f2d2c81b158e77427a6ccce5aa17a30",
+    "semantic_hash": "2f2d2c81b158e77427a6ccce5aa17a30"
+  },
+  "app/Http/Middleware/HandleInertiaRequests.php": {
+    "mtime": 1784025734.052213,
+    "ast_hash": "31f9baa3cac8b48c2987ce9f61ca759c",
+    "semantic_hash": "31f9baa3cac8b48c2987ce9f61ca759c"
+  },
+  "app/Http/Middleware/LogAdminAttempts.php": {
+    "mtime": 1776261181.7176046,
+    "ast_hash": "69b8a6519656dc0d4c03d8a8e8ebcf64",
+    "semantic_hash": "69b8a6519656dc0d4c03d8a8e8ebcf64"
+  },
+  "app/Http/Requests/Admin/ConceptRequest.php": {
+    "mtime": 1784025734.0522988,
+    "ast_hash": "1d36c33a66ff10ed30d00fee8c45fe40",
+    "semantic_hash": "1d36c33a66ff10ed30d00fee8c45fe40"
+  },
+  "app/Http/Requests/Admin/ReorderStudyNoteBlocksRequest.php": {
+    "mtime": 1777230946.195027,
+    "ast_hash": "c7213caf71f4ed5491dd314ff2c7af94",
+    "semantic_hash": "c7213caf71f4ed5491dd314ff2c7af94"
+  },
+  "app/Http/Requests/Admin/StoreStudyNoteBlockRequest.php": {
+    "mtime": 1777230946.1956656,
+    "ast_hash": "2758e2ad9afa1e122b364aa618f76fca",
+    "semantic_hash": "2758e2ad9afa1e122b364aa618f76fca"
+  },
+  "app/Http/Requests/Admin/UpdateStudyNoteBlockRequest.php": {
+    "mtime": 1784025734.052569,
+    "ast_hash": "68161c48a07bec6c002c6dd09aa55e5a",
+    "semantic_hash": "68161c48a07bec6c002c6dd09aa55e5a"
+  },
+  "app/Http/Requests/Auth/LoginRequest.php": {
+    "mtime": 1776261181.7177932,
+    "ast_hash": "21107567fe3fc4fa4f0adf159dc2269f",
+    "semantic_hash": "21107567fe3fc4fa4f0adf159dc2269f"
+  },
+  "app/Http/Requests/Settings/ProfileUpdateRequest.php": {
+    "mtime": 1776261181.7179976,
+    "ast_hash": "3e2b1a068dc8cb2429854c3af93b5940",
+    "semantic_hash": "3e2b1a068dc8cb2429854c3af93b5940"
+  },
+  "app/Http/Requests/Tools/AesDecryptRequest.php": {
+    "mtime": 1776549740.0388374,
+    "ast_hash": "169e10409b2e16bc47d26d0a715d06df",
+    "semantic_hash": "169e10409b2e16bc47d26d0a715d06df"
+  },
+  "app/Http/Requests/Tools/AesEncryptRequest.php": {
+    "mtime": 1776549740.0390513,
+    "ast_hash": "b0dfd7f853339321d557afea96f6edc7",
+    "semantic_hash": "b0dfd7f853339321d557afea96f6edc7"
+  },
+  "app/Http/Requests/Tools/AesGenerateKeyRequest.php": {
+    "mtime": 1776549740.0393064,
+    "ast_hash": "17f669e1a5094e88b93d0cddf93def63",
+    "semantic_hash": "17f669e1a5094e88b93d0cddf93def63"
+  },
+  "app/Http/Requests/Tools/BcryptGenerateRequest.php": {
+    "mtime": 1776549740.0395355,
+    "ast_hash": "51c8f207e5d2d56d00bf16c58951b817",
+    "semantic_hash": "51c8f207e5d2d56d00bf16c58951b817"
+  },
+  "app/Http/Requests/Tools/BcryptSimulateRequest.php": {
+    "mtime": 1776549740.0397747,
+    "ast_hash": "c3cea2179f15bcc54aedf6f0d762cf97",
+    "semantic_hash": "c3cea2179f15bcc54aedf6f0d762cf97"
+  },
+  "app/Http/Requests/Tools/BcryptVerifyRequest.php": {
+    "mtime": 1776549740.0399964,
+    "ast_hash": "692b250658614ab410f5259f0eeb5dfb",
+    "semantic_hash": "692b250658614ab410f5259f0eeb5dfb"
+  },
+  "app/Http/Requests/Tools/DecryptRequest.php": {
+    "mtime": 1776549740.0401316,
+    "ast_hash": "e8e4f91364b29bd7b68769c141c0dd32",
+    "semantic_hash": "e8e4f91364b29bd7b68769c141c0dd32"
+  },
+  "app/Http/Requests/Tools/EncryptRequest.php": {
+    "mtime": 1776549740.0404694,
+    "ast_hash": "740fae71e6013612ec407909deadb1b8",
+    "semantic_hash": "740fae71e6013612ec407909deadb1b8"
+  },
+  "app/Http/Requests/Tools/GenerateKeysRequest.php": {
+    "mtime": 1776549740.0407352,
+    "ast_hash": "599aeadb100cca114439e9a6ca0c3d2b",
+    "semantic_hash": "599aeadb100cca114439e9a6ca0c3d2b"
+  },
+  "app/Http/Requests/UpdateEnrollmentRequest.php": {
+    "mtime": 1777619479.3244538,
+    "ast_hash": "df5570cdc66f2e6c9ba4dd15034f19fc",
+    "semantic_hash": "df5570cdc66f2e6c9ba4dd15034f19fc"
+  },
+  "app/Http/Responses/ApiResponse.php": {
+    "mtime": 1776261181.718547,
+    "ast_hash": "977f4bb773f98cd89063c280f9cdecc7",
+    "semantic_hash": "977f4bb773f98cd89063c280f9cdecc7"
+  },
+  "app/Http/Services/PayPalGateway.php": {
+    "mtime": 1777619479.3247786,
+    "ast_hash": "2546b031462e62c651c03edf4f1e9cff",
+    "semantic_hash": "2546b031462e62c651c03edf4f1e9cff"
+  },
+  "app/Http/Services/PaymentGatewayManager.php": {
+    "mtime": 1776261181.7187622,
+    "ast_hash": "fa7c5ba833f05751305755b7b8b27d13",
+    "semantic_hash": "fa7c5ba833f05751305755b7b8b27d13"
+  },
+  "app/Http/Services/RazorpayGateway.php": {
+    "mtime": 1776261181.7188313,
+    "ast_hash": "095c80012dd5a85eeb635f429364349d",
+    "semantic_hash": "095c80012dd5a85eeb635f429364349d"
+  },
+  "app/Http/Services/StripeGateway.php": {
+    "mtime": 1776261181.7189062,
+    "ast_hash": "ce52fc9a127b1a7e2eede5257a11ab7a",
+    "semantic_hash": "ce52fc9a127b1a7e2eede5257a11ab7a"
+  },
+  "app/Imports/ConceptsImport.php": {
+    "mtime": 1784025734.0526724,
+    "ast_hash": "54795184222136faf06fe71cee7de9ef",
+    "semantic_hash": "54795184222136faf06fe71cee7de9ef"
+  },
+  "app/Imports/FlashcardsImport.php": {
+    "mtime": 1784025734.0528357,
+    "ast_hash": "4a5d108ab0e8a34e05af0c953cc052b7",
+    "semantic_hash": "4a5d108ab0e8a34e05af0c953cc052b7"
+  },
+  "app/Imports/QuestionsImport.php": {
+    "mtime": 1784025734.0530448,
+    "ast_hash": "c97e3c11c16918148cc793bb76db7cb3",
+    "semantic_hash": "c97e3c11c16918148cc793bb76db7cb3"
+  },
+  "app/Imports/ResourcesImport.php": {
+    "mtime": 1776895178.6326597,
+    "ast_hash": "ff75febc277ea56085c2cdcae526cb3f",
+    "semantic_hash": "ff75febc277ea56085c2cdcae526cb3f"
+  },
+  "app/Imports/StudyNotesImport.php": {
+    "mtime": 1784025734.0531938,
+    "ast_hash": "90ca847dfc424861b1ec5c885e81d744",
+    "semantic_hash": "90ca847dfc424861b1ec5c885e81d744"
+  },
+  "app/Imports/VideosImport.php": {
+    "mtime": 1784025734.0533233,
+    "ast_hash": "752a7b6598100a9e857bd6db2fcb6bea",
+    "semantic_hash": "752a7b6598100a9e857bd6db2fcb6bea"
+  },
+  "app/Jobs/ExpireUnpaidOrdersJob.php": {
+    "mtime": 1776261181.7190268,
+    "ast_hash": "5ef135bc10fd8a633baf0b8ce88ffa61",
+    "semantic_hash": "5ef135bc10fd8a633baf0b8ce88ffa61"
+  },
+  "app/Jobs/ImportConceptsJob.php": {
+    "mtime": 1784025734.053454,
+    "ast_hash": "225bc0b6cf385d851a39533db08e1320",
+    "semantic_hash": "225bc0b6cf385d851a39533db08e1320"
+  },
+  "app/Jobs/ImportCoursesJob.php": {
+    "mtime": 1784025734.053561,
+    "ast_hash": "75c5605ca44e8a8d15abab5646074ed4",
+    "semantic_hash": "75c5605ca44e8a8d15abab5646074ed4"
+  },
+  "app/Jobs/ImportCurriculumJob.php": {
+    "mtime": 1784025734.053732,
+    "ast_hash": "b419f517d95621aba566496ac53ad96f",
+    "semantic_hash": "b419f517d95621aba566496ac53ad96f"
+  },
+  "app/Jobs/ImportProductTypesJob.php": {
+    "mtime": 1784025734.0538433,
+    "ast_hash": "4d24fae68bace8e61d0b5d60d61d7f94",
+    "semantic_hash": "4d24fae68bace8e61d0b5d60d61d7f94"
+  },
+  "app/Jobs/ImportProductsJob.php": {
+    "mtime": 1784025734.0539258,
+    "ast_hash": "a502474d012a298882142e7ac65d9055",
+    "semantic_hash": "a502474d012a298882142e7ac65d9055"
+  },
+  "app/Jobs/ImportQuestionsJob.php": {
+    "mtime": 1784025734.0540826,
+    "ast_hash": "bef7338fda5f359e8d68fbef77ce66df",
+    "semantic_hash": "bef7338fda5f359e8d68fbef77ce66df"
+  },
+  "app/Jobs/ImportVendorsJob.php": {
+    "mtime": 1784025734.0541642,
+    "ast_hash": "a2ae7e852fd4171e133c6dd6d47bbb5e",
+    "semantic_hash": "a2ae7e852fd4171e133c6dd6d47bbb5e"
+  },
+  "app/Jobs/Inventory/RefreshCourseJob.php": {
+    "mtime": 1784025734.0543065,
+    "ast_hash": "803f3ef4e364ea20847c44fc2fe29fa7",
+    "semantic_hash": "803f3ef4e364ea20847c44fc2fe29fa7"
+  },
+  "app/Jobs/Inventory/RefreshInventoryJob.php": {
+    "mtime": 1784025734.0543873,
+    "ast_hash": "12859042daae38450b710cf1403933de",
+    "semantic_hash": "12859042daae38450b710cf1403933de"
+  },
+  "app/Jobs/Inventory/RefreshWorksheetStatisticsJob.php": {
+    "mtime": 1784025734.0544677,
+    "ast_hash": "47619f69160d1619c01cf4be9770df72",
+    "semantic_hash": "47619f69160d1619c01cf4be9770df72"
+  },
+  "app/Jobs/ProcessPaymentWebhookJob.php": {
+    "mtime": 1776261181.7191052,
+    "ast_hash": "3944072df4b0e643b6e0e3bf02d1a65c",
+    "semantic_hash": "3944072df4b0e643b6e0e3bf02d1a65c"
+  },
+  "app/Jobs/Scheduler/AssignTasksJob.php": {
+    "mtime": 1784025734.0545845,
+    "ast_hash": "b629d4aa07f07004690c9bba6235f299",
+    "semantic_hash": "b629d4aa07f07004690c9bba6235f299"
+  },
+  "app/Listeners/CreateEnrollmentsOnPayment.php": {
+    "mtime": 1776261181.7192447,
+    "ast_hash": "a95e13c61f35741f7d97ccd868ade0cc",
+    "semantic_hash": "a95e13c61f35741f7d97ccd868ade0cc"
+  },
+  "app/Listeners/RevokeEnrollmentsOnRefund.php": {
+    "mtime": 1776261181.7193198,
+    "ast_hash": "ca0c0beda72a45e09caf939f15347ad8",
+    "semantic_hash": "ca0c0beda72a45e09caf939f15347ad8"
+  },
+  "app/Listeners/SendEnrollmentConfirmationEmail.php": {
+    "mtime": 1776549740.0412192,
+    "ast_hash": "daf4208d98db36f3ba9678630e53b554",
+    "semantic_hash": "daf4208d98db36f3ba9678630e53b554"
+  },
+  "app/Listeners/SendRefundNotificationEmail.php": {
+    "mtime": 1776549740.0415783,
+    "ast_hash": "72626ffe767b5a426d692455ef458884",
+    "semantic_hash": "72626ffe767b5a426d692455ef458884"
+  },
+  "app/Listeners/TrackPaymentAnalytics.php": {
+    "mtime": 1776261181.7195463,
+    "ast_hash": "2eca93bd67d67e30398291697cc9249e",
+    "semantic_hash": "2eca93bd67d67e30398291697cc9249e"
+  },
+  "app/Listeners/UpdateLastLoginAt.php": {
+    "mtime": 1776261181.719618,
+    "ast_hash": "fbd37c16eecdb97e49830bdbcdfdc096",
+    "semantic_hash": "fbd37c16eecdb97e49830bdbcdfdc096"
+  },
+  "app/Mail/BrevoTransport.php": {
+    "mtime": 1776261181.7197392,
+    "ast_hash": "062fbaa1875b0ed3d35eb873066d2ed4",
+    "semantic_hash": "062fbaa1875b0ed3d35eb873066d2ed4"
+  },
+  "app/Mail/EnrollmentConfirmation.php": {
+    "mtime": 1776549740.0416927,
+    "ast_hash": "94ec5675ca5e563ff6b0d2f9199d6417",
+    "semantic_hash": "94ec5675ca5e563ff6b0d2f9199d6417"
+  },
+  "app/Models/Agent.php": {
+    "mtime": 1784025734.0546844,
+    "ast_hash": "14c89a907bace005c6a12f7f6dbfbdcc",
+    "semantic_hash": "14c89a907bace005c6a12f7f6dbfbdcc"
+  },
+  "app/Models/AgentTask.php": {
+    "mtime": 1784025734.0547671,
+    "ast_hash": "c73f1a72e0efabb68cd5e1443d6dadc8",
+    "semantic_hash": "c73f1a72e0efabb68cd5e1443d6dadc8"
+  },
+  "app/Models/Assessment.php": {
+    "mtime": 1784025734.0549064,
+    "ast_hash": "acae743f88b8a28b55d2de0dd3c7df1a",
+    "semantic_hash": "acae743f88b8a28b55d2de0dd3c7df1a"
+  },
+  "app/Models/AssessmentResponse.php": {
+    "mtime": 1784025734.0550647,
+    "ast_hash": "cd4620b4080442066883afa9228c9532",
+    "semantic_hash": "cd4620b4080442066883afa9228c9532"
+  },
+  "app/Models/BaseModel.php": {
+    "mtime": 1784025734.0552645,
+    "ast_hash": "41adb77f6e23328f611a41ddef6fc6bf",
+    "semantic_hash": "41adb77f6e23328f611a41ddef6fc6bf"
+  },
+  "app/Models/Bloom.php": {
+    "mtime": 1776261181.7200327,
+    "ast_hash": "69cb48457d55d4fe1590ae577c71e651",
+    "semantic_hash": "69cb48457d55d4fe1590ae577c71e651"
+  },
+  "app/Models/Concept.php": {
+    "mtime": 1784025734.0553539,
+    "ast_hash": "09293908219cd13970f120bc89fa64bf",
+    "semantic_hash": "09293908219cd13970f120bc89fa64bf"
+  },
+  "app/Models/ConceptImportError.php": {
+    "mtime": 1784025734.0554435,
+    "ast_hash": "a4cd9dfa3f165ecc44a64f95ee8affbb",
+    "semantic_hash": "a4cd9dfa3f165ecc44a64f95ee8affbb"
+  },
+  "app/Models/ConceptImportRun.php": {
+    "mtime": 1784025734.055533,
+    "ast_hash": "4d08f8ee80c0c3a2378d4e2c3ec46666",
+    "semantic_hash": "4d08f8ee80c0c3a2378d4e2c3ec46666"
+  },
+  "app/Models/Course.php": {
+    "mtime": 1784025734.0556927,
+    "ast_hash": "c7022be4736bbd89e6f0595a6fe045d2",
+    "semantic_hash": "c7022be4736bbd89e6f0595a6fe045d2"
+  },
+  "app/Models/CourseImportError.php": {
+    "mtime": 1784025734.0557845,
+    "ast_hash": "8eb521c6bfcf09deaa6dfc8a8cb36576",
+    "semantic_hash": "8eb521c6bfcf09deaa6dfc8a8cb36576"
+  },
+  "app/Models/CourseImportRun.php": {
+    "mtime": 1784025734.0558786,
+    "ast_hash": "ba93e2a8b815d31f29487cb262a19ce4",
+    "semantic_hash": "ba93e2a8b815d31f29487cb262a19ce4"
+  },
+  "app/Models/CourseLevel.php": {
+    "mtime": 1776261181.7201903,
+    "ast_hash": "c424632727ef27fec5c16b6e494986ef",
+    "semantic_hash": "c424632727ef27fec5c16b6e494986ef"
+  },
+  "app/Models/CourseScan.php": {
+    "mtime": 1784025734.0559633,
+    "ast_hash": "92e7f5f9f87691d29a854d32033f8f63",
+    "semantic_hash": "92e7f5f9f87691d29a854d32033f8f63"
+  },
+  "app/Models/CurriculumImportError.php": {
+    "mtime": 1784025734.0560985,
+    "ast_hash": "582fb4e93d06ed7c78eac295aabac339",
+    "semantic_hash": "582fb4e93d06ed7c78eac295aabac339"
+  },
+  "app/Models/CurriculumImportRun.php": {
+    "mtime": 1784025734.0562415,
+    "ast_hash": "bde04cefe610c4ad5d0485499c96dd85",
+    "semantic_hash": "bde04cefe610c4ad5d0485499c96dd85"
+  },
+  "app/Models/DifficultyLevel.php": {
+    "mtime": 1776261181.72027,
+    "ast_hash": "2b5c7376a36832dea0480ef2feff0421",
+    "semantic_hash": "2b5c7376a36832dea0480ef2feff0421"
+  },
+  "app/Models/Domain.php": {
+    "mtime": 1784025734.0564368,
+    "ast_hash": "a32b8bc083f34faf3fa0810c4c8be4ad",
+    "semantic_hash": "a32b8bc083f34faf3fa0810c4c8be4ad"
+  },
+  "app/Models/Enrollment.php": {
+    "mtime": 1776549740.0421863,
+    "ast_hash": "629c2e6c5b952cff8c5d441a34d75951",
+    "semantic_hash": "629c2e6c5b952cff8c5d441a34d75951"
+  },
+  "app/Models/ExamSetting.php": {
+    "mtime": 1784025734.0565684,
+    "ast_hash": "d9fd418b245545455cafd2d5df1b3481",
+    "semantic_hash": "d9fd418b245545455cafd2d5df1b3481"
+  },
+  "app/Models/ExamType.php": {
+    "mtime": 1776261181.7206092,
+    "ast_hash": "beaccd8ad73c3267cdea5210527a6ce8",
+    "semantic_hash": "beaccd8ad73c3267cdea5210527a6ce8"
+  },
+  "app/Models/Image.php": {
+    "mtime": 1776261181.7206929,
+    "ast_hash": "2d1271df83c473561ba6179015e9634a",
+    "semantic_hash": "2d1271df83c473561ba6179015e9634a"
+  },
+  "app/Models/InventoryCourse.php": {
+    "mtime": 1784025734.0566466,
+    "ast_hash": "c95b0592b805f6f528da446ea2e0f367",
+    "semantic_hash": "c95b0592b805f6f528da446ea2e0f367"
+  },
+  "app/Models/InventoryVendor.php": {
+    "mtime": 1784025734.05673,
+    "ast_hash": "23be86d1015b664a6e818bc47b140027",
+    "semantic_hash": "23be86d1015b664a6e818bc47b140027"
+  },
+  "app/Models/LearnerProficiency.php": {
+    "mtime": 1784025734.0568204,
+    "ast_hash": "d0fea705804967c70265dcfb37d4f6c9",
+    "semantic_hash": "d0fea705804967c70265dcfb37d4f6c9"
+  },
+  "app/Models/Lesson.php": {
+    "mtime": 1784025734.056978,
+    "ast_hash": "e1695cbb32414cc45d9da0f56d94b6d2",
+    "semantic_hash": "e1695cbb32414cc45d9da0f56d94b6d2"
+  },
+  "app/Models/Objective.php": {
+    "mtime": 1784025734.0571282,
+    "ast_hash": "f122b7717c05896ef04c600721b0bff0",
+    "semantic_hash": "f122b7717c05896ef04c600721b0bff0"
+  },
+  "app/Models/Order.php": {
+    "mtime": 1776261181.720927,
+    "ast_hash": "c62480b475d46db5944971ce54c5d766",
+    "semantic_hash": "c62480b475d46db5944971ce54c5d766"
+  },
+  "app/Models/OrderItem.php": {
+    "mtime": 1776549740.0424104,
+    "ast_hash": "2a8d0af1dc2aaede106cac51ebac139c",
+    "semantic_hash": "2a8d0af1dc2aaede106cac51ebac139c"
+  },
+  "app/Models/PBQ.php": {
+    "mtime": 1779832741.1273193,
+    "ast_hash": "bd34560f194de45873b155dcd05bf9de",
+    "semantic_hash": "bd34560f194de45873b155dcd05bf9de"
+  },
+  "app/Models/PBQAttempt.php": {
+    "mtime": 1779826532.2813067,
+    "ast_hash": "b777859ed299ce170a00877ac619ce41",
+    "semantic_hash": "b777859ed299ce170a00877ac619ce41"
+  },
+  "app/Models/PBQCourse.php": {
+    "mtime": 1776261181.7212803,
+    "ast_hash": "fe4bb0c5f28e3c526b3049b864b5e700",
+    "semantic_hash": "fe4bb0c5f28e3c526b3049b864b5e700"
+  },
+  "app/Models/Payment.php": {
+    "mtime": 1776261181.7213643,
+    "ast_hash": "643083d7383ec51da691568c034d1a2e",
+    "semantic_hash": "643083d7383ec51da691568c034d1a2e"
+  },
+  "app/Models/PaymentGatewaySetting.php": {
+    "mtime": 1776261181.721442,
+    "ast_hash": "a252aefc682e9df571f509b547cf5689",
+    "semantic_hash": "a252aefc682e9df571f509b547cf5689"
+  },
+  "app/Models/PrivacyConsent.php": {
+    "mtime": 1776261181.72152,
+    "ast_hash": "7c3d282da7f749c142e88d67ac097a3d",
+    "semantic_hash": "7c3d282da7f749c142e88d67ac097a3d"
+  },
+  "app/Models/PrivacySetting.php": {
+    "mtime": 1776261181.7216072,
+    "ast_hash": "c97b349043cc42b75d2ccb764c883c35",
+    "semantic_hash": "c97b349043cc42b75d2ccb764c883c35"
+  },
+  "app/Models/Product.php": {
+    "mtime": 1784025734.0572772,
+    "ast_hash": "2da3bf1a9257b86093e00ba82aa5da5f",
+    "semantic_hash": "2da3bf1a9257b86093e00ba82aa5da5f"
+  },
+  "app/Models/ProductImportError.php": {
+    "mtime": 1784025734.057364,
+    "ast_hash": "94a082bd1c00dbb5097267a46ea224fa",
+    "semantic_hash": "94a082bd1c00dbb5097267a46ea224fa"
+  },
+  "app/Models/ProductImportRun.php": {
+    "mtime": 1784025734.0574481,
+    "ast_hash": "89ed7f0d8461f821c5c8338e4ae0100e",
+    "semantic_hash": "89ed7f0d8461f821c5c8338e4ae0100e"
+  },
+  "app/Models/ProductPrice.php": {
+    "mtime": 1776261181.721789,
+    "ast_hash": "4774be0cfb6ca0b4fefb18efc2537469",
+    "semantic_hash": "4774be0cfb6ca0b4fefb18efc2537469"
+  },
+  "app/Models/ProductType.php": {
+    "mtime": 1776549740.042636,
+    "ast_hash": "db153ac8739b147f72dfdd2ea288992f",
+    "semantic_hash": "db153ac8739b147f72dfdd2ea288992f"
+  },
+  "app/Models/ProductTypeImportError.php": {
+    "mtime": 1784025734.0575328,
+    "ast_hash": "6a707b095e4cf9cd2f5f80148cc8865b",
+    "semantic_hash": "6a707b095e4cf9cd2f5f80148cc8865b"
+  },
+  "app/Models/ProductTypeImportRun.php": {
+    "mtime": 1784025734.0576258,
+    "ast_hash": "e55999117b44554f54bb7f5fb800f153",
+    "semantic_hash": "e55999117b44554f54bb7f5fb800f153"
+  },
+  "app/Models/Question.php": {
+    "mtime": 1784025734.0578146,
+    "ast_hash": "f4affae7c2e20c35134ec0e8e3590a2f",
+    "semantic_hash": "f4affae7c2e20c35134ec0e8e3590a2f"
+  },
+  "app/Models/QuestionImportError.php": {
+    "mtime": 1776895178.633617,
+    "ast_hash": "0a0ee00f03fde92cf3c88f1168651d16",
+    "semantic_hash": "0a0ee00f03fde92cf3c88f1168651d16"
+  },
+  "app/Models/QuestionImportRun.php": {
+    "mtime": 1784025734.0579567,
+    "ast_hash": "51a119701af5dabaa79a934700a90137",
+    "semantic_hash": "51a119701af5dabaa79a934700a90137"
+  },
+  "app/Models/QuestionLevel.php": {
+    "mtime": 1777619479.3262403,
+    "ast_hash": "8903803affb81d2dd9b9d51187d21b67",
+    "semantic_hash": "8903803affb81d2dd9b9d51187d21b67"
+  },
+  "app/Models/QuestionType.php": {
+    "mtime": 1776261181.722135,
+    "ast_hash": "348b58d2da94fd3268ffd414707ec1a7",
+    "semantic_hash": "348b58d2da94fd3268ffd414707ec1a7"
+  },
+  "app/Models/QuestionUsage.php": {
+    "mtime": 1776286688.005542,
+    "ast_hash": "7d6d7f24b5f5c860d4e8257eb6731a94",
+    "semantic_hash": "7d6d7f24b5f5c860d4e8257eb6731a94"
+  },
+  "app/Models/StudyNote.php": {
+    "mtime": 1784025734.0581179,
+    "ast_hash": "2c45558a806a0264555f93d5e26040fc",
+    "semantic_hash": "2c45558a806a0264555f93d5e26040fc"
+  },
+  "app/Models/StudyNoteBlock.php": {
+    "mtime": 1784025734.0582428,
+    "ast_hash": "5cc6e100b0b372204ec6566b098ce708",
+    "semantic_hash": "5cc6e100b0b372204ec6566b098ce708"
+  },
+  "app/Models/StudyNoteBlockCompletion.php": {
+    "mtime": 1784025734.0584083,
+    "ast_hash": "9f364faf6f659e39b4e2a318fd7d6668",
+    "semantic_hash": "9f364faf6f659e39b4e2a318fd7d6668"
+  },
+  "app/Models/SupportingTask.php": {
+    "mtime": 1784025734.0584836,
+    "ast_hash": "b5adba21b79a180b662ff8b212cd5a92",
+    "semantic_hash": "b5adba21b79a180b662ff8b212cd5a92"
+  },
+  "app/Models/Topic.php": {
+    "mtime": 1784025734.0586336,
+    "ast_hash": "6be8f965e0f2d799b1fe60e0b9c48ec3",
+    "semantic_hash": "6be8f965e0f2d799b1fe60e0b9c48ec3"
+  },
+  "app/Models/Usage.php": {
+    "mtime": 1776373579.7834246,
+    "ast_hash": "7312f1011800d85455dd3c28e56fee94",
+    "semantic_hash": "7312f1011800d85455dd3c28e56fee94"
+  },
+  "app/Models/User.php": {
+    "mtime": 1776549740.0428553,
+    "ast_hash": "fcbbdf95a53333c627887ca1928664c9",
+    "semantic_hash": "fcbbdf95a53333c627887ca1928664c9"
+  },
+  "app/Models/Vendor.php": {
+    "mtime": 1776261181.722651,
+    "ast_hash": "afe619345f4fe3bee965ea6d1e58f977",
+    "semantic_hash": "afe619345f4fe3bee965ea6d1e58f977"
+  },
+  "app/Models/VendorImportError.php": {
+    "mtime": 1784025734.0587173,
+    "ast_hash": "f039bc15fe787cef9bbc0b306702935c",
+    "semantic_hash": "f039bc15fe787cef9bbc0b306702935c"
+  },
+  "app/Models/VendorImportRun.php": {
+    "mtime": 1784025734.0587964,
+    "ast_hash": "3d52c59394a5a2d650c35f80821dd43d",
+    "semantic_hash": "3d52c59394a5a2d650c35f80821dd43d"
+  },
+  "app/Models/Worksheet.php": {
+    "mtime": 1784025734.0588748,
+    "ast_hash": "cb8966aa1d9a2ba83203429389ffeeff",
+    "semantic_hash": "cb8966aa1d9a2ba83203429389ffeeff"
+  },
+  "app/Models/WorksheetStatistic.php": {
+    "mtime": 1784025734.0590122,
+    "ast_hash": "aae2cef1979842aee962e0659c11aae5",
+    "semantic_hash": "aae2cef1979842aee962e0659c11aae5"
+  },
+  "app/Policies/CoursePolicy.php": {
+    "mtime": 1776261181.7227962,
+    "ast_hash": "16d85acfe85b634943d47bf1d55be5c8",
+    "semantic_hash": "16d85acfe85b634943d47bf1d55be5c8"
+  },
+  "app/Policies/EnrollmentPolicy.php": {
+    "mtime": 1776261181.7228773,
+    "ast_hash": "99427caf9481354b0715e6d8ed133fc8",
+    "semantic_hash": "99427caf9481354b0715e6d8ed133fc8"
+  },
+  "app/Policies/OrderPolicy.php": {
+    "mtime": 1784025734.0590963,
+    "ast_hash": "431a8edeba57cb07d80ac2acaf8e76b9",
+    "semantic_hash": "431a8edeba57cb07d80ac2acaf8e76b9"
+  },
+  "app/Policies/PaymentPolicy.php": {
+    "mtime": 1776261181.7229874,
+    "ast_hash": "60cd42ee4717090274d8c9b39c6497da",
+    "semantic_hash": "60cd42ee4717090274d8c9b39c6497da"
+  },
+  "app/Policies/ProductTypePolicy.php": {
+    "mtime": 1784025734.0591707,
+    "ast_hash": "fa8062c8064c0aedd97d61fc187d3afc",
+    "semantic_hash": "fa8062c8064c0aedd97d61fc187d3afc"
+  },
+  "app/Providers/AppServiceProvider.php": {
+    "mtime": 1784025734.0593433,
+    "ast_hash": "45295464373319350e0d15f854520d67",
+    "semantic_hash": "45295464373319350e0d15f854520d67"
+  },
+  "app/Providers/AuthServiceProvider.php": {
+    "mtime": 1776261181.7232249,
+    "ast_hash": "8b67627dd1d5b8bf3ef4832f29d2b0e4",
+    "semantic_hash": "8b67627dd1d5b8bf3ef4832f29d2b0e4"
+  },
+  "app/Providers/BrevoServiceProvider.php": {
+    "mtime": 1776261181.7233028,
+    "ast_hash": "d991e5db5b5bb992c1734601b22cd048",
+    "semantic_hash": "d991e5db5b5bb992c1734601b22cd048"
+  },
+  "app/Providers/EventServiceProvider.php": {
+    "mtime": 1776549740.0432043,
+    "ast_hash": "6ef87a3d6c0bf155494cdbd80aebfaae",
+    "semantic_hash": "6ef87a3d6c0bf155494cdbd80aebfaae"
+  },
+  "app/Services/AdaptivePracticeService.php": {
+    "mtime": 1784025734.0594594,
+    "ast_hash": "bebbb87152f9db710e4c32b00613342d",
+    "semantic_hash": "bebbb87152f9db710e4c32b00613342d"
+  },
+  "app/Services/CourseImportService.php": {
+    "mtime": 1784025734.059576,
+    "ast_hash": "c795338af8b04411b28678bbc58cedf3",
+    "semantic_hash": "c795338af8b04411b28678bbc58cedf3"
+  },
+  "app/Services/CourseOutlineService.php": {
+    "mtime": 1784025734.0597537,
+    "ast_hash": "c43c72be607811ac20b050b3886e374e",
+    "semantic_hash": "c43c72be607811ac20b050b3886e374e"
+  },
+  "app/Services/CurriculumImportService.php": {
+    "mtime": 1784025734.0599391,
+    "ast_hash": "2bb553532c3287efb2bcb3f49685ea4a",
+    "semantic_hash": "2bb553532c3287efb2bcb3f49685ea4a"
+  },
+  "app/Services/DataAnonymizationService.php": {
+    "mtime": 1776261181.7235854,
+    "ast_hash": "866a4f261b839fa26048a8e6a0f4fb3c",
+    "semantic_hash": "866a4f261b839fa26048a8e6a0f4fb3c"
+  },
+  "app/Services/EnrollmentService.php": {
+    "mtime": 1784025734.0601225,
+    "ast_hash": "2f9ba73401b99d7ad2c3ebd0cf41a61a",
+    "semantic_hash": "2f9ba73401b99d7ad2c3ebd0cf41a61a"
+  },
+  "app/Services/ExamPolicyResolver.php": {
+    "mtime": 1784025734.0602496,
+    "ast_hash": "8d515d03dafe4373e53724cd97c2177d",
+    "semantic_hash": "8d515d03dafe4373e53724cd97c2177d"
+  },
+  "app/Services/ExamQuestionSelectionService.php": {
+    "mtime": 1784025734.0604153,
+    "ast_hash": "b0e70cb3fb93d7b907b35bda93214aef",
+    "semantic_hash": "b0e70cb3fb93d7b907b35bda93214aef"
+  },
+  "app/Services/ExamScoringService.php": {
+    "mtime": 1784025734.0605435,
+    "ast_hash": "917769d0e4f307d65c78c846f1fd88b6",
+    "semantic_hash": "917769d0e4f307d65c78c846f1fd88b6"
+  },
+  "app/Services/ExamSessionManager.php": {
+    "mtime": 1784025734.0606613,
+    "ast_hash": "8725b7d2d4f3d8770845910e63c17116",
+    "semantic_hash": "8725b7d2d4f3d8770845910e63c17116"
+  },
+  "app/Services/ExamStateGuardService.php": {
+    "mtime": 1779826532.2816653,
+    "ast_hash": "cf61a1271aef351684d1eeb625d3ad36",
+    "semantic_hash": "cf61a1271aef351684d1eeb625d3ad36"
+  },
+  "app/Services/ExamStatePersistenceService.php": {
+    "mtime": 1784025734.0607724,
+    "ast_hash": "a1b77743ef40309c7ec76a8594744181",
+    "semantic_hash": "a1b77743ef40309c7ec76a8594744181"
+  },
+  "app/Services/FileUploadService.php": {
+    "mtime": 1776261181.7237582,
+    "ast_hash": "37395d84b0f4161929188dc08169a8ff",
+    "semantic_hash": "37395d84b0f4161929188dc08169a8ff"
+  },
+  "app/Services/FilterBuilderService.php": {
+    "mtime": 1784025734.0609374,
+    "ast_hash": "be54e34f8f1e9f6df3c68b3193895477",
+    "semantic_hash": "be54e34f8f1e9f6df3c68b3193895477"
+  },
+  "app/Services/GoogleAnalyticsService.php": {
+    "mtime": 1776261181.7239254,
+    "ast_hash": "ae0117eb08f47ceb47607f9d3d0b788c",
+    "semantic_hash": "ae0117eb08f47ceb47607f9d3d0b788c"
+  },
+  "app/Services/GoogleSheetsService.php": {
+    "mtime": 1784025734.061064,
+    "ast_hash": "d4843a3b45d79451129f4039b685b7c1",
+    "semantic_hash": "d4843a3b45d79451129f4039b685b7c1"
+  },
+  "app/Services/Inventory/DriveDiscoveryService.php": {
+    "mtime": 1784025734.0612297,
+    "ast_hash": "f5994ed0cabaa683b7f798e0572c2028",
+    "semantic_hash": "f5994ed0cabaa683b7f798e0572c2028"
+  },
+  "app/Services/Inventory/SnapshotService.php": {
+    "mtime": 1784025734.0613265,
+    "ast_hash": "d35f18ff3839659979cf86f672ccfc0d",
+    "semantic_hash": "d35f18ff3839659979cf86f672ccfc0d"
+  },
+  "app/Services/Inventory/WorksheetImportService.php": {
+    "mtime": 1784025734.0614157,
+    "ast_hash": "889e4cc45396d382673ffe93a713713d",
+    "semantic_hash": "889e4cc45396d382673ffe93a713713d"
+  },
+  "app/Services/Inventory/WorksheetScanService.php": {
+    "mtime": 1784025734.0615244,
+    "ast_hash": "1058547b58b24457acda865fb00da243",
+    "semantic_hash": "1058547b58b24457acda865fb00da243"
+  },
+  "app/Services/Inventory/WorksheetStatisticsService.php": {
+    "mtime": 1784025734.0616362,
+    "ast_hash": "0310d06f5c707d01efb5ce447727d50a",
+    "semantic_hash": "0310d06f5c707d01efb5ce447727d50a"
+  },
+  "app/Services/LearnerProficiencyService.php": {
+    "mtime": 1784025734.0617378,
+    "ast_hash": "6d8554b5eed32b0668a525a11466a3b0",
+    "semantic_hash": "6d8554b5eed32b0668a525a11466a3b0"
+  },
+  "app/Services/LogFileManagerService.php": {
+    "mtime": 1776261181.7240014,
+    "ast_hash": "4aa88d08ee81d4112fb191f53669216d",
+    "semantic_hash": "4aa88d08ee81d4112fb191f53669216d"
+  },
+  "app/Services/LoggingService.php": {
+    "mtime": 1776549740.043571,
+    "ast_hash": "86e6f1118ec13764e8b747a0b1c5fd16",
+    "semantic_hash": "86e6f1118ec13764e8b747a0b1c5fd16"
+  },
+  "app/Services/OrderService.php": {
+    "mtime": 1776549740.0437262,
+    "ast_hash": "70d3a1b264c01c346520ff22e03baf58",
+    "semantic_hash": "70d3a1b264c01c346520ff22e03baf58"
+  },
+  "app/Services/PBQComponentService.php": {
+    "mtime": 1776261181.724258,
+    "ast_hash": "129f172e1fa830f0128e68e20d95d6d1",
+    "semantic_hash": "129f172e1fa830f0128e68e20d95d6d1"
+  },
+  "app/Services/PbqTextInputValidator.php": {
+    "mtime": 1776261181.724338,
+    "ast_hash": "a314deef2bd6d91fa4efd9f74d8ed290",
+    "semantic_hash": "a314deef2bd6d91fa4efd9f74d8ed290"
+  },
+  "app/Services/PrivacyConsentService.php": {
+    "mtime": 1776261181.724413,
+    "ast_hash": "070def5b28bdf2c7ee12765551e805b1",
+    "semantic_hash": "070def5b28bdf2c7ee12765551e805b1"
+  },
+  "app/Services/ProductImportService.php": {
+    "mtime": 1784025734.0618348,
+    "ast_hash": "789c66719da5a37bcbd5c672587acfa0",
+    "semantic_hash": "789c66719da5a37bcbd5c672587acfa0"
+  },
+  "app/Services/ProductTypeImportService.php": {
+    "mtime": 1784025734.061922,
+    "ast_hash": "4a8a3aa345edbe3fa298e2653f45bb8f",
+    "semantic_hash": "4a8a3aa345edbe3fa298e2653f45bb8f"
+  },
+  "app/Services/QuestionPoolService.php": {
+    "mtime": 1784025734.062024,
+    "ast_hash": "6675b6f4c65ff68f6e217dbbc9a3dc87",
+    "semantic_hash": "6675b6f4c65ff68f6e217dbbc9a3dc87"
+  },
+  "app/Services/RazorpayPaymentService.php": {
+    "mtime": 1776261181.7244847,
+    "ast_hash": "858e857e8e1921c29e155368bd376427",
+    "semantic_hash": "858e857e8e1921c29e155368bd376427"
+  },
+  "app/Services/Scheduler/AgentRegistry.php": {
+    "mtime": 1784025734.062174,
+    "ast_hash": "d341a6276da3bf4ad2cf9728b7e9189e",
+    "semantic_hash": "d341a6276da3bf4ad2cf9728b7e9189e"
+  },
+  "app/Services/Scheduler/AssignmentService.php": {
+    "mtime": 1784025734.0622685,
+    "ast_hash": "6820894b934e315d2ebebf6e677d5aa9",
+    "semantic_hash": "6820894b934e315d2ebebf6e677d5aa9"
+  },
+  "app/Services/Scheduler/TaskQueue.php": {
+    "mtime": 1784025734.062374,
+    "ast_hash": "b3dbbc18665b6249becd89cbc5c294d0",
+    "semantic_hash": "b3dbbc18665b6249becd89cbc5c294d0"
+  },
+  "app/Services/StripePaymentService.php": {
+    "mtime": 1776261181.7245564,
+    "ast_hash": "a55fe1c6dd93cc680985b1979461a5d6",
+    "semantic_hash": "a55fe1c6dd93cc680985b1979461a5d6"
+  },
+  "app/Services/StudyNoteBlockService.php": {
+    "mtime": 1784025734.0625024,
+    "ast_hash": "570541b08646cc246d3cce2457b26605",
+    "semantic_hash": "570541b08646cc246d3cce2457b26605"
+  },
+  "app/Services/VendorImportService.php": {
+    "mtime": 1784025734.0626302,
+    "ast_hash": "e2c2bafe70ab5344892e7b208d55a8a7",
+    "semantic_hash": "e2c2bafe70ab5344892e7b208d55a8a7"
+  },
+  "app/Traits/HasQuestions.php": {
+    "mtime": 1784025734.0627184,
+    "ast_hash": "2d2069aa149a0fe4544aab69d32c3ccf",
+    "semantic_hash": "2d2069aa149a0fe4544aab69d32c3ccf"
+  },
+  "app/Traits/QueriesDifficultyLevels.php": {
+    "mtime": 1784025734.0628643,
+    "ast_hash": "b64096236f6174e911d58f97131691ff",
+    "semantic_hash": "b64096236f6174e911d58f97131691ff"
+  }
+}

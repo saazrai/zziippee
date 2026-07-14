@@ -1,0 +1,7 @@
+/Users/saaz/Projects/zziippee/AGENTS.md
+/Users/saaz/Projects/zziippee/CLAUDE.md
+/Users/saaz/Projects/zziippee/docs/AI_AGENT_GUIDE.md
+/Users/saaz/Projects/zziippee/docs/ARCHITECTURE.md
+/Users/saaz/Projects/zziippee/docs/CODEBASE_GUIDE.md
+/Users/saaz/Projects/zziippee/docs/DOMAIN_MODEL.md
+/Users/saaz/Projects/zziippee/docs/OPERATING_MANUAL.md
