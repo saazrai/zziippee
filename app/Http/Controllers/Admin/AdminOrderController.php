@@ -29,6 +29,8 @@ class AdminOrderController extends InertiaController
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Order::class);
+
         // Get filter parameters
         $search = $request->get('search');
         $status = $request->get('status');

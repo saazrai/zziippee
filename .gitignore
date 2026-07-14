@@ -38,6 +38,6 @@ yarn-error.log
 # Local tool state (Claude Code skills, REPL history) — not project content
 /.config/
 /.superpowers/
-/graphify-out/
+graphify-out/
 /memory/
 

@@ -23,10 +23,11 @@ beforeEach(function () {
     ]);
 
     Permission::create(['name' => 'access admin panel']);
-    Permission::create(['name' => 'manage orders']);
+    Permission::create(['name' => 'view orders']);
+    Permission::create(['name' => 'update orders']);
 
     $this->adminRole = Role::create(['name' => 'admin']);
-    $this->adminRole->givePermissionTo(['access admin panel', 'manage orders']);
+    $this->adminRole->givePermissionTo(['access admin panel', 'view orders', 'update orders']);
 
     $this->adminUser = User::factory()->create(['is_active' => true]);
     $this->adminUser->assignRole('admin');
@@ -238,7 +239,20 @@ test('admin can filter orders by multiple criteria', function () {
 
 // ── Authorization gates ──────────────────────────────────────────
 
-test('admin without manage orders permission cannot view single order', function () {
+test('admin without view orders permission cannot view orders index', function () {
+    $limitedRole = Role::create(['name' => 'limited-admin']);
+    $limitedRole->givePermissionTo(['access admin panel']);
+
+    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser->assignRole('limited-admin');
+
+    $response = $this->actingAs($limitedUser)
+        ->get(route('admin.orders.index'));
+
+    $response->assertForbidden();
+});
+
+test('admin without view orders permission cannot view single order', function () {
     $limitedRole = Role::create(['name' => 'limited-admin']);
     $limitedRole->givePermissionTo(['access admin panel']);
 
@@ -253,9 +267,9 @@ test('admin without manage orders permission cannot view single order', function
     $response->assertForbidden();
 });
 
-test('admin without manage orders permission cannot update order status', function () {
+test('admin without update orders permission cannot update order status', function () {
     $limitedRole = Role::create(['name' => 'limited-admin']);
-    $limitedRole->givePermissionTo(['access admin panel']);
+    $limitedRole->givePermissionTo(['access admin panel', 'view orders']);
 
     $limitedUser = User::factory()->create(['is_active' => true]);
     $limitedUser->assignRole('limited-admin');
@@ -268,7 +282,7 @@ test('admin without manage orders permission cannot update order status', functi
     $response->assertForbidden();
 });
 
-test('admin with manage orders permission can view single order', function () {
+test('admin with view orders permission can view single order', function () {
     $order = Order::factory()->create();
 
     $response = $this->actingAs($this->adminUser)
@@ -278,7 +292,7 @@ test('admin with manage orders permission can view single order', function () {
     $response->assertInertia(fn ($page) => $page->has('order'));
 });
 
-test('admin with manage orders permission can update order status', function () {
+test('admin with update orders permission can update order status', function () {
     $order = Order::factory()->create(['status' => 'pending']);
 
     $response = $this->actingAs($this->adminUser)

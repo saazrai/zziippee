@@ -66,6 +66,10 @@ class RolesAndPermissionsSeeder extends Seeder
                 'update courses',
                 'delete courses',
 
+                // Order management
+                'view orders',
+                'update orders',
+
                 // Enrollment management
                 'view enrollments',
                 'create enrollments',
@@ -127,6 +131,8 @@ class RolesAndPermissionsSeeder extends Seeder
                 'delete enrollments',
                 'reactivate enrollments',
                 'expire enrollments',
+                'view orders',
+                'update orders',
                 'manage permissions',
                 'manage-ai-settings',
             ]);
