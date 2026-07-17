@@ -5,14 +5,34 @@
 
 ## Overview
 
+**Update (2026-07-18, later same day):** four more spec docs were written
+after this one, each a deeper per-domain pass than the risk-scan below —
+**read them before implementing, not just this doc.** Two contain findings
+that change scope, not just detail:
+- `/Users/saaz/Projects/mobile/docs/12-practice-spec.md` §12.1 — Practice has
+  its own answer-key leak (`ObjectivesController::quiz()`/`saveAnswer()`
+  include `correct_options`/`justifications` in the *current* question
+  payload, before the learner answers). This needs a real fix, same
+  category as Exam's original session-state issue, and isn't mentioned
+  anywhere below.
+- `/Users/saaz/Projects/mobile/docs/13-study-content-spec.md` §13.1 —
+  Flashcards and Videos have **no backend content model at all** (no
+  `Flashcard`/`Video` migration exists) — this is net-new feature work, not
+  API-wrapping, and §3.6 below understates it.
+- `/Users/saaz/Projects/mobile/docs/10-auth-account-spec.md` and
+  `/Users/saaz/Projects/mobile/docs/11-home-courses-progress-spec.md` have
+  the exact request/response shapes and field-level corrections for Auth,
+  Account, Dashboard, Enrollments, and Curriculum that this doc's §3.1/§3.2
+  only sketch — including a real correction to how enrollment access is
+  actually gated (`Order`/`OrderItem` paid status, not `Enrollment.status`).
+
 The native React Native mobile app (`zziippee-mobile`, separate repo) needs a
 stateless, bearer-token JSON API. Today there is no Sanctum, no `/api/v1`,
 and no mobile-facing API namespace at all — every existing route is
 Inertia-rendered with session-cookie + CSRF auth.
 
-This spec was written after two verification passes against this codebase
-(not assumptions) from the mobile repo, both worth reading in full before
-implementing:
+This spec was originally written after two verification passes against this
+codebase (not assumptions) from the mobile repo:
 - `/Users/saaz/Projects/mobile/docs/08-exam-spec.md` — deep dive that found
   Exam's live-attempt state lives in the PHP session (`ExamSessionManager`),
   not a DB row.
@@ -20,7 +40,9 @@ implementing:
   risk-scan of every other domain (Auth, Dashboard, Enrollments, Curriculum,
   Adaptive Practice, Study content) specifically hunting for the same kind of
   landmine. None found — those domains are DB-state-backed and can be wrapped
-  without touching business logic.
+  without touching business logic. **This risk-scan only checked for
+  session-state issues** — it's not a complete picture; see the four docs
+  listed above for what it missed.
 
 **Key finding driving this spec's shape:** most of the mobile API is a thin
 JSON wrapper over existing services — new controllers, zero duplicated logic.
@@ -139,9 +161,25 @@ Mobile app → every later call: Authorization: Bearer <token>
 
 ## References
 
-- `/Users/saaz/Projects/mobile/docs/03-api-contract.md` — full proposed
-  route table for Auth, Dashboard, Curriculum, Practice, Study content
+Read the mobile repo's [`docs/README.md`](/Users/saaz/Projects/mobile/docs/README.md)
+for the full index and reading order. Directly relevant to this spec:
+
+- `/Users/saaz/Projects/mobile/docs/03-api-contract.md` — original proposed
+  route table (now corrected inline per the docs below)
 - `/Users/saaz/Projects/mobile/docs/08-exam-spec.md` — Exam's full contract,
   lifecycle, and security requirements
 - `/Users/saaz/Projects/mobile/docs/09-backend-integration-risk-scan.md` —
-  evidence behind the "thin wrapper is safe" claim, per domain
+  session-state risk-scan (see its own 2026-07-18 update note — it's pass 1,
+  not the complete picture)
+- `/Users/saaz/Projects/mobile/docs/10-auth-account-spec.md` — exact
+  request/response shapes for Auth + Account, including the
+  verify-before-register ordering constraint
+- `/Users/saaz/Projects/mobile/docs/11-home-courses-progress-spec.md` —
+  Dashboard/Enrollments/Curriculum/Progress, including the real
+  enrollment-gating correction (Order-paid status, not `Enrollment.status`)
+  and which Home-screen features are real vs. need building
+- `/Users/saaz/Projects/mobile/docs/12-practice-spec.md` — **read §12.1
+  before touching `ObjectivesController`** — the answer-key-leak fix
+- `/Users/saaz/Projects/mobile/docs/13-study-content-spec.md` — Study Notes'
+  real (heterogeneous) content shapes and the sanitization gap; confirms
+  Flashcards/Videos have no content model to wrap
