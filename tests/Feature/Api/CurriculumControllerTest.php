@@ -7,7 +7,9 @@ use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\Course;
 use App\Models\Domain;
+use App\Models\Objective;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,11 +22,6 @@ beforeEach(function () {
         CheckPrivacyConsent::class,
         CheckUserActive::class,
     ]);
-
-    // Register throttle:api rate limiter for tests (Laravel default 60/min)
-    \Illuminate\Support\Facades\RateLimiter::for('api', function () {
-        return \Illuminate\Cache\RateLimiting\Limit::perMinute(60);
-    });
 });
 
 // ── Unauthenticated access ────────────────────────────────────────────────
@@ -50,7 +47,7 @@ test('dashboard returns enrollment data for paid user', function () {
 
     // Create a paid order with item to grant access
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
@@ -70,7 +67,7 @@ test('enrollments returns active enrollments with course info', function () {
     $product = Product::factory()->for($course)->create(['slug' => 'test-product-2']);
 
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
@@ -90,7 +87,7 @@ test('courseHome returns course outline for paid user', function () {
     $product = Product::factory()->for($course)->create(['slug' => 'test-product-3']);
 
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
@@ -111,7 +108,7 @@ test('domains returns domain list for paid user', function () {
     $product = Product::factory()->for($course)->create(['slug' => 'test-product-4']);
 
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
@@ -134,7 +131,7 @@ test('domainDetail returns domain info for paid user', function () {
     $product = Product::factory()->for($course)->create(['slug' => 'test-product-5']);
 
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
@@ -158,7 +155,7 @@ test('objectives returns objective list for paid user', function () {
     $product = Product::factory()->for($course)->create(['slug' => 'test-product-6']);
 
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
@@ -176,11 +173,11 @@ test('objectiveDetail returns objective info for paid user', function () {
     $user = User::factory()->create();
     $course = Course::factory()->create();
     $domain = Domain::factory()->for($course)->create(['slug' => 'test-domain-obj']);
-    $objective = \App\Models\Objective::factory()->for($domain)->create(['slug' => 'test-objective']);
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'test-objective']);
     $product = Product::factory()->for($course)->create(['slug' => 'test-product-7']);
 
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
@@ -236,7 +233,7 @@ test('courseHome returns 404 for non-existent product', function () {
     $course = Course::factory()->create();
     $otherProduct = Product::factory()->for($course)->create(['slug' => 'other-product']);
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($otherProduct)->for($order)->create();
+    OrderItem::factory()->for($otherProduct)->for($order)->create();
 
     $this->actingAs($user);
 

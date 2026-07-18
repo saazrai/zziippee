@@ -83,6 +83,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Default throttle for /api/v1 (mobile app) endpoints — 60/min per
+        // authenticated user, or per IP for the public auth endpoints.
+        RateLimiter::for('api', function (Request $request) {
+            $userKey = $request->user()?->id ?: $request->ip();
+
+            return Limit::perMinute(60)->by('api:'.$userKey);
+        });
+
         RateLimiter::for('question-import', function (Request $request) {
             $userKey = $request->user()?->id ?: $request->ip();
 
