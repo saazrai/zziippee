@@ -43,6 +43,10 @@ class CourseCompareController extends Controller
      */
     public function compare(Request $request, Course $course): JsonResponse
     {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
+
         $sheetName = trim((string) $request->input('sheet_name')) ?: $course->code;
         $refresh = $request->boolean('refresh', false);
         $cacheKey = "course_sheet_compare_{$course->id}_".md5(strtolower($sheetName));
