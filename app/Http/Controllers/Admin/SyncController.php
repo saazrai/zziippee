@@ -30,6 +30,10 @@ class SyncController extends Controller
 
     public function compare(Request $request): JsonResponse
     {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
+
         $vendorsSheetName = trim((string) $request->input('vendors_sheet', 'Vendors')) ?: 'Vendors';
         $coursesSheetName = trim((string) $request->input('courses_sheet', 'Courses')) ?: 'Courses';
         $productsSheetName = trim((string) $request->input('products_sheet', 'Products')) ?: 'Products';
