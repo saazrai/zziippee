@@ -6,6 +6,14 @@ import TextInput from '@/components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { route } from 'ziggy-js';
+import { useCountries } from '@/composables/useCountries';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/shadcn/ui/select';
 
 defineOptions({
     layout: Layout,
@@ -28,10 +36,13 @@ const verificationForm = useForm({
 });
 
 // Step 3: Complete registration
+const { COUNTRY_CODES, displayName } = useCountries();
+
 const registrationForm = useForm({
     name: '',
     password: '',
     password_confirmation: '',
+    country_code: '',
     _form_start_time: formStartTime.value,
 });
 
@@ -40,7 +51,7 @@ const submitEmail = () => {
         emailForm.setError('consent', 'You must agree to the Privacy Policy and Terms of Service.');
         return;
     }
-    
+
     emailForm.post(route('email.send.verification'), {
         onSuccess: () => {
             // Move to verification step
@@ -63,16 +74,17 @@ const verifyEmail = () => {
 };
 
 const completeRegistration = () => {
-    // Include email from step 1
+    // Include email from step 1 and country_code
     registrationForm.transform(data => ({
         ...data,
         email: emailForm.email,
-        consent: emailForm.consent
+        consent: emailForm.consent,
+        country_code: data.country_code || null,
     })).post(route('register'), {
         onSuccess: () => {
             // Registration complete - redirect handled by backend
         },
-        onFinish: () => registrationForm.reset('password', 'password_confirmation'),
+        onFinish: () => registrationForm.reset('password', 'password_confirmation', 'country_code'),
     });
 };
 
@@ -261,17 +273,37 @@ const goBackToStep = (targetStep) => {
                 <form @submit.prevent="completeRegistration">
                     <div class="mb-4">
                         <InputLabel for="name" value="Full Name" />
-                        <TextInput 
-                            id="name" 
-                            type="text" 
-                            class="mt-1 block w-full" 
-                            v-model="registrationForm.name" 
-                            required 
+                        <TextInput
+                            id="name"
+                            type="text"
+                            class="mt-1 block w-full"
+                            v-model="registrationForm.name"
+                            required
                             autofocus
-                            autocomplete="name" 
-                            placeholder="Your full name" 
+                            autocomplete="name"
+                            placeholder="Your full name"
                         />
                         <InputError class="mt-2" :message="registrationForm.errors.name" />
+                    </div>
+
+                    <!-- Country Field -->
+                    <div class="mb-4">
+                        <InputLabel for="country_code" value="Country (optional)" />
+                        <Select v-model="registrationForm.country_code">
+                            <SelectTrigger id="country_code" class="mt-1 block w-full">
+                                <SelectValue placeholder="Select a country" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="">Prefer not to say</SelectItem>
+                                <template v-for="code in COUNTRY_CODES" :key="code">
+                                    <SelectItem :value="code">{{ displayName(code) }}</SelectItem>
+                                </template>
+                            </SelectContent>
+                        </Select>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            Leave blank to auto-detect your country from your IP address. You can change or clear this later in settings.
+                        </p>
+                        <InputError class="mt-2" :message="registrationForm.errors.country_code" />
                     </div>
 
                     <div class="mb-4">

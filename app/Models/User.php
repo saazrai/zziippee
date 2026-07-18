@@ -28,6 +28,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     protected $fillable = [
         'name',
         'email',
+        'country_code',
         'password',
         'google_id',
         'avatar',

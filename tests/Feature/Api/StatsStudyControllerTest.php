@@ -9,11 +9,13 @@ use App\Models\Assessment;
 use App\Models\Course;
 use App\Models\Domain;
 use App\Models\Enrollment;
-use App\Models\Objective;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 
 uses(RefreshDatabase::class);
 
@@ -25,8 +27,8 @@ beforeEach(function () {
     ]);
 
     // Register throttle:api rate limiter for tests (Laravel default 60/min)
-    \Illuminate\Support\Facades\RateLimiter::for('api', function () {
-        return \Illuminate\Cache\RateLimiting\Limit::perMinute(60);
+    RateLimiter::for('api', function () {
+        return Limit::perMinute(60);
     });
 });
 
@@ -45,7 +47,7 @@ test('stats index returns aggregate learning stats', function () {
 
     // Create some completed assessments for the user (directly, without factory)
     for ($i = 0; $i < 3; $i++) {
-        \App\Models\Assessment::create([
+        Assessment::create([
             'user_id' => $user->id,
             'type' => 'exam',
             'status' => 'completed',
@@ -57,7 +59,7 @@ test('stats index returns aggregate learning stats', function () {
     }
 
     for ($i = 0; $i < 2; $i++) {
-        \App\Models\Assessment::create([
+        Assessment::create([
             'user_id' => $user->id,
             'type' => 'objective',
             'status' => 'completed',
@@ -130,7 +132,7 @@ test('study notes index returns empty array when no notes exist', function () {
     $product = Product::factory()->for($course)->create(['slug' => 'empty-product']);
     // Create paid order for access
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
@@ -180,7 +182,7 @@ test('study plan returns basic structure for enrolled user', function () {
 
     // Create paid order for access (middleware checks orders)
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     // Also create an active enrollment (controller looks for it)
     Enrollment::factory()->for($product)->create([

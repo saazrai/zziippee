@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('country_code', 2)->nullable()->after('email'); // ISO 3166-1 alpha-2, auto-detected at registration
             $table->string('google_id')->nullable()->unique(); // OAuth: Google ID
             $table->string('avatar')->nullable(); // OAuth: User avatar URL
             $table->timestamp('email_verified_at')->nullable();

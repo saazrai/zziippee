@@ -10,6 +10,14 @@ import { Label } from '@/components/shadcn/ui/label';
 import MainLayout from '@/layouts/MainLayout.vue';
 import SettingsLayout from '@/layouts/Settings/Layout.vue';
 import { type User } from '@/types';
+import { useCountries } from '@/composables/useCountries';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/shadcn/ui/select';
 
 interface Props {
     mustVerifyEmail: boolean;
@@ -24,9 +32,12 @@ const user = page.props.auth.user as User;
 // Using Tailwind dark mode classes instead of conditional rendering
 const showDeleteAccount = ref(false);
 
+const { COUNTRY_CODES, displayName } = useCountries();
+
 const form = useForm({
     name: user.name,
     email: user.email,
+    country_code: user.country_code ?? '',
 });
 
 const submit = () => {
@@ -81,6 +92,27 @@ const submit = () => {
                                     placeholder="Enter your email address"
                                 />
                                 <InputError class="text-sm" :message="form.errors.email" />
+                            </div>
+
+                            <!-- Country Field -->
+                            <div class="space-y-2">
+                                <Label for="country_code" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    Country
+                                </Label>
+                                <Select v-model="form.country_code">
+                                    <SelectTrigger id="country_code" class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 placeholder:text-gray-400 transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500">
+                                        <SelectValue placeholder="Select a country" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="">Prefer not to say</SelectItem>
+                                        <template v-for="code in COUNTRY_CODES" :key="code">
+                                            <SelectItem :value="code">
+                                                {{ displayName(code) }}
+                                            </SelectItem>
+                                        </template>
+                                    </SelectContent>
+                                </Select>
+                                <InputError class="text-sm" :message="form.errors.country_code" />
                             </div>
 
                             <!-- Email Verification Notice -->

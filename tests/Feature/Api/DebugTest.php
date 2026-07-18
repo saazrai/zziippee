@@ -5,14 +5,16 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
     // Register throttle:api rate limiter for tests (Laravel default 60/min)
-    \Illuminate\Support\Facades\RateLimiter::for('api', function () {
-        return \Illuminate\Cache\RateLimiting\Limit::perMinute(60);
+    RateLimiter::for('api', function () {
+        return Limit::perMinute(60);
     });
 });
 

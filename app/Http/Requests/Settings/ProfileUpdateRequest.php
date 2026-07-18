@@ -26,6 +26,7 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'country_code' => ['nullable', 'string', 'size:2', 'regex:/^[A-Z]{2}$/'],
         ];
     }
 }

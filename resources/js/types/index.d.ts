@@ -31,6 +31,7 @@ export interface User {
     id: number;
     name: string;
     email: string;
+    country_code?: string | null;
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;

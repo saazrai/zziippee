@@ -5,11 +5,17 @@ namespace Tests\Feature\Api;
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
+use App\Models\Course;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\PaymentGatewaySetting;
 use App\Models\Product;
+use App\Models\ProductPrice;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 
 uses(RefreshDatabase::class);
 
@@ -21,8 +27,8 @@ beforeEach(function () {
     ]);
 
     // Register throttle:api rate limiter for tests (Laravel default 60/min)
-    \Illuminate\Support\Facades\RateLimiter::for('api', function () {
-        return \Illuminate\Cache\RateLimiting\Limit::perMinute(60);
+    RateLimiter::for('api', function () {
+        return Limit::perMinute(60);
     });
 });
 
@@ -46,11 +52,11 @@ test('index returns paginated orders for authenticated user', function () {
 
 test('store creates order with free gateway when total is zero', function () {
     $user = User::factory()->create();
-    $course = \App\Models\Course::factory()->create();
+    $course = Course::factory()->create();
     $product = Product::factory()->for($course)->create(['slug' => 'free-product']);
 
     // Create a price plan for the product (id=1 assumed) - create directly since no factory exists
-    \App\Models\ProductPrice::create([
+    ProductPrice::create([
         'id' => 1,
         'product_id' => $product->id,
         'price' => 0,
@@ -98,7 +104,7 @@ test('show returns order details for owner', function () {
     $user = User::factory()->create();
     $product = Product::factory()->create(['slug' => 'test-product-order-show']);
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
@@ -117,7 +123,7 @@ test('show returns 403 for another user order (IDOR protection)', function () {
     $otherUser = User::factory()->create();
     $product = Product::factory()->create(['slug' => 'test-product-order-idor']);
     $order = Order::factory()->paid()->create(['user_id' => $otherUser->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user); // Act as different user
 
@@ -191,10 +197,10 @@ test('verify returns 403 for another user payment verification', function () {
     // Create a product and order for other user
     $product = Product::factory()->create(['slug' => 'test-product-payment']);
     $order = Order::factory()->paid()->create(['user_id' => $otherUser->id]);
-    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
+    OrderItem::factory()->for($product)->for($order)->create();
 
     // Create a payment for other user (simulating Razorpay) - use gateway_order_id for lookup
-    \App\Models\Payment::factory()
+    Payment::factory()
         ->for($order)
         ->create([
             'payment_gateway' => 'razorpay',
