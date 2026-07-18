@@ -12,8 +12,11 @@ use App\Models\Objective;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Question;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 
 uses(RefreshDatabase::class);
 
@@ -25,8 +28,8 @@ beforeEach(function () {
     ]);
 
     // Register throttle:api rate limiter for tests (Laravel default 60/min)
-    \Illuminate\Support\Facades\RateLimiter::for('api', function () {
-        return \Illuminate\Cache\RateLimiting\Limit::perMinute(60);
+    RateLimiter::for('api', function () {
+        return Limit::perMinute(60);
     });
 });
 
@@ -52,7 +55,7 @@ test('startObjective creates assessment and returns first question', function ()
     OrderItem::factory()->for($product)->for($order)->create();
 
     // Create at least one question for the objective (use polymorphic relationship)
-    $question = \App\Models\Question::factory()->create();
+    $question = Question::factory()->create();
     $question->objectives()->attach($objective);
 
     $this->actingAs($user);
@@ -224,6 +227,136 @@ test('review returns 403 for in-progress assessment', function () {
         ]);
 });
 
+// ── Answer-key leak (adaptive practice) ───────────────────────────────────
+// docs/12-practice-spec.md §12.1: the question payload must never include
+// correct_options/justifications before the learner has answered it.
+
+test('startObjective does not leak correct_options or justifications', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for(Domain::first())->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-leak-1']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $question = Question::factory()->create([
+        'correct_options' => ['A'],
+        'justifications' => ['A' => 'Because A is right.'],
+    ]);
+    $question->objectives()->attach($objective);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson("/api/v1/learn/{$product->slug}/practice/objectives/{$objective->id}/start");
+
+    $response->assertStatus(200)
+        ->assertJsonMissingPath('data.question.correct_options')
+        ->assertJsonMissingPath('data.question.justifications');
+});
+
+test('resume does not leak correct_options or justifications for the current adaptive question', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for(Domain::first())->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-leak-2']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $question = Question::factory()->create([
+        'correct_options' => ['B'],
+        'justifications' => ['B' => 'Because B is right.'],
+    ]);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 10,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'current_question_id' => $question->id,
+            'question_ids' => [],
+            'max_questions' => 10,
+            'min_questions' => 5,
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}");
+
+    $response->assertStatus(200)
+        ->assertJsonMissingPath('data.question.correct_options')
+        ->assertJsonMissingPath('data.question.justifications');
+});
+
+test('saveAnswer does not leak correct_options or justifications on next_question', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-leak-3']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $currentQuestion = Question::factory()->create(['correct_options' => ['A']]);
+    $currentQuestion->objectives()->attach($objective);
+
+    // A second question in the same objective so AdaptivePracticeService has
+    // something to advance to instead of finishing the session immediately.
+    $nextQuestionSource = Question::factory()->create([
+        'correct_options' => ['C'],
+        'justifications' => ['C' => 'Because C is right.'],
+    ]);
+    $nextQuestionSource->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 10,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'current_question_id' => $currentQuestion->id,
+            'question_ids' => [],
+            'current_difficulty' => (int) ($currentQuestion->difficulty_id ?? 3),
+            'difficulty_history' => [],
+            'result_history' => [],
+            'max_questions' => 10,
+            'min_questions' => 5,
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}/answer", [
+        'question_id' => $currentQuestion->id,
+        'selected_options' => ['A'],
+    ]);
+
+    $response->assertStatus(200);
+
+    if ($response->json('data.is_done') === false) {
+        $response->assertJsonMissingPath('data.next_question.correct_options')
+            ->assertJsonMissingPath('data.next_question.justifications');
+    }
+});
+
 // ── IDOR protection ───────────────────────────────────────────────────────
 
 test('saveAnswer returns 403 for another user assessment', function () {
@@ -255,7 +388,7 @@ test('saveAnswer returns 403 for another user assessment', function () {
 
     $this->actingAs($user); // Act as different user
 
-    $question = \App\Models\Question::factory()->create();
+    $question = Question::factory()->create();
     $response = $this->postJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}/answer", [
         'question_id' => $question->id,
         'selected_options' => ['A'],
