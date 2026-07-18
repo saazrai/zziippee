@@ -11,6 +11,7 @@ use App\Models\Objective;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -97,6 +98,44 @@ test('courseHome returns course outline for paid user', function () {
         ->assertJsonStructure([
             'data',
         ]);
+});
+
+test('courseHome returns product types ordered by sort_order, excluding inactive ones', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-types']);
+
+    $practiceQuiz = ProductType::factory()->create(['name' => 'Practice Quiz', 'slug' => 'practice-quiz']);
+    $studyNotes = ProductType::factory()->create(['name' => 'Study Notes', 'slug' => 'study-notes']);
+    $inactive = ProductType::factory()->inactive()->create(['name' => 'Retired Type', 'slug' => 'retired-type']);
+
+    // Attach out of alphabetical order to prove sort_order (not insertion order) wins.
+    $product->productTypes()->attach($studyNotes->id, ['sort_order' => 2]);
+    $product->productTypes()->attach($practiceQuiz->id, ['sort_order' => 1]);
+    $product->productTypes()->attach($inactive->id, ['sort_order' => 3]);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}");
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'data' => [
+                'product' => [
+                    'types' => [
+                        '*' => ['id', 'name', 'slug'],
+                    ],
+                ],
+            ],
+        ]);
+
+    $types = $response->json('data.product.types');
+    expect($types)->toHaveCount(2)
+        ->and(array_column($types, 'slug'))->toBe(['practice-quiz', 'study-notes'])
+        ->and(array_column($types, 'slug'))->not->toContain('retired-type');
 });
 
 // ── Domains (paid user) ───────────────────────────────────────────────────

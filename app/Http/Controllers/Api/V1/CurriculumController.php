@@ -154,6 +154,19 @@ class CurriculumController extends Controller
              ? DB::table('flashcards')->where('course_id', $course->id)->count()
              : 0;
 
+        $types = $product->productTypes()
+            ->where('is_active', true)
+            ->orderBy('product_product_type.sort_order', 'asc')
+            ->orderBy('product_types.name', 'asc')
+            ->get()
+            ->map(fn ($type) => [
+                'id' => $type->id,
+                'name' => $type->name,
+                'slug' => $type->slug,
+            ])
+            ->values()
+            ->all();
+
         return response()->json([
             'data' => [
                 'product' => [
@@ -162,6 +175,7 @@ class CurriculumController extends Controller
                     'slug' => $product->slug,
                     'description' => $product->description,
                     'short_description' => $product->short_description,
+                    'types' => $types,
                 ],
                 'course' => [
                     'id' => $course->id,
