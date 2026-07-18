@@ -362,6 +362,15 @@ test('verifyCode rejects invalid code', function () {
 
 // ── Me / Logout (T1-6) ──────────────────────────────────────────────────────
 
+test('protected v1 routes return JSON 401 for unauthenticated requests even without an Accept header', function () {
+    // Plain, non-XHR request with no Accept header — how a bare curl or a
+    // misconfigured HTTP client hits this stateless bearer-token API.
+    $response = $this->get('/api/v1/auth/me');
+
+    $response->assertStatus(401)
+        ->assertJson(['message' => 'Unauthenticated.']);
+});
+
 test('me returns user data for authenticated user', function () {
     $user = User::factory()->create([
         'email_verified_at' => now(),
