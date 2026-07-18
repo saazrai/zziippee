@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use OwenIt\Auditing\Contracts\Auditable;
 
 class PrivacySetting extends BaseModel implements Auditable
@@ -26,7 +27,7 @@ class PrivacySetting extends BaseModel implements Auditable
         'consent_given_at' => 'datetime',
     ];
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

@@ -6,6 +6,9 @@ use App\Services\PrivacyConsentService;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -85,7 +88,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     /**
      * Privacy consent relationship
      */
-    public function privacyConsents()
+    public function privacyConsents(): HasMany
     {
         return $this->hasMany(PrivacyConsent::class);
     }
@@ -93,7 +96,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     /**
      * Privacy settings relationship
      */
-    public function privacySetting()
+    public function privacySetting(): HasOne
     {
         return $this->hasOne(PrivacySetting::class);
     }
@@ -101,7 +104,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     /**
      * User course enrollments relationship
      */
-    public function enrollments()
+    public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
     }
@@ -109,7 +112,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     /**
      * Enrolled courses relationship
      */
-    public function enrolledCourses()
+    public function enrolledCourses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'enrollments')
             ->withPivot('status', 'enrolled_at')

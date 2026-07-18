@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -100,7 +101,7 @@ class PBQ extends BaseModel
     /**
      * A PBQ belongs to many courses (many-to-many).
      */
-    public function courses()
+    public function courses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'pbq_course', 'pbq_id', 'course_id')
             ->withPivot('sort_order', 'is_required', 'assigned_at')

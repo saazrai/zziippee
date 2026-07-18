@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Storage;
 
 class Image extends BaseModel
@@ -34,7 +36,7 @@ class Image extends BaseModel
     /**
      * Get the owning imageable model
      */
-    public function imageable()
+    public function imageable(): MorphTo
     {
         return $this->morphTo();
     }
@@ -42,7 +44,7 @@ class Image extends BaseModel
     /**
      * Get the user who uploaded the image
      */
-    public function uploader()
+    public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }

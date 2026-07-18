@@ -25,7 +25,7 @@ class AddSystemLogsPermission extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         // Check if permission already exists
         $permission = Permission::where('name', 'view system logs')->first();

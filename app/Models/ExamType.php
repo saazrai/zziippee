@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ExamType extends Model
 {
@@ -25,7 +26,7 @@ class ExamType extends Model
     /**
      * Get the settings for this exam type.
      */
-    public function examSettings()
+    public function examSettings(): HasMany
     {
         return $this->hasMany(ExamSetting::class);
     }

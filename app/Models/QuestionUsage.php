@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class QuestionUsage extends BaseModel
 {
@@ -12,7 +13,7 @@ class QuestionUsage extends BaseModel
         'name',
     ];
 
-    public function questions()
+    public function questions(): BelongsToMany
     {
         return $this->belongsToMany(Question::class, 'question_usage_question', 'usage_id', 'question_id');
     }

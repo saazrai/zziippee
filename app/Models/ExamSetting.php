@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ExamSetting extends Model
@@ -37,7 +38,7 @@ class ExamSetting extends Model
     /**
      * Get the course these settings apply to.
      */
-    public function course()
+    public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
     }
@@ -45,7 +46,7 @@ class ExamSetting extends Model
     /**
      * Get the exam type for these settings.
      */
-    public function examType()
+    public function examType(): BelongsTo
     {
         return $this->belongsTo(ExamType::class);
     }

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
@@ -168,27 +170,27 @@ class Question extends BaseModel implements Auditable
             ->get();
     }
 
-    public function usages()
+    public function usages(): MorphToMany
     {
         return $this->morphToMany(Usage::class, 'usageable');
     }
 
-    public function difficulty()
+    public function difficulty(): BelongsTo
     {
         return $this->belongsTo(DifficultyLevel::class, 'difficulty_id');
     }
 
-    public function bloom()
+    public function bloom(): BelongsTo
     {
         return $this->belongsTo(Bloom::class, 'bloom_id');
     }
 
-    public function type()
+    public function type(): BelongsTo
     {
         return $this->belongsTo(QuestionType::class, 'type_id');
     }
 
-    public function image()
+    public function image(): MorphOne
     {
         return $this->morphOne(Image::class, 'imageable');
     }

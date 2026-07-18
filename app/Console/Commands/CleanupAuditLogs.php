@@ -27,7 +27,7 @@ class CleanupAuditLogs extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         $days = (int) $this->option('days');
         $dryRun = $this->option('dry-run');
@@ -93,6 +93,8 @@ class CleanupAuditLogs extends Command
 
     /**
      * Get breakdown of audit records by model type
+     *
+     * @return array<int, array{model: string, count: int}>
      */
     protected function getBreakdownByModel(Carbon $cutoffDate): array
     {
@@ -100,12 +102,13 @@ class CleanupAuditLogs extends Command
             ->selectRaw('auditable_type, COUNT(*) as count')
             ->groupBy('auditable_type')
             ->orderBy('count', 'desc')
+            ->toBase()
             ->get();
 
         return $breakdown->map(function ($item) {
             return [
                 'model' => class_basename($item->auditable_type),
-                'count' => $item->count,
+                'count' => (int) $item->count,
             ];
         })->toArray();
     }
