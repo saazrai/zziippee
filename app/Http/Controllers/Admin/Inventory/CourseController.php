@@ -149,12 +149,12 @@ class CourseController extends Controller
             })->values();
 
         $worksheetIds = $course->worksheets->pluck('id');
-        $agentTasks = \App\Models\AgentTask::with(['agent:id,name', 'worksheet:id,title'])
+        $agentTasks = AgentTask::with(['agent:id,name', 'worksheet:id,title'])
             ->whereIn('worksheet_id', $worksheetIds)
             ->latest()
             ->take(15)
             ->get()
-            ->map(fn (\App\Models\AgentTask $t) => [
+            ->map(fn (AgentTask $t) => [
                 'id' => $t->id,
                 'worksheet_title' => $t->worksheet?->title ?? 'Unknown Worksheet',
                 'type' => $t->type->value,

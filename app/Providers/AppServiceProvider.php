@@ -114,6 +114,20 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by('crypto-tools:'.$request->ip());
         });
 
+        // Exam submit-answer — 90/min per user, matching web exam controller rate.
+        RateLimiter::for('exam_submit', function (Request $request) {
+            $userKey = $request->user()?->id ?: $request->ip();
+
+            return Limit::perMinute(90)->by('exam-submit:'.$userKey);
+        });
+
+        // Exam heartbeat — 30/min per user, matching web exam controller rate.
+        RateLimiter::for('exam_heartbeat', function (Request $request) {
+            $userKey = $request->user()?->id ?: $request->ip();
+
+            return Limit::perMinute(30)->by('exam-heartbeat:'.$userKey);
+        });
+
         Event::listen(Login::class, UpdateLastLoginAt::class);
         Event::listen(PaymentConfirmedEvent::class, CreateEnrollmentsOnPayment::class);
         Event::listen(PaymentConfirmedEvent::class, TrackPaymentAnalytics::class);

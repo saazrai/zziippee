@@ -1,6 +1,6 @@
 # Mobile API (Sanctum) — Design Spec
 
-**Date:** 2026-07-18  
+**Date:** 2026-07-18
 **Status:** Proposed
 
 ## Overview
@@ -69,12 +69,15 @@ it can be wrapped at all.
 
 | Domain | New controller | Delegates to (existing, unchanged) |
 |---|---|---|
-| Auth | `Api\V1\AuthController` | `RegisteredUserController`, `AuthenticatedSessionController`, `EmailVerificationController`, `PasswordResetLinkController`, `NewPasswordController` |
+| Auth | `Api\V1\AuthController` | `RegisteredUserController`, `AuthenticatedSessionController`, `EmailVerificationController`, `PasswordResetLinkController`, `NewPasswordController`, `Settings\PasswordController`, `SocialAuthController` (id_token verification — new code) |
 | Dashboard / Enrollments | `Api\V1\CurriculumController@dashboard`, `@enrollments` | `DashboardController`, `EnrollmentService` |
 | Enrollment gate | `EnsureEnrolledApi` middleware | Delegate straight to `EnsureUserEnrolled` — it already branches on `$request->expectsJson()` and returns a JSON 403 (`app/Http/Middleware/EnsureUserEnrolled.php:30-31`). Don't reimplement the check. |
 | Curriculum | `Api\V1\CurriculumController@courseHome/domains/objective` | `LearnController`, `DomainsController`, `ObjectivesController` |
 | Adaptive practice (objective + domain) | `Api\V1\PracticeController` | `AdaptivePracticeService`, plus `ObjectivesController`/`DomainsController`'s start/saveAnswer/pause/review methods. State already lives in `assessments.metadata`, reloaded fresh from DB per-request via route-model-binding — no session dependency. `saveAnswer`/`pause` already return `JsonResponse` today, not Inertia. |
 | Study content | `Api\V1\StudyController` | `StudyNotesController`, `FlashcardsController`, `VideosController` |
+| Commerce / Payments | `Api\V1\CommerceController` | `OrderController`, `PaymentController` (mirrors existing `/api/*` endpoints under Sanctum auth) |
+| Progress & Stats | `Api\V1\StatsController` (new) | Queries on `AssessmentResponse`, `StudyNoteBlockCompletion`, etc. for learning stats |
+| PBQ | Reuse existing `PBQController`/`PBQSessionController` under Sanctum auth | Already JSON; move from `/api/*` to `/api/v1/pbqs*` and change middleware from `web,auth` → `auth:sanctum` |
 
 None of these require changing the underlying service or controller logic —
 new controllers call the same methods and return the standard `ApiResponse`
@@ -104,7 +107,8 @@ don't re-derive it here.
   verifies a client-supplied `id_token` from the native Google Sign-In SDK.
   New code needed in `Api\V1\AuthController@google`: verify token
   signature/audience, then find-or-create/link the user the same way
-  `SocialAuthController` does today.
+   `SocialAuthController` does today. The library `firebase/php-jwt` (^7.0) is
+  already installed in composer.json and can be used for verification.
 - **Study-notes sanitization.** No HTML sanitizer exists anywhere in the
   study-notes pipeline — `StudyNotesController::show` passes block content
   straight through unsanitized. Add server-side sanitization before exposing
@@ -114,13 +118,13 @@ don't re-derive it here.
 
 ```
 Mobile app → POST /api/v1/auth/login {email, password, device_name}
-  → Api\V1\AuthController delegates to existing credential-check logic
-  → Sanctum issues a personal access token scoped to device_name
-  → 200 {token, user, enrollments[]}
+    → Api\V1\AuthController delegates to existing credential-check logic
+    → Sanctum issues a personal access token scoped to device_name
+    → 200 {token, user, enrollments[]}
 Mobile app → stores token in Keychain/Keystore (expo-secure-store), never AsyncStorage
 Mobile app → every later call: Authorization: Bearer <token>
-  → auth:sanctum resolves user → existing services run unchanged
-  → 401 on any call → mobile client clears token, routes to login
+    → auth:sanctum resolves user → existing services run unchanged
+    → 401 on any call → mobile client clears token, routes to login
 ```
 
 ## Error Handling
@@ -136,10 +140,16 @@ Mobile app → every later call: Authorization: Bearer <token>
 ## Config
 
 - `config/sanctum.php` — token abilities/expiry. v1 plan is a long-lived token
-  + re-login on 401 (no refresh-token pair yet — can be added later without
+   + re-login on 401 (no refresh-token pair yet — can be added later without
   changing mobile screens).
 - `.env`: `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_WEB_CLIENT_ID` — needed for
-  `id_token` audience verification.
+   `id_token` audience verification.
+- **Throttle adjustments required** (see §6): exam endpoints need elevated rate
+  limits matching their web equivalents:
+    - Submit answer: ≥ 90/min (web uses `throttle:90,1`)
+    - Heartbeat: ≥ 30/min (web uses `throttle:30,1`)
+    - Pause / End: ≥ 10/min (web uses `throttle:10,1`)
+  Default `throttle:api` is 60/min — too restrictive for exam submit-answer.
 - Reuse the existing `App\Http\Responses\ApiResponse` envelope — don't
   introduce a second response shape for the mobile API.
 
@@ -150,14 +160,84 @@ Mobile app → every later call: Authorization: Bearer <token>
   outcome, only the transport (JSON vs Inertia) differs. This is what catches
   mobile/web behavior drift.
 - **Feature:** `EnsureEnrolledApi` — 403 JSON shape for an unenrolled user,
-  200 for an enrolled one.
+   200 for an enrolled one.
 - **Feature (Exam):** stale `state_version` → 409; duplicate
-  `idempotency_key` → 200 `{duplicate:true}` with no double-scoring;
+   `idempotency_key` → 200 `{duplicate:true}` with no double-scoring;
   wall-clock expiry force-finalizes regardless of paused status.
 - **Unit:** Google `id_token` verification — valid token → user
   created/linked; tampered/wrong-audience token → rejected.
 - **Feature:** study-notes sanitization — script tags / event handlers
   stripped from returned content.
+- **Feature (Commerce):** order creation, gateway switching, and payment verify
+  flow end-to-end with Sanctum auth.
+
+## Risks & Considerations (new section)
+
+### 6.1 Exam state migration strategy (high risk)
+
+The exam module must shift from session-based to DB-first state persistence.
+This is the most complex part of the spec. Key risks:
+
+- **Data loss during transition**: Existing active sessions in PHP session are
+  lost when the app restarts if DB hasn't become authoritative. Consider a
+  dual-write migration period or flush stale sessions before going live.
+- **Concurrent modification**: The `state_version` column exists but is only
+  partially used. All exam write endpoints must validate and bump it consistently.
+- **Idempotency keys**: Currently stored inside the session array; moving to DB
+  means either storing them in `assessments.metadata` (JSON, fine for v1) or
+  creating a separate table. The spec defers this decision to `08-exam-spec.md`.
+
+### 6.2 Device management (medium risk)
+
+The spec does not currently address Sanctum token lifecycle on the client side:
+- No endpoint for listing active devices/tokens
+- No endpoint for revoking specific device tokens
+- No "log out all devices" action
+
+These should be added as fast-follow items: `GET /auth/devices`,
+`DELETE /auth/devices/{token_id}`, `POST /auth/logout-all`.
+
+### 6.3 Password reset for mobile clients (medium risk)
+
+Laravel's default flow sends an email with a web URL to an Inertia page.
+For mobile, the spec should clarify:
+- **Option A**: Deep-link via universal link — email contains a URL like
+   `zziippee://reset-password?token=...&email=...` that opens the app
+- **Option B**: Token-in-JSON — return the reset token+email in JSON so the
+  app can display it or handle the flow entirely within the app
+
+### 6.4 Commerce endpoints (low risk)
+
+Commerce endpoints (`OrderController`, `PaymentController`) already exist under
+`/api/*` with `web,auth` middleware. They need to be moved/wrapped under
+`/api/v1/` with Sanctum auth. The existing logic is sound — IDOR checks,
+billing validation, gateway switching all work. This is a routing+middleware
+change, not a logic change.
+
+### 6.5 Progress/stats endpoints (low risk)
+
+No dedicated progress or stats endpoints exist. New endpoints need to be built:
+- `GET /me/stats` — aggregate learning stats across all products
+- `GET /learn/{product}/progress` — per-product progress breakdown
+
+These are read-only queries on existing models; no session dependency, low risk.
+
+### 6.6 Notifications system (out of scope for v1)
+
+The `Notifiable` trait exists on User but there is no notification table or
+endpoint. If push notifications are planned, a basic notification system with
+a paginated `GET /me/notifications` endpoint would need to be designed and
+implemented separately. Marked as out of scope for v1.
+
+### 6.7 Search (out of scope for v1)
+
+No search functionality exists in the codebase. If mobile users need course or
+content search, this is greenfield work not included in v1.
+
+### 6.8 Review/rating system (out of scope for v1)
+
+No user-to-product review/rating system exists. If required by mobile, this
+is entirely new backend work not scoped to v1.
 
 ## References
 

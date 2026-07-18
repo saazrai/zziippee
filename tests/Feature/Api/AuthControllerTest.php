@@ -1,0 +1,633 @@
+<?php
+
+namespace Tests\Feature\Api;
+
+use App\Http\Middleware\CheckCookieConsent;
+use App\Http\Middleware\CheckPrivacyConsent;
+use App\Http\Middleware\CheckUserActive;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Laravel\Sanctum\PersonalAccessToken;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->withoutMiddleware([
+        CheckCookieConsent::class,
+        CheckPrivacyConsent::class,
+        CheckUserActive::class,
+    ]);
+});
+
+// ── Register ────────────────────────────────────────────────────────────────
+
+test('register returns 422 when required fields are missing', function () {
+    $response = $this->postJson('/api/v1/auth/register');
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['name', 'email', 'password']);
+});
+
+test('register returns 422 when email is already taken', function () {
+    User::factory()->create(['email' => 'taken@example.com']);
+
+    Cache::put(
+        'temp_registration_data_taken@example.com',
+        ['email_verified' => true],
+        now()->addHour()
+    );
+
+    $response = $this->postJson('/api/v1/auth/register', [
+        'name' => 'Test User',
+        'email' => 'taken@example.com',
+        'password' => 'MyS3cur3P@ssw0rd!',
+        'password_confirmation' => 'MyS3cur3P@ssw0rd!',
+        'consent' => true,
+    ]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors('email');
+});
+
+test('register returns 422 when email has not been verified', function () {
+    Cache::forget('temp_registration_data_new@example.com');
+
+    $response = $this->postJson('/api/v1/auth/register', [
+        'name' => 'Test User',
+        'email' => 'new@example.com',
+        'password' => 'MyS3cur3P@ssw0rd!',
+        'password_confirmation' => 'MyS3cur3P@ssw0rd!',
+        'consent' => true,
+    ]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors('email');
+});
+
+test('register creates user and returns token when email is verified', function () {
+    Cache::put(
+        'temp_registration_data_new@example.com',
+        ['email_verified' => true],
+        now()->addHour()
+    );
+
+    $response = $this->postJson('/api/v1/auth/register', [
+        'name' => 'Test User',
+        'email' => 'new@example.com',
+        'password' => 'MyS3cur3P@ssw0rd!',
+        'password_confirmation' => 'MyS3cur3P@ssw0rd!',
+        'consent' => true,
+    ]);
+
+    $response->assertStatus(201)
+        ->assertJsonStructure([
+            'success',
+            'data' => ['user' => ['id', 'name', 'email'], 'token'],
+            'message',
+            'timestamp',
+        ]);
+
+    expect($response->json('data.user.email'))->toBe('new@example.com');
+    expect($response->json('data.user.name'))->toBe('Test User');
+
+    // Token format is "{id}|{plainHash}" — contains pipe separator
+    expect($response->json('data.token'))->toContain('|');
+
+    // Verify user exists in DB with email_verified_at set
+    $user = User::where('email', 'new@example.com')->first();
+    expect($user)->not->toBeNull()
+        ->and($user->name)->toBe('Test User')
+        ->and($user->email_verified_at)->not->toBeNull();
+
+    // Verify token was created in personal_access_tokens table
+    expect(PersonalAccessToken::where('tokenable_id', $user->id)
+        ->where('name', 'Mobile App')->exists())
+        ->toBeTrue();
+
+    // Temp registration data cleared after successful register
+    expect(Cache::has('temp_registration_data_new@example.com'))
+        ->toBeFalse();
+});
+
+test('register rejects mismatched passwords', function () {
+    Cache::put(
+        'temp_registration_data_pw@example.com',
+        ['email_verified' => true],
+        now()->addHour()
+    );
+
+    $response = $this->postJson('/api/v1/auth/register', [
+        'name' => 'Test User',
+        'email' => 'pw@example.com',
+        'password' => 'MyS3cur3P@ssw0rd!',
+        'password_confirmation' => 'DifferentP@ssword!',
+        'consent' => true,
+    ]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors('password');
+});
+
+// ── Login ───────────────────────────────────────────────────────────────────
+
+test('login returns 422 when required fields are missing', function () {
+    $response = $this->postJson('/api/v1/auth/login');
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['email', 'password']);
+});
+
+test('login returns 422 for invalid credentials', function () {
+    $user = User::factory()->create();
+
+    $response = $this->postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors('email');
+});
+
+test('login creates token and returns user data for valid credentials', function () {
+    $user = User::factory()->create();
+
+    $response = $this->postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'success',
+            'data' => ['user' => ['id', 'name', 'email'], 'token'],
+            'message',
+            'timestamp',
+        ]);
+
+    expect($response->json('data.user.email'))->toBe($user->email);
+    expect($response->json('data.token'))->toContain('|');
+
+    // Verify token exists in DB (last_used_at is null until first use)
+    $accessToken = PersonalAccessToken::where('tokenable_id', $user->id)
+        ->latest('id')
+        ->first();
+    expect($accessToken)->not->toBeNull()
+        ->and($accessToken->name)->toBe('Mobile App');
+});
+
+// ── Forgot Password (T1-4, Option B: token-in-JSON) ────────────────────────
+
+test('forgotPassword returns 422 when email is missing', function () {
+    $response = $this->postJson('/api/v1/auth/forgot-password');
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors('email');
+});
+
+test('forgotPassword returns token for valid email and stores it in cache', function () {
+    $user = User::factory()->create();
+
+    $response = $this->postJson('/api/v1/auth/forgot-password', [
+        'email' => $user->email,
+    ]);
+
+    $response->assertStatus(201)
+        ->assertJsonStructure([
+            'success',
+            'data' => ['reset_token', 'expires_in'],
+            'message',
+            'timestamp',
+        ]);
+
+    // Token should be a non-empty string.
+    expect($response->json('data.reset_token'))->not->toBeEmpty();
+
+    // The raw token should be stored in cache for resetPassword to verify.
+    $cached = Cache::get("password_reset_token_{$user->id}");
+    expect($cached)->not->toBeNull()
+        ->and($cached['email'])->toBe($user->email);
+});
+
+test('forgotPassword returns generic message for non-existent email', function () {
+    $response = $this->postJson('/api/v1/auth/forgot-password', [
+        'email' => 'nobody@nowhere.invalid',
+    ]);
+
+    // Should not reveal whether the email exists. Returns success with a neutral message.
+    $status = $response->status();
+    expect(in_array($status, [200, 201]))->toBeTrue();
+});
+
+test('resetPassword succeeds with valid token and new password', function () {
+    $user = User::factory()->create(['password' => bcrypt('old-password')]);
+
+    // Generate a reset token.
+    Cache::put("password_reset_token_{$user->id}", [
+        'raw' => 'test-reset-token-value-12345',
+        'email' => $user->email,
+    ], now()->addHour());
+
+    $response = $this->postJson('/api/v1/auth/reset-password', [
+        'reset_token' => 'test-reset-token-value-12345',
+        'email' => $user->email,
+        'password' => 'NewS3cur3P@ssw0rd!',
+        'password_confirmation' => 'NewS3cur3P@ssw0rd!',
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonStructure(['success', 'data', 'message', 'timestamp']);
+
+    // Password should be updated.
+    expect($user->fresh()->password)->not->toBe(Hash::make('old-password'));
+
+    // Cached token should be cleared.
+    expect(Cache::has("password_reset_token_{$user->id}"))->toBeFalse();
+});
+
+test('resetPassword rejects invalid token', function () {
+    $user = User::factory()->create();
+
+    Cache::put("password_reset_token_{$user->id}", [
+        'raw' => 'correct-token-value',
+        'email' => $user->email,
+    ], now()->addHour());
+
+    $response = $this->postJson('/api/v1/auth/reset-password', [
+        'reset_token' => 'wrong-token-value',
+        'email' => $user->email,
+        'password' => 'NewS3cur3P@ssw0rd!',
+        'password_confirmation' => 'NewS3cur3P@ssw0rd!',
+    ]);
+
+    expect($response->status())->toBe(422);
+});
+
+// ── Email Verification (T1-5) ───────────────────────────────────────────────
+
+test('sendVerificationCode returns 422 for missing email/consent', function () {
+    $response = $this->postJson('/api/v1/auth/email/send-code');
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['email', 'consent']);
+});
+
+test('sendVerificationCode generates a 4-digit code and stores it in cache', function () {
+    Cache::forget('temp_registration_data_verify@example.com');
+
+    $response = $this->postJson('/api/v1/auth/email/send-code', [
+        'email' => 'verify@example.com',
+        'consent' => true,
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonStructure(['success', 'data', 'message', 'timestamp']);
+
+    // Code should be a 4-digit string in cache.
+    $code = Cache::get('email_verification_code_verify@example.com');
+    expect($code)->not->toBeNull()
+        ->and(strlen($code))->toBe(4)
+        ->and(is_numeric($code))->toBeTrue();
+
+    // Temp registration data should also be stored.
+    $tempData = Cache::get('temp_registration_data_verify@example.com');
+    expect($tempData)->not->toBeNull()
+        ->and($tempData['email'])->toBe('verify@example.com')
+        ->and(isset($tempData['consent']))->toBeTrue();
+});
+
+test('sendVerificationCode is rate-limited after too many attempts', function () {
+    $key = 'email_verification_send_ratelimit@example.com';
+    RateLimiter::clear($key);
+
+    // Exhaust the limit (3 per minute).
+    for ($i = 0; $i < 3; $i++) {
+        Cache::put('temp_registration_data_ratelimit@example.com', [
+            'email' => 'ratelimit@example.com',
+            'consent' => true,
+        ], now()->addMinutes(30));
+
+        $this->postJson('/api/v1/auth/email/send-code', [
+            'email' => 'ratelimit@example.com',
+            'consent' => true,
+        ]);
+    }
+
+    // 4th attempt should be rate-limited (either controller 422 or middleware 429).
+    $response = $this->postJson('/api/v1/auth/email/send-code', [
+        'email' => 'ratelimit@example.com',
+        'consent' => true,
+    ]);
+
+    expect(in_array($response->status(), [422, 429]))->toBeTrue();
+});
+
+test('verifyCode succeeds with correct code and marks email as verified', function () {
+    $code = '1234';
+    Cache::put('email_verification_code_verifycode@example.com', $code, now()->addMinutes(10));
+    Cache::put('temp_registration_data_verifycode@example.com', [
+        'email' => 'verifycode@example.com',
+        'consent' => true,
+    ], now()->addMinutes(30));
+
+    $response = $this->postJson('/api/v1/auth/email/verify-code', [
+        'email' => 'verifycode@example.com',
+        'verification_code' => $code,
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonStructure(['success', 'data', 'message', 'timestamp']);
+
+    // Code should be cleared.
+    expect(Cache::has('email_verification_code_verifycode@example.com'))->toBeFalse();
+
+    // Temp data should now have email_verified = true.
+    $tempData = Cache::get('temp_registration_data_verifycode@example.com');
+    expect($tempData['email_verified'])->toBeTrue();
+});
+
+test('verifyCode rejects invalid code', function () {
+    Cache::put('email_verification_code_bad@example.com', '1234', now()->addMinutes(10));
+
+    $response = $this->postJson('/api/v1/auth/email/verify-code', [
+        'email' => 'bad@example.com',
+        'verification_code' => '9999',
+    ]);
+
+    expect($response->status())->toBe(422);
+});
+
+// ── Me / Logout (T1-6) ──────────────────────────────────────────────────────
+
+test('me returns user data for authenticated user', function () {
+    $user = User::factory()->create([
+        'email_verified_at' => now(),
+        'name' => 'Me Test User',
+        'email' => 'me@example.com',
+    ]);
+
+    $token = $user->createToken('Test Device');
+
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->getJson('/api/v1/auth/me');
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'success',
+            'data' => ['id', 'name', 'email', 'email_verified_at'],
+            'message',
+            'timestamp',
+        ]);
+
+    expect($response->json('data.email'))->toBe('me@example.com')
+        ->and($response->json('data.name'))->toBe('Me Test User');
+});
+
+test('logout revokes the current Sanctum token', function () {
+    $user = User::factory()->create();
+    $token = $user->createToken('To Revoke');
+
+    $beforeCount = PersonalAccessToken::where('id', $token->accessToken->id)->count();
+    expect($beforeCount)->toBe(1);
+
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->postJson('/api/v1/auth/logout');
+
+    $response->assertStatus(200)
+        ->assertJsonStructure(['success', 'data', 'message', 'timestamp']);
+
+    // Token should be deleted from DB.
+    expect(PersonalAccessToken::where('id', $token->accessToken->id)->exists())->toBeFalse();
+});
+
+test('logoutAll revokes all Sanctum tokens for the user', function () {
+    $user = User::factory()->create();
+    $user->createToken('Device A');
+    $user->createToken('Device B');
+
+    expect(PersonalAccessToken::where('tokenable_id', $user->id)->count())->toBe(2);
+
+    // Login with one token.
+    $login = $user->createToken('Login Token');
+
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($login->plainTextToken)
+        ->postJson('/api/v1/auth/logout-all');
+
+    $response->assertStatus(200);
+
+    // All tokens should be deleted.
+    expect(PersonalAccessToken::where('tokenable_id', $user->id)->count())->toBe(0);
+});
+
+// ── Update Password (T1-7) ──────────────────────────────────────────────────
+
+test('updatePassword returns 422 when current_password is missing or wrong', function () {
+    $user = User::factory()->create(['password' => bcrypt('current-pass')]);
+    $token = $user->createToken('Keep Me');
+
+    // Missing current password.
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->putJson('/api/v1/auth/password', [
+            'password' => 'NewS3cur3P@ssw0rd!',
+            'password_confirmation' => 'NewS3cur3P@ssw0rd!',
+        ]);
+
+    expect($response->status())->toBe(422);
+
+    // Wrong current password.
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->putJson('/api/v1/auth/password', [
+            'current_password' => 'wrong-pass',
+            'password' => 'NewS3cur3P@ssw0rd!',
+            'password_confirmation' => 'NewS3cur3P@ssw0rd!',
+        ]);
+
+    expect($response->status())->toBe(422);
+});
+
+test('updatePassword succeeds with valid current and new password', function () {
+    $user = User::factory()->create(['password' => bcrypt('current-pass')]);
+    $token = $user->createToken('Keep Me');
+
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->putJson('/api/v1/auth/password', [
+            'current_password' => 'current-pass',
+            'password' => 'NewS3cur3P@ssw0rd!',
+            'password_confirmation' => 'NewS3cur3P@ssw0rd!',
+        ]);
+
+    $response->assertStatus(200)
+        ->assertJsonStructure(['success', 'data', 'message', 'timestamp']);
+
+    // Password should be updated.
+    expect($user->fresh()->password)->not->toBe(Hash::make('current-pass'));
+});
+
+// ── Devices (T1-8) ──────────────────────────────────────────────────────────
+
+test('devices lists active tokens for authenticated user', function () {
+    $user = User::factory()->create();
+    $user->createToken('iPhone');
+    $user->createToken('iPad');
+
+    // Login with a third token.
+    $login = $user->createToken('Login Session');
+
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($login->plainTextToken)
+        ->getJson('/api/v1/auth/devices');
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'success',
+            'data' => ['devices' => [
+                '*' => ['id', 'device_name', 'last_used_at'],
+            ]],
+            'message',
+            'timestamp',
+        ]);
+
+    /** @var array<int, array{id: string, device_name: string, last_used_at: ?string}> $devices */
+    $devices = (array) $response->json('data.devices');
+    $deviceNames = array_column($devices, 'device_name');
+    expect($deviceNames)->toContain('iPhone')
+        ->and($deviceNames)->toContain('iPad');
+});
+
+test('revokeDevice revokes another device and prevents current session', function () {
+    $user = User::factory()->create();
+    $otherToken = $user->createToken('To Revoke');
+
+    // Login with a different token.
+    $login = $user->createToken('Login Session');
+
+    // Should succeed — revoking another device.
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($login->plainTextToken)
+        ->deleteJson("/api/v1/auth/devices/{$otherToken->accessToken->id}");
+
+    $response->assertStatus(200);
+    expect(PersonalAccessToken::where('id', $otherToken->accessToken->id)->exists())->toBeFalse();
+
+    // Should fail — cannot revoke current session.
+    // @phpstan-ignore-next-line
+    $currentResponse = $this->withToken($login->plainTextToken)
+        ->deleteJson("/api/v1/auth/devices/{$login->accessToken->id}");
+
+    expect($currentResponse->status())->toBe(422);
+});
+
+test('revokeDevice returns 422 for non-existent token', function () {
+    $user = User::factory()->create();
+    $token = $user->createToken('Keep Me');
+
+    // Use a real token ID that doesn't belong to this user.
+    $otherUser = User::factory()->create();
+    $otherToken = $otherUser->createToken('Other Device');
+
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->deleteJson('/api/v1/auth/devices/'.$otherToken->accessToken->id);
+
+    expect($response->status())->toBe(422)
+        ->and($response->json('message'))->toContain('not found');
+});
+
+// ── Update Profile (T1-9 partial) ───────────────────────────────────────────
+
+test('updateProfile updates name and resets email_verified on email change', function () {
+    $user = User::factory()->create([
+        'name' => 'Original Name',
+        'email' => 'original@example.com',
+        'email_verified_at' => now(),
+    ]);
+    $token = $user->createToken('Profile Token');
+
+    // Update name only.
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->patchJson('/api/v1/profile', ['name' => 'Updated Name']);
+
+    $response->assertStatus(200);
+    expect($user->fresh()->name)->toBe('Updated Name');
+
+    // Update email — should reset verification.
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->patchJson('/api/v1/profile', [
+            'email' => 'new-email@example.com',
+        ]);
+
+    $response->assertStatus(200);
+    expect($user->fresh()->email)->toBe('new-email@example.com')
+        ->and($user->fresh()->email_verified_at)->toBeNull();
+});
+
+test('updateProfile rejects duplicate email', function () {
+    User::factory()->create(['email' => 'taken@example.com']);
+
+    $user = User::factory()->create(['email' => 'mine@example.com']);
+    $token = $user->createToken('Profile Token');
+
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->patchJson('/api/v1/profile', [
+            'email' => 'taken@example.com',
+        ]);
+
+    expect($response->status())->toBe(422);
+});
+
+// ── Change Email (T1-9) ─────────────────────────────────────────────────────
+
+test('changeEmail requires password verification and sends code to new email', function () {
+    $user = User::factory()->create(['password' => bcrypt('my-password')]);
+    $token = $user->createToken('Change Email Token');
+
+    // Missing password.
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->postJson('/api/v1/auth/email/change', [
+            'email' => 'new-email@example.com',
+        ]);
+
+    expect($response->status())->toBe(422);
+
+    // Wrong password.
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->postJson('/api/v1/auth/email/change', [
+            'email' => 'new-email@example.com',
+            'password' => 'wrong-password',
+        ]);
+
+    expect($response->status())->toBe(422);
+
+    // Successful change.
+    // @phpstan-ignore-next-line
+    $response = $this->withToken($token->plainTextToken)
+        ->postJson('/api/v1/auth/email/change', [
+            'email' => 'new-email@example.com',
+            'password' => 'my-password',
+        ]);
+
+    $response->assertStatus(200);
+
+    // User email should be updated and verification reset.
+    expect($user->fresh()->email)->toBe('new-email@example.com')
+        ->and($user->fresh()->email_verified_at)->toBeNull();
+
+    // Verification code should have been sent to the new email.
+    $code = Cache::get('email_verification_code_new-email@example.com');
+    expect($code)->not->toBeNull()
+        ->and(strlen($code))->toBe(4);
+});

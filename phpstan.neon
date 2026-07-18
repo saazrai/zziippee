@@ -11,3 +11,7 @@ parameters:
         - tests/js/
     phpVersion: 80200
     treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        # Pest macros inject methods dynamically (withToken, postJson, getJson, etc.)
+        - '#Call to an undefined method .*::(withToken|postJson|getJson|putJson|patchJson|deleteJson|withoutMiddleware)\(\)#'
+        - '#Expectation.*::or#'

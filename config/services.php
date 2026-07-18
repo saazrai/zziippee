@@ -66,6 +66,11 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
         'sheets_credentials_path' => env('GOOGLE_SHEETS_CREDENTIALS', 'storage/app/google/service-account.json'),
+        // Mobile app client IDs for id_token audience validation. Supports multiple (iOS + Android).
+        'audiences' => array_filter([
+            env('GOOGLE_IOS_CLIENT_ID'),
+            env('GOOGLE_ANDROID_CLIENT_ID'),
+        ]),
     ],
 
     'google_analytics' => [
