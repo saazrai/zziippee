@@ -72,19 +72,19 @@ Route::prefix('v1')->group(function () {
 
                 // Domains
                 Route::get('/domains', [CurriculumController::class, 'domains']);
-                Route::get('/domains/{domain}', [CurriculumController::class, 'domainDetail']);
+                Route::get('/domains/{domain}', [CurriculumController::class, 'domainDetail'])->where('domain', '[a-z0-9\-]+');
 
                 // Objectives (adaptive practice entry point)
                 Route::get('/objectives', [CurriculumController::class, 'objectives']);
-                Route::get('/objectives/{objective}', [CurriculumController::class, 'objectiveDetail']);
+                Route::get('/objectives/{objective}', [CurriculumController::class, 'objectiveDetail'])->where('objective', '[a-z0-9\-]+');
             });
 
             // Adaptive practice (objective + domain tests)
             Route::prefix('learn/{product}')->middleware(EnsureEnrolledApi::class)->group(function () {
                 // Objective adaptive practice
-                Route::post('/practice/objectives/{objective}/start', [PracticeController::class, 'startObjective']);
+                Route::post('/practice/objectives/{objective}/start', [PracticeController::class, 'startObjective'])->where('objective', '[a-z0-9\-]+');
                 // Domain test start
-                Route::post('/practice/domains/{domain}/start', [PracticeController::class, 'startDomain']);
+                Route::post('/practice/domains/{domain}/start', [PracticeController::class, 'startDomain'])->where('domain', '[a-z0-9\-]+');
 
                 // Assessment-level endpoints (generic — same for objective or domain)
                 Route::get('/assessments/{assessment}', [PracticeController::class, 'resume']);

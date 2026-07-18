@@ -30,6 +30,8 @@ enum PaymentGateway: string
 
     /**
      * Get all available gateways.
+     *
+     * @return string[]
      */
     public static function values(): array
     {
@@ -38,6 +40,8 @@ enum PaymentGateway: string
 
     /**
      * Get all gateways as label-value pairs for dropdowns.
+     *
+     * @return array<string, string>
      */
     public static function options(): array
     {
