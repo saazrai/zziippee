@@ -138,7 +138,8 @@ test('domainDetail returns domain info for paid user', function () {
 
     $this->actingAs($user);
 
-    $response = $this->getJson("/api/v1/learn/{$product->slug}/domains/{$domain->slug}");
+    // Use domain ID (not slug) since controller uses findOrFail
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/domains/{$domain->id}");
 
     $response->assertStatus(200)
         ->assertJsonStructure([
@@ -183,8 +184,9 @@ test('objectiveDetail returns objective info for paid user', function () {
 
     $this->actingAs($user);
 
+    // Use objective ID (not slug) since controller uses findOrFail; route is /objectives/{objective}
     $response = $this->getJson(
-        "/api/v1/learn/{$product->slug}/domains/{$domain->slug}/objectives/{$objective->slug}"
+        "/api/v1/learn/{$product->slug}/objectives/{$objective->id}"
     );
 
     $response->assertStatus(200)
