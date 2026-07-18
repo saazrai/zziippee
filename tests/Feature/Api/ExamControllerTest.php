@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Assessment;
+use App\Models\Domain;
 use App\Models\ExamSetting;
 use App\Models\ExamType;
+use App\Models\Objective;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -264,8 +267,168 @@ test('submitAnswer returns 409 on stale state version', function () {
         'idempotency_key' => (string) Str::uuid(),
     ]);
 
-    // Should return 422 (unprocessable) with state_version error, not 409
-    expect(in_array($response->status(), [409, 422]))->toBeTrue();
+    // Must be a real 409 with state_version in the body — not a 422 that
+    // silently drops the payload (ApiResponse::unprocessable() only ever
+    // took a message string). Mobile's conflict-resync logic only triggers
+    // on 409.
+    $response->assertStatus(409);
+    expect($response->json('state_version'))->toBe($actualStateVersion);
+});
+
+test('submitAnswer does not double-process when an idempotency_key is replayed at the correct state_version', function () {
+    $product = Product::factory()->create();
+    $examSetting = createExamSetting($product);
+    $user = apiExamEnrolledUser($product);
+
+    $this->postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+    // Question must be reachable from the course via the domain hierarchy
+    // the exam engine's selection query actually walks (App\Exam\Engines\
+    // LinearPracticeEngine::startAttempt) — a bare course_id column on
+    // Question isn't enough, or the engine falls back to a mock question
+    // and silently skips scoring/answered_questions bookkeeping.
+    $domain = Domain::factory()->for($product->course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    Question::factory()->count(5)->create(['status' => 'published'])
+        ->each(fn ($question) => $question->objectives()->attach($objective));
+
+    $startResponse = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$examSetting->id}/start");
+    $assessmentId = $startResponse->json('data.assessment_id');
+    $stateVersion = $startResponse->json('data.state_version');
+    $questionId = $startResponse->json('data.question.id');
+    $key = (string) Str::uuid();
+
+    $first = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$assessmentId}/submit-answer", [
+        'question_id' => $questionId,
+        'selected_options' => ['A'],
+        'duration' => 30,
+        'state_version' => $stateVersion,
+        'idempotency_key' => $key,
+    ]);
+    $first->assertStatus(200);
+    $newStateVersion = $first->json('data.state_version');
+    expect($newStateVersion)->toBe($stateVersion + 1);
+
+    // Replay the same idempotency_key at the now-current state_version —
+    // must be recognized as a duplicate and short-circuited, not
+    // reprocessed (which would double-advance current_index/answered_count).
+    $replay = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$assessmentId}/submit-answer", [
+        'question_id' => $questionId,
+        'selected_options' => ['A'],
+        'duration' => 30,
+        'state_version' => $newStateVersion,
+        'idempotency_key' => $key,
+    ]);
+
+    $replay->assertStatus(200);
+    expect($replay->json('data.duplicate'))->toBeTrue();
+    expect($replay->json('data.state_version'))->toBe($newStateVersion);
+    expect(Assessment::find($assessmentId)->answered_questions)->toBe(1);
+});
+
+test('index, start, and resume return the real resolved exam policy, not a hardcoded empty array', function () {
+    $product = Product::factory()->create();
+    $examType = createExamType(['policy' => ['allow_skip' => true, 'allow_backtrack' => true]]);
+    $examSetting = createExamSetting($product, ['exam_type_id' => $examType->id]);
+    $user = apiExamEnrolledUser($product);
+
+    $this->postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+    Question::factory()->count(50)->create([
+        'course_id' => $product->course_id,
+        'status' => 'published',
+    ]);
+
+    $indexResponse = $this->withToken($user)->getJson("/api/v1/learn/{$product->slug}/exams");
+    expect($indexResponse->json('data.policy.allow_skip'))->toBeTrue();
+    expect($indexResponse->json('data.policy.allow_backtrack'))->toBeTrue();
+
+    $startResponse = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$examSetting->id}/start");
+    expect($startResponse->json('data.policy.allow_skip'))->toBeTrue();
+
+    $assessmentId = $startResponse->json('data.assessment_id');
+    $resumeResponse = $this->withToken($user)->getJson("/api/v1/learn/{$product->slug}/exams/{$assessmentId}");
+    expect($resumeResponse->json('data.policy.allow_skip'))->toBeTrue();
+});
+
+test('submitAnswer force-finalizes an expired exam without requiring a prior resume call', function () {
+    $product = Product::factory()->create();
+    $examSetting = createExamSetting($product, ['duration_minutes' => 30]);
+    $user = apiExamEnrolledUser($product);
+
+    $this->postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+    Question::factory()->count(50)->create([
+        'course_id' => $product->course_id,
+        'status' => 'published',
+    ]);
+
+    $startResponse = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$examSetting->id}/start");
+    $assessmentId = $startResponse->json('data.assessment_id');
+    $stateVersion = $startResponse->json('data.state_version');
+    $questionId = $startResponse->json('data.question.id');
+
+    // Force the attempt past its wall-clock deadline without ever calling
+    // GET /resume, which is the only place the expiry check used to run.
+    Assessment::where('id', $assessmentId)->update(['started_at' => now()->subMinutes(31)]);
+
+    $response = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$assessmentId}/submit-answer", [
+        'question_id' => $questionId,
+        'selected_options' => ['A'],
+        'duration' => 30,
+        'state_version' => $stateVersion,
+        'idempotency_key' => (string) Str::uuid(),
+    ]);
+
+    $response->assertStatus(200);
+    expect($response->json('data.completed'))->toBeTrue();
+    expect(Assessment::find($assessmentId)->status)->toBe('completed');
+});
+
+test('submitAnswer enters review-gate instead of finalizing when allow_review_before_submit is enabled', function () {
+    $product = Product::factory()->create();
+    $examType = createExamType(['policy' => ['allow_review_before_submit' => true]]);
+    $examSetting = createExamSetting($product, ['exam_type_id' => $examType->id, 'question_count' => 2]);
+    $user = apiExamEnrolledUser($product);
+
+    $this->postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+    Question::factory()->count(10)->create([
+        'course_id' => $product->course_id,
+        'status' => 'published',
+    ]);
+
+    $startResponse = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$examSetting->id}/start");
+    $assessmentId = $startResponse->json('data.assessment_id');
+    $totalQuestions = $startResponse->json('data.totalQuestions');
+    $stateVersion = $startResponse->json('data.state_version');
+    $questionId = $startResponse->json('data.question.id');
+
+    $response = null;
+    for ($i = 0; $i < $totalQuestions; $i++) {
+        $response = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$assessmentId}/submit-answer", [
+            'question_id' => $questionId,
+            'selected_options' => ['A'],
+            'duration' => 10,
+            'state_version' => $stateVersion,
+            'idempotency_key' => (string) Str::uuid(),
+        ]);
+        $stateVersion = $response->json('data.state_version');
+        $questionId = $response->json('data.question.id') ?? $questionId;
+    }
+
+    $response->assertStatus(200);
+    expect($response->json('data.completed'))->toBeFalse();
+    expect($response->json('data.review_ready'))->toBeTrue();
+    expect(Assessment::find($assessmentId)->status)->toBe('in_progress');
 });
 
 // ── T2-6: pause endpoint ─────────────────────────────────────────────────────

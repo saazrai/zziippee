@@ -135,11 +135,18 @@ class ApiResponse
     }
 
     /**
-     * Conflict response.
+     * Conflict response. Extra fields (e.g. state_version) are merged at the
+     * top level so callers that need a flat {message, state_version} body
+     * (docs/08-exam-spec.md §8.6) don't have to dig into a nested `errors` key.
      */
-    public static function conflict(string $message): JsonResponse
+    public static function conflict(string $message, array $extra = []): JsonResponse
     {
-        return self::error($message, null, 409);
+        return response()->json([
+            'success' => false,
+            'message' => $message,
+            ...$extra,
+            'timestamp' => now()->toIso8601String(),
+        ], 409);
     }
 
     /**

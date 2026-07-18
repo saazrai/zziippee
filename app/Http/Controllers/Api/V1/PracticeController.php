@@ -632,8 +632,6 @@ class PracticeController extends Controller
             'id' => $question->id,
             'content' => $question->content,
             'options' => $shuffled['options'],
-            'correct_options' => $question->correct_options ?? [],
-            'justifications' => $shuffled['justifications'],
             'expected_selection_count' => max(1, count(is_array($question->correct_options) ? $question->correct_options : [])),
             'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
             'difficulty_id' => (int) ($question->difficulty_id ?? 3),

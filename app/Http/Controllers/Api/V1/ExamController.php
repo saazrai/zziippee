@@ -12,6 +12,8 @@ use App\Models\AssessmentResponse;
 use App\Models\ExamSetting;
 use App\Models\Product;
 use App\Models\Question;
+use App\Services\ExamPolicyResolver;
+use App\Services\ExamStateGuardService;
 use App\Services\ExamStatePersistenceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +25,7 @@ class ExamController extends Controller
     /**
      * List exam settings for a product with policy flags, attempt counts, cooldowns.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, ExamPolicyResolver $policyResolver): JsonResponse
     {
         // Resolve product from route (may be slug string if middleware skipped)
         $productSlug = $request->route('product');
@@ -83,7 +85,7 @@ class ExamController extends Controller
             'hasInProgressAttempt' => (bool) $inProgressAttempt,
             'inProgressAssessmentId' => $inProgressAttempt?->id,
             'cooldownMinutes' => (int) $exam->cooldown_minutes,
-            'policy' => [], // TODO: resolve full policy from ExamPolicyResolver
+            'policy' => $policyResolver->resolve($exam),
         ]);
     }
 
@@ -166,7 +168,7 @@ class ExamController extends Controller
                 'deadline_at' => $this->computeDeadlineAt($inProgressAttempt, $examSetting),
                 'duration_limit_seconds' => (int) ($examSetting->duration_minutes * 60),
                 'state_version' => (int) $inProgressAttempt->state_version,
-                'policy' => [],
+                'policy' => $resumeState['policy'] ?? [],
             ]);
         }
 
@@ -211,7 +213,7 @@ class ExamController extends Controller
             'deadline_at' => $this->computeDeadlineAt($assessment, $examSetting),
             'duration_limit_seconds' => (int) ($examSetting->duration_minutes * 60),
             'state_version' => 0,
-            'policy' => [], // TODO: resolve full policy from ExamPolicyResolver
+            'policy' => $state->policy,
         ]);
     }
 
@@ -338,6 +340,7 @@ class ExamController extends Controller
             'answeredCount' => $answeredCount,
             'remaining_seconds' => $remainingSeconds,
             'state_version' => (int) $assessment->state_version,
+            'policy' => $stateData['policy'] ?? [],
         ]);
     }
 
@@ -378,7 +381,7 @@ class ExamController extends Controller
     /**
      * Submit an answer for the current question.
      */
-    public function submitAnswer(Request $request, ExamEngineFactory $engineFactory): JsonResponse
+    public function submitAnswer(Request $request, ExamEngineFactory $engineFactory, ExamStateGuardService $stateGuard): JsonResponse
     {
         // Resolve product from route
         $productSlug = $request->route('product');
@@ -398,42 +401,49 @@ class ExamController extends Controller
             return ApiResponse::notFound('Assessment');
         }
 
+        $examSetting = ExamSetting::with('examType')->find($assessment->exam_setting_id);
+        if (! $examSetting) {
+            return ApiResponse::unprocessable('Invalid exam setting.');
+        }
+
+        // Wall-clock expiry — checked on every submit, not just resume, so a
+        // client that avoids the resume GET can't keep answering past the
+        // deadline (docs/08-exam-spec.md §8.6).
+        if ($this->isAssessmentExpired($assessment, $examSetting)) {
+            $this->finalizeAssessment($assessment);
+
+            return ApiResponse::success([
+                'completed' => true,
+                'redirect_to' => 'results',
+                'state_version' => (int) $assessment->state_version,
+            ]);
+        }
+
+        $stateData = $this->loadAssessmentState($assessment);
+        if (! $stateData) {
+            return ApiResponse::unprocessable('Cannot resume this exam attempt.');
+        }
+
         // Validate state_version
         $clientStateVersion = (int) ($request->input('state_version', 0));
         $serverStateVersion = (int) $assessment->state_version;
 
         if ($clientStateVersion !== $serverStateVersion) {
-            return ApiResponse::unprocessable('Exam state is out of date. Refresh to continue safely.', [
+            return ApiResponse::conflict('Exam state is out of date. Refresh to continue safely.', [
                 'state_version' => $serverStateVersion,
             ]);
         }
 
         // Check idempotency key
         $idempotencyKey = (string) ($request->input('idempotency_key', ''));
-        if (! empty($idempotencyKey)) {
-            // Load current state to check for duplicate
-            $stateData = $this->loadAssessmentState($assessment);
-            if ($stateData && in_array($idempotencyKey, $stateData['idempotency_keys'] ?? [])) {
-                return ApiResponse::success([
-                    'duplicate' => true,
-                    'state_version' => $serverStateVersion,
-                ]);
-            }
-        }
-
-        // Load exam setting and engine
-        $examSetting = ExamSetting::with('examType')->find($assessment->exam_setting_id);
-        if (! $examSetting) {
-            return ApiResponse::unprocessable('Invalid exam setting.');
+        if ($idempotencyKey !== '' && $stateGuard->isDuplicateIdempotencyKey($stateData, $idempotencyKey)) {
+            return ApiResponse::success([
+                'duplicate' => true,
+                'state_version' => $serverStateVersion,
+            ]);
         }
 
         $engine = $engineFactory->forSetting($examSetting);
-
-        // Reconstruct engine state from metadata
-        $stateData = $this->loadAssessmentState($assessment);
-        if (! $stateData) {
-            return ApiResponse::unprocessable('Cannot resume this exam attempt.');
-        }
 
         // Create ExamState DTO and submit response
         $engineState = ExamState::fromSessionArray([
@@ -443,7 +453,7 @@ class ExamController extends Controller
             'current_index' => (int) ($stateData['current_index'] ?? 0),
             'answers' => $stateData['answers'] ?? [],
             'total_elapsed' => (int) ($stateData['total_elapsed'] ?? 0),
-            'policy' => [],
+            'policy' => $stateData['policy'] ?? [],
             'mock_question' => $stateData['mock_question'] ?? null,
             'target_question_count' => (int) ($stateData['target_question_count'] ?? count($stateData['question_ids'] ?? [])),
             'use_weighted_selection' => false,
@@ -460,23 +470,50 @@ class ExamController extends Controller
             'response_id' => $request->input('response_id'),
         ]);
 
-        // Update state version and persist
         $newStateVersion = $serverStateVersion + 1;
+        $newState = $engineState->toSessionArray();
+        $newState['state_version'] = $newStateVersion;
+        if ($idempotencyKey !== '') {
+            $newState = $stateGuard->registerIdempotencyKey($newState, $idempotencyKey);
+        }
+
+        $policy = $stateData['policy'] ?? [];
+        $isDone = $engineState->currentIndex >= count($engineState->questionIds);
+
+        // Review-gate: park on the last question instead of finalizing, so
+        // the client can let the learner revisit answers before the real
+        // submit (mirrors ExamsController::submitAnswer's web behavior).
+        if ($isDone && (bool) ($policy['allow_review_before_submit'] ?? false)) {
+            $lastIndex = max(0, count($engineState->questionIds) - 1);
+            $newState['current_index'] = $lastIndex;
+
+            $assessment->update([
+                'state_version' => $newStateVersion,
+                'metadata' => ['exam_state' => $newState],
+            ]);
+
+            $reviewQuestionId = $engineState->questionIds[$lastIndex] ?? 0;
+            $reviewQuestion = $this->loadQuestion($reviewQuestionId);
+
+            return ApiResponse::success([
+                'completed' => false,
+                'review_ready' => true,
+                'question' => $reviewQuestion,
+                'currentQuestionNumber' => $lastIndex + 1,
+                'totalQuestions' => count($engineState->questionIds),
+                'answeredCount' => count($engineState->answers),
+                'state_version' => $newStateVersion,
+            ]);
+        }
+
         $assessment->update([
             'state_version' => $newStateVersion,
-            'metadata' => ['exam_state' => [
-                ...($this->loadAssessmentState($assessment) ?? []),
-                'current_index' => (int) $engineState->currentIndex,
-                'answers' => $engineState->answers,
-                'total_elapsed' => (int) $engineState->totalElapsed,
-                'state_version' => $newStateVersion,
-                'idempotency_keys' => array_values(array_slice($engineState->idempotencyKeys, -50)),
-            ]],
+            'metadata' => ['exam_state' => $newState],
         ]);
 
-        // Check if exam is done
-        $isDone = $engineState->currentIndex >= count($engineState->questionIds);
         if ($isDone) {
+            $this->finalizeAssessment($assessment);
+
             return ApiResponse::success([
                 'completed' => true,
                 'redirect_to' => 'results',
@@ -526,7 +563,7 @@ class ExamController extends Controller
         $serverStateVersion = (int) $assessment->state_version;
 
         if ($clientStateVersion !== $serverStateVersion) {
-            return ApiResponse::unprocessable('Exam state is out of date. Refresh to continue safely.', [
+            return ApiResponse::conflict('Exam state is out of date. Refresh to continue safely.', [
                 'state_version' => $serverStateVersion,
             ]);
         }
@@ -617,7 +654,7 @@ class ExamController extends Controller
         $serverStateVersion = (int) $assessment->state_version;
 
         if ($clientStateVersion !== $serverStateVersion) {
-            return ApiResponse::unprocessable('Exam state is out of date. Refresh to continue safely.', [
+            return ApiResponse::conflict('Exam state is out of date. Refresh to continue safely.', [
                 'state_version' => $serverStateVersion,
             ]);
         }

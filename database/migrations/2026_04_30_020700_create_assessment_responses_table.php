@@ -48,6 +48,8 @@ return new class extends Migration
                 ->comment('When the question was first presented to the user');
             $table->timestamp('answered_at')->nullable()
                 ->comment('When the user submitted their answer');
+            $table->unsignedInteger('response_time_seconds')->nullable()
+                ->comment('Client-reported seconds spent on this question (exam engine only)');
             $table->timestamps();
             $table->softDeletes();
 
