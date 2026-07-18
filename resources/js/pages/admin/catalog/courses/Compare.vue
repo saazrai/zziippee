@@ -1168,11 +1168,10 @@ const syncModalTitle = computed(() => {
 })
 
 const onCourseChange = () => {
+  comparisonData.value = null
+  errorMessage.value = ''
   if (selectedCourse.value) {
     sheetNameInput.value = selectedCourse.value.code || selectedCourse.value.slug || ''
-    runComparison(false)
-  } else {
-    comparisonData.value = null
   }
 }
 
@@ -1180,6 +1179,7 @@ onMounted(() => {
   if (props.initialCourseId) {
     selectedCourseId.value = props.initialCourseId
     onCourseChange()
+    runComparison(false)
   }
 })
 

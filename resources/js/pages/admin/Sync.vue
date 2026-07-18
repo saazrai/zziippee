@@ -251,10 +251,6 @@ const coursesSheetName = ref('Courses')
 const productsSheetName = ref('Products')
 const productTypesSheetName = ref('Product Types')
 
-onMounted(() => {
-    runComparison()
-})
-
 watch(
     () => entities.value.find(e => e.key === 'courses')?.status,
     (status) => {
@@ -701,19 +697,19 @@ function statColor(key: string): string {
                     </span>
                     <div class="flex items-center gap-1.5">
                         <span class="text-gray-500 dark:text-gray-400">Vendors:</span>
-                        <input v-model="vendorsSheetName" @change="runComparison()" :disabled="isAnyRunning" class="w-28 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
+                        <input v-model="vendorsSheetName" :disabled="isAnyRunning" class="w-28 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="text-gray-500 dark:text-gray-400">Courses:</span>
-                        <input v-model="coursesSheetName" @change="runComparison()" :disabled="isAnyRunning" class="w-28 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
+                        <input v-model="coursesSheetName" :disabled="isAnyRunning" class="w-28 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="text-gray-500 dark:text-gray-400">Products:</span>
-                        <input v-model="productsSheetName" @change="runComparison()" :disabled="isAnyRunning" class="w-28 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
+                        <input v-model="productsSheetName" :disabled="isAnyRunning" class="w-28 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="text-gray-500 dark:text-gray-400">Product Types:</span>
-                        <input v-model="productTypesSheetName" @change="runComparison()" :disabled="isAnyRunning" class="w-32 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
+                        <input v-model="productTypesSheetName" :disabled="isAnyRunning" class="w-32 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-xs disabled:opacity-50" />
                     </div>
                 </div>
                 <button
@@ -1229,6 +1225,13 @@ function statColor(key: string): string {
                         </table>
                     </div>
                 </div>
+            </div>
+
+            <!-- Empty State: no comparison run yet -->
+            <div v-else class="py-16 text-center rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                <FileSpreadsheet class="mx-auto mb-4 h-10 w-10 text-gray-400 dark:text-gray-500" />
+                <h3 class="text-base font-semibold text-gray-800 dark:text-gray-200">No Comparison Loaded Yet</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Click "Inspect Drive" above to connect to Google Sheets and compare with the database.</p>
             </div>
 
             <!-- SSE Real-Time Sync Overlay Modal -->
