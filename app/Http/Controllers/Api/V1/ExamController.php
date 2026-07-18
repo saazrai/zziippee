@@ -8,6 +8,7 @@ use App\Exam\Support\OptionShuffler;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\Assessment;
+use App\Models\AssessmentResponse;
 use App\Models\ExamSetting;
 use App\Models\Product;
 use App\Models\Question;
@@ -745,7 +746,7 @@ class ExamController extends Controller
     /**
      * Build performance summaries from assessment responses.
      *
-     * @param  Collection<int, \App\Models\AssessmentResponse>  $responses
+     * @param  Collection<int, AssessmentResponse>  $responses
      */
     private function buildPerformanceSummaries(Collection $responses): array
     {
