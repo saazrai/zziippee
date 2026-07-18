@@ -1,1712 +1,1632 @@
-# Graph Report - .  (2026-07-14)
+# Graph Report - /Users/saaz/Projects/zziippee  (2026-07-18)
 
 ## Corpus Check
-- 1126 files · ~521,135 words
+- 1083 files · ~698,489 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 8346 nodes · 15390 edges · 401 communities (338 shown, 63 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 691 edges (avg confidence: 0.79)
+- 9191 nodes · 17151 edges · 491 communities (385 shown, 106 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 781 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- Admin Pbqbuilder
-- Js Components
-- Controllers Learn
-- Controllers Coursecontroller
-- Test Catalogmanagementtest
-- Learn Study
-- Unit Inventory
-- Feature Admin
-- Js Components
-- Controllers Auth
-- Admin Master
-- Admin Show
-- Examsettingcontroller Engines
-- Dataanonymizationservice User
-- Js Components
-- Js Components
-- Admin Catalog
-- Learn Exams
-- Components Js
-- Test Feature
-- Js Components
-- Feature Domain
-- Digitalsignaturetooltest Tools
-- Hmactooltest Tools
-- Menubar Js
-- Feature Learn
-- Inventory Coursecontroller
-- Js Components
-- Js Components
-- Enrollment Enrollmentcontroller
-- Tools Rsa
-- Ecctooltest Tools
-- Agentcontroller Scheduler
-- Pbq Js
-- Sync Admin
-- Hashtooltest Tools
-- Jwttooltest Tools
-- Pgptooltest Tools
-- Question Adaptivepracticeservice
-- Admin Js
-- Admin Study
-- Controllers Privacycontroller
-- Js Layouts
-- Tools Jwt
-- Pgp Tools
-- Components Js
-- Tools Ecc
-- Controllers Admin
-- Study Notes
-- Rainbowtabletooltest Tools
-- Importcurriculumjob Importproducttypesjob
-- Services Razorpaygateway
-- Tools Hmac
-- Admin Catalog
-- Tools Aes
-- Conceptcontroller Admin
-- Js Components
-- Components Js
-- Bcrypttooltest Tools
-- Order Adminordercontroller
-- Questionimportcontroller Importquestionsjob
-- Conceptimportcontroller Importconceptsjob
-- Learn Resources
-- Command Js
-- Learn Lessons
-- Tools Digitalsignature
-- Masterdatatest Test
-- Aestooltest Tools
-- Rsatooltest Tools
-- Components Js
-- Commerce Checkout
-- Calendar Js
-- Js Components
-- Js Layouts
-- Admin Inventory
-- Enrollmentservice Createenrollmentsonpayment
-- Pbq Pbqadmincontroller
-- Apiresponse Apicontroller
-- Googlesheetsservice Drivediscoveryservice
-- Dialog Js
-- Admin Questions
-- Js Components
-- Pbq Components
-- Js Components
-- Stepper Js
-- Tools Hash
-- Requests Loginrequest
-- Auth Register
-- Js Components
-- Admin Edit
-- Learn Objectives
-- Pbq Admin
-- Admin Products
-- Coursecontroller Controllers
-- Components Js
-- Sheet Js
-- Admin Questions
-- Learn Exams
-- Basemodel Image
-- Exam Js
-- Learn Lessons
-- Studynoteblock Studynoteblockservice
-- Js Components
-- Admin Catalog
-- Admin Catalog
-- Admin Catalog
-- Pbqcontroller Controllers
-- Difficultylevelcontroller Difficultylevel
-- Controllers Admin
-- Admin Questions
-- Learn Objectives
-- Authflowtest Test
-- Inventory Admin
-- Learn Js
-- Admin Catalog
-- Learn Objectives
-- Tools Bcrypt
-- Paymentgatewaymanager Controllers
-- Course Courseimportservice
-- Pages Assessmentpage
-- Admin Enrollments
-- Certifications Show
-- Learn Study
-- Producttypeimportcontroller Producttypeimportrun
-- Studynotecontroller Controllers
-- Tools Bcryptcontroller
-- Tools Rainbowtable
-- Js Components
-- Components Js
-- Js Components
-- Drawer Js
-- Js Components
-- Vendorcontroller Controllers
-- Inventory Controllers
-- Pbqsessioncontroller Pbqtextinputvalidatortest
-- Carousel Js
-- Learn Domains
-- Privacyconsenttest Feature
-- Brevotransport Brevoserviceprovider
-- Js Components
-- Js Components
-- Js Components
-- Toast Js
-- Admin Orders
-- Learn Study
-- Courseimportcontroller Courseimportrun
-- Productimportcontroller Productimportrun
-- Courseoutlineservice Studynotescontroller
-- Questionsimport Adderror
-- Js Components
-- Components Js
-- Admin Enrollments
-- Products Show
-- Adminproducttest Product
-- Curriculumimportcontroller Controllers
-- Questionusagecontroller Controllers
-- Ordercontroller Orderservice
-- Curriculumimportservice Deletemissingcurriculumrecords
-- Js Components
-- Js Components
-- Js Components
-- Js Components
-- Admin Show
-- Commerce Orderstatus
-- Js Services
-- Js Utils
-- Courselevelcontroller Controllers
-- Bloom Bloomcontroller
-- Studynoteblockcontroller Admin
-- Js Layouts
-- Form Js
-- Js Components
-- Toggle Js
-- Admin Catalog
-- Admin Payment
-- Admin Users
-- Js Terminal
-- Adminorderenrollmenttest Test
-- Questionlevelcontroller Controllers
-- Controllers Tools
-- Learnerproficiencyservice Learnerproficiency
-- Js Components
-- Settings Password
-- Admin Master
-- Learn Lessons
-- Js Services
-- Js Utils
-- Commands Cleanupauditlogs
-- Vendorimportcontroller Vendorimportrun
-- Examtypecontroller Controllers
-- Jwtcontroller Controllers
-- Loggingservice Enrollmentservice
-- Js Components
-- Js Components
-- Tabs Js
-- Admin Master
-- Admin Payment
-- Admin Refund
-- Admin Study
-- Catalog Show
-- Learn Exams
-- Learn Resources
-- Checkoutflowtest Test
-- Storefrontcertificationstest Test
-- Controllers Profilecontroller
-- Aescontroller Controllers
-- Pbqattempt Calculatescore
-- Js Components
-- Js Components
-- Js Layouts
-- Pbq Admin
-- Admin Products
-- Learn Lessons
-- Js Terminal
-- Permissioncontroller Controllers
-- Flashcardsimport Resourcesimport
-- Fileuploadservice Copy
-- Js Config
-- Js Useappearance
-- Js Components
-- Js Components
-- Js Components
-- Admin Master
-- Learn Dashboard
-- Learn Exams
-- Js Terminal
-- Adminstudynotestest Test
-- Productdetailtest Test
-- Usermanagementtest Test
-- Usercontroller Controllers
-- Js Components
-- Js Components
-- Admin Catalog
-- Admin Catalog
-- Admin Catalog
-- Admin Master
-- Admin Sync
-- Learn Producthome
-- Js Types
-- Rsatooltest Tools
-- Logfilemanagerservice Logcontroller
-- Pbqcontroller Controllers
-- Webhookcontroller Controllers
-- Lesson Feature
-- Js Components
-- Js Components
-- Js Components
-- Js Components
-- Admin Audits
-- Admin Inventory
-- Admin Orders
-- Admin Products
-- Admin Study
-- Admin System
-- Legal Privacysettings
-- Emailverificationcontroller Controllers
-- Js Components
-- Js Components
-- Js Components
-- Js Components
-- Admin Inventory
-- Admin Pbqbuilder
-- Admin Questions
-- Pbq Index
-- Js Services
-- Aestooltest Tools
-- Orderstatus Isactionable
-- Domaincontroller Controllers
-- Rsacontroller Controllers
-- Conceptsimport Batchsize
-- Enrollmentconfirmation Attachments
-- Studynoteblockcompletion Belongsto
-- Googleanalyticsservice Getmeasurementid
-- Js Components
-- Js Components
-- Collapsible Js
-- Js Types
-- Admin Audits
-- Admin Catalog
-- Admin Catalog
-- Admin Master
-- Admin Permissions
-- Admin Products
-- Dashboard Index
-- Learn Study
-- Paymentstatus Isfailed
-- Taskavailableevent Scheduler
-- Authenticatedsessioncontroller Controllers
-- Digitalsignaturecontroller Controllers
-- Hashcontroller Controllers
-- Rainbowtablecontroller Controllers
-- Js Components
-- Js Components
-- Js Components
-- Admin Master
-- Catalog Index
-- Certifications Index
-- Learn Videos
-- Js Types
-- Synccontroller Controllers
-- Assessmentcontroller Controllers
-- Aesdecryptrequest Requests
-- Aesencryptrequest Requests
-- Decryptrequest Requests
-- Encryptrequest Requests
-- Js Components
-- Popover Js
-- Js Components
-- Admin Catalog
-- Admin Users
-- Library Courseenrollment
-- Tools Jwt
-- Tools Jwt
-- Js Components
-- Enrollmentstatus Isactive
-- Profilepreferencescontroller Controllers
-- Checkoutcontroller Controllers
-- Adminaccess Middleware
-- Authenticateagent Middleware
-- Contentsecuritypolicy Middleware
-- Handleappearance Middleware
-- Handleinertiarequests Middleware
-- Logadminattempts Middleware
-- Checkbox Js
-- Separator Js
-- Slider Js
-- Switch Js
-- Admin Dashboard
-- Admin Permissions
-- Admin Permissions
-- Admin Questions
-- Learn Flash
-- Js Composables
-- Paymentgateway Label
-- Worksheettype Isquestion
-- Aigenerationexception Construct
-- Enforceconsentforanalyticsandmarketing Middleware
-- Ensureuserenrolled Middleware
-- Js Components
-- Js Components
-- Js Components
-- Admin Catalog
-- Admin Pbqbuilder
-- Courses Progress
-- Js Websockets
-- Ontologykind Label
-- Queriesdifficultylevels Scopeforalldifficultylevels
-- Js Components
-- Accordion Js
-- Js Components
-- Js Components
-- Js Components
-- Usetoast Js
-- Learn Exams
-- Privacy Consent
-- Tools Aes
-- Tools Aes
-- Js Components
-- Pbqcourse
-- Createsapplication Createapplication
-- Js Components
-- Js Components
-- Sonner Js
-- Js Ssr
-- Js Types
-- Js Composables
-- Js Components
-- Js Components
-- Admin Catalog
-- Admin Catalog
-- Admin Pbqbuilder
-- Admin Pbqbuilder
-- Admin Pbqbuilder
-- Admin Sync
-- Tools Aes
-- Js Types
-- Ziggy Js
-- Js Setup
+- Resources Js (171 nodes)
+- Resources Js (99 nodes)
+- Resources Js (133 nodes)
+- App Http (94 nodes)
+- App Http (33 nodes)
+- Resources Js (107 nodes)
+- Resources Js (94 nodes)
+- Database Factories (7 nodes)
+- App Http (89 nodes)
+- Tests Feature (24 nodes)
+- App Http (33 nodes)
+- Resources Js (77 nodes)
+- Tests Unit (16 nodes)
+- Tests Feature (19 nodes)
+- Resources Js (84 nodes)
+- Tests Feature (20 nodes)
+- Resources Js (79 nodes)
+- Resources Js (58 nodes)
+- App Http (40 nodes)
+- Resources Js (66 nodes)
+- Tests Browser (9 nodes)
+- Resources Js (62 nodes)
+- Tests Browser (59 nodes)
+- Tests Browser (59 nodes)
+- App Http (40 nodes)
+- Business Services
+- Resources Js (58 nodes)
+- Resources Js (38 nodes)
+- Resources Js (56 nodes)
+- Resources Js (41 nodes)
+- Resources Js (55 nodes)
+- Resources Js (55 nodes)
+- Resources Js (52 nodes)
+- Tests Browser (53 nodes)
+- Resources Js (27 nodes)
+- Resources Js (48 nodes)
+- Resources Js (50 nodes)
+- Tests Browser (50 nodes)
+- Tests Browser (50 nodes)
+- Tests Browser (50 nodes)
+- Resources Js (28 nodes)
+- Resources Js (42 nodes)
+- Resources Js (49 nodes)
+- Resources Js (44 nodes)
+- Resources Js (43 nodes)
+- App Http (25 nodes)
+- Business Services
+- Resources Js (46 nodes)
+- Resources Js (42 nodes)
+- App Http (20 nodes)
+- App Http (38 nodes)
+- Package Devdependencies (6 nodes)
+- Resources Js (45 nodes)
+- Package Dependencies (2 nodes)
+- Resources Js (42 nodes)
+- App Models (10 nodes)
+- Tests Browser (42 nodes)
+- Queue Jobs
+- Resources Js (40 nodes)
+- Resources Js (40 nodes)
+- Resources Js (40 nodes)
+- Business Services
+- Resources Js (35 nodes)
+- App Http (15 nodes)
+- Resources Js (36 nodes)
+- Resources Js (37 nodes)
+- Tests Browser (37 nodes)
+- App Http (28 nodes)
+- Enrollment Model
+- Resources Js (21 nodes)
+- App Http (14 nodes)
+- Resources Js (35 nodes)
+- Resources Js (34 nodes)
+- Resources Js (34 nodes)
+- Resources Js (35 nodes)
+- Tests Browser (35 nodes)
+- Tests Browser (35 nodes)
+- App Http (25 nodes)
+- Resources Js (30 nodes)
+- Resources Js (34 nodes)
+- Resources Js (34 nodes)
+- Resources Js (11 nodes)
+- Tests Browser (34 nodes)
+- App Http (17 nodes)
+- App Http (21 nodes)
+- Resources Js (33 nodes)
+- Ref Resources (5 nodes)
+- Resources Js (31 nodes)
+- Resources Js (32 nodes)
+- App Models (10 nodes)
+- Resources Js (31 nodes)
+- Resources Js (31 nodes)
+- Resources Js (31 nodes)
+- App Http (20 nodes)
+- Resources Js (18 nodes)
+- Resources Js (30 nodes)
+- Resources Js (28 nodes)
+- Resources Js (25 nodes)
+- Resources Js (29 nodes)
+- App Http (28 nodes)
+- Resources Js (27 nodes)
+- Resources Js (28 nodes)
+- Resources Js (28 nodes)
+- App Models (16 nodes)
+- Database Seeders (3 nodes)
+- Resources Js (27 nodes)
+- App Http (13 nodes)
+- App Http (19 nodes)
+- App Http (22 nodes)
+- App Http (25 nodes)
+- Resources Js (26 nodes)
+- Resources Js (11 nodes)
+- Resources Js (13 nodes)
+- Resources Js (26 nodes)
+- Resources Js (26 nodes)
+- Resources Js (26 nodes)
+- Order Model
+- App Http (23 nodes)
+- App Http (15 nodes)
+- Resources Js (21 nodes)
+- Resources Js (24 nodes)
+- Resources Js (25 nodes)
+- Resources Js (25 nodes)
+- App Http (12 nodes)
+- Resources Js (24 nodes)
+- Resources Js (24 nodes)
+- Resources Js (24 nodes)
+- Resources Js (22 nodes)
+- Course Model
+- Tests Browser (22 nodes)
+- Resources Js (23 nodes)
+- Resources Js (23 nodes)
+- Tests Browser (23 nodes)
+- App Http (8 nodes)
+- App Http (13 nodes)
+- App Imports (7 nodes)
+- Resources Js (18 nodes)
+- Resources Js (21 nodes)
+- Resources Js (22 nodes)
+- Resources Js (22 nodes)
+- App Mail (5 nodes)
+- App Http (16 nodes)
+- App Http (12 nodes)
+- Resources Js (21 nodes)
+- Resources Js (20 nodes)
+- App Http (8 nodes)
+- App Http (13 nodes)
+- App Http (20 nodes)
+- Resources Js (16 nodes)
+- Resources Js (16 nodes)
+- Resources Js (16 nodes)
+- Resources Js (20 nodes)
+- Resources Js (20 nodes)
+- Resources Js (20 nodes)
+- App Http (8 nodes)
+- App Http (14 nodes)
+- App Http (18 nodes)
+- App Imports (18 nodes)
+- Resources Js (19 nodes)
+- Resources Js (12 nodes)
+- Resources Js (19 nodes)
+- Resources Js (19 nodes)
+- Tests Browser (19 nodes)
+- App Http (12 nodes)
+- App Http (13 nodes)
+- Business Services
+- Business Services
+- Resources Js (18 nodes)
+- Resources Js (9 nodes)
+- Resources Js (18 nodes)
+- Resources Js (18 nodes)
+- Resources Js (18 nodes)
+- Resources Js (18 nodes)
+- Resources Js (18 nodes)
+- App Http (14 nodes)
+- App Http (15 nodes)
+- Components Aliases (1 nodes)
+- Composer Require (3 nodes)
+- Resources Js (11 nodes)
+- Resources Js (17 nodes)
+- Resources Js (17 nodes)
+- Resources Js (17 nodes)
+- Resources Js (17 nodes)
+- Resources Js (17 nodes)
+- App Http (14 nodes)
+- App Http (13 nodes)
+- App Models (8 nodes)
+- Resources Js (16 nodes)
+- Resources Js (16 nodes)
+- Resources Js (16 nodes)
+- Resources Js (16 nodes)
+- Tests Browser (16 nodes)
+- App Http (15 nodes)
+- Business Services
+- App Http (15 nodes)
+- Package Scripts (4 nodes)
+- Resources Js (15 nodes)
+- Resources Js (15 nodes)
+- Resources Js (15 nodes)
+- Resources Js (15 nodes)
+- Resources Js (15 nodes)
+- Resources Js (15 nodes)
+- Resources Js (15 nodes)
+- Resources Js (15 nodes)
+- Business Services
+- App Http (8 nodes)
+- App Http (13 nodes)
+- App Http (14 nodes)
+- Business Services
+- Composer Autoload (2 nodes)
+- Resources Js (8 nodes)
+- Resources Js (14 nodes)
+- Resources Js (14 nodes)
+- Resources Js (14 nodes)
+- Tests Browser (14 nodes)
+- Tests Browser (14 nodes)
+- Tests Unit (14 nodes)
+- App Http (13 nodes)
+- App Http (12 nodes)
+- Business Services
+- Composer Require (13 nodes)
+- Resources Js (6 nodes)
+- Resources Js (13 nodes)
+- Resources Js (13 nodes)
+- Resources Js (13 nodes)
+- Resources Js (13 nodes)
+- Resources Js (13 nodes)
+- Resources Js (13 nodes)
+- App Http (6 nodes)
+- Business Services
+- App Http (12 nodes)
+- Resources Js (12 nodes)
+- Resources Js (12 nodes)
+- Resources Js (12 nodes)
+- Resources Js (12 nodes)
+- Resources Js (12 nodes)
+- Resources Js (12 nodes)
+- Resources Js (12 nodes)
+- Resources Js (12 nodes)
+- Tests Browser (12 nodes)
+- Tests Browser (12 nodes)
+- Tests Browser (12 nodes)
+- Tests Browser (12 nodes)
+- Tests Browser (12 nodes)
+- App Http (10 nodes)
+- Business Services
+- App Http (7 nodes)
+- Resources Js (11 nodes)
+- Resources Js (11 nodes)
+- Resources Js (11 nodes)
+- Resources Js (11 nodes)
+- Resources Js (11 nodes)
+- Resources Js (11 nodes)
+- Resources Js (11 nodes)
+- Resources Js (11 nodes)
+- Business Services
+- Composer Scripts (4 nodes)
+- Database Factories (10 nodes)
+- Lightningcss Linux (1 nodes)
+- Resources Js (10 nodes)
+- Resources Js (10 nodes)
+- Resources Js (10 nodes)
+- Resources Js (10 nodes)
+- Resources Js (10 nodes)
+- Tests Js (6 nodes)
+- Resources Js (8 nodes)
+- Resources Js (10 nodes)
+- Resources Js (10 nodes)
+- Resources Js (10 nodes)
+- Resources Js (5 nodes)
+- Resources Js (10 nodes)
+- Tests Browser (10 nodes)
+- Enums
+- Domain Events
+- App Http (9 nodes)
+- App Mail (6 nodes)
+- Business Services
+- Database Factories (9 nodes)
+- Tests Unit (8 nodes)
+- Resources Js (9 nodes)
+- Resources Js (9 nodes)
+- Resources Js (7 nodes)
+- Resources Js (9 nodes)
+- Resources Js (9 nodes)
+- Resources Js (9 nodes)
+- Resources Js (9 nodes)
+- Resources Js (9 nodes)
+- Resources Js (9 nodes)
+- Resources Js (9 nodes)
+- Resources Js (9 nodes)
+- Enums
+- App Http (8 nodes)
+- App Http (8 nodes)
+- App Http (8 nodes)
+- App Http (8 nodes)
+- Database Factories (8 nodes)
+- Database Factories (8 nodes)
+- Resources Js (8 nodes)
+- Resources Js (8 nodes)
+- Resources Js (8 nodes)
+- Resources Js (8 nodes)
+- Resources Js (8 nodes)
+- Resources Js (8 nodes)
+- Resources Js (8 nodes)
+- Resources Js (8 nodes)
+- Tests Browser (8 nodes)
+- App Http (7 nodes)
+- App Http (7 nodes)
+- App Http (7 nodes)
+- App Http (7 nodes)
+- App Http (7 nodes)
+- App Http (7 nodes)
+- App Policies (7 nodes)
+- Composer Allow (2 nodes)
+- Database Factories (7 nodes)
+- Resources Js (7 nodes)
+- Resources Js (7 nodes)
+- Resources Js (7 nodes)
+- Resources Js (7 nodes)
+- Tests Feature (7 nodes)
+- Tests Js (7 nodes)
+- Enums
+- App Http (6 nodes)
+- App Policies (6 nodes)
+- Composer Psr (4 nodes)
+- Composer Extra (1 nodes)
+- Database Factories (6 nodes)
+- Database Factories (6 nodes)
+- Resources Js (6 nodes)
+- Resources Js (6 nodes)
+- Resources Js (6 nodes)
+- Resources Js (6 nodes)
+- Scripts Check (6 nodes)
+- Enums
+- Enums
+- Resources Js (5 nodes)
+- Resources Js (4 nodes)
+- Resources Js (5 nodes)
+- Resources Js (5 nodes)
+- Resources Js (5 nodes)
+- Resources Js (5 nodes)
+- Tests Feature (5 nodes)
+- Enums
+- App Traits (4 nodes)
+- Resources Js (4 nodes)
+- Resources Js (4 nodes)
+- Resources Js (4 nodes)
+- Resources Js (4 nodes)
+- App Models (2 nodes)
+- User Model
+- Husky Husky (1 nodes)
+- Package Dependencies (1 nodes)
+- Resources Js (3 nodes)
+- Resources Js (3 nodes)
+- Resources Js (3 nodes)
+- User Model
+- Package Devdependencies (1 nodes)
+- Husky Pre (2 nodes)
+- Package Dependencies (1 nodes)
+- Package Dependencies (1 nodes)
+- Package Dependencies (1 nodes)
+- Package Dependencies (1 nodes)
+- Package Dependencies (1 nodes)
+- Package Dependencies (1 nodes)
+- Package Dependencies (1 nodes)
+- Package Devdependencies (1 nodes)
+- Package Devdependencies (1 nodes)
+- Resources Js (2 nodes)
+- Resources Js (2 nodes)
+- Resources Js (2 nodes)
+- Resources Js (2 nodes)
+- Resources Js (2 nodes)
+- Resources Js (2 nodes)
+- Resources Js (2 nodes)
+- Resources Js (2 nodes)
+- Resources Js (2 nodes)
+- Resources Js (2 nodes)
+- Scripts Validate (2 nodes)
+- App Http (1 nodes)
+- App Http (1 nodes)
+- App Http (1 nodes)
+- User Model
+- Tests Browser (1 nodes)
+- Tests Browser (1 nodes)
+- Tests Browser (1 nodes)
+- Tests Browser (1 nodes)
+- Tests Browser (1 nodes)
+- Tests Browser (1 nodes)
+- Tests Browser (1 nodes)
+- Tests Browser (1 nodes)
+- Tests Browser (1 nodes)
+- Tests Browser (1 nodes)
+- Tests Feature (1 nodes)
+- Tests Feature (1 nodes)
+- Tests Feature (1 nodes)
+- Tests Feature (1 nodes)
+- Tests Feature (1 nodes)
+- Tests Feature (1 nodes)
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 223 edges
-2. `Controller` - 176 edges
-3. `Product` - 139 edges
-4. `Course` - 95 edges
-5. `RsaToolTest` - 91 edges
-6. `User` - 88 edges
-7. `AesToolTest` - 82 edges
-8. `useTheme()` - 70 edges
-9. `Assessment` - 63 edges
-10. `Order` - 62 edges
+1. `vue` - 356 edges
+2. `cn()` - 223 edges
+3. `User` - 218 edges
+4. `Controller` - 174 edges
+5. `Product` - 138 edges
+6. `Course` - 92 edges
+7. `RsaToolTest` - 91 edges
+8. `AesToolTest` - 82 edges
+9. `useTheme()` - 72 edges
+10. `Assessment` - 63 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `saveConsentPreferences()` --indirect_call--> `data()`  [INFERRED]
-  resources/js/components/CookieConsentBanner.vue → resources/js/components/QuizTimer.vue
-- `itemStyle()` --calls--> `checkboxItemStyle()`  [EXTRACTED]
-  resources/js/components/pbq/components/CheckboxGroup.vue → resources/js/components/pbq/utils/positioning.ts
-- `buttonStyle()` --calls--> `radioButtonStyle()`  [EXTRACTED]
-  resources/js/components/pbq/components/RadioGroup.vue → resources/js/components/pbq/utils/positioning.ts
-- `Props` --references--> `PBQComponent`  [EXTRACTED]
-  resources/js/components/pbq/components/TextInput.vue → resources/js/types/pbq.ts
-- `initializeData()` --indirect_call--> `response()`  [INFERRED]
-  resources/js/components/quiz-types/Type5.vue → resources/js/components/quiz-types/Type3.vue
+- `CatalogManagementTest` --references--> `User`  [EXTRACTED]
+  tests/Browser/CatalogManagementTest.php → app/Models/User.php
+- `MasterDataTest` --references--> `User`  [EXTRACTED]
+  tests/Browser/MasterDataTest.php → app/Models/User.php
+- `UserManagementTest` --references--> `User`  [EXTRACTED]
+  tests/Browser/UserManagementTest.php → app/Models/User.php
+- `apiExamEnrolledUser()` --references--> `User`  [EXTRACTED]
+  tests/Feature/Api/ExamControllerTest.php → app/Models/User.php
+- `domainsEnrolledUser()` --references--> `User`  [EXTRACTED]
+  tests/Feature/Learn/DomainsControllerTest.php → app/Models/User.php
 
 ## Import Cycles
 - 3-file cycle: `resources/js/components/shadcn/ui/auto-form/AutoFormField.vue -> resources/js/components/shadcn/ui/auto-form/constant.js -> resources/js/components/shadcn/ui/auto-form/AutoFormFieldObject.vue -> resources/js/components/shadcn/ui/auto-form/AutoFormField.vue`
 - 3-file cycle: `resources/js/components/shadcn/ui/auto-form/AutoFormField.vue -> resources/js/components/shadcn/ui/auto-form/constant.js -> resources/js/components/shadcn/ui/auto-form/AutoFormFieldArray.vue -> resources/js/components/shadcn/ui/auto-form/AutoFormField.vue`
 - 3-file cycle: `resources/js/components/shadcn/ui/sidebar/SidebarMenuButton.vue -> resources/js/components/shadcn/ui/sidebar/SidebarMenuButtonChild.vue -> resources/js/components/shadcn/ui/sidebar/index.js -> resources/js/components/shadcn/ui/sidebar/SidebarMenuButton.vue`
 
-## Communities (401 total, 63 thin omitted)
+## Communities (491 total, 106 thin omitted)
 
-### Community 0 - "Admin Pbqbuilder"
+### Community 0 - "Resources Js (171 nodes)"
+Cohesion: 0.02
+Nodes (96): Props, BreadcrumbItemType, props, props, props, alertVariants, props, props (+88 more)
+
+### Community 1 - "Resources Js (99 nodes)"
+Cohesion: 0.02
+Nodes (81): Props, closeModal(), deleteUser(), form, passwordInput, isDark, Props, props (+73 more)
+
+### Community 2 - "Resources Js (133 nodes)"
 Cohesion: 0.02
 Nodes (67): activeModalTab, activeModalTabComponents, activeModalTabId, activeTab, backUrl, canvasContainerStyle, canvasRef, CONTENT_TEMPLATES (+59 more)
 
-### Community 1 - "Js Components"
+### Community 3 - "App Http (94 nodes)"
+Cohesion: 0.04
+Nodes (39): CourseController, Request, Response, LibraryController, Response, CatalogController, Response, CheckoutController (+31 more)
+
+### Community 4 - "App Http (33 nodes)"
+Cohesion: 0.04
+Nodes (30): finalize(), nextQuestion(), resumeAttempt(), startAttempt(), submitResponse(), updateReviewedResponse(), ExamState, self (+22 more)
+
+### Community 5 - "Resources Js (107 nodes)"
 Cohesion: 0.02
 Nodes (92): activeFirewallPrefix, activeSessionId, activeZoomId, activeZoomImage, answers, applyDefaultAnswersFromPbq(), buildReviewResults(), canGoNext (+84 more)
 
-### Community 2 - "Controllers Learn"
-Cohesion: 0.06
-Nodes (28): OptionShuffler, DomainsController, JsonResponse, RedirectResponse, Request, Response, ExamsController, Collection (+20 more)
+### Community 6 - "Resources Js (94 nodes)"
+Cohesion: 0.02
+Nodes (69): vue, className, Props, emit, props, proxyChecked, isDark, Props (+61 more)
 
-### Community 3 - "Controllers Coursecontroller"
-Cohesion: 0.06
-Nodes (24): CourseController, Request, Response, LibraryController, Response, CatalogController, Response, FlashcardsController (+16 more)
+### Community 7 - "Database Factories (7 nodes)"
+Cohesion: 0.03
+Nodes (36): BloomFactory, static, ConceptFactory, CourseFactory, static, CourseLevelFactory, static, DomainFactory (+28 more)
 
-### Community 4 - "Test Catalogmanagementtest"
+### Community 8 - "App Http (89 nodes)"
 Cohesion: 0.04
-Nodes (16): BelongsTo, BelongsToMany, BelongsTo, Course, RemoteWebDriver, CatalogCISSPTest, Product, CatalogManagementTest (+8 more)
+Nodes (49): InertiaController, RedirectResponse, Response, AuthenticatedSessionController, RedirectResponse, Request, Response, ConfirmablePasswordController (+41 more)
 
-### Community 5 - "Learn Study"
-Cohesion: 0.03
-Nodes (55): activeBlockId, activeBlockIndex, allBlocks, allBlocksForSidebar, allLevelsCompleted, blockObserverRef, blockStartTimes, canNavigateNext (+47 more)
-
-### Community 6 - "Unit Inventory"
-Cohesion: 0.06
-Nodes (29): AgentStatus, AgentTaskType, label(), options(), label(), options(), label(), options() (+21 more)
-
-### Community 7 - "Feature Admin"
-Cohesion: 0.09
-Nodes (12): CheckCookieConsent, Closure, Request, CheckPrivacyConsent, Closure, Request, CheckUserActive, Closure (+4 more)
-
-### Community 8 - "Js Components"
-Cohesion: 0.03
-Nodes (49): className, Props, Props, footerNavItems, mainNavItems, Props, page, sidebarMenuButtonVariants (+41 more)
-
-### Community 9 - "Controllers Auth"
+### Community 9 - "Tests Feature (24 nodes)"
 Cohesion: 0.04
-Nodes (43): AuditController, Request, Response, DashboardController, InertiaController, RedirectResponse, Response, ConfirmablePasswordController (+35 more)
+Nodes (14): User, CoursePolicy, EnrollmentPolicy, PaymentPolicy, PrivacyConsentService, Authenticatable, HasApiTokens, HasRoles (+6 more)
 
-### Community 10 - "Admin Master"
-Cohesion: 0.03
-Nodes (44): Props, closeModal(), deleteUser(), form, passwordInput, isDark, Props, delegatedProps (+36 more)
+### Community 10 - "App Http (33 nodes)"
+Cohesion: 0.04
+Nodes (23): ConceptController, JsonResponse, RedirectResponse, Request, Response, CourseCompareController, JsonResponse, Request (+15 more)
 
-### Community 11 - "Admin Show"
-Cohesion: 0.03
-Nodes (33): getActiveGroup(), getGroupItems(), handleNavigation(), isActiveItem(), isDark, menuItems, page, restoreScrollPosition() (+25 more)
-
-### Community 12 - "Examsettingcontroller Engines"
-Cohesion: 0.05
-Nodes (19): finalize(), nextQuestion(), resumeAttempt(), startAttempt(), submitResponse(), updateReviewedResponse(), ExamState, self (+11 more)
-
-### Community 13 - "Dataanonymizationservice User"
-Cohesion: 0.05
-Nodes (12): self, User, CoursePolicy, EnrollmentPolicy, OrderPolicy, PaymentPolicy, ProductTypePolicy, DataAnonymizationService (+4 more)
-
-### Community 14 - "Js Components"
-Cohesion: 0.03
-Nodes (45): delegatedProps, props, delegatedProps, forwardedProps, props, delegatedProps, props, delegatedProps (+37 more)
-
-### Community 15 - "Js Components"
-Cohesion: 0.03
-Nodes (41): props, props, props, alertVariants, props, props, props, props (+33 more)
-
-### Community 16 - "Admin Catalog"
+### Community 11 - "Resources Js (77 nodes)"
 Cohesion: 0.03
 Nodes (38): AdminTheme, defaultPreferences, globalState, Theme, UiPreferences, useTheme(), Concept, { isAdminDark } (+30 more)
 
-### Community 17 - "Learn Exams"
-Cohesion: 0.05
-Nodes (33): addToAnsweredQuestions(), autoPauseDueToInactivity(), beforeUnmount(), captureCurrentQuestionState(), checkScreen(), clearElapsedTime(), clearQuestionElapsedTime(), cloneSelectedOptions() (+25 more)
-
-### Community 18 - "Components Js"
-Cohesion: 0.07
-Nodes (41): { dependencies }, emits, fields, formComponent, formComponentProps, props, shapes, delegatedProps (+33 more)
-
-### Community 19 - "Test Feature"
-Cohesion: 0.03
-Nodes (11): BaseTestCase, CreatesApplication, PBQComponentService, PrivacyConsentService, CheckoutTest, OrderEnrollmentTest, OrderStatusTest, ProductShowTest (+3 more)
-
-### Community 20 - "Js Components"
-Cohesion: 0.04
-Nodes (42): delegatedProps, props, delegatedProps, props, props, buttonVariants, delegatedProps, forwardedProps (+34 more)
-
-### Community 21 - "Feature Domain"
+### Community 12 - "Tests Unit (16 nodes)"
 Cohesion: 0.06
-Nodes (24): HasMany, BelongsToMany, BelongsTo, HasMany, BelongsTo, HasMany, BelongsTo, Relation (+16 more)
+Nodes (30): AgentStatus, AgentTask, AgentTaskType, label(), options(), label(), options(), label() (+22 more)
 
-### Community 24 - "Menubar Js"
+### Community 13 - "Tests Feature (19 nodes)"
+Cohesion: 0.06
+Nodes (18): CheckCookieConsent, Closure, Request, CheckPrivacyConsent, Closure, Request, CheckUserActive, Closure (+10 more)
+
+### Community 14 - "Resources Js (84 nodes)"
+Cohesion: 0.03
+Nodes (54): activeBlockId, activeBlockIndex, allBlocks, allBlocksForSidebar, allLevelsCompleted, blockObserverRef, blockStartTimes, canNavigateNext (+46 more)
+
+### Community 15 - "Tests Feature (20 nodes)"
+Cohesion: 0.05
+Nodes (31): MorphToMany, questions(), static, StudyNoteFactory, HasQuestions, OrderStatus, Question, SoftDeletes (+23 more)
+
+### Community 16 - "Resources Js (79 nodes)"
+Cohesion: 0.05
+Nodes (51): { dependencies }, emits, fields, formComponent, formComponentProps, props, shapes, delegatedProps (+43 more)
+
+### Community 17 - "Resources Js (58 nodes)"
+Cohesion: 0.03
+Nodes (34): getActiveGroup(), getGroupItems(), handleNavigation(), isActiveItem(), isDark, menuItems, page, restoreScrollPosition() (+26 more)
+
+### Community 18 - "App Http (40 nodes)"
+Cohesion: 0.07
+Nodes (26): OptionShuffler, DomainController, RedirectResponse, Request, Response, DomainsController, JsonResponse, RedirectResponse (+18 more)
+
+### Community 19 - "Resources Js (66 nodes)"
+Cohesion: 0.04
+Nodes (46): delegatedProps, props, delegatedProps, props, props, buttonVariants, delegatedProps, forwardedProps (+38 more)
+
+### Community 20 - "Tests Browser (9 nodes)"
+Cohesion: 0.06
+Nodes (11): BaseTestCase, Course, CreatesApplication, RemoteWebDriver, CatalogCISSPTest, Product, CatalogPublicTest, PrivacyComplianceTest (+3 more)
+
+### Community 21 - "Resources Js (62 nodes)"
+Cohesion: 0.04
+Nodes (53): activeTab, algorithmDescriptions, algorithmOptions, ClaimMeta, claimsMeta, copyText(), copyToken(), csrfToken() (+45 more)
+
+### Community 24 - "App Http (40 nodes)"
+Cohesion: 0.08
+Nodes (11): PBQController, JsonResponse, RedirectResponse, Request, Response, PBQAdminController, JsonResponse, Request (+3 more)
+
+### Community 25 - "Business Services"
+Cohesion: 0.07
+Nodes (18): AgentsController, RedirectResponse, Request, Response, AgentController, JsonResponse, Request, AuthenticateAgent (+10 more)
+
+### Community 26 - "Resources Js (58 nodes)"
 Cohesion: 0.03
 Nodes (42): delegatedProps, emits, forwarded, props, delegatedProps, emits, forwarded, props (+34 more)
 
-### Community 25 - "Feature Learn"
-Cohesion: 0.07
-Nodes (21): PrivacyConsent, PrivacySetting, QuestionUsage, BelongsTo, SupportingTask, Auditable, BaseModel, HasFactory (+13 more)
+### Community 27 - "Resources Js (38 nodes)"
+Cohesion: 0.04
+Nodes (41): emits, forwarded, props, delegatedProps, emits, forwarded, props, delegatedProps (+33 more)
 
-### Community 26 - "Inventory Coursecontroller"
-Cohesion: 0.07
-Nodes (16): CourseController, JsonResponse, RedirectResponse, Request, Response, InventoryCourse, BelongsTo, HasMany (+8 more)
+### Community 28 - "Resources Js (56 nodes)"
+Cohesion: 0.05
+Nodes (22): autoPauseDueToInactivity(), autoPauseExam(), beforeUnmount(), clearElapsedTime(), clearQuestionElapsedTime(), endExam(), finalSubmit(), handleQuestionTick() (+14 more)
 
-### Community 27 - "Js Components"
+### Community 29 - "Resources Js (41 nodes)"
+Cohesion: 0.08
+Nodes (45): emit, Emits, isSelected(), itemClasses(), itemStyle(), Props, selectedIds, toggle() (+37 more)
+
+### Community 30 - "Resources Js (55 nodes)"
 Cohesion: 0.04
 Nodes (40): emits, forwarded, props, delegatedProps, emits, forwarded, props, delegatedProps (+32 more)
 
-### Community 28 - "Js Components"
+### Community 31 - "Resources Js (55 nodes)"
 Cohesion: 0.04
 Nodes (40): emits, forwarded, props, delegatedProps, emits, forwarded, props, delegatedProps (+32 more)
 
-### Community 29 - "Enrollment Enrollmentcontroller"
-Cohesion: 0.06
-Nodes (11): EnrollmentCreatedEvent, EnrollmentController, Request, UpdateEnrollmentRequest, SendEnrollmentConfirmationEmail, Enrollment, BelongsTo, FilterBuilderService (+3 more)
-
-### Community 30 - "Tools Rsa"
+### Community 32 - "Resources Js (52 nodes)"
 Cohesion: 0.05
 Nodes (52): isPem(), signMessage(), csrfToken(), decryptError, decryptMessage(), decryptResult, encryptError, encryptMessage() (+44 more)
 
-### Community 32 - "Agentcontroller Scheduler"
-Cohesion: 0.09
-Nodes (14): AgentsController, RedirectResponse, Request, Response, AgentController, JsonResponse, Request, Agent (+6 more)
-
-### Community 33 - "Pbq Js"
+### Community 34 - "Resources Js (27 nodes)"
 Cohesion: 0.04
-Nodes (46): Props, Props, usePBQSession(), isDark, mode, pbq, props, renderKey (+38 more)
+Nodes (32): sheetVariants, emits, forwarded, props, Props, delegatedProps, emits, forwarded (+24 more)
 
-### Community 34 - "Sync Admin"
+### Community 35 - "Resources Js (48 nodes)"
+Cohesion: 0.04
+Nodes (28): applyFilters(), clearFilters(), { isDark }, localFilters, Props, Resource, ResourceRating, showFilters (+20 more)
+
+### Community 36 - "Resources Js (50 nodes)"
 Cohesion: 0.04
 Nodes (39): activeDbItems, activeSheetPreview, activeSyncEntity, activeTab, activeView, allPolls, allStreams, comparisonData (+31 more)
 
-### Community 38 - "Question Adaptivepracticeservice"
-Cohesion: 0.06
-Nodes (9): Request, QuestionController, Builder, Builder, Collection, MorphToMany, Question, AdaptivePracticeService (+1 more)
-
-### Community 39 - "Admin Js"
+### Community 40 - "Resources Js (28 nodes)"
 Cohesion: 0.04
 Nodes (36): assign(), autoExpandSelectedObjective(), courseStatus, CourseTree, Domain, emit, expandedCourses, expandedObjectives (+28 more)
 
-### Community 40 - "Admin Study"
+### Community 41 - "Resources Js (42 nodes)"
+Cohesion: 0.04
+Nodes (19): learnHomeUrl, page, props, resolvedBackText, resolvedBackUrl, { toggleTheme, initializeTheme }, props, { isDark } (+11 more)
+
+### Community 42 - "Resources Js (49 nodes)"
 Cohesion: 0.06
 Nodes (31): buildEditForm(), cancelEditBlock(), cleanedList(), editError, editForm, editingBlockId, effectiveDarkMode, extractMarkdownString() (+23 more)
 
-### Community 41 - "Controllers Privacycontroller"
-Cohesion: 0.08
-Nodes (14): RedirectResponse, Request, Response, TopicController, Request, QuestionTypeController, RedirectResponse, SocialAuthController (+6 more)
-
-### Community 42 - "Js Layouts"
+### Community 43 - "Resources Js (44 nodes)"
 Cohesion: 0.05
 Nodes (32): isNavigating, blocksForSidebar, breadcrumbs, completeAndNavigateNext(), courseStructure, currentTopicIdNumber, emit, expandedDomains (+24 more)
 
-### Community 43 - "Tools Jwt"
-Cohesion: 0.04
-Nodes (39): activeTab, algorithmDescriptions, algorithmOptions, ClaimMeta, claimsMeta, DecodedData, decodeJwtParts, decoderAlgorithmOptions (+31 more)
+### Community 44 - "Resources Js (43 nodes)"
+Cohesion: 0.05
+Nodes (40): cellClass(), columns, KNOWN_WIDTHS, LEVEL_COL, props, rows, wrapperStyle, activeContent (+32 more)
 
-### Community 44 - "Pgp Tools"
+### Community 45 - "App Http (25 nodes)"
+Cohesion: 0.11
+Nodes (7): AuthController, JsonResponse, Request, ApiResponse, JsonResponse, LoginRequest, self
+
+### Community 46 - "Business Services"
+Cohesion: 0.07
+Nodes (12): InventoryCourse, BelongsTo, HasMany, BelongsTo, HasOne, Worksheet, BelongsTo, WorksheetStatistic (+4 more)
+
+### Community 47 - "Resources Js (46 nodes)"
 Cohesion: 0.05
 Nodes (36): copyText(), decryptError, decryptFile(), decryptResult, decryptSteps, downloadText(), encryptError, encryptFile() (+28 more)
 
-### Community 45 - "Components Js"
+### Community 48 - "Resources Js (42 nodes)"
+Cohesion: 0.13
+Nodes (30): builtinsOn(), runHelp(), runIfconfig(), runNmapScan(), runNmapUsage(), toResult(), runNslookup(), toResult() (+22 more)
+
+### Community 49 - "App Http (20 nodes)"
+Cohesion: 0.07
+Nodes (10): PBQController, JsonResponse, Request, PBQSessionController, JsonResponse, Request, PBQAttempt, BelongsTo (+2 more)
+
+### Community 50 - "App Http (38 nodes)"
+Cohesion: 0.07
+Nodes (27): AdminAccess, Closure, Request, Response, ContentSecurityPolicy, Closure, Request, Response (+19 more)
+
+### Community 51 - "Package Devdependencies (6 nodes)"
+Cohesion: 0.04
+Nodes (45): autoprefixer, chromedriver, eslint, eslint-config-prettier, eslint-import-resolver-alias, @eslint/js, eslint-plugin-import, eslint-plugin-vue (+37 more)
+
+### Community 52 - "Resources Js (45 nodes)"
 Cohesion: 0.06
 Nodes (42): applyResponse(), bannerLines, caretTrailingEmptyCell, commandBuffer, commandChars, currentCommand, displayPrompt, effectiveConfig (+34 more)
 
-### Community 46 - "Tools Ecc"
+### Community 53 - "Package Dependencies (2 nodes)"
 Cohesion: 0.05
-Nodes (43): csrfToken(), post(), alicePrivateKey, alicePublicKey, alicePublicKeyInput, aliceSharedSecret, bobPrivateKey, bobPublicKey (+35 more)
+Nodes (43): axios, class-variance-authority, clsx, concurrently, @headlessui/vue, @heroicons/vue, laravel-echo, laravel-vite-plugin (+35 more)
 
-### Community 47 - "Controllers Admin"
-Cohesion: 0.08
-Nodes (9): Request, ProductTypeController, Request, ProductController, HasMany, ProductPrice, ProductType, Collection (+1 more)
+### Community 54 - "Resources Js (42 nodes)"
+Cohesion: 0.06
+Nodes (42): post(), alicePrivateKey, alicePublicKey, alicePublicKeyInput, aliceSharedSecret, bobPrivateKey, bobPublicKey, bobPublicKeyDisplay (+34 more)
 
-### Community 48 - "Study Notes"
+### Community 55 - "App Models (10 nodes)"
 Cohesion: 0.07
-Nodes (32): buttonClass, emit, inputClass, { isDark }, onImageSelected(), props, quizQuestionCount, textMarkdownBody (+24 more)
+Nodes (14): QuestionUsage, BelongsTo, self, StudyNoteBlockCompletion, BelongsTo, SupportingTask, BaseModel, DifficultyLevelFactory (+6 more)
 
-### Community 50 - "Importcurriculumjob Importproducttypesjob"
+### Community 57 - "Queue Jobs"
 Cohesion: 0.18
 Nodes (16): ExpireUnpaidOrdersJob, ImportCoursesJob, ImportCurriculumJob, ImportProductsJob, ImportProductTypesJob, ImportVendorsJob, RefreshCourseJob, RefreshInventoryJob (+8 more)
 
-### Community 51 - "Services Razorpaygateway"
-Cohesion: 0.07
-Nodes (7): PIIRedaction, PayPalGateway, RazorpayGateway, StripeGateway, PaymentGatewaySetting, self, PaymentGatewayInterface
+### Community 58 - "Resources Js (40 nodes)"
+Cohesion: 0.08
+Nodes (21): response(), animateMatch(), clearCurrentMatch(), clearMatch(), emitSelection(), handleCardTouchEnd(), handleDrop(), handleDropToBottom() (+13 more)
 
-### Community 52 - "Tools Hmac"
-Cohesion: 0.07
-Nodes (38): copyText(), downloadText(), flashButton(), FlashState, truncate(), useFlashState(), csrfToken(), error (+30 more)
-
-### Community 53 - "Admin Catalog"
+### Community 59 - "Resources Js (40 nodes)"
 Cohesion: 0.05
 Nodes (26): activeTab, availableQuestionTabNames, availableTabs, comparisonData, errorMessage, getSelectedMcqTotal, importId, isAllSkipped (+18 more)
 
-### Community 54 - "Tools Aes"
+### Community 60 - "Resources Js (40 nodes)"
 Cohesion: 0.05
 Nodes (35): AesMode, DecOutFmt, decryptCiphertext, decryptCiphertextFormat, decryptIv, decryptIvFormat, decryptKey, decryptKeyFormat (+27 more)
 
-### Community 55 - "Conceptcontroller Admin"
-Cohesion: 0.10
-Nodes (13): ConceptController, JsonResponse, RedirectResponse, Request, Response, CourseCompareController, JsonResponse, Request (+5 more)
+### Community 61 - "Business Services"
+Cohesion: 0.09
+Nodes (11): EnrollmentCreatedEvent, PaymentConfirmedEvent, RefundProcessedEvent, CreateEnrollmentsOnPayment, RevokeEnrollmentsOnRefund, SendEnrollmentConfirmationEmail, SendRefundNotificationEmail, TrackPaymentAnalytics (+3 more)
 
-### Community 56 - "Js Components"
-Cohesion: 0.08
-Nodes (20): animateMatch(), clearCurrentMatch(), clearMatch(), emitSelection(), handleCardTouchEnd(), handleDrop(), handleDropToBottom(), handleDropZoneTouchEnd() (+12 more)
+### Community 62 - "Resources Js (35 nodes)"
+Cohesion: 0.06
+Nodes (24): activeItemStyles, auth, isCurrentRoute, mainNavItems, page, Props, rightNavItems, footerNavItems (+16 more)
 
-### Community 57 - "Components Js"
-Cohesion: 0.07
-Nodes (28): emit, Emits, isSelected(), itemClasses(), itemStyle(), Props, selectedIds, toggle() (+20 more)
-
-### Community 59 - "Order Adminordercontroller"
-Cohesion: 0.08
-Nodes (8): createOrder(), refund(), AdminOrderController, Request, AdminStatsController, Order, RazorpayPaymentService, OrderStatus
-
-### Community 60 - "Questionimportcontroller Importquestionsjob"
+### Community 63 - "App Http (15 nodes)"
 Cohesion: 0.12
 Nodes (13): Exception, JsonResponse, Request, StreamedResponse, Validator, QuestionImportController, ImportQuestionsJob, Throwable (+5 more)
 
-### Community 61 - "Conceptimportcontroller Importconceptsjob"
+### Community 64 - "Resources Js (36 nodes)"
+Cohesion: 0.05
+Nodes (36): usePBQSession(), FetchSessionResponse, LegacyPBQComponentDetail, PBQAdminCreateInput, PBQBuilderState, PBQComponentInput, PBQComponentPlacement, PBQDifficulty (+28 more)
+
+### Community 65 - "Resources Js (37 nodes)"
+Cohesion: 0.06
+Nodes (20): buttonClasses, classes, props, sizes, emit, internalOpen, props, props (+12 more)
+
+### Community 67 - "App Http (28 nodes)"
+Cohesion: 0.09
+Nodes (12): Request, VendorController, DashboardController, JsonResponse, Request, Response, SyncController, Response (+4 more)
+
+### Community 68 - "Enrollment Model"
+Cohesion: 0.08
+Nodes (7): EnrollmentController, Request, UpdateEnrollmentRequest, Enrollment, BelongsTo, AuditableTrait, EnrollmentStatus
+
+### Community 69 - "Resources Js (21 nodes)"
+Cohesion: 0.06
+Nodes (24): courseHomeUrl, currentPath, isActivePath(), isActiveType(), isCourseHome, { isDark }, page, ProductType (+16 more)
+
+### Community 70 - "App Http (14 nodes)"
 Cohesion: 0.11
 Nodes (13): ConceptImportController, Exception, JsonResponse, Request, StreamedResponse, Validator, ImportConceptsJob, Throwable (+5 more)
 
-### Community 62 - "Learn Resources"
-Cohesion: 0.06
-Nodes (20): filteredDecks, FlashcardDeck, { isDark }, Lesson, localFilters, Props, selectedTopic, showFilters (+12 more)
-
-### Community 63 - "Command Js"
+### Community 71 - "Resources Js (35 nodes)"
 Cohesion: 0.06
 Nodes (25): delegatedProps, emits, forwarded, props, emits, forwarded, props, delegatedProps (+17 more)
 
-### Community 64 - "Learn Lessons"
-Cohesion: 0.09
-Nodes (19): addToAnsweredQuestions(), autoPauseDueToInactivity(), autoPauseQuiz(), checkScreen(), created(), data(), endQuiz(), finalSubmit() (+11 more)
-
-### Community 65 - "Tools Digitalsignature"
-Cohesion: 0.08
-Nodes (33): csrfToken(), downloadText(), error, flash, flashButton(), generatedPrivateKey, generatedPublicKey, generateKeys() (+25 more)
-
-### Community 69 - "Components Js"
-Cohesion: 0.06
-Nodes (31): activeContent, activeContentType, activeTabCanvasComponents, activeTabComponents, activeTabFormComponents, activeTabId, activeTabKey, activeTerminalLog (+23 more)
-
-### Community 70 - "Commerce Checkout"
-Cohesion: 0.07
-Nodes (29): response(), allGatewayOptions, annualSavingsPct, CheckoutItem, currencySymbol, currentOrderNumber, enabledGateways, error (+21 more)
-
-### Community 71 - "Calendar Js"
-Cohesion: 0.06
-Nodes (24): delegatedProps, emits, forwarded, props, delegatedProps, forwardedProps, props, delegatedProps (+16 more)
-
-### Community 72 - "Js Components"
-Cohesion: 0.06
-Nodes (24): delegatedProps, emits, forwarded, props, delegatedProps, forwardedProps, props, delegatedProps (+16 more)
-
-### Community 73 - "Js Layouts"
-Cohesion: 0.07
-Nodes (17): isDark, isDashboardActive, isLearnHubActive, isMobile, page, showMobileMenu, { toggleTheme, initializeTheme }, user (+9 more)
-
-### Community 74 - "Admin Inventory"
+### Community 72 - "Resources Js (34 nodes)"
 Cohesion: 0.06
 Nodes (22): activeScanId, AgentTaskItem, CatalogCourseOption, Course, flashError, flashSuccess, generatingWorksheetId, importingWorksheetId (+14 more)
 
-### Community 75 - "Enrollmentservice Createenrollmentsonpayment"
-Cohesion: 0.11
-Nodes (9): PaymentConfirmedEvent, RefundProcessedEvent, CreateEnrollmentsOnPayment, RevokeEnrollmentsOnRefund, SendRefundNotificationEmail, TrackPaymentAnalytics, UpdateLastLoginAt, EnrollmentService (+1 more)
+### Community 73 - "Resources Js (34 nodes)"
+Cohesion: 0.09
+Nodes (19): addToAnsweredQuestions(), autoPauseDueToInactivity(), autoPauseQuiz(), checkScreen(), created(), data(), endQuiz(), finalSubmit() (+11 more)
 
-### Community 76 - "Pbq Pbqadmincontroller"
-Cohesion: 0.11
-Nodes (6): PBQAdminController, JsonResponse, Request, PBQ, HasMany, PBQComponentService
+### Community 74 - "Resources Js (35 nodes)"
+Cohesion: 0.08
+Nodes (33): csrfToken(), downloadText(), error, flash, flashButton(), generatedPrivateKey, generatedPublicKey, generateKeys() (+25 more)
 
-### Community 77 - "Apiresponse Apicontroller"
-Cohesion: 0.14
-Nodes (5): ApiController, JsonResponse, Throwable, ApiResponse, JsonResponse
+### Community 77 - "App Http (25 nodes)"
+Cohesion: 0.08
+Nodes (5): PIIRedaction, PayPalGateway, RazorpayGateway, StripeGateway, PaymentGatewayInterface
 
-### Community 78 - "Googlesheetsservice Drivediscoveryservice"
-Cohesion: 0.12
-Nodes (8): InventoryVendor, HasMany, GoogleSheetsService, DriveDiscoveryService, WorksheetImportService, Client, Drive, Sheets
+### Community 78 - "Resources Js (30 nodes)"
+Cohesion: 0.06
+Nodes (18): props, badgeVariants, Course, Enrollment, { isDark }, Order, Product, ProductPrice (+10 more)
 
-### Community 79 - "Dialog Js"
+### Community 79 - "Resources Js (34 nodes)"
+Cohesion: 0.06
+Nodes (24): delegatedProps, emits, forwarded, props, delegatedProps, forwardedProps, props, delegatedProps (+16 more)
+
+### Community 80 - "Resources Js (34 nodes)"
+Cohesion: 0.06
+Nodes (24): delegatedProps, emits, forwarded, props, delegatedProps, forwardedProps, props, delegatedProps (+16 more)
+
+### Community 81 - "Resources Js (11 nodes)"
+Cohesion: 0.10
+Nodes (23): { toasts }, actionTypes, addToRemoveQueue(), dispatch(), genId(), state, toast(), toastTimeouts (+15 more)
+
+### Community 83 - "App Http (17 nodes)"
+Cohesion: 0.09
+Nodes (5): EmailVerificationController, Request, BelongsTo, ProductPrice, Carbon
+
+### Community 84 - "App Http (21 nodes)"
+Cohesion: 0.10
+Nodes (7): Request, ProductTypeController, Request, ProductController, ProductType, Collection, ProductImportService
+
+### Community 85 - "Resources Js (33 nodes)"
+Cohesion: 0.07
+Nodes (28): allGatewayOptions, annualSavingsPct, CheckoutItem, currencySymbol, currentOrderNumber, enabledGateways, error, gateway (+20 more)
+
+### Community 86 - "Ref Resources (5 nodes)"
+Cohesion: 0.06
+Nodes (31): DOM, DOM.Iterable, ESNext, ./resources/js/*, resources/js/**/*.d.ts, resources/js/**/*.ts, resources/js/**/*.tsx, ./resources/js/types (+23 more)
+
+### Community 87 - "Resources Js (31 nodes)"
+Cohesion: 0.08
+Nodes (11): handler(), normalizeSelected(), renderedQuestion(), getAnswerItemClasses(), getUserAnswers(), isCorrectOption(), isUserAnswerCorrect(), renderedQuestion() (+3 more)
+
+### Community 88 - "Resources Js (32 nodes)"
+Cohesion: 0.07
+Nodes (18): destroy(), props, showDeleteConfirm, statusLabel, applyFilters(), clearFilters(), deletePBQ(), emit (+10 more)
+
+### Community 89 - "App Models (10 nodes)"
+Cohesion: 0.07
+Nodes (6): BaseModel, CurriculumImportError, BelongsTo, Image, BelongsTo, ProductImportError
+
+### Community 90 - "Resources Js (31 nodes)"
 Cohesion: 0.06
 Nodes (21): emits, forwarded, props, props, delegatedProps, emits, forwarded, props (+13 more)
 
-### Community 80 - "Admin Questions"
+### Community 91 - "Resources Js (31 nodes)"
 Cohesion: 0.08
 Nodes (24): applyFilters(), domains, hasActiveFilters, { isAdminDark }, isDark, lessons, onCourseChange(), onDomainChange() (+16 more)
 
-### Community 81 - "Js Components"
+### Community 92 - "Resources Js (31 nodes)"
 Cohesion: 0.08
-Nodes (20): activeItemStyles, auth, isCurrentRoute, mainNavItems, page, Props, rightNavItems, { isMobile, state } (+12 more)
+Nodes (30): csrfToken(), error, flash, flashButton(), generatedKey, generateHmac(), generateKey(), keyLength (+22 more)
 
-### Community 82 - "Pbq Components"
+### Community 93 - "App Http (20 nodes)"
+Cohesion: 0.11
+Nodes (8): BloomController, Request, Response, Request, QuestionTypeController, Bloom, self, QuestionType
+
+### Community 94 - "Resources Js (18 nodes)"
 Cohesion: 0.07
 Nodes (22): breakdown, Emits, Props, resultMessage, scoreClasses, summary, error, isLoading (+14 more)
 
-### Community 83 - "Js Components"
+### Community 95 - "Resources Js (30 nodes)"
 Cohesion: 0.07
 Nodes (22): navigationMenuTriggerStyle, delegatedProps, emits, forwarded, props, delegatedProps, emits, forwarded (+14 more)
 
-### Community 84 - "Stepper Js"
-Cohesion: 0.07
-Nodes (22): delegatedProps, emits, forwarded, props, delegatedProps, forwarded, props, delegatedProps (+14 more)
-
-### Community 85 - "Tools Hash"
+### Community 96 - "Resources Js (28 nodes)"
 Cohesion: 0.07
 Nodes (20): activeTab, Algorithm, ALGORITHMS, copyAllHashes(), copyToClipboard(), errorMessage, filePreviews, fileResults (+12 more)
 
-### Community 86 - "Requests Loginrequest"
-Cohesion: 0.09
-Nodes (7): ReorderStudyNoteBlocksRequest, UpdateStudyNoteBlockRequest, LoginRequest, ProfileUpdateRequest, AesGenerateKeyRequest, GenerateKeysRequest, FormRequest
-
-### Community 87 - "Auth Register"
-Cohesion: 0.07
-Nodes (13): input, model, Props, form, emailForm, formStartTime, registrationForm, step (+5 more)
-
-### Community 88 - "Js Components"
-Cohesion: 0.17
-Nodes (25): Props, emit, Emits, overlayStyle(), Props, toggle(), checkboxItemStyle(), componentShowsLabelAbove() (+17 more)
-
-### Community 89 - "Admin Edit"
-Cohesion: 0.07
-Nodes (15): emits, forwarded, props, props, props, errors, form, processing (+7 more)
-
-### Community 90 - "Learn Objectives"
-Cohesion: 0.07
-Nodes (14): learnHomeUrl, page, props, resolvedBackText, resolvedBackUrl, { toggleTheme, initializeTheme }, props, setup() (+6 more)
-
-### Community 91 - "Pbq Admin"
+### Community 97 - "Resources Js (25 nodes)"
 Cohesion: 0.07
 Nodes (21): CourseOption, editorRef, formatJson(), { isDark }, jsonError, jsonText, meta, onEditorKeydown() (+13 more)
 
-### Community 92 - "Admin Products"
+### Community 98 - "Resources Js (29 nodes)"
 Cohesion: 0.09
 Nodes (24): applyFilters(), applySnapshot(), clearFilters(), errorMessages, importId, importResult, { isAdminDark }, isDark (+16 more)
 
-### Community 94 - "Coursecontroller Controllers"
+### Community 100 - "App Http (28 nodes)"
 Cohesion: 0.19
 Nodes (4): CourseController, RedirectResponse, Request, Response
 
-### Community 95 - "Components Js"
+### Community 101 - "Resources Js (27 nodes)"
 Cohesion: 0.08
 Nodes (17): chipColorStyle(), dragItemTextColor(), Emits, Props, chipStyle(), emit, Emits, groupConfig (+9 more)
 
-### Community 96 - "Sheet Js"
-Cohesion: 0.08
-Nodes (18): sheetVariants, emits, forwarded, props, Props, delegatedProps, emits, forwarded (+10 more)
-
-### Community 97 - "Admin Questions"
+### Community 102 - "Resources Js (28 nodes)"
 Cohesion: 0.08
 Nodes (24): { addToast }, errorMessages, fileInput, handleDrop(), handleFileSelect(), importId, importResult, progressLabel (+16 more)
 
-### Community 98 - "Learn Exams"
+### Community 103 - "Resources Js (28 nodes)"
 Cohesion: 0.07
 Nodes (24): ActionPlanDomain, ActionPlanObjective, allRecommendations, animatedScore, bloomData, correctTimeBarWidth, currentArc, examTypeName (+16 more)
 
-### Community 99 - "Basemodel Image"
-Cohesion: 0.08
-Nodes (6): BaseModel, CurriculumImportError, BelongsTo, Image, BelongsTo, VendorImportError
+### Community 104 - "App Models (16 nodes)"
+Cohesion: 0.11
+Nodes (6): BelongsTo, HasMany, HasOne, StudyNoteBlock, StudyNoteBlockService, QueriesDifficultyLevels
 
-### Community 100 - "Exam Js"
-Cohesion: 0.12
-Nodes (18): useFlash(), deleteExamSetting(), processingToggle, props, deleteExamType(), processingToggle, props, buildIdempotencyKey() (+10 more)
+### Community 105 - "Database Seeders (3 nodes)"
+Cohesion: 0.10
+Nodes (10): AdminUserSeeder, BloomSeeder, CourseLevelsSeeder, DatabaseSeeder, DifficultyLevelsSeeder, ExamTypesSeeder, QuestionTypesSeeder, RolesAndPermissionsSeeder (+2 more)
 
-### Community 101 - "Learn Lessons"
+### Community 106 - "Resources Js (27 nodes)"
 Cohesion: 0.13
 Nodes (20): completedCount(), correctCount(), expandedDomainIds, filteredDomains, getAssessment(), getLessonButtonClass(), getLessonButtonText(), getLessonStatusClass() (+12 more)
 
-### Community 102 - "Studynoteblock Studynoteblockservice"
-Cohesion: 0.10
-Nodes (6): BelongsTo, HasMany, HasOne, StudyNoteBlock, StudyNoteBlockService, QueriesDifficultyLevels
+### Community 107 - "App Http (13 nodes)"
+Cohesion: 0.14
+Nodes (7): AddSystemLogsPermission, FixAdminPermissions, ProficiencyRebuild, PermissionController, Request, Command, Permission
 
-### Community 103 - "Js Components"
-Cohesion: 0.10
-Nodes (14): handler(), normalizeSelected(), renderedQuestion(), initializeOptions(), mounted(), question(), renderedQuestion(), getAnswerItemClasses() (+6 more)
+### Community 108 - "App Http (19 nodes)"
+Cohesion: 0.15
+Nodes (5): PaymentTransactionController, Request, Request, RefundController, Payment
 
-### Community 104 - "Admin Catalog"
+### Community 109 - "App Http (22 nodes)"
+Cohesion: 0.27
+Nodes (9): ExamController, Assessment, ExamSetting, JsonResponse, Request, Collection, ExamEngineFactory, ExamPolicyResolver (+1 more)
+
+### Community 110 - "App Http (25 nodes)"
+Cohesion: 0.10
+Nodes (7): ReorderStudyNoteBlocksRequest, StoreStudyNoteBlockRequest, UpdateStudyNoteBlockRequest, ProfileUpdateRequest, AesGenerateKeyRequest, GenerateKeysRequest, FormRequest
+
+### Community 111 - "Resources Js (26 nodes)"
+Cohesion: 0.13
+Nodes (23): buttonClass, emit, inputClass, { isDark }, onImageSelected(), props, quizQuestionCount, textMarkdownBody (+15 more)
+
+### Community 112 - "Resources Js (11 nodes)"
+Cohesion: 0.09
+Nodes (20): parseStoredScrollPositions(), ScrollPosition, UNSAFE_SCROLL_KEYS, useScrollPosition(), currentPath, emailStatus, page, showMobileMenu (+12 more)
+
+### Community 113 - "Resources Js (13 nodes)"
+Cohesion: 0.09
+Nodes (13): isDark, isDashboardActive, isLearnHubActive, isMobile, page, showMobileMenu, { toggleTheme, initializeTheme }, user (+5 more)
+
+### Community 114 - "Resources Js (26 nodes)"
 Cohesion: 0.09
 Nodes (23): addProgressMessage(), applyImportEvent(), deleteMissing, detailLines, errorMessages, fileInput, importId, importResult (+15 more)
 
-### Community 105 - "Admin Catalog"
+### Community 115 - "Resources Js (26 nodes)"
 Cohesion: 0.09
 Nodes (23): applyImportPayload(), Course, CoursesResponse, debouncedSearch, errorMessages, importId, importResult, { isAdminDark } (+15 more)
 
-### Community 106 - "Admin Catalog"
+### Community 116 - "Resources Js (26 nodes)"
 Cohesion: 0.09
 Nodes (23): addProgressMessage(), applyImportEvent(), debouncedSearch, detailLines, errorMessages, importId, importResult, { isAdminDark } (+15 more)
 
-### Community 107 - "Pbqcontroller Controllers"
-Cohesion: 0.20
-Nodes (5): PBQController, JsonResponse, RedirectResponse, Request, Response
+### Community 117 - "Order Model"
+Cohesion: 0.09
+Nodes (5): createOrder(), refund(), AdminStatsController, Order, RazorpayPaymentService
 
-### Community 108 - "Difficultylevelcontroller Difficultylevel"
+### Community 118 - "App Http (23 nodes)"
+Cohesion: 0.14
+Nodes (5): ExamSettingController, Request, ExamTypeController, Request, ExamType
+
+### Community 119 - "App Http (15 nodes)"
 Cohesion: 0.16
 Nodes (7): DifficultyLevelController, RedirectResponse, Request, Response, DifficultyLevel, HasMany, self
 
-### Community 109 - "Controllers Admin"
-Cohesion: 0.16
-Nodes (5): PaymentTransactionController, Request, Request, RefundController, Payment
-
-### Community 110 - "Admin Questions"
-Cohesion: 0.11
-Nodes (22): activeComponent, componentRenderKey, getNavigableOptions(), goToPreview(), handleArrowNavigation(), hasSelection, isCorrect, { isDark } (+14 more)
-
-### Community 111 - "Learn Objectives"
-Cohesion: 0.09
-Nodes (7): currentQuestionCorrect(), DIFFICULTY_LABELS, goToResults(), isQuestionCorrect(), onSubmitAnswer(), paletteItemClass(), setup()
-
-### Community 112 - "Authflowtest Test"
-Cohesion: 0.15
-Nodes (3): AuthFlowTest, Browser, User
-
-### Community 113 - "Inventory Admin"
+### Community 120 - "Resources Js (21 nodes)"
 Cohesion: 0.08
 Nodes (16): emit, props, AgentItem, assigningTaskId, codeCopied, flashEnrollmentCode, flashError, flashSuccess (+8 more)
 
-### Community 114 - "Learn Js"
-Cohesion: 0.09
-Nodes (16): courseHomeUrl, currentPath, isActivePath(), isActiveType(), isCourseHome, { isDark }, page, ProductType (+8 more)
+### Community 121 - "Resources Js (24 nodes)"
+Cohesion: 0.10
+Nodes (22): answers, bareSelectClasses(), bareSelectStyle, componentBoxClasses, emit, Emits, isBare, isDisabled (+14 more)
 
-### Community 115 - "Admin Catalog"
+### Community 122 - "Resources Js (25 nodes)"
+Cohesion: 0.11
+Nodes (22): activeComponent, componentRenderKey, getNavigableOptions(), goToPreview(), handleArrowNavigation(), hasSelection, isCorrect, { isDark } (+14 more)
+
+### Community 123 - "Resources Js (25 nodes)"
+Cohesion: 0.09
+Nodes (7): currentQuestionCorrect(), DIFFICULTY_LABELS, goToResults(), isQuestionCorrect(), onSubmitAnswer(), paletteItemClass(), setup()
+
+### Community 124 - "App Http (12 nodes)"
+Cohesion: 0.14
+Nodes (6): PaymentGatewayController, Request, PaymentGatewayManager, PaymentGatewayInterface, PaymentGatewaySetting, self
+
+### Community 125 - "Resources Js (24 nodes)"
+Cohesion: 0.09
+Nodes (16): toastVariants, delegatedProps, emits, forwarded, props, delegatedProps, props, delegatedProps (+8 more)
+
+### Community 126 - "Resources Js (24 nodes)"
 Cohesion: 0.09
 Nodes (20): { addToast }, errorMessages, fileInput, handleDrop(), handleFileSelect(), importId, importResult, progressLabel (+12 more)
 
-### Community 116 - "Learn Objectives"
+### Community 127 - "Resources Js (24 nodes)"
 Cohesion: 0.09
 Nodes (16): allObjectives, Assessment, completedCount, completionPct, courseProficiency, Domain, domainCompletedCount(), expandedDomains (+8 more)
 
-### Community 117 - "Tools Bcrypt"
+### Community 128 - "Resources Js (22 nodes)"
 Cohesion: 0.09
 Nodes (20): copied, costDescription, generateCost, generatedHash, generateError, generateLoading, generateText, maskedHash (+12 more)
 
-### Community 118 - "Paymentgatewaymanager Controllers"
-Cohesion: 0.14
-Nodes (6): PaymentGatewayController, Request, PaymentController, Request, PaymentGatewayManager, PaymentGatewayInterface
-
-### Community 119 - "Course Courseimportservice"
+### Community 129 - "Course Model"
 Cohesion: 0.12
 Nodes (5): Course, BelongsTo, HasMany, HasOne, CourseImportService
 
-### Community 120 - "Pages Assessmentpage"
+### Community 130 - "Tests Browser (22 nodes)"
 Cohesion: 0.09
 Nodes (4): BasePage, AssessmentPage, HomePage, Page
 
-### Community 121 - "Admin Enrollments"
+### Community 131 - "Resources Js (23 nodes)"
 Cohesion: 0.09
 Nodes (13): applyFilters(), clearFilters(), courseFilter, dateFrom, dateTo, Enrollment, { isAdminDark }, isDark (+5 more)
 
-### Community 122 - "Certifications Show"
+### Community 132 - "Resources Js (23 nodes)"
 Cohesion: 0.09
 Nodes (15): annualSavingsPct, checkoutUrl, currencySymbol, expandedDomain, hasDiscount, hasMultiplePlans, isEnrolled, learnUrl (+7 more)
 
-### Community 123 - "Learn Study"
-Cohesion: 0.09
-Nodes (6): draggingTask, dragOverDate, { isDark: isDarkMode }, props, selectedDay, tasksForSelectedDay
-
-### Community 124 - "Producttypeimportcontroller Producttypeimportrun"
+### Community 134 - "App Http (8 nodes)"
 Cohesion: 0.14
 Nodes (10): JsonResponse, Request, StreamedResponse, ProductTypeImportController, BelongsTo, ProductTypeImportError, BelongsTo, HasMany (+2 more)
 
-### Community 125 - "Studynotecontroller Controllers"
-Cohesion: 0.19
-Nodes (7): RedirectResponse, Request, Response, StudyNoteController, BelongsTo, HasMany, StudyNote
-
-### Community 126 - "Tools Bcryptcontroller"
+### Community 135 - "App Http (13 nodes)"
 Cohesion: 0.13
 Nodes (5): BcryptController, JsonResponse, BcryptGenerateRequest, BcryptSimulateRequest, BcryptVerifyRequest
 
-### Community 127 - "Tools Rainbowtable"
+### Community 136 - "App Imports (7 nodes)"
+Cohesion: 0.15
+Nodes (9): ConceptsImport, FlashcardsImport, ResourcesImport, StudyNotesImport, VideosImport, ToModel, WithBatchInserts, WithChunkReading (+1 more)
+
+### Community 137 - "Resources Js (18 nodes)"
 Cohesion: 0.10
 Nodes (18): className, icon, Props, algorithm, { error: showToast }, expectedHashLength, filteredSamples, getHashValidationError() (+10 more)
 
-### Community 128 - "Js Components"
+### Community 138 - "Resources Js (21 nodes)"
 Cohesion: 0.13
 Nodes (19): continueFromResult(), currentQuestion, emit, lastSelected, normalizedQuestions, normalizeRawQuestion(), optionLabel(), props (+11 more)
 
-### Community 129 - "Components Js"
-Cohesion: 0.11
-Nodes (19): answers, bareSelectClasses(), bareSelectStyle, componentBoxClasses, emit, Emits, isBare, isDisabled (+11 more)
-
-### Community 130 - "Js Components"
+### Community 139 - "Resources Js (22 nodes)"
 Cohesion: 0.09
 Nodes (14): emits, forwarded, props, delegatedProps, emits, forwarded, props, delegatedProps (+6 more)
 
-### Community 131 - "Drawer Js"
-Cohesion: 0.10
-Nodes (14): emits, forwarded, props, emits, forwarded, props, delegatedProps, props (+6 more)
-
-### Community 132 - "Js Components"
+### Community 140 - "Resources Js (22 nodes)"
 Cohesion: 0.09
 Nodes (16): delegatedProps, emits, forwarded, props, delegatedProps, forwardedProps, props, delegatedProps (+8 more)
 
-### Community 133 - "Vendorcontroller Controllers"
-Cohesion: 0.16
-Nodes (5): Request, VendorController, HasMany, Vendor, VendorImportService
+### Community 141 - "App Mail (5 nodes)"
+Cohesion: 0.11
+Nodes (8): AbstractTransport, BrevoTransport, AppServiceProvider, AuthServiceProvider, BrevoServiceProvider, EventServiceProvider, SentMessage, ServiceProvider
 
-### Community 134 - "Inventory Controllers"
-Cohesion: 0.15
-Nodes (10): DashboardController, JsonResponse, Request, Response, JsonResponse, Request, StreamedResponse, ScanController (+2 more)
+### Community 142 - "App Http (16 nodes)"
+Cohesion: 0.28
+Nodes (10): CourseController, InventoryCourse, JsonResponse, Request, Worksheet, AssignmentService, RedirectResponse, Response (+2 more)
 
-### Community 135 - "Pbqsessioncontroller Pbqtextinputvalidatortest"
+### Community 143 - "App Http (12 nodes)"
 Cohesion: 0.14
-Nodes (5): PBQSessionController, JsonResponse, Request, PbqTextInputValidator, PbqTextInputValidatorTest
+Nodes (5): OrderController, Request, PaymentController, Request, OrderService
 
-### Community 136 - "Carousel Js"
-Cohesion: 0.14
-Nodes (13): {
-  canScrollNext,
-  canScrollPrev,
-  carouselApi,
-  carouselRef,
-  orientation,
-  scrollNext,
-  scrollPrev,
-}, emits, props, { carouselRef, orientation }, props, { orientation }, props, { orientation, canScrollNext, scrollNext } (+5 more)
-
-### Community 137 - "Learn Domains"
+### Community 144 - "Resources Js (21 nodes)"
 Cohesion: 0.11
 Nodes (6): doSubmit(), navigateBack(), navigateNext(), navigateTo(), saveCurrentAnswer(), setup()
 
-### Community 139 - "Brevotransport Brevoserviceprovider"
-Cohesion: 0.12
-Nodes (8): AbstractTransport, BrevoTransport, AppServiceProvider, AuthServiceProvider, BrevoServiceProvider, EventServiceProvider, SentMessage, ServiceProvider
+### Community 145 - "Resources Js (20 nodes)"
+Cohesion: 0.14
+Nodes (21): calculateQuizScore(), completeQuizBlock(), getPassingScore(), handleBlockQuizAnswer(), handleDifficultyChange(), handleQuizAnswer(), markBlockAsCompleted(), markBlockAsRead() (+13 more)
 
-### Community 140 - "Js Components"
-Cohesion: 0.13
+### Community 146 - "App Http (8 nodes)"
+Cohesion: 0.17
+Nodes (10): CourseImportController, JsonResponse, Request, StreamedResponse, CourseImportError, BelongsTo, CourseImportRun, BelongsTo (+2 more)
+
+### Community 147 - "App Http (13 nodes)"
+Cohesion: 0.23
+Nodes (6): JsonResponse, Request, StudyNoteBlockController, BelongsTo, HasMany, StudyNote
+
+### Community 148 - "App Http (20 nodes)"
+Cohesion: 0.21
+Nodes (5): RedirectResponse, Request, Response, StreamedResponse, PrivacyController
+
+### Community 149 - "Resources Js (16 nodes)"
+Cohesion: 0.20
+Nodes (19): dompurify, dompurify, renderMarkdown(), parseObjectives(), dedentCode(), formatBraceLanguageCode(), formatCodeByLanguage(), formatJsonCode() (+11 more)
+
+### Community 150 - "Resources Js (16 nodes)"
+Cohesion: 0.11
+Nodes (8): input, model, form, emailForm, formStartTime, registrationForm, step, verificationForm
+
+### Community 151 - "Resources Js (16 nodes)"
+Cohesion: 0.12
 Nodes (16): canClose, elapsedSeconds, emit, handleClose(), handleRetry(), isFinished, props, STAGE_LABELS (+8 more)
 
-### Community 141 - "Js Components"
+### Community 152 - "Resources Js (20 nodes)"
 Cohesion: 0.14
 Nodes (9): getOptionContainerClasses(), getOptionTextClasses(), hasJustificationForOption(), isCorrectOption(), isIncorrectOption(), isSelectedOptionInReview(), renderedQuestion(), renderMarkdown() (+1 more)
 
-### Community 142 - "Js Components"
+### Community 153 - "Resources Js (20 nodes)"
 Cohesion: 0.15
 Nodes (10): getOptionClasses(), getOptionContainerClasses(), getOptionTextClasses(), hasJustificationForOption(), isCorrectOption(), isIncorrectOption(), isSelectedOptionInReview(), renderedQuestion() (+2 more)
 
-### Community 143 - "Toast Js"
-Cohesion: 0.15
-Nodes (15): toastVariants, delegatedProps, emits, forwarded, props, { toasts }, props, actionTypes (+7 more)
-
-### Community 144 - "Admin Orders"
+### Community 154 - "Resources Js (20 nodes)"
 Cohesion: 0.11
 Nodes (13): applyFilters(), clearFilters(), dateFrom, dateTo, debouncedSearch(), { isAdminDark }, isDark, Order (+5 more)
 
-### Community 145 - "Learn Study"
-Cohesion: 0.15
-Nodes (20): calculateQuizScore(), completeQuizBlock(), getPassingScore(), handleBlockQuizAnswer(), handleDifficultyChange(), handleQuizAnswer(), markBlockAsCompleted(), markBlockAsRead() (+12 more)
-
-### Community 146 - "Courseimportcontroller Courseimportrun"
+### Community 155 - "App Http (8 nodes)"
 Cohesion: 0.18
-Nodes (9): CourseImportController, JsonResponse, Request, StreamedResponse, CourseImportError, BelongsTo, CourseImportRun, BelongsTo (+1 more)
+Nodes (9): JsonResponse, Request, StreamedResponse, VendorImportController, BelongsTo, VendorImportError, BelongsTo, HasMany (+1 more)
 
-### Community 147 - "Productimportcontroller Productimportrun"
-Cohesion: 0.18
-Nodes (9): JsonResponse, Request, StreamedResponse, ProductImportController, BelongsTo, ProductImportError, BelongsTo, HasMany (+1 more)
+### Community 156 - "App Http (14 nodes)"
+Cohesion: 0.17
+Nodes (10): DashboardController, JsonResponse, Request, Response, JsonResponse, Request, StreamedResponse, ScanController (+2 more)
 
-### Community 148 - "Courseoutlineservice Studynotescontroller"
-Cohesion: 0.19
-Nodes (5): JsonResponse, Response, StudyNotesController, CourseOutlineService, Collection
+### Community 157 - "App Http (18 nodes)"
+Cohesion: 0.25
+Nodes (8): CommerceController, JsonResponse, Order, Request, JsonResponse, Request, StatsController, Controller
 
-### Community 149 - "Questionsimport Adderror"
+### Community 158 - "App Imports (18 nodes)"
 Cohesion: 0.18
 Nodes (4): Closure, Collection, QuestionsImport, ToCollection
 
-### Community 150 - "Js Components"
+### Community 159 - "Resources Js (19 nodes)"
 Cohesion: 0.18
 Nodes (16): acceptAllCookies(), getOrCreateSessionId(), hideBanner(), loadCookieScripts(), loadFunctionalScripts(), loadGoogleAnalytics(), loadMarketingScripts(), preferences (+8 more)
 
-### Community 151 - "Components Js"
+### Community 160 - "Resources Js (12 nodes)"
 Cohesion: 0.16
 Nodes (17): controlStyle, emit, Emits, formatError, onInput(), Props, resultClasses, showsLabelAbove (+9 more)
 
-### Community 152 - "Admin Enrollments"
-Cohesion: 0.11
-Nodes (9): Course, Enrollment, { isDark }, Order, Product, ProductPrice, Props, statusOptions (+1 more)
+### Community 161 - "Resources Js (19 nodes)"
+Cohesion: 0.17
+Nodes (19): addToAnsweredQuestions(), buildIdempotencyKey(), captureCurrentQuestionState(), checkScreen(), cloneSelectedOptions(), created(), data(), goToNextAfterReviewSubmit() (+11 more)
 
-### Community 153 - "Products Show"
+### Community 162 - "Resources Js (19 nodes)"
 Cohesion: 0.11
 Nodes (15): annualSavingsPct, checkoutUrl, currencySymbol, hasDiscount, isAvailable, isEnrolled, isFree, lowestPrice (+7 more)
 
-### Community 154 - "Adminproducttest Product"
-Cohesion: 0.29
-Nodes (4): AdminProductTest, Browser, Product, User
+### Community 163 - "Tests Browser (19 nodes)"
+Cohesion: 0.28
+Nodes (4): AdminProductTest, Browser, Course, Product
 
-### Community 157 - "Curriculumimportcontroller Controllers"
+### Community 166 - "App Http (12 nodes)"
 Cohesion: 0.25
 Nodes (7): CurriculumImportController, JsonResponse, Request, StreamedResponse, CurriculumImportRun, BelongsTo, HasMany
 
-### Community 158 - "Questionusagecontroller Controllers"
+### Community 167 - "App Http (13 nodes)"
 Cohesion: 0.23
 Nodes (6): RedirectResponse, Request, Response, QuestionUsageController, Usage, MorphedByMany
 
-### Community 159 - "Ordercontroller Orderservice"
-Cohesion: 0.17
-Nodes (3): OrderController, Request, OrderService
+### Community 169 - "Business Services"
+Cohesion: 0.20
+Nodes (5): GoogleSheetsService, WorksheetImportService, Client, Drive, Sheets
 
-### Community 161 - "Js Components"
+### Community 170 - "Resources Js (18 nodes)"
 Cohesion: 0.13
 Nodes (16): CourseTree, deselect(), Domain, emit, filteredTopics, FlatTopic, flatTopics, { isAdminDark } (+8 more)
 
-### Community 162 - "Js Components"
+### Community 171 - "Resources Js (9 nodes)"
 Cohesion: 0.11
-Nodes (8): BreadcrumbItemType, props, props, props, props, props, props, props
+Nodes (9): { isDark: themeIsDarkMode }, isDarkMode, page, progress, props, showMessage, form, isDark (+1 more)
 
-### Community 163 - "Js Components"
+### Community 172 - "Resources Js (18 nodes)"
 Cohesion: 0.15
 Nodes (9): executeCommand(), generateResponse(), getCardClasses(), handler(), isSelectedOption(), renderedQuestion(), renderMarkdown(), scrollToBottom() (+1 more)
 
-### Community 164 - "Js Components"
-Cohesion: 0.11
-Nodes (12): delegatedProps, emits, forwarded, props, props, delegatedProps, forwarded, props (+4 more)
+### Community 173 - "Resources Js (18 nodes)"
+Cohesion: 0.12
+Nodes (12): delegatedProps, { isMobile, state }, props, emits, forwarded, props, delegatedProps, emits (+4 more)
 
-### Community 165 - "Admin Show"
-Cohesion: 0.11
-Nodes (9): destroy(), props, showDeleteConfirm, statusLabel, deletePBQ(), deletePBQ(), isDark, PBQ (+1 more)
-
-### Community 166 - "Commerce Orderstatus"
+### Community 174 - "Resources Js (18 nodes)"
 Cohesion: 0.11
 Nodes (16): currencySymbol, description, heading, icon, iconClass, iconWrapperClass, isFailed, isPaid (+8 more)
 
-### Community 167 - "Js Services"
+### Community 175 - "Resources Js (18 nodes)"
 Cohesion: 0.11
 Nodes (8): AESResult, BcryptResult, BcryptVerification, HashEntry, HashFileResult, HashFilesResponse, HashTextResponse, RSAResult
 
-### Community 168 - "Js Utils"
+### Community 176 - "Resources Js (18 nodes)"
 Cohesion: 0.21
 Nodes (17): bulletizePlainLinesUnderH2(), HEADINGS_SKIP_BULLETIZE, headingToSlug(), isIgnorableTrailingSpacer(), isImageLine(), isImageOnlyBlock(), isListLikeLine(), KNOWN_SECTION_TITLES (+9 more)
 
-### Community 169 - "Courselevelcontroller Controllers"
+### Community 177 - "App Http (14 nodes)"
 Cohesion: 0.28
 Nodes (6): CourseLevelController, RedirectResponse, Request, Response, CourseLevel, HasMany
 
-### Community 170 - "Bloom Bloomcontroller"
-Cohesion: 0.19
-Nodes (5): BloomController, Request, Response, Bloom, self
+### Community 178 - "App Http (15 nodes)"
+Cohesion: 0.18
+Nodes (8): PasswordController, RedirectResponse, Request, Response, RedirectResponse, Request, Response, ProfileController
 
-### Community 171 - "Studynoteblockcontroller Admin"
-Cohesion: 0.25
-Nodes (4): JsonResponse, Request, StudyNoteBlockController, StoreStudyNoteBlockRequest
+### Community 179 - "Components Aliases (1 nodes)"
+Cohesion: 0.12
+Nodes (16): aliases, components, composables, lib, ui, utils, iconLibrary, $schema (+8 more)
 
-### Community 172 - "Js Layouts"
+### Community 180 - "Composer Require (3 nodes)"
+Cohesion: 0.12
+Nodes (17): require, doctrine/dbal, firebase/php-jwt, getbrevo/brevo-php, google/apiclient, inertiajs/inertia-laravel, laravel/reverb, laravel/sanctum (+9 more)
+
+### Community 181 - "Resources Js (11 nodes)"
 Cohesion: 0.12
 Nodes (14): certificationsActive, dashboardActive, learnActive, page, settingsActive, isDashboard, isMobile, page (+6 more)
 
-### Community 173 - "Form Js"
-Cohesion: 0.16
-Nodes (10): { error, formItemId, formDescriptionId, formMessageId }, { formDescriptionId }, props, id, props, { error, formItemId }, props, { name, formMessageId } (+2 more)
-
-### Community 174 - "Js Components"
+### Community 182 - "Resources Js (17 nodes)"
 Cohesion: 0.12
 Nodes (12): delegatedProps, emits, forwarded, props, delegatedProps, forwardedProps, props, delegatedProps (+4 more)
 
-### Community 175 - "Toggle Js"
+### Community 183 - "Resources Js (17 nodes)"
 Cohesion: 0.13
 Nodes (12): delegatedProps, emits, forwarded, props, delegatedProps, forwardedProps, props, toggleVariants (+4 more)
 
-### Community 176 - "Admin Catalog"
+### Community 184 - "Resources Js (17 nodes)"
 Cohesion: 0.12
 Nodes (12): Concept, ConceptPaginator, Course, courseFilter, debouncedSearch, flashSuccess, isDark, page (+4 more)
 
-### Community 177 - "Admin Payment"
+### Community 185 - "Resources Js (17 nodes)"
 Cohesion: 0.13
 Nodes (12): credentialFields, flash, form, GatewayCredentials, GatewayData, meta, Props, save() (+4 more)
 
-### Community 178 - "Admin Users"
+### Community 186 - "Resources Js (17 nodes)"
 Cohesion: 0.12
 Nodes (10): applyFilters(), availableRoles, clearFilters(), createForm, debouncedSearch, filteredUsers, filters, hasActiveFilters (+2 more)
 
-### Community 179 - "Js Terminal"
-Cohesion: 0.24
-Nodes (12): runNmapScan(), runNmapUsage(), toResult(), runNslookup(), toResult(), runPing(), toResult(), formatGenericNmapScan() (+4 more)
-
-### Community 180 - "Adminorderenrollmenttest Test"
-Cohesion: 0.37
-Nodes (3): AdminOrderEnrollmentTest, Browser, User
-
-### Community 181 - "Questionlevelcontroller Controllers"
+### Community 187 - "App Http (14 nodes)"
 Cohesion: 0.31
 Nodes (5): RedirectResponse, Request, Response, QuestionLevelController, QuestionLevel
 
-### Community 182 - "Controllers Tools"
-Cohesion: 0.25
-Nodes (6): ECCController, JsonResponse, Request, HMACController, JsonResponse, Request
+### Community 188 - "App Http (13 nodes)"
+Cohesion: 0.29
+Nodes (5): CurriculumController, JsonResponse, Product, Request, EnsureEnrolledApi
 
-### Community 183 - "Learnerproficiencyservice Learnerproficiency"
+### Community 189 - "App Models (8 nodes)"
 Cohesion: 0.26
 Nodes (4): LearnerProficiency, BelongsTo, Builder, LearnerProficiencyService
 
-### Community 184 - "Js Components"
+### Community 190 - "Resources Js (16 nodes)"
 Cohesion: 0.15
 Nodes (4): mounted(), resume(), startTimers(), updateWindowDimensions()
 
-### Community 185 - "Settings Password"
-Cohesion: 0.13
-Nodes (11): props, badgeVariants, currentPasswordInput, form, passwordInput, passwordsMatch, passwordStrength, securityTips (+3 more)
-
-### Community 186 - "Admin Master"
+### Community 191 - "Resources Js (16 nodes)"
 Cohesion: 0.13
 Nodes (8): applyFilters(), clearFilters(), debouncedSearch, filters, hasActiveFilters, props, selectedLevel, showModal
 
-### Community 188 - "Js Services"
+### Community 192 - "Resources Js (16 nodes)"
+Cohesion: 0.12
+Nodes (9): blocks, form, { isDark }, isDarkMode, labelClass, previewHtml, previewMarkdown, props (+1 more)
+
+### Community 193 - "Resources Js (16 nodes)"
 Cohesion: 0.14
 Nodes (9): AdminStats, AuditLog, getAdminStats(), getRecentOrders(), getRouteOrFallback(), Order, OrderItem, Product (+1 more)
 
-### Community 189 - "Js Utils"
-Cohesion: 0.28
-Nodes (15): dedentCode(), formatBraceLanguageCode(), formatCodeByLanguage(), formatJsonCode(), formatPythonCode(), formatYamlCode(), looksLikeCodeLine(), md (+7 more)
-
-### Community 191 - "Commands Cleanupauditlogs"
-Cohesion: 0.19
-Nodes (6): AddSystemLogsPermission, CleanupAuditLogs, FixAdminPermissions, ProficiencyRebuild, Audit, Command
-
-### Community 192 - "Vendorimportcontroller Vendorimportrun"
-Cohesion: 0.25
-Nodes (8): JsonResponse, Request, StreamedResponse, VendorImportController, BelongsTo, HasMany, VendorImportRun, HasUuids
-
-### Community 193 - "Examtypecontroller Controllers"
+### Community 196 - "App Http (15 nodes)"
 Cohesion: 0.27
-Nodes (3): ExamTypeController, Request, ExamType
+Nodes (3): ApiController, JsonResponse, Throwable
 
-### Community 194 - "Jwtcontroller Controllers"
+### Community 198 - "App Http (15 nodes)"
 Cohesion: 0.35
 Nodes (3): JWTController, JsonResponse, Request
 
-### Community 196 - "Js Components"
+### Community 199 - "Package Scripts (4 nodes)"
+Cohesion: 0.13
+Nodes (15): scripts, build, build:ssr, dev, format, format:check, lint, lint:fix (+7 more)
+
+### Community 200 - "Resources Js (15 nodes)"
 Cohesion: 0.13
 Nodes (13): AgentItem, cpuCores, diskFree, diskTotal, diskUsed, emit, gpuCores, hardwareChip (+5 more)
 
-### Community 197 - "Js Components"
+### Community 201 - "Resources Js (15 nodes)"
 Cohesion: 0.15
 Nodes (5): getReviewOptionClasses(), isCorrectOption(), isIncorrectOption(), renderedQuestion(), renderJustification()
 
-### Community 198 - "Tabs Js"
+### Community 202 - "Resources Js (15 nodes)"
 Cohesion: 0.13
 Nodes (10): emits, forwarded, props, delegatedProps, props, delegatedProps, props, delegatedProps (+2 more)
 
-### Community 199 - "Admin Master"
-Cohesion: 0.14
-Nodes (8): applyFilters(), clearFilters(), debouncedSearch, editForm, filters, hasActiveFilters, isEditModalOpen, props
-
-### Community 200 - "Admin Payment"
+### Community 203 - "Resources Js (15 nodes)"
 Cohesion: 0.14
 Nodes (8): applyFilters(), currentPage, filters, loading, paginationMeta, props, resetFilters(), searchQuery
 
-### Community 201 - "Admin Refund"
+### Community 204 - "Resources Js (15 nodes)"
 Cohesion: 0.15
 Nodes (11): applyFilters(), closeRefundModal(), filters, gatewayInfo, loading, processingRefund, processRefund(), props (+3 more)
 
-### Community 202 - "Admin Study"
+### Community 205 - "Resources Js (15 nodes)"
 Cohesion: 0.18
 Nodes (10): extractMarkdownString(), getStructuredContent(), hasMarkdownBody(), imageBlockContent(), imageBlockSrc(), isDarkMode, isLegacyStructuredContent(), props (+2 more)
 
-### Community 203 - "Catalog Show"
+### Community 206 - "Resources Js (15 nodes)"
 Cohesion: 0.13
 Nodes (14): currencySymbol, DomainRow, FeatureItem, featureList, isEnrolled, lowestPrice, page, planOrder (+6 more)
 
-### Community 204 - "Learn Exams"
+### Community 207 - "Resources Js (15 nodes)"
 Cohesion: 0.13
 Nodes (8): examPolicy, ExamSettings, HistoricalSummary, { isDark }, ProductType, props, timeUntilCooldownEnds, UserExam
 
-### Community 205 - "Learn Resources"
-Cohesion: 0.14
-Nodes (8): applyFilters(), clearFilters(), { isDark }, localFilters, Props, Resource, ResourceRating, showFilters
+### Community 209 - "App Http (8 nodes)"
+Cohesion: 0.26
+Nodes (7): JsonResponse, Request, StreamedResponse, ProductImportController, BelongsTo, HasMany, ProductImportRun
 
-### Community 206 - "Checkoutflowtest Test"
-Cohesion: 0.35
-Nodes (4): CheckoutFlowTest, Browser, Product, User
+### Community 210 - "App Http (13 nodes)"
+Cohesion: 0.46
+Nodes (5): Assessment, JsonResponse, Request, PracticeController, Question
 
-### Community 207 - "Storefrontcertificationstest Test"
-Cohesion: 0.34
-Nodes (4): Browser, Product, User, StorefrontCertificationsTest
-
-### Community 208 - "Controllers Profilecontroller"
-Cohesion: 0.22
-Nodes (8): RedirectResponse, VerifyEmailController, RedirectResponse, Request, Response, ProfileController, EmailVerificationRequest, MustVerifyEmail
-
-### Community 209 - "Aescontroller Controllers"
+### Community 211 - "App Http (14 nodes)"
 Cohesion: 0.35
 Nodes (3): AESController, JsonResponse, Request
 
-### Community 211 - "Js Components"
-Cohesion: 0.21
-Nodes (8): getCardClasses(), handleOptionClick(), handler(), isOptionDisabled(), isSelectedOption(), normalizeSelected(), renderedQuestion(), renderMarkdown()
-
-### Community 213 - "Js Layouts"
-Cohesion: 0.18
-Nodes (11): parseStoredScrollPositions(), ScrollPosition, UNSAFE_SCROLL_KEYS, useScrollPosition(), currentPath, emailStatus, page, showMobileMenu (+3 more)
-
-### Community 214 - "Pbq Admin"
-Cohesion: 0.16
-Nodes (9): applyFilters(), clearFilters(), emit, filters, isDark, isDeleting, PBQ, PBQsResponse (+1 more)
-
-### Community 215 - "Admin Products"
+### Community 213 - "Composer Autoload (2 nodes)"
 Cohesion: 0.14
-Nodes (8): Course, form, { isDark }, labelClass, PriceRow, Product, ProductType, props
+Nodes (13): autoload-dev, psr-4, description, keywords, license, minimum-stability, name, prefer-stable (+5 more)
 
-### Community 216 - "Learn Lessons"
-Cohesion: 0.14
-Nodes (6): attempted, hasPendingQuestions, props, resumeUrl, selectedAssessment, summary
-
-### Community 217 - "Js Terminal"
-Cohesion: 0.26
-Nodes (10): matchLegacyRegexCommands(), responseToResult(), buildHostMap(), ConfigWithMaps, resolveCommandNotFound(), shellVerbs(), createExecutionContext(), resolveTerminalLine() (+2 more)
-
-### Community 219 - "Flashcardsimport Resourcesimport"
-Cohesion: 0.27
-Nodes (6): FlashcardsImport, ResourcesImport, StudyNotesImport, VideosImport, ToModel, WithHeadingRow
-
-### Community 221 - "Js Config"
-Cohesion: 0.22
-Nodes (10): applyAdminThemeFromPage(), discoveredPages, pages, setup(), syncZiggyFromPage(), token, applyTheme(), getCurrentTheme() (+2 more)
-
-### Community 222 - "Js Useappearance"
+### Community 214 - "Resources Js (8 nodes)"
 Cohesion: 0.21
 Nodes (9): { appearance, updateAppearance }, isDark, tabs, Appearance, getStoredAppearance(), handleSystemThemeChange(), updateTheme(), useAppearance() (+1 more)
 
-### Community 223 - "Js Components"
+### Community 215 - "Resources Js (14 nodes)"
+Cohesion: 0.21
+Nodes (8): getCardClasses(), handleOptionClick(), handler(), isOptionDisabled(), isSelectedOption(), normalizeSelected(), renderedQuestion(), renderMarkdown()
+
+### Community 216 - "Resources Js (14 nodes)"
+Cohesion: 0.14
+Nodes (8): Course, form, { isDark }, labelClass, PriceRow, Product, ProductType, props
+
+### Community 217 - "Resources Js (14 nodes)"
+Cohesion: 0.14
+Nodes (6): attempted, hasPendingQuestions, props, resumeUrl, selectedAssessment, summary
+
+### Community 218 - "Tests Browser (14 nodes)"
+Cohesion: 0.40
+Nodes (3): CheckoutFlowTest, Browser, Product
+
+### Community 219 - "Tests Browser (14 nodes)"
+Cohesion: 0.38
+Nodes (3): Browser, Product, StorefrontCertificationsTest
+
+### Community 221 - "App Http (13 nodes)"
+Cohesion: 0.31
+Nodes (4): RedirectResponse, Request, Response, StudyNoteController
+
+### Community 222 - "App Http (12 nodes)"
+Cohesion: 0.36
+Nodes (4): JsonResponse, Request, StudyController, StudyNoteBlock
+
+### Community 223 - "Business Services"
+Cohesion: 0.27
+Nodes (3): InventoryVendor, HasMany, DriveDiscoveryService
+
+### Community 224 - "Composer Require (13 nodes)"
+Cohesion: 0.15
+Nodes (13): require-dev, fakerphp/faker, larastan/larastan, laravel/dusk, laravel/framework, laravel/pail, laravel/pint, laravel/sail (+5 more)
+
+### Community 225 - "Resources Js (6 nodes)"
+Cohesion: 0.22
+Nodes (10): applyAdminThemeFromPage(), discoveredPages, pages, setup(), syncZiggyFromPage(), token, applyTheme(), getCurrentTheme() (+2 more)
+
+### Community 226 - "Resources Js (13 nodes)"
 Cohesion: 0.19
 Nodes (10): asText(), dynamicEntries, hasPrimaryMarkdown, knownKeys, normalizeMarkdownEscapes(), primaryMarkdown, props, renderBlockMarkdown() (+2 more)
 
-### Community 224 - "Js Components"
+### Community 227 - "Resources Js (13 nodes)"
 Cohesion: 0.19
 Nodes (5): getButtonClasses(), isCorrectAnswer(), isUserAnswer(), renderedQuestion(), renderMarkdown()
 
-### Community 225 - "Js Components"
+### Community 228 - "Resources Js (13 nodes)"
 Cohesion: 0.21
 Nodes (6): emitSelection(), handler(), initializeItems(), mounted(), question(), renderedQuestion()
 
-### Community 226 - "Admin Master"
+### Community 229 - "Resources Js (13 nodes)"
 Cohesion: 0.17
 Nodes (8): applyFilters(), clearFilters(), debouncedSearch, editForm, filters, hasActiveFilters, isEditModalOpen, props
 
-### Community 227 - "Learn Dashboard"
+### Community 230 - "Resources Js (13 nodes)"
 Cohesion: 0.15
 Nodes (5): expandedDomains, { isDark: isDarkMode }, page, progressBarColor, progressPercentage
 
-### Community 228 - "Learn Exams"
+### Community 231 - "Resources Js (13 nodes)"
 Cohesion: 0.18
 Nodes (4): nextQuestion(), onKeydown(), previousQuestion(), setup()
 
-### Community 229 - "Js Terminal"
-Cohesion: 0.42
-Nodes (8): builtinsOn(), runHelp(), runIfconfig(), runWhoami(), dispatchBuiltins(), TerminalExecutionContext, TerminalResult, PBQTerminalContent
+### Community 232 - "App Http (6 nodes)"
+Cohesion: 0.29
+Nodes (5): CleanupAuditLogs, AuditController, Request, Response, Audit
 
-### Community 230 - "Adminstudynotestest Test"
-Cohesion: 0.40
-Nodes (3): AdminStudyNotesTest, Browser, User
-
-### Community 231 - "Productdetailtest Test"
-Cohesion: 0.38
-Nodes (4): Browser, Product, User, ProductDetailTest
-
-### Community 234 - "Js Components"
+### Community 235 - "Resources Js (12 nodes)"
 Cohesion: 0.21
 Nodes (11): cancelButtonRef, confirmButtonClass, confirmButtonRef, emit, handleCancel(), handleClose(), handleConfirm(), iconBackgroundClass (+3 more)
 
-### Community 235 - "Js Components"
+### Community 236 - "Resources Js (12 nodes)"
 Cohesion: 0.20
 Nodes (4): getAnswerItemClasses(), getUserAnswers(), isCorrectOption(), renderedQuestion()
 
-### Community 236 - "Admin Catalog"
+### Community 237 - "Resources Js (12 nodes)"
+Cohesion: 0.17
+Nodes (8): emits, forwarded, props, delegatedProps, emits, forwarded, props, props
+
+### Community 238 - "Resources Js (12 nodes)"
 Cohesion: 0.17
 Nodes (9): Course, Domain, domainsObjectivesTopics, groupedObjectivesByDomain, isDark, Lesson, Objective, props (+1 more)
 
-### Community 237 - "Admin Catalog"
+### Community 239 - "Resources Js (12 nodes)"
 Cohesion: 0.17
 Nodes (8): Course, Domain, formData, { isAdminDark }, isDark, newTopicName, Props, Topic
 
-### Community 238 - "Admin Catalog"
+### Community 240 - "Resources Js (12 nodes)"
 Cohesion: 0.17
 Nodes (7): deletedLogo, form, isDark, logoFile, logoInput, logoPreviewUrl, props
 
-### Community 239 - "Admin Master"
-Cohesion: 0.18
-Nodes (8): applyFilters(), clearFilters(), debouncedSearch, editForm, filters, hasActiveFilters, isEditModalOpen, props
-
-### Community 240 - "Admin Sync"
+### Community 241 - "Resources Js (12 nodes)"
 Cohesion: 0.29
 Nodes (12): applySnapshot(), closeSyncModal(), getStepBoundaries(), resetSection(), retryLastSync(), runComparison(), startProgressTimer(), stopProgressTimer() (+4 more)
 
-### Community 241 - "Learn Producthome"
-Cohesion: 0.17
-Nodes (8): completionPct, { isDark }, primaryType, ProductType, Props, statItems, typeIconMap, typeTaglineMap
-
-### Community 242 - "Js Types"
+### Community 242 - "Resources Js (12 nodes)"
 Cohesion: 0.17
 Nodes (11): AppPageProps, Auth, BreadcrumbItem, BreadcrumbItemType, Course, Domain, Enrollment, NavItem (+3 more)
 
-### Community 244 - "Logfilemanagerservice Logcontroller"
+### Community 245 - "Tests Browser (12 nodes)"
+Cohesion: 0.44
+Nodes (3): Browser, Product, ProductDetailTest
+
+### Community 248 - "App Http (10 nodes)"
+Cohesion: 0.36
+Nodes (4): AdminOrderController, Order, Request, InertiaController
+
+### Community 249 - "Business Services"
 Cohesion: 0.27
 Nodes (3): LogController, Request, LogFileManagerService
 
-### Community 245 - "Pbqcontroller Controllers"
-Cohesion: 0.42
-Nodes (3): PBQController, JsonResponse, Request
-
-### Community 246 - "Webhookcontroller Controllers"
+### Community 250 - "App Http (7 nodes)"
 Cohesion: 0.29
 Nodes (4): Request, Response, WebhookController, StripePaymentService
 
-### Community 247 - "Lesson Feature"
-Cohesion: 0.22
-Nodes (6): BelongsTo, BelongsToMany, Relation, lessonsEnrolledUser(), Product, User
-
-### Community 248 - "Js Components"
+### Community 251 - "Resources Js (11 nodes)"
 Cohesion: 0.25
 Nodes (7): getAnswerItemClasses(), getUserAnswers(), isCorrectOption(), mounted(), question(), renderedQuestion(), setupItems()
 
-### Community 249 - "Js Components"
+### Community 252 - "Resources Js (11 nodes)"
 Cohesion: 0.20
 Nodes (9): colors, emits, handleLegendItemClick(), index, isMounted, legendItems, props, selectorsBar (+1 more)
 
-### Community 250 - "Js Components"
+### Community 253 - "Resources Js (11 nodes)"
 Cohesion: 0.18
 Nodes (8): delegatedProps, emits, forwarded, props, delegatedProps, emits, forwarded, props
 
-### Community 252 - "Admin Audits"
+### Community 254 - "Resources Js (11 nodes)"
 Cohesion: 0.18
 Nodes (3): hasChanges, isDarkMode, props
 
-### Community 253 - "Admin Inventory"
+### Community 255 - "Resources Js (11 nodes)"
 Cohesion: 0.20
 Nodes (8): activeScanId, handleScanRetry(), Metrics, props, refreshing, refreshInventory(), Scan, showScanModal
 
-### Community 254 - "Admin Orders"
-Cohesion: 0.18
-Nodes (7): { isDark }, Order, OrderItem, Payment, Product, Props, User
-
-### Community 255 - "Admin Products"
+### Community 256 - "Resources Js (11 nodes)"
 Cohesion: 0.18
 Nodes (6): Enrollment, { isDark }, Product, ProductPrice, props, SalesData
 
-### Community 256 - "Admin Study"
+### Community 257 - "Resources Js (11 nodes)"
 Cohesion: 0.18
 Nodes (7): form, groupedTopics, inputClass, { isDark }, isDarkMode, props, selectedTopic
 
-### Community 257 - "Admin System"
-Cohesion: 0.20
-Nodes (9): dateFrom, datePreset, dateTo, handleDatePresetChange(), isDatedLog, loading, loadLogs(), props (+1 more)
-
-### Community 258 - "Legal Privacysettings"
+### Community 258 - "Resources Js (11 nodes)"
 Cohesion: 0.18
 Nodes (6): deleteProcessing, exportProcessing, form, isDark, props, showDeleteConfirmation
 
-### Community 260 - "Js Components"
+### Community 260 - "Composer Scripts (4 nodes)"
+Cohesion: 0.24
+Nodes (10): scripts, post-autoload-dump, post-create-project-cmd, post-root-package-install, post-update-cmd, pre-autoload-dump, Illuminate\\Foundation\\ComposerScripts::postAutoloadDump, @php artisan key:generate --ansi (+2 more)
+
+### Community 261 - "Database Factories (10 nodes)"
+Cohesion: 0.33
+Nodes (3): PaymentFactory, Order, static
+
+### Community 262 - "Lightningcss Linux (1 nodes)"
+Cohesion: 0.20
+Nodes (9): lightningcss-linux-x64-gnu, optionalDependencies, lightningcss-linux-x64-gnu, @rollup/rollup-linux-x64-gnu, @tailwindcss/oxide-linux-x64-gnu, private, type, @rollup/rollup-linux-x64-gnu (+1 more)
+
+### Community 263 - "Resources Js (10 nodes)"
 Cohesion: 0.20
 Nodes (7): errors, message, page, progress, shouldShowGlobalFlash, show, type
 
-### Community 261 - "Js Components"
+### Community 264 - "Resources Js (10 nodes)"
 Cohesion: 0.22
 Nodes (8): chartRef, colors, emits, handleLegendItemClick(), index, isMounted, legendItems, props
 
-### Community 262 - "Js Components"
+### Community 265 - "Resources Js (10 nodes)"
 Cohesion: 0.20
 Nodes (8): activeSegmentKey, category, colors, index, isMounted, legendItems, props, totalValue
 
-### Community 263 - "Js Components"
+### Community 266 - "Resources Js (10 nodes)"
 Cohesion: 0.20
 Nodes (7): delegatedProps, emits, forwarded, props, delegatedProps, forwardedProps, props
 
-### Community 264 - "Admin Inventory"
+### Community 267 - "Resources Js (10 nodes)"
+Cohesion: 0.24
+Nodes (9): emits, isMobile, open, openMobile, props, setOpen(), setOpenMobile(), state (+1 more)
+
+### Community 268 - "Tests Js (6 nodes)"
+Cohesion: 0.22
+Nodes (4): ScanPayload, useScanStatus(), UseScanStatusOptions, MockEventSource
+
+### Community 269 - "Resources Js (8 nodes)"
+Cohesion: 0.24
+Nodes (9): copyText(), csrfToken(), downloadText(), flashButton(), FlashState, truncate(), useFlashState(), copyText() (+1 more)
+
+### Community 270 - "Resources Js (10 nodes)"
 Cohesion: 0.22
 Nodes (7): activeScanId, CourseItem, handleScanRetry(), props, refreshCourse(), refreshingCourseId, showScanModal
 
-### Community 265 - "Admin Pbqbuilder"
+### Community 271 - "Resources Js (10 nodes)"
 Cohesion: 0.22
 Nodes (10): closeContextMenu(), ctxDelete(), ctxDuplicate(), ctxSelect(), deleteComponent(), deleteModal(), exitModalEditor(), onKeydown() (+2 more)
 
-### Community 266 - "Admin Questions"
+### Community 272 - "Resources Js (10 nodes)"
 Cohesion: 0.22
 Nodes (5): goToQuestion(), isDark, navigateTo(), props, renderContent()
 
-### Community 267 - "Pbq Index"
+### Community 273 - "Resources Js (5 nodes)"
 Cohesion: 0.27
 Nodes (6): fetchList(), isLoading, items, loadError, getPbqs(), PbqListItem
 
-### Community 268 - "Js Services"
+### Community 274 - "Resources Js (10 nodes)"
 Cohesion: 0.20
 Nodes (4): Order, OrderItem, Payment, Product
 
-### Community 271 - "Domaincontroller Controllers"
+### Community 277 - "Domain Events"
+Cohesion: 0.31
+Nodes (4): TaskAvailableEvent, InteractsWithSockets, PrivateChannel, ShouldBroadcastNow
+
+### Community 278 - "App Http (9 nodes)"
 Cohesion: 0.39
-Nodes (4): DomainController, RedirectResponse, Request, Response
+Nodes (4): RedirectResponse, Request, Response, TopicController
 
-### Community 272 - "Rsacontroller Controllers"
-Cohesion: 0.50
-Nodes (3): JsonResponse, Request, RSAController
-
-### Community 273 - "Conceptsimport Batchsize"
-Cohesion: 0.28
-Nodes (3): ConceptsImport, WithBatchInserts, WithChunkReading
-
-### Community 274 - "Enrollmentconfirmation Attachments"
+### Community 279 - "App Mail (6 nodes)"
 Cohesion: 0.31
 Nodes (4): EnrollmentConfirmation, Content, Envelope, Mailable
 
-### Community 275 - "Studynoteblockcompletion Belongsto"
-Cohesion: 0.25
-Nodes (3): BelongsTo, self, StudyNoteBlockCompletion
-
-### Community 277 - "Js Components"
-Cohesion: 0.22
-Nodes (6): { isDark: themeIsDarkMode }, isDarkMode, page, progress, props, showMessage
-
-### Community 278 - "Js Components"
+### Community 283 - "Resources Js (9 nodes)"
 Cohesion: 0.25
 Nodes (7): colors, emits, handleLegendItemClick(), index, isMounted, legendItems, props
 
-### Community 279 - "Collapsible Js"
+### Community 284 - "Resources Js (9 nodes)"
 Cohesion: 0.22
 Nodes (5): emits, forwarded, props, props, props
 
-### Community 280 - "Js Types"
+### Community 285 - "Resources Js (7 nodes)"
 Cohesion: 0.25
 Nodes (7): useBuilderDrag(), BuilderModal, BuilderModalTab, BuilderPBQ, DesignMode, ModalMode, TabId
 
-### Community 281 - "Admin Audits"
-Cohesion: 0.31
-Nodes (6): applyFilters(), clearFilters(), filters, formatDate(), handleDatePresetChange(), props
-
-### Community 282 - "Admin Catalog"
+### Community 286 - "Resources Js (9 nodes)"
 Cohesion: 0.22
 Nodes (7): CourseLevel, form, { isAdminDark }, isDark, props, Vendor, VendorsResponse
 
-### Community 283 - "Admin Catalog"
+### Community 287 - "Resources Js (9 nodes)"
 Cohesion: 0.22
 Nodes (7): Course, CourseLevel, form, { isDark }, props, Vendor, VendorsResponse
 
-### Community 284 - "Admin Master"
+### Community 288 - "Resources Js (9 nodes)"
 Cohesion: 0.25
 Nodes (6): applyFilters(), clearFilters(), debouncedSearch, filters, hasActiveFilters, props
 
-### Community 285 - "Admin Permissions"
+### Community 289 - "Resources Js (9 nodes)"
+Cohesion: 0.22
+Nodes (6): isDark, mode, pbq, props, renderKey, resetKey
+
+### Community 290 - "Resources Js (9 nodes)"
 Cohesion: 0.25
 Nodes (6): applyFilters(), clearFilters(), debouncedSearch, filters, hasActiveFilters, props
 
-### Community 286 - "Admin Products"
+### Community 291 - "Resources Js (9 nodes)"
 Cohesion: 0.22
 Nodes (4): Course, form, { isDark }, labelClass
 
-### Community 287 - "Dashboard Index"
+### Community 292 - "Resources Js (9 nodes)"
 Cohesion: 0.22
 Nodes (6): Enrollment, firstName, page, props, RecentResult, statCards
 
-### Community 288 - "Learn Study"
+### Community 293 - "Resources Js (9 nodes)"
 Cohesion: 0.28
 Nodes (5): getAvailableNotes(), getEstimatedTime(), getTotalTopics(), isDarkMode, props
 
-### Community 290 - "Taskavailableevent Scheduler"
-Cohesion: 0.25
-Nodes (4): TaskAvailableEvent, InteractsWithSockets, PrivateChannel, ShouldBroadcastNow
+### Community 295 - "App Http (8 nodes)"
+Cohesion: 0.54
+Nodes (3): ECCController, JsonResponse, Request
 
-### Community 291 - "Authenticatedsessioncontroller Controllers"
-Cohesion: 0.43
-Nodes (4): AuthenticatedSessionController, RedirectResponse, Request, Response
+### Community 297 - "App Http (8 nodes)"
+Cohesion: 0.54
+Nodes (3): HMACController, JsonResponse, Request
 
-### Community 292 - "Digitalsignaturecontroller Controllers"
-Cohesion: 0.50
-Nodes (3): DigitalSignatureController, JsonResponse, Request
-
-### Community 294 - "Rainbowtablecontroller Controllers"
+### Community 298 - "App Http (8 nodes)"
 Cohesion: 0.43
 Nodes (3): JsonResponse, Request, RainbowTableController
 
-### Community 295 - "Js Components"
+### Community 301 - "Resources Js (8 nodes)"
 Cohesion: 0.25
 Nodes (5): alignmentClasses, dropdownEl, open, props, triggerEl
 
-### Community 296 - "Js Components"
+### Community 302 - "Resources Js (8 nodes)"
 Cohesion: 0.32
 Nodes (7): close(), closeOnEscape(), dialog, emit, maxWidthClass, props, showSlot
 
-### Community 297 - "Js Components"
+### Community 303 - "Resources Js (8 nodes)"
+Cohesion: 0.32
+Nodes (4): initializeOptions(), mounted(), question(), renderedQuestion()
+
+### Community 304 - "Resources Js (8 nodes)"
 Cohesion: 0.25
 Nodes (3): props, wm, defaultColors()
 
-### Community 298 - "Admin Master"
-Cohesion: 0.29
-Nodes (6): emit, form, isLoading, localShow, props, submit()
-
-### Community 299 - "Catalog Index"
+### Community 305 - "Resources Js (8 nodes)"
 Cohesion: 0.25
 Nodes (6): filteredProducts, planOrder, PriceRow, ProductRow, props, selectedVendorId
 
-### Community 300 - "Certifications Index"
+### Community 306 - "Resources Js (8 nodes)"
 Cohesion: 0.25
 Nodes (6): filteredProducts, planOrder, PriceRow, ProductRow, props, selectedVendorId
 
-### Community 302 - "Learn Videos"
+### Community 307 - "Resources Js (8 nodes)"
 Cohesion: 0.39
 Nodes (5): findNextVideo(), findPreviousVideo(), playNextVideo(), playPreviousVideo(), playVideo()
 
-### Community 303 - "Js Types"
+### Community 308 - "Resources Js (8 nodes)"
 Cohesion: 0.25
 Nodes (7): ComponentCustomProperties, ImportMeta, ImportMetaEnv, @inertiajs/core, PageProps, vite/client, vue
 
-### Community 304 - "Synccontroller Controllers"
-Cohesion: 0.33
-Nodes (4): JsonResponse, Request, Response, SyncController
-
-### Community 305 - "Assessmentcontroller Controllers"
+### Community 310 - "App Http (7 nodes)"
 Cohesion: 0.48
 Nodes (4): AssessmentController, Collection, Request, Response
 
-### Community 310 - "Js Components"
+### Community 317 - "Composer Allow (2 nodes)"
+Cohesion: 0.29
+Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, preferred-install, sort-packages
+
+### Community 319 - "Resources Js (7 nodes)"
 Cohesion: 0.29
 Nodes (4): emits, forwarded, props, props
 
-### Community 311 - "Popover Js"
-Cohesion: 0.29
-Nodes (4): emits, forwarded, props, props
-
-### Community 312 - "Js Components"
-Cohesion: 0.33
-Nodes (4): delegatedProps, props, delegatedProps, props
-
-### Community 313 - "Admin Catalog"
+### Community 320 - "Resources Js (7 nodes)"
 Cohesion: 0.33
 Nodes (7): applySSEPayload(), onCourseChange(), retryLastSync(), runComparison(), startSSEListening(), triggerCurriculumSync(), triggerQuestionsSync()
 
-### Community 314 - "Admin Users"
+### Community 321 - "Resources Js (7 nodes)"
 Cohesion: 0.29
-Nodes (4): availableRoles, form, isDarkMode, props
+Nodes (3): fileInput, form, { isAdminDark: isDark }
 
-### Community 315 - "Library Courseenrollment"
+### Community 322 - "Resources Js (7 nodes)"
 Cohesion: 0.29
 Nodes (5): CourseEnrollment, enrolledCount, props, totalDomains, totalTopics
 
-### Community 316 - "Tools Jwt"
-Cohesion: 0.29
-Nodes (7): copyText(), copyToken(), decodeToken(), flashButton(), handleDecodeInput(), loadExampleDecoder(), sendGeneratedToDecoder()
-
-### Community 317 - "Tools Jwt"
-Cohesion: 0.43
-Nodes (7): csrfToken(), generateRS256Keys(), generateToken(), post(), runVerify(), showError(), showSuccess()
-
-### Community 318 - "Js Components"
+### Community 324 - "Tests Js (7 nodes)"
 Cohesion: 0.29
 Nodes (4): globalConfig, mockAxiosGet, mockAxiosPost, sampleCourses
 
-### Community 320 - "Profilepreferencescontroller Controllers"
+### Community 326 - "App Http (6 nodes)"
 Cohesion: 0.60
 Nodes (3): JsonResponse, Request, ProfilePreferencesController
 
-### Community 321 - "Checkoutcontroller Controllers"
-Cohesion: 0.53
-Nodes (4): CheckoutController, RedirectResponse, Request, Response
-
-### Community 322 - "Adminaccess Middleware"
-Cohesion: 0.53
-Nodes (4): AdminAccess, Closure, Request, Response
-
-### Community 323 - "Authenticateagent Middleware"
-Cohesion: 0.53
-Nodes (4): AuthenticateAgent, Closure, Request, Response
-
-### Community 324 - "Contentsecuritypolicy Middleware"
-Cohesion: 0.53
-Nodes (4): ContentSecurityPolicy, Closure, Request, Response
-
-### Community 325 - "Handleappearance Middleware"
-Cohesion: 0.53
-Nodes (4): HandleAppearance, Closure, Request, Response
-
-### Community 326 - "Handleinertiarequests Middleware"
-Cohesion: 0.53
-Nodes (3): HandleInertiaRequests, Request, Middleware
-
-### Community 327 - "Logadminattempts Middleware"
-Cohesion: 0.53
-Nodes (4): LogAdminAttempts, Closure, Request, Response
-
-### Community 328 - "Checkbox Js"
+### Community 328 - "Composer Psr (4 nodes)"
 Cohesion: 0.33
-Nodes (4): delegatedProps, emits, forwarded, props
+Nodes (6): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\, Database\\Seeders\\Domains\\
 
-### Community 329 - "Separator Js"
+### Community 329 - "Composer Extra (1 nodes)"
 Cohesion: 0.33
-Nodes (3): delegatedProps, props, props
+Nodes (6): extra, google/apiclient-services, laravel, dont-discover, Drive, Sheets
 
-### Community 330 - "Slider Js"
-Cohesion: 0.33
-Nodes (4): delegatedProps, emits, forwarded, props
-
-### Community 331 - "Switch Js"
-Cohesion: 0.33
-Nodes (4): delegatedProps, emits, forwarded, props
-
-### Community 332 - "Admin Dashboard"
+### Community 332 - "Resources Js (6 nodes)"
 Cohesion: 0.33
 Nodes (4): DomainWeakness, ExamStats, RecentAttempt, Stats
 
-### Community 333 - "Admin Permissions"
-Cohesion: 0.40
-Nodes (5): form, processing, props, safeRoute(), submit()
-
-### Community 334 - "Admin Permissions"
-Cohesion: 0.47
-Nodes (5): assignRole(), props, revokeRole(), safeRoute(), selectedRoleToAssign
-
-### Community 335 - "Admin Questions"
+### Community 333 - "Resources Js (6 nodes)"
 Cohesion: 0.53
 Nodes (6): addProgressMessage(), applyImportEvent(), formatFileSize(), setupEventListener(), syncFromSheets(), uploadFile()
 
-### Community 340 - "Aigenerationexception Construct"
-Cohesion: 0.50
-Nodes (3): AIGenerationException, Throwable, RuntimeException
+### Community 334 - "Resources Js (6 nodes)"
+Cohesion: 0.33
+Nodes (3): availableRoles, form, isDarkMode
 
-### Community 341 - "Enforceconsentforanalyticsandmarketing Middleware"
-Cohesion: 0.60
-Nodes (3): EnforceConsentForAnalyticsAndMarketing, Closure, Request
+### Community 336 - "Scripts Check (6 nodes)"
+Cohesion: 0.47
+Nodes (5): isCamelCase(), isPascalCase(), root, violations, walk()
 
-### Community 342 - "Ensureuserenrolled Middleware"
-Cohesion: 0.60
-Nodes (3): EnsureUserEnrolled, Closure, Request
-
-### Community 344 - "Js Components"
-Cohesion: 0.50
-Nodes (4): elRef, emits, onLegendItemClick(), props
-
-### Community 345 - "Js Components"
-Cohesion: 0.40
-Nodes (4): delegatedProps, emits, forwarded, props
-
-### Community 346 - "Admin Catalog"
-Cohesion: 0.60
-Nodes (5): addProgressMessage(), applyImportEvent(), formatFileSize(), setupEventListener(), uploadFile()
-
-### Community 347 - "Admin Pbqbuilder"
-Cohesion: 0.60
-Nodes (5): addComponent(), addComponentToModalTab(), addComponentToSingleMode(), COMPONENT_TYPES, handleAddComponent()
-
-### Community 351 - "Queriesdifficultylevels Scopeforalldifficultylevels"
-Cohesion: 0.83
-Nodes (3): Builder, scopeForAllDifficultyLevels(), scopeForDifficultyLevel()
-
-### Community 352 - "Js Components"
-Cohesion: 0.50
-Nodes (3): emit, props, proxyChecked
-
-### Community 353 - "Accordion Js"
-Cohesion: 0.50
-Nodes (3): emits, forwarded, props
-
-### Community 354 - "Js Components"
-Cohesion: 0.50
-Nodes (3): emit, internalOpen, props
-
-### Community 355 - "Js Components"
-Cohesion: 0.50
-Nodes (3): computedModel, emit, props
-
-### Community 356 - "Js Components"
-Cohesion: 0.50
-Nodes (3): composedClass, emit, props
-
-### Community 357 - "Usetoast Js"
+### Community 340 - "Resources Js (4 nodes)"
 Cohesion: 0.50
 Nodes (3): Toast, ToastType, useToast()
 
-### Community 358 - "Learn Exams"
-Cohesion: 0.67
-Nodes (4): autoPauseExam(), pauseExam(), prepareAnswer(), saveAnswer()
+### Community 341 - "Resources Js (5 nodes)"
+Cohesion: 0.60
+Nodes (5): addProgressMessage(), applyImportEvent(), formatFileSize(), setupEventListener(), uploadFile()
 
-### Community 360 - "Tools Aes"
+### Community 342 - "Resources Js (5 nodes)"
+Cohesion: 0.60
+Nodes (5): addComponent(), addComponentToModalTab(), addComponentToSingleMode(), COMPONENT_TYPES, handleAddComponent()
+
+### Community 347 - "App Traits (4 nodes)"
+Cohesion: 0.83
+Nodes (3): Builder, scopeForAllDifficultyLevels(), scopeForDifficultyLevel()
+
+### Community 350 - "Resources Js (4 nodes)"
 Cohesion: 0.67
 Nodes (4): bytesToHex(), fillEncryptIv(), fillEncryptKey(), randomBytes()
 
-### Community 361 - "Tools Aes"
+### Community 351 - "Resources Js (4 nodes)"
 Cohesion: 0.50
 Nodes (4): csrfToken(), performDecryption(), performEncryption(), post()
 
-### Community 362 - "Js Components"
-Cohesion: 0.50
-Nodes (3): mockDisplayProgress, mockIsPolling, mockScanState
+### Community 415 - "Package Dependencies (1 nodes)"
+Cohesion: 0.67
+Nodes (3): vite, vite, vite
 
 ## Knowledge Gaps
-- **2419 isolated node(s):** `discoveredPages`, `pages`, `token`, `Topic`, `Objective` (+2414 more)
+- **2588 isolated node(s):** `husky.sh script`, `PATH`, `$schema`, `style`, `typescript` (+2583 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **63 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **106 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `useTheme()` connect `Admin Catalog` to `Admin Pbqbuilder`, `Admin Study`, `Learn Domains`, `Admin Show`, `Admin Orders`, `Learn Exams`, `Js Components`, `Admin Enrollments`, `Admin Catalog`, `Admin Catalog`, `Admin Products`, `Js Components`, `Sync Admin`, `Admin Show`, `Admin Js`, `Js Layouts`, `Js Layouts`, `Study Notes`, `Learn Lessons`, `Learn Resources`, `Learn Lessons`, `Js Layouts`, `Learn Exams`, `Learn Resources`, `Admin Questions`, `Pbq Admin`, `Admin Products`, `Learn Objectives`, `Pbq Admin`, `Admin Products`, `Learn Exams`, `Learn Dashboard`, `Learn Exams`, `Learn Lessons`, `Admin Catalog`, `Admin Catalog`, `Admin Catalog`, `Admin Questions`, `Learn Objectives`, `Learn Producthome`, `Learn Js`, `Learn Objectives`, `Admin Enrollments`, `Learn Study`, `Admin Orders`, `Admin Products`?**
-  _High betweenness centrality (0.136) - this node is a cross-community bridge._
-- **Why does `DuskTestCase` connect `Test Catalogmanagementtest` to `Aestooltest Tools`, `Test Feature`, `Feature Domain`, `Digitalsignaturetooltest Tools`, `Hmactooltest Tools`, `Adminproducttest Product`, `Ecctooltest Tools`, `Hashtooltest Tools`, `Jwttooltest Tools`, `Pgptooltest Tools`, `Rainbowtabletooltest Tools`, `Adminorderenrollmenttest Test`, `Bcrypttooltest Tools`, `Masterdatatest Test`, `Aestooltest Tools`, `Rsatooltest Tools`, `Checkoutflowtest Test`, `Storefrontcertificationstest Test`, `Adminstudynotestest Test`, `Productdetailtest Test`, `Usermanagementtest Test`, `Authflowtest Test`, `Rsatooltest Tools`?**
-  _High betweenness centrality (0.123) - this node is a cross-community bridge._
-- **Why does `Controller` connect `Controllers Auth` to `Controllers Learn`, `Controllers Coursecontroller`, `Emailverificationcontroller Controllers`, `Vendorcontroller Controllers`, `Unit Inventory`, `Inventory Controllers`, `Pbqsessioncontroller Pbqtextinputvalidatortest`, `Examsettingcontroller Engines`, `Domaincontroller Controllers`, `Rsacontroller Controllers`, `Courseimportcontroller Courseimportrun`, `Productimportcontroller Productimportrun`, `Courseoutlineservice Studynotescontroller`, `Feature Domain`, `Feature Learn`, `Inventory Coursecontroller`, `Curriculumimportcontroller Controllers`, `Questionusagecontroller Controllers`, `Ordercontroller Orderservice`, `Agentcontroller Scheduler`, `Authenticatedsessioncontroller Controllers`, `Digitalsignaturecontroller Controllers`, `Hashcontroller Controllers`, `Question Adaptivepracticeservice`, `Rainbowtablecontroller Controllers`, `Courselevelcontroller Controllers`, `Controllers Privacycontroller`, `Bloom Bloomcontroller`, `Studynoteblockcontroller Admin`, `Controllers Admin`, `Synccontroller Controllers`, `Assessmentcontroller Controllers`, `Questionlevelcontroller Controllers`, `Controllers Tools`, `Conceptcontroller Admin`, `Order Adminordercontroller`, `Vendorimportcontroller Vendorimportrun`, `Examtypecontroller Controllers`, `Profilepreferencescontroller Controllers`, `Checkoutcontroller Controllers`, `Jwtcontroller Controllers`, `Pbq Pbqadmincontroller`, `Apiresponse Apicontroller`, `Controllers Profilecontroller`, `Aescontroller Controllers`, `Permissioncontroller Controllers`, `Coursecontroller Controllers`, `Usercontroller Controllers`, `Pbqcontroller Controllers`, `Difficultylevelcontroller Difficultylevel`, `Controllers Admin`, `Logfilemanagerservice Logcontroller`, `Pbqcontroller Controllers`, `Paymentgatewaymanager Controllers`, `Webhookcontroller Controllers`, `Producttypeimportcontroller Producttypeimportrun`, `Studynotecontroller Controllers`, `Tools Bcryptcontroller`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+- **Why does `vue` connect `Resources Js (94 nodes)` to `Resources Js (171 nodes)`, `Resources Js (99 nodes)`, `Resources Js (133 nodes)`, `Resources Js (107 nodes)`, `Resources Js (77 nodes)`, `Resources Js (84 nodes)`, `Resources Js (79 nodes)`, `Resources Js (58 nodes)`, `Resources Js (66 nodes)`, `Resources Js (62 nodes)`, `Resources Js (58 nodes)`, `Resources Js (38 nodes)`, `Resources Js (41 nodes)`, `Resources Js (55 nodes)`, `Resources Js (55 nodes)`, `Resources Js (52 nodes)`, `Resources Js (27 nodes)`, `Resources Js (48 nodes)`, `Resources Js (50 nodes)`, `Resources Js (28 nodes)`, `Resources Js (42 nodes)`, `Resources Js (49 nodes)`, `Resources Js (44 nodes)`, `Resources Js (43 nodes)`, `Resources Js (46 nodes)`, `Resources Js (45 nodes)`, `Resources Js (42 nodes)`, `Resources Js (40 nodes)`, `Resources Js (40 nodes)`, `Resources Js (35 nodes)`, `Resources Js (36 nodes)`, `Resources Js (37 nodes)`, `Resources Js (21 nodes)`, `Resources Js (35 nodes)`, `Resources Js (34 nodes)`, `Resources Js (35 nodes)`, `Resources Js (30 nodes)`, `Resources Js (34 nodes)`, `Resources Js (34 nodes)`, `Resources Js (11 nodes)`, `Resources Js (33 nodes)`, `Resources Js (32 nodes)`, `Resources Js (31 nodes)`, `Resources Js (31 nodes)`, `Resources Js (31 nodes)`, `Resources Js (18 nodes)`, `Resources Js (30 nodes)`, `Resources Js (28 nodes)`, `Resources Js (25 nodes)`, `Resources Js (29 nodes)`, `Resources Js (27 nodes)`, `Resources Js (28 nodes)`, `Resources Js (28 nodes)`, `Resources Js (27 nodes)`, `Resources Js (26 nodes)`, `Resources Js (11 nodes)`, `Resources Js (13 nodes)`, `Resources Js (26 nodes)`, `Resources Js (26 nodes)`, `Resources Js (26 nodes)`, `Resources Js (21 nodes)`, `Resources Js (24 nodes)`, `Resources Js (25 nodes)`, `Resources Js (24 nodes)`, `Resources Js (24 nodes)`, `Resources Js (24 nodes)`, `Resources Js (22 nodes)`, `Resources Js (23 nodes)`, `Resources Js (23 nodes)`, `Resources Js (18 nodes)`, `Resources Js (21 nodes)`, `Resources Js (22 nodes)`, `Resources Js (22 nodes)`, `Resources Js (16 nodes)`, `Resources Js (16 nodes)`, `Resources Js (20 nodes)`, `Resources Js (19 nodes)`, `Resources Js (12 nodes)`, `Resources Js (19 nodes)`, `Resources Js (18 nodes)`, `Resources Js (9 nodes)`, `Resources Js (18 nodes)`, `Resources Js (18 nodes)`, `Resources Js (11 nodes)`, `Resources Js (17 nodes)`, `Resources Js (17 nodes)`, `Resources Js (17 nodes)`, `Resources Js (17 nodes)`, `Resources Js (17 nodes)`, `Resources Js (16 nodes)`, `Resources Js (16 nodes)`, `Resources Js (15 nodes)`, `Resources Js (15 nodes)`, `Resources Js (15 nodes)`, `Resources Js (15 nodes)`, `Resources Js (15 nodes)`, `Resources Js (15 nodes)`, `Resources Js (15 nodes)`, `Composer Autoload (2 nodes)`, `Resources Js (8 nodes)`, `Resources Js (14 nodes)`, `Resources Js (6 nodes)`, `Resources Js (13 nodes)`, `Resources Js (13 nodes)`, `Resources Js (13 nodes)`, `Resources Js (12 nodes)`, `Resources Js (12 nodes)`, `Resources Js (12 nodes)`, `Resources Js (12 nodes)`, `Resources Js (12 nodes)`, `Resources Js (11 nodes)`, `Resources Js (11 nodes)`, `Resources Js (11 nodes)`, `Resources Js (11 nodes)`, `Resources Js (11 nodes)`, `Resources Js (11 nodes)`, `Resources Js (10 nodes)`, `Resources Js (10 nodes)`, `Resources Js (10 nodes)`, `Resources Js (10 nodes)`, `Resources Js (10 nodes)`, `Tests Js (6 nodes)`, `Resources Js (8 nodes)`, `Resources Js (10 nodes)`, `Resources Js (10 nodes)`, `Resources Js (5 nodes)`, `Resources Js (9 nodes)`, `Resources Js (7 nodes)`, `Resources Js (9 nodes)`, `Resources Js (9 nodes)`, `Resources Js (9 nodes)`, `Resources Js (9 nodes)`, `Resources Js (9 nodes)`, `Resources Js (9 nodes)`, `Resources Js (9 nodes)`, `Resources Js (8 nodes)`, `Resources Js (8 nodes)`, `Resources Js (8 nodes)`, `Resources Js (8 nodes)`, `Resources Js (8 nodes)`, `Resources Js (7 nodes)`, `Resources Js (7 nodes)`, `Resources Js (6 nodes)`, `Resources Js (6 nodes)`, `Resources Js (5 nodes)`, `Resources Js (4 nodes)`, `Resources Js (4 nodes)`?**
+  _High betweenness centrality (0.603) - this node is a cross-community bridge._
+- **Why does `DuskTestCase` connect `Tests Browser (9 nodes)` to `Tests Browser (23 nodes)`, `Tests Browser (10 nodes)`, `Tests Browser (59 nodes)`, `Tests Browser (59 nodes)`, `Tests Browser (53 nodes)`, `Tests Browser (19 nodes)`, `Tests Browser (50 nodes)`, `Tests Browser (50 nodes)`, `Tests Browser (50 nodes)`, `Tests Browser (8 nodes)`, `App Models (10 nodes)`, `Tests Browser (42 nodes)`, `Tests Browser (16 nodes)`, `Tests Browser (37 nodes)`, `Tests Browser (35 nodes)`, `Tests Browser (35 nodes)`, `Tests Browser (34 nodes)`, `Tests Browser (14 nodes)`, `Tests Browser (14 nodes)`, `Tests Browser (12 nodes)`, `Tests Browser (12 nodes)`, `Tests Browser (12 nodes)`, `Tests Browser (12 nodes)`, `Tests Browser (12 nodes)`?**
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
+- **Why does `User` connect `Tests Feature (24 nodes)` to `App Http (33 nodes)`, `Tests Browser (23 nodes)`, `App Http (89 nodes)`, `Tests Unit (16 nodes)`, `Tests Feature (19 nodes)`, `App Http (12 nodes)`, `Tests Feature (20 nodes)`, `Tests Browser (9 nodes)`, `Database Factories (9 nodes)`, `User Model`, `Tests Browser (19 nodes)`, `Business Services`, `App Http (25 nodes)`, `Tests Browser (8 nodes)`, `App Models (10 nodes)`, `App Policies (7 nodes)`, `Business Services`, `Database Factories (7 nodes)`, `App Http (15 nodes)`, `Tests Browser (16 nodes)`, `App Http (28 nodes)`, `Tests Feature (7 nodes)`, `Business Services`, `App Policies (6 nodes)`, `Database Factories (6 nodes)`, `Database Factories (6 nodes)`, `Tests Browser (34 nodes)`, `App Http (17 nodes)`, `Tests Feature (5 nodes)`, `Tests Browser (14 nodes)`, `Tests Browser (14 nodes)`, `Tests Unit (14 nodes)`, `User Model`, `Database Seeders (3 nodes)`, `App Http (12 nodes)`, `Tests Browser (12 nodes)`, `Tests Browser (12 nodes)`, `Tests Browser (12 nodes)`, `Tests Browser (12 nodes)`?**
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
+- **Are the 74 inferred relationships involving `User` (e.g. with `.index()` and `.forgotPassword()`) actually correct?**
+  _`User` has 74 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 8 inferred relationships involving `Product` (e.g. with `.handle()` and `.compare()`) actually correct?**
   _`Product` has 8 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 31 inferred relationships involving `Course` (e.g. with `.index()` and `.products()`) actually correct?**
-  _`Course` has 31 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `discoveredPages`, `pages`, `token` to the rest of the system?**
-  _2419 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Admin Pbqbuilder` be split into smaller, more focused modules?**
-  _Cohesion score 0.015037593984962405 - nodes in this community are weakly interconnected._
+- **What connects `husky.sh script`, `PATH`, `$schema` to the rest of the system?**
+  _2588 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Resources Js (171 nodes)` be split into smaller, more focused modules?**
+  _Cohesion score 0.019998671184638894 - nodes in this community are weakly interconnected._
