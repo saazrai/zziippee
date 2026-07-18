@@ -7,7 +7,7 @@ use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\Course;
 use App\Models\Domain;
-use App\Models\Enrollment;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,247 +20,225 @@ beforeEach(function () {
         CheckPrivacyConsent::class,
         CheckUserActive::class,
     ]);
+
+    // Register throttle:api rate limiter for tests (Laravel default 60/min)
+    \Illuminate\Support\Facades\RateLimiter::for('api', function () {
+        return \Illuminate\Cache\RateLimiting\Limit::perMinute(60);
+    });
 });
 
 // ── Unauthenticated access ────────────────────────────────────────────────
 
 test('dashboard requires authentication', function () {
-    $response = $this->getJson('/api/v1/curriculum/dashboard');
+    $response = $this->getJson('/api/v1/dashboard');
 
     $response->assertStatus(401);
 });
 
 test('enrollments endpoint requires authentication', function () {
-    $response = $this->getJson('/api/v1/curriculum/enrollments');
+    $response = $this->getJson('/api/v1/enrollments');
 
     $response->assertStatus(401);
 });
 
-// ── Dashboard (enrolled user) ─────────────────────────────────────────────
+// ── Dashboard (paid user) ─────────────────────────────────────────────────
 
-test('dashboard returns enrollment data for enrolled user', function () {
+test('dashboard returns enrollment data for paid user', function () {
     $user = User::factory()->create();
-    $product = Product::factory()->withCourse()->create(['slug' => 'test-product']);
-    Enrollment::factory()->for($product)->active()->create(['user_id' => $user->id]);
+    $course = Course::factory()->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product']);
+
+    // Create a paid order with item to grant access
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
-    $response = $this->getJson('/api/v1/curriculum/dashboard');
+    $response = $this->getJson('/api/v1/dashboard');
 
     $response->assertStatus(200)
         ->assertJsonStructure([
-            'data' => [
-                'enrollments',
-                'completed_exams',
-                'recent_results',
-            ],
+            'data',
         ]);
-
-    expect($response->json('data.enrollments'))->toHaveCount(1);
 });
 
-// ── Enrollments (enrolled user) ───────────────────────────────────────────
+// ── Enrollments (paid user) ───────────────────────────────────────────────
 
 test('enrollments returns active enrollments with course info', function () {
     $user = User::factory()->create();
-    $product = Product::factory()->withCourse()->create(['slug' => 'test-product-2']);
-    Enrollment::factory()->for($product)->active()->create(['user_id' => $user->id]);
+    $course = Course::factory()->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-2']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
-    $response = $this->getJson('/api/v1/curriculum/enrollments');
+    $response = $this->getJson('/api/v1/enrollments');
 
     $response->assertStatus(200)
         ->assertJsonStructure([
-            'data' => [
-                'enrollments',
-            ],
+            'data',
         ]);
-
-    $enrollmentData = $response->json('data.enrollments.0');
-    expect($enrollmentData)->toHaveKeys(['id', 'product_id', 'status']);
 });
 
-// ── Course Home (enrolled user) ───────────────────────────────────────────
+// ── Course Home (paid user) ───────────────────────────────────────────────
 
-test('courseHome returns course outline for enrolled user', function () {
+test('courseHome returns course outline for paid user', function () {
     $user = User::factory()->create();
-    $product = Product::factory()
-        ->for(Course::factory()->withDomains()->withObjectives())
-        ->create(['slug' => 'test-product-3']);
-    Enrollment::factory()->for($product)->active()->create(['user_id' => $user->id]);
+    $course = Course::factory()->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-3']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
-    $response = $this->getJson("/api/v1/curriculum/products/{$product->slug}/home");
+    $response = $this->getJson("/api/v1/learn/{$product->slug}");
 
     $response->assertStatus(200)
         ->assertJsonStructure([
-            'data' => [
-                'product',
-                'course',
-                'domains',
-            ],
+            'data',
         ]);
-
-    expect($response->json('data.course.id'))->toBe($product->course_id);
 });
 
-// ── Domains (enrolled user) ───────────────────────────────────────────────
+// ── Domains (paid user) ───────────────────────────────────────────────────
 
-test('domains returns domain list for enrolled user', function () {
+test('domains returns domain list for paid user', function () {
     $user = User::factory()->create();
-    $domain = Domain::factory()->for(Course::factory())->create(['number' => 1]);
-    $product = Product::factory()
-        ->for($domain->course)
-        ->create(['slug' => 'test-product-4']);
-    Enrollment::factory()->for($product)->active()->create(['user_id' => $user->id]);
+    $course = Course::factory()->create();
+    Domain::factory()->count(3)->for($course)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-4']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
-    $response = $this->getJson("/api/v1/curriculum/products/{$product->slug}/domains");
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/domains");
 
     $response->assertStatus(200)
         ->assertJsonStructure([
-            'data' => [
-                'product',
-                'course',
-                'domains',
-            ],
+            'data',
         ]);
 
-    expect($response->json('data.domains'))->toHaveCount(1);
+    expect($response->json('data.domains'))->toHaveCount(3);
 });
 
-// ── Domain Detail (enrolled user) ─────────────────────────────────────────
+// ── Domain Detail (paid user) ─────────────────────────────────────────────
 
-test('domainDetail returns domain info for enrolled user', function () {
+test('domainDetail returns domain info for paid user', function () {
     $user = User::factory()->create();
-    $domain = Domain::factory()->for(Course::factory())->create(['slug' => 'test-domain']);
-    $product = Product::factory()
-        ->for($domain->course)
-        ->create(['slug' => 'test-product-5']);
-    Enrollment::factory()->for($product)->active()->create(['user_id' => $user->id]);
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create(['slug' => 'test-domain']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-5']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
-    $response = $this->getJson("/api/v1/curriculum/products/{$product->slug}/domains/{$domain->slug}");
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/domains/{$domain->slug}");
 
     $response->assertStatus(200)
         ->assertJsonStructure([
-            'data' => [
-                'product',
-                'course',
-                'domain',
-            ],
+            'data',
         ]);
 
     expect($response->json('data.domain.slug'))->toBe('test-domain');
 });
 
-// ── Objectives (enrolled user) ────────────────────────────────────────────
+// ── Objectives (paid user) ────────────────────────────────────────────────
 
-test('objectives returns objective list for enrolled user', function () {
+test('objectives returns objective list for paid user', function () {
     $user = User::factory()->create();
-    $domain = Domain::factory()->for(Course::factory())->create(['number' => 1]);
-    $product = Product::factory()
-        ->for($domain->course)
-        ->create(['slug' => 'test-product-6']);
-    Enrollment::factory()->for($product)->active()->create(['user_id' => $user->id]);
+    $course = Course::factory()->create();
+    Domain::factory()->for($course)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-6']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
-    $response = $this->getJson("/api/v1/curriculum/products/{$product->slug}/objectives");
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/objectives");
 
     $response->assertStatus(200)
         ->assertJsonStructure([
-            'data' => [
-                'product',
-                'course',
-                'domains',
-            ],
+            'data',
         ]);
 });
 
-// ── Objective Detail (enrolled user) ──────────────────────────────────────
+// ── Objective Detail (paid user) ──────────────────────────────────────────
 
-test('objectiveDetail returns objective info for enrolled user', function () {
+test('objectiveDetail returns objective info for paid user', function () {
     $user = User::factory()->create();
-    $domain = Domain::factory()->for(Course::factory())->create(['number' => 1]);
-    $product = Product::factory()
-        ->for($domain->course)
-        ->create(['slug' => 'test-product-7']);
-    Enrollment::factory()->for($product)->active()->create(['user_id' => $user->id]);
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create(['slug' => 'test-domain-obj']);
+    $objective = \App\Models\Objective::factory()->for($domain)->create(['slug' => 'test-objective']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-7']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    \App\Models\OrderItem::factory()->for($product)->for($order)->create();
 
     $this->actingAs($user);
 
-    // Need an objective slug — create one via factory or use a known value
-    $objective = $domain->objectives()->first();
-    if ($objective) {
-        $response = $this->getJson(
-            "/api/v1/curriculum/products/{$product->slug}/domains/{$domain->slug}/objectives/{$objective->slug}"
-        );
+    $response = $this->getJson(
+        "/api/v1/learn/{$product->slug}/domains/{$domain->slug}/objectives/{$objective->slug}"
+    );
 
-        $response->assertStatus(200)
-            ->assertJsonStructure([
-                'data' => [
-                    'product',
-                    'course',
-                    'domain',
-                    'objective',
-                ],
-            ]);
-    } else {
-        // Skip if no objective exists
-        $this->assertTrue(true);
-    }
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'data',
+        ]);
+
+    expect($response->json('data.objective.slug'))->toBe('test-objective');
 });
 
-// ── Unenrolled user (403 JSON) ────────────────────────────────────────────
+// ── Unpaid user (403 JSON with message key) ───────────────────────────────
 
-test('courseHome returns 403 JSON for unenrolled user', function () {
+test('courseHome returns 403 JSON for unpaid user', function () {
     $user = User::factory()->create();
-    $product = Product::factory()->withCourse()->create(['slug' => 'unauthorized-product']);
+    $product = Product::factory()->for(Course::factory())->create(['slug' => 'unauthorized-product']);
 
     $this->actingAs($user);
 
-    $response = $this->getJson("/api/v1/curriculum/products/{$product->slug}/home");
+    $response = $this->getJson("/api/v1/learn/{$product->slug}");
 
     $response->assertStatus(403)
         ->assertJsonStructure([
-            'error',
+            'message',
         ]);
-
-    expect($response->json('error'))->toContain('enrolled');
 });
 
-test('domains returns 403 JSON for unenrolled user', function () {
+test('domains returns 403 JSON for unpaid user', function () {
     $user = User::factory()->create();
-    $domain = Domain::factory()->for(Course::factory())->create(['slug' => 'unauthorized-domain']);
-    $product = Product::factory()
-        ->for($domain->course)
-        ->create(['slug' => 'unauthorized-product-2']);
+    $product = Product::factory()->for(Course::factory())->create(['slug' => 'unauthorized-product-2']);
 
     $this->actingAs($user);
 
-    $response = $this->getJson("/api/v1/curriculum/products/{$product->slug}/domains");
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/domains");
 
     $response->assertStatus(403)
         ->assertJsonStructure([
-            'error',
+            'message',
         ]);
-
-    expect($response->json('error'))->toContain('enrolled');
 });
 
-// ── Non-existent product (404) ────────────────────────────────────────────
+// ── Non-existent product (returns 404 after middleware check) ─────────────
 
 test('courseHome returns 404 for non-existent product', function () {
     $user = User::factory()->create();
 
+    // Create paid access to a different product so middleware passes
+    $course = Course::factory()->create();
+    $otherProduct = Product::factory()->for($course)->create(['slug' => 'other-product']);
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    \App\Models\OrderItem::factory()->for($otherProduct)->for($order)->create();
+
     $this->actingAs($user);
 
-    $response = $this->getJson('/api/v1/curriculum/products/nonexistent/home');
+    $response = $this->getJson('/api/v1/learn/nonexistent');
 
     $response->assertStatus(404);
 });

@@ -14,6 +14,11 @@ class EnsureUserEnrolled
         $course = $request->route('course');
         $product = $request->route('product');
 
+        // Resolve string product slug to Product model if needed
+        if (is_string($product)) {
+            $product = Product::where('slug', $product)->firstOrFail();
+        }
+
         if (! $course && $product instanceof Product) {
             $course = $product->course;
         }
