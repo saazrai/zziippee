@@ -1,6 +1,6 @@
 # Coding Standards
 
-*Version 1.0 · Last updated 2026-07-12*
+*Version 1.1 · Last updated 2026-07-18*
 
 Canonical standards for all code in this repository. Supersedes `CODING-STANDARDS.md` (kept as a pointer). Enforced by tooling where possible: Pint (`pint.json`, laravel preset), PHPStan level 6 (`phpstan.neon`), ESLint + Prettier (+ tailwind & organize-imports plugins), `npm run lint:naming`.
 
@@ -18,7 +18,7 @@ Related: [CLAUDE.md](../CLAUDE.md) (condensed rules) · [AI_AGENT_GUIDE.md](AI_A
 - **Controllers**: thin; one area namespace (see [CODEBASE_GUIDE.md](CODEBASE_GUIDE.md)). Web → `Inertia::render('area/Page')`; API → JSON via `ApiResponse`. Never mix in one controller method.
 - **Validation**: Form Requests in `app/Http/Requests/<Area>/`. No inline `$request->validate()` in new code.
 - **Business logic**: services in `app/Services/` (payment gateways in `app/Http/Services/`). One concern per service; inject via constructor; register bindings in `AppServiceProvider` only when construction needs configuration.
-- **Models**: extend `BaseModel`; explicit `$fillable`; casts via `casts()` method (new style) or `$casts`; relations with return types; helper predicates (`isPaid()`) over status string checks. Register factories in `BaseModel::newFactory()`.
+- **Models**: extend `BaseModel`; explicit `$fillable`; casts via `casts()` method (new style) or `$casts`; relations with return types (`: BelongsTo`, not bare); helper predicates (`isPaid()`) over status string checks. Register factories in `BaseModel::newFactory()`. Untyped relation methods aren't just a lint nit — Larastan can't see them as relations at all without a native return type, which cascades into unrelated "undefined property"/"relation not found" errors everywhere the relation is used (see `docs/TROUBLESHOOTING.md` §Composer / PHP).
 - **Enums**: string-backed, in `app/Enums/`, with `label()`, `values()`, `options()` helpers. Never compare against bare status strings; never change stored enum values.
 - **Events**: explicit registration in `AppServiceProvider::boot()` (no auto-discovery reliance).
 - **Migrations**: consolidated `create_*` files only — full rules in [CLAUDE.md](../CLAUDE.md#migration-rules-critical--read-before-touching-databasemigrations).

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-*Version 1.0 · Last updated 2026-07-12*
+*Version 1.1 · Last updated 2026-07-18*
 
 Known problems and fixes, grouped by area. Add new entries when you burn more than 30 minutes on something — with the fix, not just the symptom. Related: [ONBOARDING.md](ONBOARDING.md) · [OPERATING_MANUAL.md §17 Recovery](OPERATING_MANUAL.md#17-recovery-procedures).
 
@@ -32,6 +32,9 @@ Known problems and fixes, grouped by area. Add new entries when you burn more th
 | `Google\Task\Composer::cleanup` error on install | The composer.json `pre-autoload-dump` hook trims Google services to Drive+Sheets; ensure `google/apiclient` installed correctly — `composer install` again after clearing `vendor/`. |
 | PHPStan disagrees with runtime | Level 6 with `treatPhpDocTypesAsCertain: false`; fix types rather than adding ignores; regenerate IDE metadata isn't used — trust larastan. |
 | Pint changed generated seeder files | `database/seeders/StudyNotes` + `Questions` are excluded in `pint.json` — don't format them manually either. |
+| Model relation method (`belongsTo`/`hasMany`/etc.) throws hundreds of unrelated "undefined property"/"relation not found" PHPStan errors wherever it's used | Larastan can't see a relation method at all if it lacks a native return type (`: BelongsTo`) — it silently drops out of the model's known relations rather than erroring on the method itself. Add the return type (plus `@return BelongsTo<Target, $this>` for full generics) and the cascade clears. See `docs/CODING_STANDARDS.md` §Laravel Conventions — "relations with return types" is non-negotiable for exactly this reason. |
+| `Class "X" not found` at runtime, but only in CI/prod, not locally on macOS | macOS's default filesystem is case-insensitive; Composer's PSR-4 autoloader on Linux (CI, Laravel Cloud) is not. `Pbq::class` resolves locally even though the model is `class PBQ` in `PBQ.php` — it will fail to autoload on Linux. Grep `::class` references against the actual `^class ` declaration when this class of bug is suspected. |
+| A CI workflow (`.github/workflows/*.yml`) shows "failure" on pushes to branches it isn't even configured to trigger on | The YAML itself is malformed. GitHub can't parse `on.push.branches` to evaluate the filter, so it reports a failure for every push regardless of branch, and the job never actually runs (0s duration, no job log). Validate with `ruby -ryaml -e "YAML.load_file('path')"` or similar — a generic YAML parser will catch structural errors a human skim won't. This is how `phpstan.yml` went unenforced from April to July 2026 (see `docs/plans/2026-07-18-phpstan-cleanup-status.md`). |
 
 ## Laravel Runtime
 
