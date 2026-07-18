@@ -84,6 +84,30 @@ test('startObjective creates assessment and returns first question', function ()
     expect($assessment->status)->toBe('in_progress');
 });
 
+test('startObjective resolves the objective by slug, matching what the mobile client sends', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for(Domain::first())->create(['slug' => 'objective-2-3']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-slug']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $question = Question::factory()->create();
+    $question->objectives()->attach($objective);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson("/api/v1/learn/{$product->slug}/practice/objectives/{$objective->slug}/start");
+
+    $response->assertStatus(200);
+
+    $assessment = Assessment::where('user_id', $user->id)->first();
+    expect($assessment)->not->toBeNull();
+    expect($assessment->metadata['objective_id'])->toBe($objective->id);
+});
+
 // ── Resume Assessment ─────────────────────────────────────────────────────
 
 test('resume returns existing assessment state', function () {
@@ -435,6 +459,29 @@ test('startDomain returns assessment_id, question, questions array, and progress
     expect($response->json('data.questions'))->toBeArray()->and(count($response->json('data.questions')))->toBe(2);
     $response->assertJsonMissingPath('data.questions.0.correct_options')
         ->assertJsonMissingPath('data.questions.0.justifications');
+});
+
+test('startDomain resolves the domain by slug, matching what the mobile client sends', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create(['slug' => 'domain-slug-test']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-domain-slug']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $question = Question::factory()->create(['status' => 'published']);
+    $question->domains()->attach($domain);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson("/api/v1/learn/{$product->slug}/practice/domains/{$domain->slug}/start");
+
+    $response->assertStatus(200);
+
+    $assessment = Assessment::where('user_id', $user->id)->first();
+    expect($assessment)->not->toBeNull();
+    expect($assessment->metadata['domain_id'])->toBe($domain->id);
 });
 
 test('resume returns kind, status, elapsed_seconds, and progress fields', function () {

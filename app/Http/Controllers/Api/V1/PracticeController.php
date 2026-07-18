@@ -19,13 +19,9 @@ class PracticeController extends Controller
     /**
      * Start an adaptive practice session for an objective.
      */
-    public function startObjective(Request $request): JsonResponse
+    public function startObjective(Request $request, string $productSlug, Objective $objective): JsonResponse
     {
-        $productSlug = $request->route('product');
-        $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
-
-        $objectiveId = $request->route('objective');
-        $objective = Objective::findOrFail($objectiveId);
+        $product = Product::where('slug', $productSlug)->firstOrFail();
 
         $adaptiveService = app(AdaptivePracticeService::class);
         $bounds = $adaptiveService->computeBounds($objective);
@@ -81,13 +77,9 @@ class PracticeController extends Controller
     /**
      * Start a domain test with linear question flow.
      */
-    public function startDomain(Request $request): JsonResponse
+    public function startDomain(Request $request, string $productSlug, Domain $domain): JsonResponse
     {
-        $productSlug = $request->route('product');
-        $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
-
-        $domainId = $request->route('domain');
-        $domain = Domain::findOrFail($domainId);
+        $product = Product::where('slug', $productSlug)->firstOrFail();
 
         $questionIds = $domain->resolvedQuestions()
             ->published()

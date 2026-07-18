@@ -188,7 +188,6 @@ test('domainDetail returns domain info for paid user', function () {
 
     $this->actingAs($user);
 
-    // Use domain ID (not slug) since controller uses findOrFail
     $response = $this->getJson("/api/v1/learn/{$product->slug}/domains/{$domain->id}");
 
     $response->assertStatus(200)
@@ -197,6 +196,23 @@ test('domainDetail returns domain info for paid user', function () {
         ]);
 
     expect($response->json('data.domain.slug'))->toBe('test-domain');
+});
+
+test('domainDetail also resolves the domain by slug', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create(['slug' => 'test-domain-by-slug']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-5-slug']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/domains/{$domain->slug}");
+
+    $response->assertStatus(200);
+    expect($response->json('data.domain.slug'))->toBe('test-domain-by-slug');
 });
 
 // ── Objectives (paid user) ────────────────────────────────────────────────
@@ -234,7 +250,6 @@ test('objectiveDetail returns objective info for paid user', function () {
 
     $this->actingAs($user);
 
-    // Use objective ID (not slug) since controller uses findOrFail; route is /objectives/{objective}
     $response = $this->getJson(
         "/api/v1/learn/{$product->slug}/objectives/{$objective->id}"
     );
@@ -245,6 +260,26 @@ test('objectiveDetail returns objective info for paid user', function () {
         ]);
 
     expect($response->json('data.objective.slug'))->toBe('test-objective');
+});
+
+test('objectiveDetail also resolves the objective by slug', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create(['slug' => 'test-domain-obj-slug']);
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'test-objective-by-slug']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-7-slug']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $this->actingAs($user);
+
+    $response = $this->getJson(
+        "/api/v1/learn/{$product->slug}/objectives/{$objective->slug}"
+    );
+
+    $response->assertStatus(200);
+    expect($response->json('data.objective.slug'))->toBe('test-objective-by-slug');
 });
 
 // ── Unpaid user (403 JSON with message key) ───────────────────────────────

@@ -293,13 +293,9 @@ class CurriculumController extends Controller
     /**
      * Display domain detail with assessment history and question count.
      */
-    public function domainDetail(Request $request): JsonResponse
+    public function domainDetail(Request $request, string $productSlug, Domain $domain): JsonResponse
     {
-        $productSlug = $request->route('product');
-        $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
-
-        $domainId = $request->route('domain');
-        $domain = Domain::findOrFail($domainId);
+        $product = Product::where('slug', $productSlug)->firstOrFail();
 
         $course = $product->course()->firstOrFail();
 
@@ -472,13 +468,9 @@ class CurriculumController extends Controller
     /**
      * Display objective detail with assessment history and mastery info.
      */
-    public function objectiveDetail(Request $request): JsonResponse
+    public function objectiveDetail(Request $request, string $productSlug, Objective $objective): JsonResponse
     {
-        $productSlug = $request->route('product');
-        $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
-
-        $objectiveId = $request->route('objective');
-        $objective = Objective::findOrFail($objectiveId);
+        $product = Product::where('slug', $productSlug)->firstOrFail();
 
         $course = $product->course()->firstOrFail();
         $domain = $objective->domain;
