@@ -3,40 +3,40 @@ name: PHPStan Static Analysis
 on:
   push:
     branches:
-       - develop
-       - main
+      - develop
+      - main
   pull_request:
     branches:
-       - develop
-       - main
+      - develop
+      - main
 
 jobs:
   phpstan:
     runs-on: ubuntu-latest
 
     steps:
-       - name: Checkout
+      - name: Checkout
         uses: actions/checkout@v4
 
-       - name: Setup PHP
+      - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: 8.4
           tools: composer:v2
 
-       - name: Setup Node
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
 
-       - name: Install Dependencies
+      - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-       - name: Run PHPStan
+      - name: Run PHPStan
         run: ./vendor/bin/phpstan analyse --error-format=github
 
-       - name: Upload PHPStan Results
+      - name: Upload PHPStan Results
         uses: actions/upload-artifact@v4
         with:
           name: phpstan-results
