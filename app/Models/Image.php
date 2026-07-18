@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -43,6 +44,8 @@ class Image extends BaseModel
 
     /**
      * Get the user who uploaded the image
+     *
+     * @return BelongsTo<User, $this>
      */
     public function uploader(): BelongsTo
     {
@@ -83,16 +86,22 @@ class Image extends BaseModel
 
     /**
      * Scope to filter by type
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeOfType($query, string $type)
+    public function scopeOfType(Builder $query, string $type): Builder
     {
         return $query->where('type', $type);
     }
 
     /**
      * Scope to filter avatars
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeAvatars($query)
+    public function scopeAvatars(Builder $query): Builder
     {
         return $query->where('type', 'avatar');
     }

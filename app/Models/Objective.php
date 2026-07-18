@@ -28,11 +28,17 @@ class Objective extends BaseModel
         'is_active' => 'boolean',
     ];
 
+    /**
+     * @return BelongsTo<Domain, $this>
+     */
     public function domain(): BelongsTo
     {
         return $this->belongsTo(Domain::class);
     }
 
+    /**
+     * @return HasMany<Topic, $this>
+     */
     public function topics(): HasMany
     {
         return $this->hasMany(Topic::class);

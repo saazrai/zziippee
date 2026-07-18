@@ -46,6 +46,9 @@ class Product extends BaseModel
         return 'available';
     }
 
+    /**
+     * @return BelongsTo<Course, $this>
+     */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
@@ -82,21 +85,33 @@ class Product extends BaseModel
         return parent::resolveChildRouteBinding($childType, $value, $field);
     }
 
+    /**
+     * @return HasMany<ProductPrice, $this>
+     */
     public function prices(): HasMany
     {
         return $this->hasMany(ProductPrice::class);
     }
 
+    /**
+     * @return HasMany<ProductPrice, $this>
+     */
     public function activePrices(): HasMany
     {
         return $this->hasMany(ProductPrice::class)->where('is_active', true);
     }
 
+    /**
+     * @return HasMany<OrderItem, $this>
+     */
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
+    /**
+     * @return HasMany<Enrollment, $this>
+     */
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
@@ -119,6 +134,9 @@ class Product extends BaseModel
             ->first();
     }
 
+    /**
+     * @return BelongsToMany<ProductType, $this>
+     */
     public function productTypes(): BelongsToMany
     {
         return $this->belongsToMany(ProductType::class, 'product_product_type', 'product_id', 'product_type_id')

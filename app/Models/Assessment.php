@@ -39,21 +39,33 @@ class Assessment extends BaseModel
         'paused_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Product, $this>
+     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /**
+     * @return BelongsTo<ExamSetting, $this>
+     */
     public function examSetting(): BelongsTo
     {
         return $this->belongsTo(ExamSetting::class);
     }
 
+    /**
+     * @return HasMany<AssessmentResponse, $this>
+     */
     public function assessmentResponses(): HasMany
     {
         return $this->hasMany(AssessmentResponse::class);

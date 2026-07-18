@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphedByMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 class Usage extends Model
 {
@@ -16,24 +16,30 @@ class Usage extends Model
 
     /**
      * Get questions associated with this usage.
+     *
+     * @return MorphToMany<Question, $this>
      */
-    public function questions(): MorphedByMany
+    public function questions(): MorphToMany
     {
         return $this->morphedByMany(Question::class, 'usageable');
     }
 
     /**
      * Get PBQs associated with this usage.
+     *
+     * @return MorphToMany<PBQ, $this>
      */
-    public function pbqs(): MorphedByMany
+    public function pbqs(): MorphToMany
     {
-        return $this->morphedByMany(Pbq::class, 'usageable');
+        return $this->morphedByMany(PBQ::class, 'usageable');
     }
 
     /**
      * Get study notes associated with this usage.
+     *
+     * @return MorphToMany<StudyNote, $this>
      */
-    public function studyNotes(): MorphedByMany
+    public function studyNotes(): MorphToMany
     {
         return $this->morphedByMany(StudyNote::class, 'usageable');
     }

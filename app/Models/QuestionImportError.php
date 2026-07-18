@@ -14,6 +14,9 @@ class QuestionImportError extends BaseModel
         'message',
     ];
 
+    /**
+     * @return BelongsTo<QuestionImportRun, $this>
+     */
     public function importRun(): BelongsTo
     {
         return $this->belongsTo(QuestionImportRun::class, 'import_run_id');

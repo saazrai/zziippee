@@ -27,6 +27,9 @@ class PrivacySetting extends BaseModel implements Auditable
         'consent_given_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

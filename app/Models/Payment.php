@@ -41,6 +41,9 @@ class Payment extends Model implements Auditable
 
     protected array $auditExclude = ['response_data'];
 
+    /**
+     * @return BelongsTo<Order, $this>
+     */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

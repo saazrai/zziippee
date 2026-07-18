@@ -33,16 +33,25 @@ class LearnerProficiency extends BaseModel
         'last_assessed_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Product, $this>
+     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /**
+     * @return BelongsTo<Assessment, $this>
+     */
     public function sourceAssessment(): BelongsTo
     {
         return $this->belongsTo(Assessment::class, 'source_assessment_id');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -49,92 +50,131 @@ class Question extends BaseModel implements Auditable
 
     /**
      * Scope a query to only include published questions.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopePublished($query)
+    public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published');
     }
 
     /**
      * Scope a query to only include draft questions.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeDraft($query)
+    public function scopeDraft(Builder $query): Builder
     {
         return $query->where('status', 'draft');
     }
 
     /**
      * Scope a query to only include retired questions.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeRetired($query)
+    public function scopeRetired(Builder $query): Builder
     {
         return $query->where('status', 'retired');
     }
 
     /**
      * Scope a query to include active questions (published).
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'published');
     }
 
     /**
      * Scope a query to filter by usage type.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeUsage($query, $usage)
+    public function scopeUsage(Builder $query, string $usage): Builder
     {
         return $query->whereHas('usages', fn ($q) => $q->where('name', $usage));
     }
 
     /**
      * Scope a query to only include free questions.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeFree($query)
+    public function scopeFree(Builder $query): Builder
     {
         return $query->usage('free');
     }
 
     /**
      * Scope a query to only include exam questions.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeExam($query)
+    public function scopeExam(Builder $query): Builder
     {
         return $query->usage('exam');
     }
 
     /**
      * Scope a query to only include knowledge questions.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeKnowledge($query)
+    public function scopeKnowledge(Builder $query): Builder
     {
         return $query->usage('knowledge');
     }
 
+    /**
+     * @return MorphToMany<Concept, $this>
+     */
     public function concepts(): MorphToMany
     {
         return $this->morphedByMany(Concept::class, 'questionable')
             ->withTimestamps();
     }
 
+    /**
+     * @return MorphToMany<Topic, $this>
+     */
     public function topics(): MorphToMany
     {
         return $this->morphedByMany(Topic::class, 'questionable')
             ->withTimestamps();
     }
 
+    /**
+     * @return MorphToMany<Objective, $this>
+     */
     public function objectives(): MorphToMany
     {
         return $this->morphedByMany(Objective::class, 'questionable')
             ->withTimestamps();
     }
 
+    /**
+     * @return MorphToMany<Domain, $this>
+     */
     public function domains(): MorphToMany
     {
         return $this->morphedByMany(Domain::class, 'questionable')
             ->withTimestamps();
     }
 
+    /**
+     * @return MorphToMany<Course, $this>
+     */
     public function courses(): MorphToMany
     {
         return $this->morphedByMany(Course::class, 'questionable')
@@ -170,26 +210,41 @@ class Question extends BaseModel implements Auditable
             ->get();
     }
 
+    /**
+     * @return MorphToMany<Usage, $this>
+     */
     public function usages(): MorphToMany
     {
         return $this->morphToMany(Usage::class, 'usageable');
     }
 
+    /**
+     * @return BelongsTo<DifficultyLevel, $this>
+     */
     public function difficulty(): BelongsTo
     {
         return $this->belongsTo(DifficultyLevel::class, 'difficulty_id');
     }
 
+    /**
+     * @return BelongsTo<Bloom, $this>
+     */
     public function bloom(): BelongsTo
     {
         return $this->belongsTo(Bloom::class, 'bloom_id');
     }
 
+    /**
+     * @return BelongsTo<QuestionType, $this>
+     */
     public function type(): BelongsTo
     {
         return $this->belongsTo(QuestionType::class, 'type_id');
     }
 
+    /**
+     * @return MorphOne<Image, $this>
+     */
     public function image(): MorphOne
     {
         return $this->morphOne(Image::class, 'imageable');

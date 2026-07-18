@@ -27,6 +27,8 @@ class Domain extends BaseModel
 
     /**
      * Get the course that owns the domain.
+     *
+     * @return BelongsTo<Course, $this>
      */
     public function course(): BelongsTo
     {
@@ -50,6 +52,8 @@ class Domain extends BaseModel
 
     /**
      * Get the objectives for the domain.
+     *
+     * @return HasMany<Objective, $this>
      */
     public function objectives(): HasMany
     {
@@ -58,6 +62,8 @@ class Domain extends BaseModel
 
     /**
      * Get the topics for the domain through objectives.
+     *
+     * @return HasManyThrough<Topic, Objective, $this>
      */
     public function topics(): HasManyThrough
     {

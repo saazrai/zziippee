@@ -24,6 +24,9 @@ class Lesson extends BaseModel
         'is_active' => 'boolean',
     ];
 
+    /**
+     * @return BelongsTo<Course, $this>
+     */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
@@ -37,6 +40,9 @@ class Lesson extends BaseModel
             ->select('domains.*');
     }
 
+    /**
+     * @return BelongsToMany<Topic, $this>
+     */
     public function topics(): BelongsToMany
     {
         return $this->belongsToMany(Topic::class, 'lesson_topic')

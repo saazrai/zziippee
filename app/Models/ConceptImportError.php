@@ -14,6 +14,9 @@ class ConceptImportError extends BaseModel
         'message',
     ];
 
+    /**
+     * @return BelongsTo<ConceptImportRun, $this>
+     */
     public function importRun(): BelongsTo
     {
         return $this->belongsTo(ConceptImportRun::class, 'import_run_id');

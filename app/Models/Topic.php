@@ -43,6 +43,9 @@ class Topic extends BaseModel
         $this->attributes['order'] = $value;
     }
 
+    /**
+     * @return BelongsTo<Objective, $this>
+     */
     public function objective(): BelongsTo
     {
         return $this->belongsTo(Objective::class);
@@ -53,6 +56,9 @@ class Topic extends BaseModel
         return $this->hasOneThrough(Domain::class, Objective::class, 'id', 'id', 'objective_id', 'domain_id');
     }
 
+    /**
+     * @return BelongsToMany<Lesson, $this>
+     */
     public function lessons(): BelongsToMany
     {
         return $this->belongsToMany(Lesson::class, 'lesson_topic')
@@ -60,6 +66,9 @@ class Topic extends BaseModel
             ->withTimestamps();
     }
 
+    /**
+     * @return BelongsToMany<Concept, $this>
+     */
     public function concepts(): BelongsToMany
     {
         return $this->belongsToMany(Concept::class, 'topic_concept')

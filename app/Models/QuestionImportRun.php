@@ -42,16 +42,25 @@ class QuestionImportRun extends BaseModel
         'completed_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<QuestionImportError, $this>
+     */
     public function errors(): HasMany
     {
         return $this->hasMany(QuestionImportError::class, 'import_run_id');
     }
 
+    /**
+     * @return BelongsTo<Course, $this>
+     */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);

@@ -34,6 +34,9 @@ class Concept extends BaseModel
         );
     }
 
+    /**
+     * @return BelongsToMany<Topic, $this>
+     */
     public function topics(): BelongsToMany
     {
         return $this->belongsToMany(Topic::class, 'topic_concept')

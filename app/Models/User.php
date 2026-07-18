@@ -87,6 +87,8 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
 
     /**
      * Privacy consent relationship
+     *
+     * @return HasMany<PrivacyConsent, $this>
      */
     public function privacyConsents(): HasMany
     {
@@ -95,6 +97,8 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
 
     /**
      * Privacy settings relationship
+     *
+     * @return HasOne<PrivacySetting, $this>
      */
     public function privacySetting(): HasOne
     {
@@ -103,6 +107,8 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
 
     /**
      * User course enrollments relationship
+     *
+     * @return HasMany<Enrollment, $this>
      */
     public function enrollments(): HasMany
     {
@@ -111,6 +117,8 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
 
     /**
      * Enrolled courses relationship
+     *
+     * @return BelongsToMany<Course, $this>
      */
     public function enrolledCourses(): BelongsToMany
     {

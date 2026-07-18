@@ -13,6 +13,9 @@ class QuestionUsage extends BaseModel
         'name',
     ];
 
+    /**
+     * @return BelongsToMany<Question, $this>
+     */
     public function questions(): BelongsToMany
     {
         return $this->belongsToMany(Question::class, 'question_usage_question', 'usage_id', 'question_id');

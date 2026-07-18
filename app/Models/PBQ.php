@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -92,6 +94,8 @@ class PBQ extends BaseModel
 
     /**
      * A PBQ has many attempts by users.
+     *
+     * @return HasMany<PBQAttempt, $this>
      */
     public function attempts(): HasMany
     {
@@ -100,6 +104,8 @@ class PBQ extends BaseModel
 
     /**
      * A PBQ belongs to many courses (many-to-many).
+     *
+     * @return BelongsToMany<Course, $this, PBQCourse>
      */
     public function courses(): BelongsToMany
     {
@@ -110,17 +116,29 @@ class PBQ extends BaseModel
 
     // ── Scopes ───────────────────────────────────────────────────────────────
 
-    public function scopeActive($query)
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
     }
 
-    public function scopeDraft($query)
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeDraft(Builder $query): Builder
     {
         return $query->where('status', 'draft');
     }
 
-    public function scopeArchived($query)
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeArchived(Builder $query): Builder
     {
         return $query->where('status', 'archived');
     }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -89,6 +90,8 @@ class PBQAttempt extends BaseModel
 
     /**
      * The user who made this attempt.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -98,6 +101,8 @@ class PBQAttempt extends BaseModel
     /**
      * The PBQ being attempted.
      * FK: pbq_attempts.pbq_id → pbqs.id (integer auto-increment)
+     *
+     * @return BelongsTo<PBQ, $this>
      */
     public function pbq(): BelongsTo
     {
@@ -106,27 +111,47 @@ class PBQAttempt extends BaseModel
 
     // ── Scopes ────────────────────────────────────────────────────────────────
 
-    public function scopeInProgress($query)
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeInProgress(Builder $query): Builder
     {
         return $query->where('status', 'in_progress');
     }
 
-    public function scopeActive($query)
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
     }
 
-    public function scopeSubmitted($query)
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeSubmitted(Builder $query): Builder
     {
         return $query->where('status', 'submitted');
     }
 
-    public function scopeGraded($query)
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeGraded(Builder $query): Builder
     {
         return $query->where('status', 'graded');
     }
 
-    public function scopeForUser($query, int $userId)
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeForUser(Builder $query, int $userId): Builder
     {
         return $query->where('user_id', $userId);
     }

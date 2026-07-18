@@ -22,6 +22,9 @@ class Vendor extends BaseModel
         'sort_order' => 'integer',
     ];
 
+    /**
+     * @return HasMany<Course, $this>
+     */
     public function courses(): HasMany
     {
         return $this->hasMany(Course::class);

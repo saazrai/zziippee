@@ -38,6 +38,9 @@ class AssessmentResponse extends BaseModel
         'answered_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<Assessment, $this>
+     */
     public function assessment(): BelongsTo
     {
         return $this->belongsTo(Assessment::class);

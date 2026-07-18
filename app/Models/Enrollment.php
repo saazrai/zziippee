@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EnrollmentStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use OwenIt\Auditing\Auditable as AuditableTrait;
 use OwenIt\Auditing\Contracts\Auditable;
@@ -34,6 +35,8 @@ class Enrollment extends BaseModel implements Auditable
 
     /**
      * Get the user who enrolled in this course.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -42,6 +45,8 @@ class Enrollment extends BaseModel implements Auditable
 
     /**
      * Get the course that this enrollment is for.
+     *
+     * @return BelongsTo<Course, $this>
      */
     public function course(): BelongsTo
     {
@@ -50,6 +55,8 @@ class Enrollment extends BaseModel implements Auditable
 
     /**
      * Get the order for this enrollment.
+     *
+     * @return BelongsTo<Order, $this>
      */
     public function order(): BelongsTo
     {
@@ -58,6 +65,8 @@ class Enrollment extends BaseModel implements Auditable
 
     /**
      * Get the product for this enrollment.
+     *
+     * @return BelongsTo<Product, $this>
      */
     public function product(): BelongsTo
     {
@@ -66,6 +75,8 @@ class Enrollment extends BaseModel implements Auditable
 
     /**
      * Get the price point for this enrollment.
+     *
+     * @return BelongsTo<ProductPrice, $this>
      */
     public function productPrice(): BelongsTo
     {
@@ -74,8 +85,11 @@ class Enrollment extends BaseModel implements Auditable
 
     /**
      * Scope a query to only include active enrollments.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
     }

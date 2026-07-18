@@ -28,6 +28,9 @@ class ProductType extends BaseModel
         'is_active' => 'boolean',
     ];
 
+    /**
+     * @return BelongsToMany<Product, $this>
+     */
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'product_product_type', 'product_type_id', 'product_id');

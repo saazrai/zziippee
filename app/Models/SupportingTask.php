@@ -22,6 +22,9 @@ class SupportingTask extends Model
         'is_active' => 'boolean',
     ];
 
+    /**
+     * @return BelongsTo<Course, $this>
+     */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);

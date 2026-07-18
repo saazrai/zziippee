@@ -39,16 +39,25 @@ class ConceptImportRun extends BaseModel
         'completed_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Course, $this>
+     */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
     }
 
+    /**
+     * @return HasMany<ConceptImportError, $this>
+     */
     public function errors(): HasMany
     {
         return $this->hasMany(ConceptImportError::class, 'import_run_id');

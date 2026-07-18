@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\QueriesDifficultyLevels;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -69,11 +70,17 @@ class StudyNoteBlock extends Model
         $this->attributes['content'] = json_encode($value);
     }
 
+    /**
+     * @return BelongsTo<StudyNote, $this>
+     */
     public function studyNote(): BelongsTo
     {
         return $this->belongsTo(StudyNote::class);
     }
 
+    /**
+     * @return HasMany<StudyNoteBlockCompletion, $this>
+     */
     public function completions(): HasMany
     {
         return $this->hasMany(StudyNoteBlockCompletion::class);
@@ -84,14 +91,24 @@ class StudyNoteBlock extends Model
         return $this->hasOne(StudyNoteBlockCompletion::class)->where('user_id', $userId);
     }
 
-    /** Eloquent scope: only active blocks. */
-    public function scopeActive($query)
+    /**
+     * Eloquent scope: only active blocks.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
-    /** Eloquent scope: order blocks by sort_order ascending. */
-    public function scopeOrdered($query)
+    /**
+     * Eloquent scope: order blocks by sort_order ascending.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order');
     }

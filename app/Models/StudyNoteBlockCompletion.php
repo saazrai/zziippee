@@ -29,11 +29,17 @@ class StudyNoteBlockCompletion extends Model
         'attempts' => 'integer',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<StudyNoteBlock, $this>
+     */
     public function studyNoteBlock(): BelongsTo
     {
         return $this->belongsTo(StudyNoteBlock::class);

@@ -14,6 +14,9 @@ class ProductImportError extends BaseModel
         'message',
     ];
 
+    /**
+     * @return BelongsTo<ProductImportRun, $this>
+     */
     public function run(): BelongsTo
     {
         return $this->belongsTo(ProductImportRun::class, 'import_run_id');

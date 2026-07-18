@@ -37,6 +37,8 @@ class ExamSetting extends Model
 
     /**
      * Get the course these settings apply to.
+     *
+     * @return BelongsTo<Course, $this>
      */
     public function course(): BelongsTo
     {
@@ -45,6 +47,8 @@ class ExamSetting extends Model
 
     /**
      * Get the exam type for these settings.
+     *
+     * @return BelongsTo<ExamType, $this>
      */
     public function examType(): BelongsTo
     {

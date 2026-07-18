@@ -33,6 +33,9 @@ class PrivacyConsent extends BaseModel implements Auditable
         'withdrawn_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

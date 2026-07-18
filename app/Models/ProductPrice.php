@@ -34,6 +34,9 @@ class ProductPrice extends BaseModel
         return (float) $this->price;
     }
 
+    /**
+     * @return BelongsTo<Product, $this>
+     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

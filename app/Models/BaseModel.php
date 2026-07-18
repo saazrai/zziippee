@@ -123,10 +123,10 @@ class BaseModel extends Model
      * Scope a query to only include active records.
      * Override this in child models if the active column is named differently
      *
-     * @param  Builder  $query
-     * @return Builder
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
         $activeColumns = ['is_active', 'active', 'status'];
 
@@ -146,10 +146,10 @@ class BaseModel extends Model
     /**
      * Scope a query to order by sort order if available.
      *
-     * @param  Builder  $query
-     * @return Builder
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
-    public function scopeOrdered($query)
+    public function scopeOrdered(Builder $query): Builder
     {
         $orderColumns = ['sort_order', 'order', 'position', 'sequence'];
 

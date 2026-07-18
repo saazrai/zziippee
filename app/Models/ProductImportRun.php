@@ -41,11 +41,17 @@ class ProductImportRun extends BaseModel
         'completed_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<ProductImportError, $this>
+     */
     public function errors(): HasMany
     {
         return $this->hasMany(ProductImportError::class, 'import_run_id');

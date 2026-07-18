@@ -25,6 +25,8 @@ class ExamType extends Model
 
     /**
      * Get the settings for this exam type.
+     *
+     * @return HasMany<ExamSetting, $this>
      */
     public function examSettings(): HasMany
     {
