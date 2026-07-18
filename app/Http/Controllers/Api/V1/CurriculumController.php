@@ -192,7 +192,8 @@ class CurriculumController extends Controller
         $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
 
         $course = $product->course()->firstOrFail();
-        $domains = Domain::where('course_id', $course->id)
+        $domains = Domain::with('objectives')
+            ->where('course_id', $course->id)
             ->orderBy('number')
             ->orderBy('name')
             ->get();
@@ -250,6 +251,16 @@ class CurriculumController extends Controller
                         'number' => $l->number,
                         'name' => $l->name,
                         'slug' => $l->slug,
+                    ];
+                })->values()->all(),
+                'objectives' => $domain->objectives->sortBy('number')->map(function ($objective) {
+                    return [
+                        'id' => $objective->id,
+                        'number' => $objective->number,
+                        'code' => $objective->code,
+                        'name' => $objective->name,
+                        'slug' => $objective->slug,
+                        'questions_count' => $objective->resolvedQuestions()->published()->count(),
                     ];
                 })->values()->all(),
             ];

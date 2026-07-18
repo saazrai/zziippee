@@ -104,7 +104,8 @@ test('courseHome returns course outline for paid user', function () {
 test('domains returns domain list for paid user', function () {
     $user = User::factory()->create();
     $course = Course::factory()->create();
-    Domain::factory()->count(3)->for($course)->create();
+    $domains = Domain::factory()->count(3)->for($course)->create();
+    Objective::factory()->for($domains->first())->create(['name' => 'Test Objective', 'slug' => 'test-objective']);
     $product = Product::factory()->for($course)->create(['slug' => 'test-product-4']);
 
     $order = Order::factory()->paid()->create(['user_id' => $user->id]);
@@ -116,7 +117,20 @@ test('domains returns domain list for paid user', function () {
 
     $response->assertStatus(200)
         ->assertJsonStructure([
-            'data',
+            'data' => [
+                'domains' => [
+                    '*' => [
+                        'id',
+                        'name',
+                        'slug',
+                        'questions_count',
+                        'lessons',
+                        'objectives' => [
+                            '*' => ['id', 'number', 'code', 'name', 'slug', 'questions_count'],
+                        ],
+                    ],
+                ],
+            ],
         ]);
 
     expect($response->json('data.domains'))->toHaveCount(3);

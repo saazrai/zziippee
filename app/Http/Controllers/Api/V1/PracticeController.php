@@ -118,33 +118,51 @@ class PracticeController extends Controller
             ],
         ]);
 
-        // Load first question
-        $firstQuestion = Question::with(['type:id,name'])->find($questionIds[0]);
-        if (! $firstQuestion) {
+        $questionsMap = Question::whereIn('id', $questionIds)
+            ->with(['type:id,name'])
+            ->get()
+            ->keyBy('id');
+
+        $questionsList = collect($questionIds)
+            ->map(fn ($id) => $questionsMap[$id] ?? null)
+            ->filter()
+            ->map(function ($q) {
+                $shuffled = OptionShuffler::shuffle(
+                    $q->id,
+                    is_array($q->options) ? $q->options : [],
+                    []
+                );
+
+                return [
+                    'id' => $q->id,
+                    'content' => $q->content,
+                    'options' => $shuffled['options'],
+                    'expected_selection_count' => max(1, count(is_array($q->correct_options) ? $q->correct_options : [])),
+                    'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
+                ];
+            })
+            ->values()
+            ->all();
+
+        if (empty($questionsList)) {
             return response()->json([
                 'error' => 'First question not found.',
             ], 500);
         }
 
-        $shuffled = OptionShuffler::shuffle(
-            $firstQuestion->id,
-            is_array($firstQuestion->options) ? $firstQuestion->options : [],
-            []
-        );
-
         return response()->json([
             'data' => [
                 'assessment_id' => $assessment->id,
-                'question' => [
-                    'id' => $firstQuestion->id,
-                    'content' => $firstQuestion->content,
-                    'options' => $shuffled['options'],
-                    'expected_selection_count' => max(1, count(is_array($firstQuestion->correct_options) ? $firstQuestion->correct_options : [])),
-                    'type' => $firstQuestion->type ? ['id' => $firstQuestion->type->id, 'name' => $firstQuestion->type->name] : null,
-                ],
+                'question' => $questionsList[0],
+                'questions' => $questionsList,
                 'current_question_number' => 1,
                 'total_questions' => count($questionIds),
                 'answered_count' => 0,
+                'progress' => [
+                    'current_question_number' => 1,
+                    'total_questions' => count($questionIds),
+                    'answered_count' => 0,
+                ],
             ],
         ]);
     }
@@ -168,6 +186,7 @@ class PracticeController extends Controller
             return response()->json([
                 'data' => [
                     'assessment_id' => $assessment->id,
+                    'kind' => $assessment->type,
                     'status' => 'completed',
                     'redirect_to' => 'review',
                 ],
@@ -205,18 +224,25 @@ class PracticeController extends Controller
             }
 
             $answeredCount = count($metadata['question_ids'] ?? []);
+            $totalQuestions = (int) ($metadata['max_questions'] ?? 10);
 
             return response()->json([
                 'data' => [
                     'assessment_id' => $assessment->id,
+                    'kind' => $assessment->type,
                     'status' => 'in_progress',
                     'question' => $this->formatAdaptiveQuestion($question),
                     'current_question_number' => $answeredCount + 1,
-                    'total_questions' => (int) ($metadata['max_questions'] ?? 10),
+                    'total_questions' => $totalQuestions,
                     'answered_count' => $answeredCount,
                     'elapsed_seconds' => $elapsedSeconds,
+                    'progress' => [
+                        'current_question_number' => $answeredCount + 1,
+                        'total_questions' => $totalQuestions,
+                        'answered_count' => $answeredCount,
+                    ],
                     'adaptive_progress' => [
-                        'estimatedTotal' => (int) ($metadata['max_questions'] ?? 10),
+                        'estimatedTotal' => $totalQuestions,
                         'currentDifficulty' => (int) ($metadata['current_difficulty'] ?? 3),
                         'minQuestions' => (int) ($metadata['min_questions'] ?? 5),
                     ],
@@ -265,10 +291,12 @@ class PracticeController extends Controller
         );
 
         $answeredCount = count($savedResponses);
+        $totalQuestions = count($questionIds);
 
         return response()->json([
             'data' => [
                 'assessment_id' => $assessment->id,
+                'kind' => $assessment->type,
                 'status' => 'in_progress',
                 'question' => [
                     'id' => $question->id,
@@ -278,9 +306,61 @@ class PracticeController extends Controller
                     'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
                 ],
                 'current_question_number' => $answeredCount + 1,
-                'total_questions' => count($questionIds),
+                'total_questions' => $totalQuestions,
                 'answered_count' => $answeredCount,
                 'elapsed_seconds' => $elapsedSeconds,
+                'progress' => [
+                    'current_question_number' => $answeredCount + 1,
+                    'total_questions' => $totalQuestions,
+                    'answered_count' => $answeredCount,
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * Finalize and submit an assessment.
+     */
+    public function submit(Request $request): JsonResponse
+    {
+        $assessmentId = $request->route('assessment');
+        $assessment = Assessment::findOrFail($assessmentId);
+
+        // Verify ownership
+        if ((int) $assessment->user_id !== (int) $request->user()->id) {
+            return response()->json([
+                'error' => 'Forbidden.',
+            ], 403);
+        }
+
+        if ($assessment->status !== 'completed') {
+            $responses = AssessmentResponse::where('assessment_id', $assessment->id)->get();
+            if ($responses->isNotEmpty()) {
+                $answeredCount = $responses->count();
+                $correctCount = $responses->where('is_correct', true)->count();
+            } else {
+                $answeredCount = (int) $assessment->answered_questions;
+                $correctCount = (int) $assessment->correct_answers;
+            }
+            $totalQuestions = (int) ($assessment->total_questions > 0 ? $assessment->total_questions : max($answeredCount, 1));
+            $score = round(($correctCount / $totalQuestions) * 100, 2);
+
+            $assessment->update([
+                'status' => 'completed',
+                'completed_at' => now(),
+                'score' => $score,
+                'answered_questions' => $answeredCount,
+                'correct_answers' => $correctCount,
+            ]);
+        }
+
+        return response()->json([
+            'data' => [
+                'assessment_id' => $assessment->id,
+                'status' => 'completed',
+                'score' => (float) $assessment->score,
+                'correct_answers' => (int) $assessment->correct_answers,
+                'total_questions' => (int) $assessment->total_questions,
             ],
         ]);
     }

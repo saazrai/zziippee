@@ -67,24 +67,42 @@ class ExamController extends Controller
         // Resolve access state
         $policy = $this->buildExamAccessState($exam, $userExams, $inProgressAttempt);
 
+        $examTypeData = [
+            'id' => $exam->examType?->id ?? null,
+            'name' => $exam->examType?->name ?? null,
+            'code' => $exam->examType?->code ?? null,
+            'description' => $exam->examType?->description ?? null,
+        ];
+
         return ApiResponse::success([
             'id' => $exam->id,
-            'examType' => [
-                'name' => $exam->examType?->name ?? null,
-            ],
+            'examType' => $examTypeData,
+            'exam_type' => $examTypeData,
             'description' => null,
             'questionCount' => (int) $exam->question_count,
+            'question_count' => (int) $exam->question_count,
             'duration' => (int) $exam->duration_minutes,
+            'duration_minutes' => (int) $exam->duration_minutes,
             'durationForHumans' => $exam->duration_for_humans,
+            'duration_for_humans' => $exam->duration_for_humans,
             'passingScore' => (float) $exam->passing_percentage,
+            'passing_percentage' => (float) $exam->passing_percentage,
             'maxAttempts' => (int) $exam->max_attempts,
+            'max_attempts' => (int) $exam->max_attempts,
             'attemptCount' => $userExams->count(),
+            'attempt_count' => $userExams->count(),
             'hasUnlimitedAttempts' => (bool) $exam->has_unlimited_attempts,
+            'has_unlimited_attempts' => (bool) $exam->has_unlimited_attempts,
             'cooldownEndsAt' => $policy['cooldownEndsAt'],
+            'cooldown_ends_at' => $policy['cooldownEndsAt'],
             'canTakeExam' => $policy['canTakeExam'],
+            'can_take_exam' => $policy['canTakeExam'],
             'hasInProgressAttempt' => (bool) $inProgressAttempt,
+            'has_in_progress_attempt' => (bool) $inProgressAttempt,
             'inProgressAssessmentId' => $inProgressAttempt?->id,
+            'in_progress_assessment_id' => $inProgressAttempt?->id,
             'cooldownMinutes' => (int) $exam->cooldown_minutes,
+            'cooldown_minutes' => (int) $exam->cooldown_minutes,
             'policy' => $policyResolver->resolve($exam),
         ]);
     }
@@ -163,8 +181,11 @@ class ExamController extends Controller
                 'assessment_id' => (string) $inProgressAttempt->id,
                 'question' => null, // Will be loaded by resume endpoint
                 'currentQuestionNumber' => (int) ($resumeState['current_index'] ?? 0) + 1,
+                'current_question_number' => (int) ($resumeState['current_index'] ?? 0) + 1,
                 'totalQuestions' => (int) ($resumeState['target_question_count'] ?? count($resumeState['question_ids'] ?? [])),
+                'total_questions' => (int) ($resumeState['target_question_count'] ?? count($resumeState['question_ids'] ?? [])),
                 'answeredCount' => count($resumeState['answers'] ?? []),
+                'answered_count' => count($resumeState['answers'] ?? []),
                 'deadline_at' => $this->computeDeadlineAt($inProgressAttempt, $examSetting),
                 'duration_limit_seconds' => (int) ($examSetting->duration_minutes * 60),
                 'state_version' => (int) $inProgressAttempt->state_version,
@@ -208,8 +229,11 @@ class ExamController extends Controller
             'assessment_id' => (string) $assessment->id,
             'question' => $firstQuestion,
             'currentQuestionNumber' => 1,
+            'current_question_number' => 1,
             'totalQuestions' => count($state->questionIds),
+            'total_questions' => count($state->questionIds),
             'answeredCount' => 0,
+            'answered_count' => 0,
             'deadline_at' => $this->computeDeadlineAt($assessment, $examSetting),
             'duration_limit_seconds' => (int) ($examSetting->duration_minutes * 60),
             'state_version' => 0,
@@ -336,8 +360,11 @@ class ExamController extends Controller
             'assessment_id' => (string) $assessment->id,
             'question' => $currentQuestion,
             'currentQuestionNumber' => $currentIndex + 1,
+            'current_question_number' => $currentIndex + 1,
             'totalQuestions' => $totalQuestions,
+            'total_questions' => $totalQuestions,
             'answeredCount' => $answeredCount,
+            'answered_count' => $answeredCount,
             'remaining_seconds' => $remainingSeconds,
             'state_version' => (int) $assessment->state_version,
             'policy' => $stateData['policy'] ?? [],
@@ -500,8 +527,11 @@ class ExamController extends Controller
                 'review_ready' => true,
                 'question' => $reviewQuestion,
                 'currentQuestionNumber' => $lastIndex + 1,
+                'current_question_number' => $lastIndex + 1,
                 'totalQuestions' => count($engineState->questionIds),
+                'total_questions' => count($engineState->questionIds),
                 'answeredCount' => count($engineState->answers),
+                'answered_count' => count($engineState->answers),
                 'state_version' => $newStateVersion,
             ]);
         }
@@ -529,8 +559,11 @@ class ExamController extends Controller
             'completed' => false,
             'question' => $nextQuestion,
             'currentQuestionNumber' => $engineState->currentIndex + 1,
+            'current_question_number' => $engineState->currentIndex + 1,
             'totalQuestions' => count($engineState->questionIds),
+            'total_questions' => count($engineState->questionIds),
             'answeredCount' => count($engineState->answers),
+            'answered_count' => count($engineState->answers),
             'state_version' => $newStateVersion,
         ]);
     }

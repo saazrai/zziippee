@@ -585,3 +585,56 @@ test('results returns score breakdown for completed exam', function () {
 
     expect($response->json('data.assessment.status'))->toBe('completed');
 });
+
+// ── Mobile shape compatibility (snake_case & exam_type) ───────────────────
+
+test('exam endpoints return snake_case fields and exam_type object to match mobile expectations', function () {
+    $product = Product::factory()->create();
+    $examSetting = createExamSetting($product);
+    $user = apiExamEnrolledUser($product);
+
+    Question::factory()->count(2)->create([
+        'course_id' => $product->course_id,
+        'status' => 'published',
+    ]);
+
+    // Test index (GET /exams)
+    $response = $this->actingAs($user)->getJson("/api/v1/learn/{$product->slug}/exams");
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'data' => [
+                'id',
+                'exam_type' => ['id', 'name', 'code', 'description'],
+                'question_count',
+                'duration_minutes',
+                'passing_percentage',
+                'can_take_exam',
+            ],
+        ]);
+
+    // Test start (POST /exams/{id}/start)
+    $startResponse = $this->actingAs($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$examSetting->id}/start");
+    $startResponse->assertStatus(200)
+        ->assertJsonStructure([
+            'data' => [
+                'assessment_id',
+                'current_question_number',
+                'total_questions',
+                'answered_count',
+            ],
+        ]);
+
+    $assessmentId = $startResponse->json('data.assessment_id');
+
+    // Test resume (GET /exams/{assessment})
+    $resumeResponse = $this->actingAs($user)->getJson("/api/v1/learn/{$product->slug}/exams/{$assessmentId}");
+    $resumeResponse->assertStatus(200)
+        ->assertJsonStructure([
+            'data' => [
+                'assessment_id',
+                'current_question_number',
+                'total_questions',
+                'answered_count',
+            ],
+        ]);
+});

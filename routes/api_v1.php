@@ -91,6 +91,8 @@ Route::prefix('v1')->group(function () {
                 Route::post('/assessments/{assessment}/answer', [PracticeController::class, 'saveAnswer']);
                 Route::post('/assessments/{assessment}/pause', [PracticeController::class, 'pause'])
                     ->middleware('throttle:10,1');
+                Route::post('/assessments/{assessment}/submit', [PracticeController::class, 'submit'])
+                    ->middleware('throttle:10,1');
                 Route::get('/assessments/{assessment}/review', [PracticeController::class, 'review']);
             });
 

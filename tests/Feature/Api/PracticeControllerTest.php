@@ -397,3 +397,143 @@ test('saveAnswer returns 403 for another user assessment', function () {
 
     $response->assertStatus(403);
 });
+
+// ── Domain Practice Start & Resume (Mobile shape gaps) ─────────────────────
+
+test('startDomain returns assessment_id, question, questions array, and progress', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-domain']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $question1 = Question::factory()->create(['status' => 'published']);
+    $question2 = Question::factory()->create(['status' => 'published']);
+    $question1->domains()->attach($domain);
+    $question2->domains()->attach($domain);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson("/api/v1/learn/{$product->slug}/practice/domains/{$domain->id}/start");
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'data' => [
+                'assessment_id',
+                'question',
+                'questions',
+                'progress' => [
+                    'current_question_number',
+                    'total_questions',
+                    'answered_count',
+                ],
+            ],
+        ]);
+
+    expect($response->json('data.questions'))->toBeArray()->and(count($response->json('data.questions')))->toBe(2);
+    $response->assertJsonMissingPath('data.questions.0.correct_options')
+        ->assertJsonMissingPath('data.questions.0.justifications');
+});
+
+test('resume returns kind, status, elapsed_seconds, and progress fields', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-resume']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $question = Question::factory()->create(['domain_id' => $domain->id]);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'domain',
+        'status' => 'in_progress',
+        'total_questions' => 1,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'domain_id' => $domain->id,
+            'question_ids' => [$question->id],
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}");
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'data' => [
+                'assessment_id',
+                'kind',
+                'status',
+                'elapsed_seconds',
+                'question',
+                'progress' => [
+                    'current_question_number',
+                    'total_questions',
+                    'answered_count',
+                ],
+            ],
+        ]);
+
+    expect($response->json('data.kind'))->toBe('domain');
+});
+
+// ── Submit Assessment ─────────────────────────────────────────────────────
+
+test('submit finalizes assessment and returns score and correct answers', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-submit']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'domain',
+        'status' => 'in_progress',
+        'total_questions' => 10,
+        'answered_questions' => 8,
+        'correct_answers' => 6,
+        'started_at' => now(),
+        'metadata' => [
+            'domain_id' => $domain->id,
+            'question_ids' => [],
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}/submit");
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'data' => [
+                'assessment_id',
+                'status',
+                'score',
+                'correct_answers',
+                'total_questions',
+            ],
+        ]);
+
+    expect($response->json('data.status'))->toBe('completed');
+    expect($response->json('data.correct_answers'))->toBe(6);
+    expect($response->json('data.total_questions'))->toBe(10);
+    expect((float) $response->json('data.score'))->toBe(60.0);
+
+    $assessment->refresh();
+    expect($assessment->status)->toBe('completed');
+    expect($assessment->completed_at)->not->toBeNull();
+});
+
