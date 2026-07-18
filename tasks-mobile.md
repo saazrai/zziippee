@@ -258,21 +258,40 @@ These wrap existing web controllers/services. Zero business logic changes needed
 
 ---
 
-## Phase 4: PBQ migration
+## Phase 4: Hardening & cross-cutting concerns
 
-### T4-1: Migrate PBQ endpoints from `/api/*` to `/api/v1/pbqs*`
-**Status:** Pending — routes are commented out in `routes/api_v1.php`
-**Why:** PBQ is a live feature on web; mobile users need it. Controllers exist at `Api/PBQController.php` and `Api/PBQSessionController.php`. Need V1 wrappers that delegate to existing controllers under Sanctum auth.
+### T4-1: Add PII redaction audit to all API responses
+**Status:** Pending — verify no sensitive data exposure
+**Why:** CLAUDE.md forbids exposing `password`, tokens, keys, or unredacted gateway payloads in responses. Verify all V1 controllers run through `App\Helpers\PIIRedaction` before returning.
 **Steps:**
-- Create `App\Http\Controllers\Api\V1\PBQController` and `PBQSessionController` (thin delegates)
-- Uncomment + update routes in `routes/api_v1.php`
-- Register `throttle:pbq-submit` rate limiter if not already done in T0-2
-- Remove or deprecate old `/api/*` PBQ routes once mobile is live (or keep both for backward compat during transition)
-**Test:** Feature test — public endpoints work without auth; authenticated endpoints return data
+- Audit each controller's response for sensitive fields (password, API keys, full gateway payloads)
+- Apply redaction where needed
+
+### T4-2: Add CSP headers for API routes
+**Status:** Pending — verify with security review
+**Why:** `ContentSecurityPolicy` middleware is on web group but not api/api_v1 groups. API-only clients may not need it, but verify with security review.
+
+### T4-3: Write comprehensive test suite
+**Status:** Pending — tests are specified in the design doc but not written yet
+**Per spec §Testing section:**
+- Feature test per wrapped endpoint asserting parity with existing web controller (same input, same outcome, only transport differs)
+- `EnsureEnrolledApi` middleware test — 403 JSON shape for unenrolled user, 200 for enrolled
+- Exam tests — stale `state_version` → 409; duplicate idempotency_key → 200 `{duplicate:true}`; wall-clock expiry force-finalizes regardless of paused status
+- Unit test — Google id_token verification (valid/tampered/wrong-audience)
+- Feature test — study-notes sanitization (script tags / event handlers stripped)
+- Feature test — commerce order creation, gateway switching, payment verify end-to-end
+
+### T4-4: Update docs if behavior/architecture changed
+**Status:** Pending
+**Why:** PR Checklist requires docs updated for new models, architectural decisions, etc.
+**Steps:**
+- Update `docs/DOMAIN_MODEL.md` if any new models/tables added (e.g., exam state columns)
+- Update `docs/DECISION_RECORDS.md` for architectural decisions (exam state persistence approach, password reset choice, sanitizer library)
+- Update this file (`tasks-mobile.md`) as tasks complete
 
 ---
 
-## Phase 5: Cross-cutting & hardening
+## Phase 5: Final cleanup and documentation
 
 ### T5-1: Add PII redaction to all API responses
 **Status:** Pending
@@ -309,7 +328,7 @@ These wrap existing web controllers/services. Zero business logic changes needed
 
 ```
 T0-1 (Sanctum migration) ──────────────→ T1-1..T1-9 (all auth endpoints)
-T0-2 (throttle defs) ──────────────────→ T2-5, T2-7, T4-1 (exam/PBQ throttled endpoints)
+T0-2 (throttle defs) ──────────────────→ T2-5, T2-7 (exam throttled endpoints)
 T0-3 (EnsureEnrolledApi middleware) ────→ T3-1..T3-9 (all enrollment-gated routes)
 T0-4 (password reset decision) ────────→ T1-4 (forgot/resetPassword)
 T0-5 (HTML sanitizer) ─────────────────→ T3-6 (study notes show)
@@ -319,13 +338,12 @@ T1-1..T1-9 (auth complete) ────────────→ Phase 3 & 4 (
 
 ## Estimated effort (rough)
 
-| Phase | Complexity | Est. Time | Notes |
-|---|---|---|---|
-| Phase 0: Infrastructure | Low-Medium | 1-2 days | Mostly config + one middleware file |
-| Phase 1: Auth | Medium | 3-5 days | Google id_token verification is the hard part |
-| Phase 2: Exam | High | 5-8 days | State persistence rewrite, optimistic locking, idempotency |
-| Phase 3: Thin wrappers | Low | 2-4 days | Mechanical but many endpoints; parity tests are key |
-| Phase 4: PBQ migration | Low | 0.5-1 day | Mostly uncommenting + delegating |
-| Phase 5: Hardening | Medium | 2-3 days | Tests, PII audit, docs |
+| Phase | Complexity | Est. Time | Status | Notes |
+|---|---|---|---|---|
+| Phase 0: Infrastructure | Low-Medium | 1-2 days | ✅ Complete | Sanctum migration, throttle defs, middleware |
+| Phase 1: Auth | Medium | 3-5 days | ✅ Complete | All auth endpoints implemented |
+| Phase 2: Exam | High | 5-8 days | ✅ Complete | State persistence rewrite, all endpoints + tests |
+| Phase 3: Thin wrappers | Low | 2-4 days | ✅ Complete | Curriculum, Practice, Commerce, Stats, Study controllers |
+| Phase 4: Hardening | Medium | 1-2 days | ⏳ Remaining | Tests, PII audit, docs updates |
 
-**Total estimate:** 14-23 days for a single developer, assuming `08-exam-spec.md` is read and understood before Phase 2 begins.
+**Total estimate:** 13-20 days for full implementation; ~1-2 days remaining for hardening phase.

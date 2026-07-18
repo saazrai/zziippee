@@ -1,12 +1,39 @@
 # Architecture Decision Records (ADR Index)
 
-*Version 1.0 · Last updated 2026-07-12*
+*Version 1.0 · Last updated 2026-07-18*
 
-Decisions inferred from the repository as it stands (2026-07-12), recorded so future changes are deliberate. Format per record: Decision · Context · Alternatives · Chosen approach · Consequences · Unknowns.
+Decisions inferred from the repository as it stands (2026-07-18), recorded so future changes are deliberate. Format per record: Decision · Context · Alternatives · Chosen approach · Consequences · Unknowns.
 
 Add new ADRs at the top with the next number. A decision belongs here when it constrains future work (new layer, dependency, integration, canonical-rule ownership).
 
 ---
+
+## ADR-015 — Mobile API uses Sanctum v4 bearer tokens with thin wrapper pattern
+
+- **Decision**: Native mobile app authenticates via Laravel Sanctum v4 (`HasApiTokens` trait) issuing long-lived bearer tokens scoped to device name. New `App\Http\Controllers\Api\V1\*` controllers are thin delegates wrapping existing web controllers/services, returning JSON instead of Inertia renders.
+- **Context**: Mobile app needs authenticated API access without session cookies or deep-link redirects. Web controllers return Inertia page renders; mobile needs structured JSON responses with the same business logic.
+- **Alternatives**: (a) Full separate REST API layer — rejected: doubles maintenance burden, violates ADR-002 (no new architectural layers). (b) Session-based auth for mobile — rejected: native apps don't manage cookies well, breaks on app background/foreground transitions. (c) Custom token system — rejected: Sanctum already provides secure token issuance, rotation, and revocation.
+- **Chosen**: Sanctum v4 + thin wrappers. Controllers accept request → call existing service/controller method → return `ApiResponse` or `JsonResponse`. Enrollment-gated routes use `EnsureEnrolledApi` middleware (JSON 403 response).
+- **Consequences**: Zero business logic duplication; web and mobile share all validation, authorization, and domain rules. New V1 controllers must never contain business logic — only request/response shaping. Auth endpoints (register, login, google) are exceptions where new backend code is needed (e.g., Google id_token verification).
+- **Unknowns**: Token refresh strategy not yet implemented — mobile app uses re-login on 401 response. Token scope/abilities currently empty array (no restrictions beyond device name).
+
+## ADR-016 — Exam state persistence via DB-first `assessments.metadata` with optimistic locking
+
+- **Decision**: Replace session-based `ExamSessionManager` with database-first state stored in `Assessment.metadata` JSON column. State version tracked via existing `state_version` integer column on `assessments` table, bumped on every write operation.
+- **Context**: Mobile clients are stateless — cannot rely on PHP session between requests. Exam progress (current question index, answers map, question order, policy snapshot) must survive app background/foreground transitions and device restarts. Web exam endpoints already use DB persistence for completed exams; mobile needs this for all states (in_progress, paused).
+- **Alternatives**: (a) Redis-backed session store — rejected: adds infrastructure dependency, doesn't solve statelessness problem across devices. (b) Client-side state with server sync — rejected: breaks single source of truth, complicates scoring/anti-cheating logic. (c) Separate `exam_sessions` table — rejected: `assessments.metadata` JSON column already exists and is the canonical location for assessment-specific data.
+- **Chosen**: DB-first via `Assessment.metadata`. Every exam write endpoint (`submitAnswer`, `pause`, `end`) validates `state_version` matches current value → 409 on mismatch (include current version in error body). Idempotency keys stored inside metadata JSON for v1; separate indexed column if performance becomes an issue. Wall-clock timer expiry checked on every `submit-answer` / `GET state` call — expired exams force-finalize on next contact.
+- **Consequences**: Mobile exam endpoints are fully stateless from client perspective; server is single source of truth. Optimistic locking prevents lost updates during concurrent sessions (e.g., user opens same exam in mobile app and web browser). Idempotency key deduplication requires JSON column indexing for performance at scale — defer to later iteration.
+- **Unknowns**: Performance of JSON column reads/writes under high concurrency; whether separate `exam_states` table with indexed columns is needed for production scale.
+
+## ADR-017 — Mobile password reset uses token-in-JSON (Option B) instead of deep links
+
+- **Decision**: Password reset flow returns raw token + email in API JSON response (`forgotPassword` endpoint); mobile app handles the reset UI internally using that token. No email sent to user.
+- **Context**: Native mobile apps cannot open web URLs with Inertia page redirects (web flow sends email → user clicks link → browser opens `/reset-password?token=...`). Mobile needs a self-contained flow without external dependencies on universal links or deep-link configuration.
+- **Alternatives**: (a) Deep link (`zziippee://reset-password?token=...&email=...`) — rejected: requires mobile-side universal link setup, adds complexity for minimal benefit. (b) Email with web URL — rejected: native app can't render Inertia pages in WKWebView without full SPA shell.
+- **Chosen**: Option B — return token in JSON response. `AuthController::forgotPassword` stores raw token in Cache keyed by `password_reset_token_{user_id}` alongside email, returns both to client. `resetPassword` endpoint validates token from request body against stored value.
+- **Consequences**: Simpler implementation; no mobile-side configuration dependency (universal links, URL schemes). Security trade-off: token exposed in API response means app must handle it securely (don't log, don't persist unnecessarily). Web flow unchanged — only mobile API endpoints affected.
+- **Unknowns**: Whether to expire tokens faster than web flow (web uses 120-minute default); current implementation uses same Cache TTL as web flow.
 
 ## ADR-014 — Worksheet content-type is classification-driven, not a schema field; extend it the same way for flashcards/study notes
 
