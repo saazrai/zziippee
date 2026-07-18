@@ -15,6 +15,8 @@ final class ExamState
      * @param  array<int, int>  $questionIds
      * @param  array<int, array<string, mixed>>  $answers
      * @param  array<string, mixed>  $policy
+     * @param  array<string, mixed>|null  $mockQuestion
+     * @param  array<int|string, mixed>  $weightedDomains
      * @param  array<int, string>  $idempotencyKeys
      */
     public function __construct(

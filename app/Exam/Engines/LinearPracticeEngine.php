@@ -194,7 +194,7 @@ class LinearPracticeEngine implements ExamEngineInterface
             return $state;
         }
 
-        $selectedOptions = $response['selected_options'] ?? [];
+        $selectedOptions = $response['selected_options'] ?? null;
         $selected = is_array($selectedOptions) ? $selectedOptions : [$selectedOptions];
         $isEmptySelection = is_array($selectedOptions)
             ? count(array_filter($selectedOptions, fn ($value) => $value !== null && $value !== '')) === 0
@@ -239,7 +239,7 @@ class LinearPracticeEngine implements ExamEngineInterface
             $summary = $this->scoringService->summarizeAttempt(
                 $partialTotal,
                 (int) $assessment->total_questions,
-                (float) ($setting?->passing_percentage ?? 0)
+                (float) ($setting ? $setting->passing_percentage : 0)
             );
 
             $assessment->update([
@@ -313,7 +313,7 @@ class LinearPracticeEngine implements ExamEngineInterface
             return $state;
         }
 
-        $selectedOptions = $response['selected_options'] ?? [];
+        $selectedOptions = $response['selected_options'] ?? null;
         $selected = is_array($selectedOptions) ? $selectedOptions : [$selectedOptions];
         $isEmptySelection = is_array($selectedOptions)
             ? count(array_filter($selectedOptions, fn ($value) => $value !== null && $value !== '')) === 0
@@ -389,6 +389,9 @@ class LinearPracticeEngine implements ExamEngineInterface
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function fallbackQuestion(): array
     {
         return [

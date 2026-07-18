@@ -69,6 +69,9 @@ class PIIRedaction
     /**
      * Redact sensitive payment data before logging.
      * Removes card details, CVV, and full address fields.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
      */
     public static function redactPaymentData(array $data): array
     {
@@ -107,6 +110,10 @@ class PIIRedaction
 
     /**
      * Recursively redact sensitive fields from nested arrays.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<int, string>  $keysToRedact
+     * @return array<string, mixed>
      */
     public static function redactNestedData(array $data, array $keysToRedact = []): array
     {

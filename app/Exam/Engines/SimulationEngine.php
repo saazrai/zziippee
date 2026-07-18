@@ -37,7 +37,8 @@ class SimulationEngine implements ExamEngineInterface
     public function submitResponse(ExamState $state, array $response): ExamState
     {
         // Simulation mode must enforce strict flow (no arbitrary review jumps).
-        if (isset($response['review_index']) && $response['review_index'] !== null) {
+        $reviewIndex = $response['review_index'] ?? null;
+        if ($reviewIndex !== null) {
             throw new RuntimeException('Review navigation is not allowed in simulation mode.');
         }
 
