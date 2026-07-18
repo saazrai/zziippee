@@ -38,6 +38,8 @@ class Domain extends BaseModel
     /**
      * Get a query for lessons belonging to this domain via lesson_topic → topics → objectives.
      * Lessons have no direct domain_id; they are linked through topics and objectives.
+     *
+     * @return Builder<Lesson>
      */
     public function lessons(): Builder
     {
@@ -74,6 +76,8 @@ class Domain extends BaseModel
      * Returns a Question builder scoped to all questions reachable through this domain's
      * hierarchy: directly on the domain, or via objectives, topics, or concepts.
      * This is the correct query to use anywhere you need "questions for a domain".
+     *
+     * @return Builder<Question>
      */
     public function resolvedQuestions(): Builder
     {

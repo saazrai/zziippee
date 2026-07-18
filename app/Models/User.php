@@ -116,6 +116,16 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     }
 
     /**
+     * User orders relationship
+     *
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /**
      * Enrolled courses relationship
      *
      * @return BelongsToMany<Course, $this>

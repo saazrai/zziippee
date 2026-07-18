@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Order;
+use Illuminate\Http\JsonResponse;
 
 class AdminStatsController extends Controller
 {
-    public function index()
+    public function index(): JsonResponse
     {
         $totalCourses = Course::count();
         $paidCourses = Course::whereNotNull('price')->where('price', '>', 0)->count();
@@ -27,14 +28,14 @@ class AdminStatsController extends Controller
         ]);
     }
 
-    public function products()
+    public function products(): JsonResponse
     {
         $products = Course::orderBy('created_at', 'desc')->paginate(20);
 
         return response()->json(['products' => $products]);
     }
 
-    public function recentOrders()
+    public function recentOrders(): JsonResponse
     {
         $orders = Order::with(['items.product', 'user'])
             ->orderByDesc('created_at')

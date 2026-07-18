@@ -7,6 +7,7 @@ use App\Http\Services\PaymentGatewayManager;
 use App\Models\Payment;
 use App\Services\OrderService;
 use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -19,7 +20,7 @@ class PaymentController extends Controller
     /**
      * Verify a client-returned payment (Razorpay signature or Stripe intent) and complete the order.
      */
-    public function verify(Request $request)
+    public function verify(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'gateway' => 'required|string|in:razorpay,stripe',

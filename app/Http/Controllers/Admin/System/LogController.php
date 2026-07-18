@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\LogFileManagerService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class LogController extends Controller
 {
@@ -14,7 +15,7 @@ class LogController extends Controller
     /**
      * Display log files and their contents
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $this->authorize('view system logs');
 

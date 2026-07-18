@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\QuestionType;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class QuestionTypeController extends Controller
 {
@@ -20,7 +22,7 @@ class QuestionTypeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $query = QuestionType::query();
 
@@ -60,7 +62,7 @@ class QuestionTypeController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): Response
     {
         return Inertia::render('admin/master/question-types/Create');
     }
@@ -68,7 +70,7 @@ class QuestionTypeController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'code' => 'required|string|max:10|unique:question_types,code',
@@ -92,7 +94,7 @@ class QuestionTypeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(QuestionType $questionType)
+    public function show(QuestionType $questionType): Response
     {
         return Inertia::render('admin/master/question-types/Show', [
             'questionType' => $questionType,
@@ -102,7 +104,7 @@ class QuestionTypeController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(QuestionType $questionType)
+    public function edit(QuestionType $questionType): Response
     {
         return Inertia::render('admin/master/question-types/Edit', [
             'questionType' => $questionType,
@@ -112,7 +114,7 @@ class QuestionTypeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
         $questionType = QuestionType::findOrFail($id);
 
@@ -138,7 +140,7 @@ class QuestionTypeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $id): RedirectResponse
     {
         $questionType = QuestionType::findOrFail($id);
         $questionType->delete();

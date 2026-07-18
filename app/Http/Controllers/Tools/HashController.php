@@ -217,7 +217,7 @@ class HashController extends Controller
     /**
      * Verify hash comparison for file integrity check
      */
-    public function verifyHash(Request $request)
+    public function verifyHash(Request $request): JsonResponse
     {
         $request->validate([
             'file' => 'required|file|mimes:'.implode(',', self::ALLOWED_EXTENSIONS).'|max:'.self::MAX_FILE_SIZE,

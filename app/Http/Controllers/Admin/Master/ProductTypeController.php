@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Admin\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProductType;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ProductTypeController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse|Response
     {
         $productTypes = ProductType::withCount('products')
             ->orderBy('name')
@@ -35,7 +38,7 @@ class ProductTypeController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): Response
     {
         return Inertia::render('admin/master/product-types/Create');
     }
@@ -43,7 +46,7 @@ class ProductTypeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(ProductType $productType)
+    public function show(ProductType $productType): Response
     {
         return Inertia::render('admin/master/product-types/Show', [
             'productType' => ProductType::withCount('products')->find($productType->id),
@@ -53,7 +56,7 @@ class ProductTypeController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(ProductType $productType)
+    public function edit(ProductType $productType): Response
     {
         return Inertia::render('admin/master/product-types/Edit', [
             'productType' => $productType,
@@ -63,7 +66,7 @@ class ProductTypeController extends Controller
     /**
      * Store a newly created product type
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $this->authorize('create', new ProductType);
 
@@ -92,7 +95,7 @@ class ProductTypeController extends Controller
     /**
      * Update the specified product type
      */
-    public function update(Request $request, ProductType $productType)
+    public function update(Request $request, ProductType $productType): JsonResponse|RedirectResponse
     {
         $this->authorize('update', $productType);
 
@@ -117,7 +120,7 @@ class ProductTypeController extends Controller
     /**
      * Remove the specified product type
      */
-    public function destroy(Request $request, ProductType $productType)
+    public function destroy(Request $request, ProductType $productType): JsonResponse|RedirectResponse
     {
         $this->authorize('delete', $productType);
 
@@ -147,7 +150,7 @@ class ProductTypeController extends Controller
     /**
      * Toggle the status of the specified product type
      */
-    public function toggleStatus(ProductType $productType)
+    public function toggleStatus(ProductType $productType): RedirectResponse
     {
         $this->authorize('toggleStatus', $productType);
 

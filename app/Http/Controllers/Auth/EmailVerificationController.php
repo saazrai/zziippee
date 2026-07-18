@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -17,7 +18,7 @@ class EmailVerificationController extends Controller
     /**
      * Send verification code to email (Step 1 of registration)
      */
-    public function sendVerificationCodeToEmail(Request $request)
+    public function sendVerificationCodeToEmail(Request $request): RedirectResponse
     {
         $request->validate([
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
@@ -62,7 +63,7 @@ class EmailVerificationController extends Controller
     /**
      * Verify the 4-digit email verification code (Step 2 of registration)
      */
-    public function verifyCode(Request $request)
+    public function verifyCode(Request $request): RedirectResponse
     {
         $request->validate([
             'email' => 'required|email',
@@ -104,7 +105,7 @@ class EmailVerificationController extends Controller
     /**
      * Resend verification code
      */
-    public function resend(Request $request)
+    public function resend(Request $request): RedirectResponse
     {
         $request->validate([
             'email' => 'required|email',
@@ -148,7 +149,7 @@ class EmailVerificationController extends Controller
     /**
      * Get temporary registration data for final step
      */
-    public function getTempData($email)
+    public function getTempData(string $email): mixed
     {
         $tempDataKey = "temp_registration_data_{$email}";
 
@@ -158,7 +159,7 @@ class EmailVerificationController extends Controller
     /**
      * Clear temporary registration data
      */
-    public function clearTempData($email)
+    public function clearTempData(string $email): void
     {
         $tempDataKey = "temp_registration_data_{$email}";
         Cache::forget($tempDataKey);
@@ -167,7 +168,7 @@ class EmailVerificationController extends Controller
     /**
      * Change email address during verification
      */
-    public function changeEmail(Request $request)
+    public function changeEmail(Request $request): RedirectResponse
     {
         $request->validate([
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
@@ -197,7 +198,7 @@ class EmailVerificationController extends Controller
     /**
      * Send verification code email to email address
      */
-    private function sendVerificationCodeEmail($email, $code)
+    private function sendVerificationCodeEmail(string $email, string $code): void
     {
         try {
             Mail::send('emails.verification-code', [

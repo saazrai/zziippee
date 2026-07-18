@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\ExamSetting;
 use App\Models\ExamType;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Inertia\Response;
 
 class ExamSettingController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $examSettings = ExamSetting::with(['course', 'examType'])
             ->orderByDesc('created_at')
@@ -42,7 +44,7 @@ class ExamSettingController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): Response
     {
         return inertia('admin/exam-settings/Create', [
             'courses' => Course::where('is_active', true)
@@ -62,7 +64,7 @@ class ExamSettingController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,id',
@@ -87,14 +89,14 @@ class ExamSettingController extends Controller
             ->with('success', 'Exam settings created successfully.');
     }
 
-    public function show(ExamSetting $examSetting)
+    public function show(ExamSetting $examSetting): Response
     {
         return inertia('admin/exam-settings/Show', [
             'examSetting' => $examSetting->load(['course', 'examType']),
         ]);
     }
 
-    public function edit(ExamSetting $examSetting)
+    public function edit(ExamSetting $examSetting): Response
     {
         return inertia('admin/exam-settings/Edit', [
             'examSetting' => $examSetting->load(['course', 'examType']),
@@ -107,7 +109,7 @@ class ExamSettingController extends Controller
         ]);
     }
 
-    public function update(Request $request, ExamSetting $examSetting)
+    public function update(Request $request, ExamSetting $examSetting): RedirectResponse
     {
         $validated = $request->validate([
             'exam_type_id' => [
@@ -131,7 +133,7 @@ class ExamSettingController extends Controller
             ->with('success', 'Exam settings updated successfully.');
     }
 
-    public function destroy(ExamSetting $examSetting)
+    public function destroy(ExamSetting $examSetting): RedirectResponse
     {
         $examSetting->delete();
 
@@ -139,7 +141,7 @@ class ExamSettingController extends Controller
             ->with('success', 'Exam settings deleted successfully.');
     }
 
-    public function toggleStatus(ExamSetting $examSetting)
+    public function toggleStatus(ExamSetting $examSetting): RedirectResponse
     {
         $examSetting->update([
             'is_active' => ! $examSetting->is_active,

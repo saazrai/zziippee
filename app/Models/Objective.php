@@ -44,6 +44,9 @@ class Objective extends BaseModel
         return $this->hasMany(Topic::class);
     }
 
+    /**
+     * @return Builder<Question>
+     */
     public function resolvedQuestions(): Builder
     {
         $objectiveId = $this->id;

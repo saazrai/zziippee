@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Inertia\Response as InertiaResponse;
 
 class PaymentTransactionController extends Controller
 {
     /**
      * Display payment transactions list
      */
-    public function index(Request $request)
+    public function index(Request $request): InertiaResponse
     {
         $perPage = $request->get('per_page', 20);
         $status = $request->get('status');
@@ -60,7 +63,7 @@ class PaymentTransactionController extends Controller
     /**
      * Display single transaction details
      */
-    public function show(Payment $payment)
+    public function show(Payment $payment): InertiaResponse
     {
         $payment->load(['order.user', 'order.items']);
 
@@ -71,8 +74,10 @@ class PaymentTransactionController extends Controller
 
     /**
      * Get transaction statistics
+     *
+     * @return array<string, mixed>
      */
-    public function getStats()
+    public function getStats(): array
     {
         return [
             'total_transactions' => Payment::onlyTrashed()->count(),
@@ -98,7 +103,7 @@ class PaymentTransactionController extends Controller
     /**
      * Get transactions for API
      */
-    public function getTransactions(Request $request)
+    public function getTransactions(Request $request): JsonResponse
     {
         $perPage = $request->get('per_page', 20);
         $status = $request->get('status');
@@ -137,7 +142,7 @@ class PaymentTransactionController extends Controller
     /**
      * Export transactions to CSV
      */
-    public function export(Request $request)
+    public function export(Request $request): Response
     {
         $status = $request->get('status');
         $gateway = $request->get('gateway');

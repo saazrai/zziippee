@@ -11,6 +11,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\StudyNote;
 use App\Models\Topic;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
@@ -21,7 +22,7 @@ class LibraryController extends Controller
     /**
      * Display enrolled courses for authenticated user (Library hub)
      */
-    public function index()
+    public function index(): Response
     {
         $orderItems = OrderItem::query()
             ->with([
@@ -61,7 +62,7 @@ class LibraryController extends Controller
     /**
      * Display course progress page for enrolled users
      */
-    public function progress(Course $course)
+    public function progress(Course $course): RedirectResponse|Response
     {
         // Verify user has paid access via a purchased product for this course
         $orderItem = OrderItem::query()
@@ -171,7 +172,7 @@ class LibraryController extends Controller
     /**
      * Display a specific study note by topic
      */
-    public function studyNotesTopic(Product $product, $topicId)
+    public function studyNotesTopic(Product $product, int|string $topicId): RedirectResponse|Response
     {
         $course = $product->course()->firstOrFail();
         $domainIds = $course->domains->pluck('id');

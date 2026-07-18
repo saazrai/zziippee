@@ -9,15 +9,17 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\ProductType;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ProductController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $query = Product::with(['course:id,name,code,vendor_id', 'course.vendor:id,name,code', 'activePrices'])
             ->withCount('enrollments');
@@ -71,7 +73,7 @@ class ProductController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): Response
     {
         return Inertia::render('admin/products/Create', [
             'courses' => Course::where('is_active', true)
@@ -80,7 +82,7 @@ class ProductController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,id',
@@ -137,7 +139,7 @@ class ProductController extends Controller
             ->with('success', 'Product created successfully.');
     }
 
-    public function show(Product $product)
+    public function show(Product $product): Response
     {
         $product->load(['course.vendor', 'prices', 'enrollments' => fn ($q) => $q->with('user:id,name,email')->latest()->limit(20)]);
 
@@ -166,7 +168,7 @@ class ProductController extends Controller
         ]);
     }
 
-    public function edit(Product $product)
+    public function edit(Product $product): Response
     {
         $product->load('prices', 'productTypes');
 
@@ -181,7 +183,7 @@ class ProductController extends Controller
         ]);
     }
 
-    public function update(Request $request, Product $product)
+    public function update(Request $request, Product $product): RedirectResponse
     {
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,id',
@@ -261,7 +263,7 @@ class ProductController extends Controller
             ->with('success', 'Product updated successfully.');
     }
 
-    public function destroy(Product $product)
+    public function destroy(Product $product): RedirectResponse
     {
         if ($product->enrollments()->exists()) {
             return back()->with('error', 'Cannot delete a product that has active enrollments.');
@@ -273,7 +275,7 @@ class ProductController extends Controller
             ->with('success', 'Product deleted successfully.');
     }
 
-    public function toggleStatus(Product $product)
+    public function toggleStatus(Product $product): RedirectResponse
     {
         $product->update(['is_active' => ! $product->is_active]);
 

@@ -293,7 +293,7 @@ class DomainsController extends Controller
         return response()->json(['paused' => true]);
     }
 
-    public function saveAnswer(Request $request, Product $product, Domain $domain, Assessment $assessment)
+    public function saveAnswer(Request $request, Product $product, Domain $domain, Assessment $assessment): JsonResponse
     {
         abort_if((int) $assessment->user_id !== (int) auth()->id(), 403);
         abort_if($assessment->status === 'completed', 422);

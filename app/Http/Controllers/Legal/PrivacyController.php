@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Legal;
 
 use App\Http\Controllers\Controller;
 use App\Services\DataAnonymizationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -260,7 +261,7 @@ class PrivacyController extends Controller
     /**
      * Get consent status for cookie banner.
      */
-    public function getConsentStatus(Request $request)
+    public function getConsentStatus(Request $request): JsonResponse
     {
         // Only for authenticated users
         if (! auth()->check()) {

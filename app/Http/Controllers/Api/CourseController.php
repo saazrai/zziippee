@@ -12,6 +12,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Topic;
 use App\Models\Vendor;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -190,7 +191,7 @@ class CourseController extends Controller
     /**
      * Display course progress page for enrolled users
      */
-    public function progress(Course $course)
+    public function progress(Course $course): RedirectResponse|Response
     {
         // Verify user has paid access via a purchased product for this course
         $orderItem = OrderItem::query()
@@ -296,7 +297,7 @@ class CourseController extends Controller
         ]);
     }
 
-    public function lessonsQuizShow(Product $product, Lesson $lesson)
+    public function lessonsQuizShow(Product $product, Lesson $lesson): RedirectResponse
     {
         return redirect()
             ->route('learn.lessons.index', ['product' => $product->slug])
@@ -486,7 +487,7 @@ class CourseController extends Controller
         ]);
     }
 
-    public function resourcesRate(Product $product, int $resourceId)
+    public function resourcesRate(Product $product, int $resourceId): RedirectResponse
     {
         return back()->with('success', 'Thanks for rating this resource.');
     }
@@ -522,14 +523,14 @@ class CourseController extends Controller
         ]);
     }
 
-    public function examsStart(Product $product, ExamSetting $examSetting)
+    public function examsStart(Product $product, ExamSetting $examSetting): RedirectResponse
     {
         return redirect()
             ->route('learn.exams.index', ['product' => $product->slug])
             ->with('success', 'Exam launch flow will be wired in next slice.');
     }
 
-    public function examsResults(Product $product, int $exam)
+    public function examsResults(Product $product, int $exam): RedirectResponse
     {
         return redirect()
             ->route('learn.exams.index', ['product' => $product->slug])

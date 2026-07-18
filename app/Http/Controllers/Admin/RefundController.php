@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Services\OrderService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
 
 class RefundController extends Controller
 {
@@ -16,7 +18,7 @@ class RefundController extends Controller
     /**
      * Display refund list
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $perPage = $request->get('per_page', 20);
         $status = $request->get('status');
@@ -55,8 +57,10 @@ class RefundController extends Controller
 
     /**
      * Get refund statistics
+     *
+     * @return array<string, mixed>
      */
-    public function getStats()
+    public function getStats(): array
     {
         return [
             'total_refunds' => Payment::where('status', 'refunded')->count(),
@@ -80,7 +84,7 @@ class RefundController extends Controller
     /**
      * Process a refund
      */
-    public function process(Request $request, Payment $payment)
+    public function process(Request $request, Payment $payment): JsonResponse
     {
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:0.01', 'max:'.$payment->amount],
@@ -131,7 +135,7 @@ class RefundController extends Controller
     /**
      * Partial refund
      */
-    public function partialRefund(Request $request, Payment $payment)
+    public function partialRefund(Request $request, Payment $payment): JsonResponse
     {
         return $this->process($request, $payment);
     }
@@ -139,7 +143,7 @@ class RefundController extends Controller
     /**
      * Full refund
      */
-    public function fullRefund(Request $request, Payment $payment)
+    public function fullRefund(Request $request, Payment $payment): JsonResponse
     {
         $request->merge(['amount' => $payment->amount]);
 
@@ -149,7 +153,7 @@ class RefundController extends Controller
     /**
      * Get eligible payments for refund
      */
-    public function getEligiblePayments(Request $request)
+    public function getEligiblePayments(Request $request): JsonResponse
     {
         $status = $request->get('status');
         $gateway = $request->get('gateway');
@@ -171,7 +175,7 @@ class RefundController extends Controller
     /**
      * Get refund history for a payment
      */
-    public function getRefundHistory(Payment $payment)
+    public function getRefundHistory(Payment $payment): JsonResponse
     {
         $history = [];
 

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Tools;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
 
 class PGPController extends Controller
 {
@@ -12,7 +14,7 @@ class PGPController extends Controller
      * Note: All PGP encryption/decryption happens client-side using openpgp.js.
      * This controller provides any server-side utilities if needed.
      */
-    public function index()
+    public function index(): Response
     {
         return inertia('Tools/PGP');
     }
@@ -21,7 +23,7 @@ class PGPController extends Controller
      * Generate a PGP key pair (server-side alternative).
      * This is optional since openpgp.js handles key generation client-side.
      */
-    public function generateKey(Request $request)
+    public function generateKey(Request $request): JsonResponse
     {
         // This endpoint is intentionally minimal since all crypto happens client-side.
         // Server-side key generation could be added if needed for specific use cases.
@@ -35,7 +37,7 @@ class PGPController extends Controller
      * Encrypt a file (server-side alternative).
      * This is optional since openpgp.js handles encryption client-side.
      */
-    public function encrypt(Request $request)
+    public function encrypt(Request $request): JsonResponse
     {
         // This endpoint is intentionally minimal since all crypto happens client-side.
         return response()->json([
@@ -48,7 +50,7 @@ class PGPController extends Controller
      * Decrypt a file (server-side alternative).
      * This is optional since openpgp.js handles decryption client-side.
      */
-    public function decrypt(Request $request)
+    public function decrypt(Request $request): JsonResponse
     {
         // This endpoint is intentionally minimal since all crypto happens client-side.
         return response()->json([

@@ -9,6 +9,7 @@ use App\Models\StudyNoteBlock;
 use App\Models\StudyNoteBlockCompletion;
 use App\Services\CourseOutlineService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,7 +34,7 @@ class StudyNotesController extends Controller
     /**
      * Display a specific study note by topic slug
      */
-    public function show(Product $product, $topicSlug)
+    public function show(Product $product, string $topicSlug): RedirectResponse|Response
     {
         $course = $product->course()->firstOrFail();
         $domainIds = $course->domains->pluck('id');

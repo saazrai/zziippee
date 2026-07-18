@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bloom;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -66,7 +67,7 @@ class BloomController extends Controller
     /**
      * Update the specified bloom level.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
         $bloom = Bloom::findOrFail($id);
 
@@ -90,7 +91,7 @@ class BloomController extends Controller
     /**
      * Toggle bloom level active status.
      */
-    public function toggleStatus(Request $request, string $id)
+    public function toggleStatus(Request $request, string $id): RedirectResponse
     {
         $bloom = Bloom::findOrFail($id);
 

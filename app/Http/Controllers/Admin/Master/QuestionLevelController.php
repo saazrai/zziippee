@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\QuestionLevel;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -120,7 +121,7 @@ class QuestionLevelController extends Controller
             ->with('success', 'Question level deleted successfully.');
     }
 
-    public function toggleStatus(QuestionLevel $questionLevel)
+    public function toggleStatus(QuestionLevel $questionLevel): JsonResponse
     {
         $this->authorize('manage master data');
 

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\PaymentGatewaySetting;
 use App\Models\ProductPrice;
 use App\Services\OrderService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -18,7 +19,7 @@ class OrderController extends Controller
     /**
      * Create an order with explicit product_price_id.
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             // product_ids can be array of [id, price_id] pairs or flat array
@@ -153,7 +154,7 @@ class OrderController extends Controller
     /**
      * List user's orders.
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
         $orders = $request->user()
             ->orders()
@@ -167,7 +168,7 @@ class OrderController extends Controller
     /**
      * Show order details.
      */
-    public function show($order)
+    public function show(Order $order): JsonResponse
     {
         // Verify ownership to prevent IDOR
         if ($order->user_id !== auth()->id()) {
@@ -182,7 +183,7 @@ class OrderController extends Controller
     /**
      * Get available payment gateways from DB.
      */
-    public function getGateways(Request $request)
+    public function getGateways(Request $request): JsonResponse
     {
         $rows = PaymentGatewaySetting::where('is_enabled', true)->get();
 
