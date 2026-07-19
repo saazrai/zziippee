@@ -12,6 +12,7 @@ use App\Models\AssessmentResponse;
 use App\Models\ExamSetting;
 use App\Models\Product;
 use App\Models\Question;
+use App\Services\ExamAccessService;
 use App\Services\ExamPolicyResolver;
 use App\Services\ExamSessionManager;
 use App\Services\ExamSessionService;
@@ -33,7 +34,8 @@ class ExamsController extends Controller
     public function __construct(
         private readonly ExamPolicyResolver $policyResolver,
         private readonly ExamStatePersistenceService $statePersistence,
-        private readonly ExamSessionService $sessionService
+        private readonly ExamSessionService $sessionService,
+        private readonly ExamAccessService $examAccess,
     ) {}
 
     /**
@@ -1096,6 +1098,8 @@ class ExamsController extends Controller
 
     private function buildExamAccessState(ExamSetting $exam, Collection $attempts, ?Assessment $inProgressAttempt): array
     {
+        return $this->examAccess->forAttempts($exam, $attempts, $inProgressAttempt);
+
         if (! $exam->is_available) {
             return ['canTakeExam' => false, 'cooldownEndsAt' => null];
         }

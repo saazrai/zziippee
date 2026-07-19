@@ -12,6 +12,7 @@ use App\Models\AssessmentResponse;
 use App\Models\ExamSetting;
 use App\Models\Product;
 use App\Models\Question;
+use App\Services\ExamAccessService;
 use App\Services\ExamPolicyResolver;
 use App\Services\ExamSessionService;
 use App\Services\ExamStateGuardService;
@@ -23,7 +24,10 @@ use Illuminate\Support\Facades\Cache;
 
 class ExamController extends Controller
 {
-    public function __construct(private readonly ExamSessionService $examSessionService) {}
+    public function __construct(
+        private readonly ExamSessionService $examSessionService,
+        private readonly ExamAccessService $examAccess,
+    ) {}
 
     /**
      * List exam settings for a product with policy flags, attempt counts, cooldowns.
@@ -115,6 +119,8 @@ class ExamController extends Controller
      */
     private function buildExamAccessState(ExamSetting $exam, Collection $attempts, ?Assessment $inProgressAttempt): array
     {
+        return $this->examAccess->forAttempts($exam, $attempts, $inProgressAttempt);
+
         if (! $exam->is_available) {
             return ['canTakeExam' => false, 'cooldownEndsAt' => null];
         }
