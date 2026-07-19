@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StoreOrderRequest;
 use App\Models\Order;
-use App\Services\OrderService;
+use App\Services\CommerceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
     public function __construct(
-        protected OrderService $orderService,
+        protected CommerceService $commerce,
     ) {}
 
     /**
@@ -23,16 +23,14 @@ class OrderController extends Controller
         $user = $request->user();
 
         try {
-            $order = $this->orderService->prepareAndCreateOrder($user, $request->validated());
+            $gateway = $request->input('gateway', config('services.default_payment_gateway', 'razorpay'));
+            $result = $this->commerce->checkout($user, $request->validated(), $gateway);
         } catch (\InvalidArgumentException $e) {
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
             ], 422);
         }
-
-        $gateway = $request->input('gateway', config('services.default_payment_gateway', 'razorpay'));
-        $result = $this->orderService->processCheckout($order, $gateway);
 
         if (! $result['success']) {
             $statusCode = ($result['error'] ?? '') === 'This purchase requires a payment gateway; free checkout only applies when the total is zero.' ? 422 : 500;
@@ -64,11 +62,7 @@ class OrderController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $orders = $request->user()
-            ->orders()
-            ->with(['items', 'payment'])
-            ->orderByDesc('created_at')
-            ->paginate(20);
+        $orders = $this->commerce->ordersFor($request->user());
 
         return response()->json(['orders' => $orders]);
     }
@@ -76,14 +70,9 @@ class OrderController extends Controller
     /**
      * Show order details.
      */
-    public function show(Order $order): JsonResponse
+    public function show(Request $request, Order $order): JsonResponse
     {
-        // Verify ownership to prevent IDOR
-        if ($order->user_id !== auth()->id()) {
-            abort(403, 'Unauthorized access to this order.');
-        }
-
-        $order = $order->load(['items', 'payment', 'user']);
+        $order = $this->commerce->orderFor($request->user(), $order->id);
 
         return response()->json(['order' => $order]);
     }
@@ -93,7 +82,7 @@ class OrderController extends Controller
      */
     public function getGateways(Request $request): JsonResponse
     {
-        $gateways = $this->orderService->getEnabledGateways();
+        $gateways = $this->commerce->enabledGateways();
 
         return response()->json($gateways);
     }

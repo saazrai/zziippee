@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\VerifyPaymentRequest;
-use App\Services\PaymentVerificationService;
+use App\Services\CommerceService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 class PaymentController extends Controller
 {
     public function __construct(
-        protected PaymentVerificationService $verificationService,
+        protected CommerceService $commerce,
     ) {}
 
     /**
@@ -23,10 +23,7 @@ class PaymentController extends Controller
         $validated = $request->validated();
 
         try {
-            $payment = $this->verificationService->verifyAndConfirm(
-                $request->user(),
-                $validated
-            );
+            $payment = $this->commerce->verify($request->user(), $validated);
         } catch (ModelNotFoundException $e) {
             return response()->json(['success' => false, 'message' => 'Payment not found.'], 404);
         } catch (AuthorizationException $e) {

@@ -144,6 +144,16 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     }
 
     /**
+     * User course enrollments (alias for admin controller).
+     *
+     * @return HasMany<Enrollment, $this>
+     */
+    public function courseEnrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    /**
      * Check whether user has paid access to a product.
      */
     public function hasAccessToProduct(Product $product): bool

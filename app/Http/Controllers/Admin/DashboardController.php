@@ -79,7 +79,7 @@ class DashboardController extends Controller
                 return [
                     'role' => $item->role ?? 'No Role',
                     /** @phpstan-ignore property.notFound */
-                     'count' => (int) $item->count,
+                    'count' => (int) $item->count,
                 ];
             });
 

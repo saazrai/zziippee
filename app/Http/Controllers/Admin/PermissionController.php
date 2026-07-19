@@ -54,7 +54,7 @@ class PermissionController extends Controller
         // Get role assignments for each permission
         $permissions->getCollection()->transform(function ($permission) {
             $permission->roles_count = $permission->roles()->count();
-             /** @phpstan-ignore property.notFound */
+            /** @phpstan-ignore property.notFound */
             $permission->roles_list = $permission->roles()->pluck('name')->toArray();
 
             return $permission;

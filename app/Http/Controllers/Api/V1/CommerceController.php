@@ -7,8 +7,7 @@ use App\Http\Requests\Api\StoreOrderRequest;
 use App\Http\Requests\Api\VerifyPaymentRequest;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Services\OrderService;
-use App\Services\PaymentVerificationService;
+use App\Services\CommerceService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -17,8 +16,7 @@ use Illuminate\Http\Request;
 class CommerceController extends Controller
 {
     public function __construct(
-        protected OrderService $orderService,
-        protected PaymentVerificationService $verificationService,
+        protected CommerceService $commerce,
     ) {}
 
     /**
@@ -26,11 +24,7 @@ class CommerceController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $orders = $request->user()
-            ->orders()
-            ->with(['items', 'payment'])
-            ->orderByDesc('created_at')
-            ->paginate(20);
+        $orders = $this->commerce->ordersFor($request->user());
 
         return response()->json([
             'data' => [
@@ -51,17 +45,15 @@ class CommerceController extends Controller
     public function store(StoreOrderRequest $request): JsonResponse
     {
         $user = $request->user();
+        $gateway = $request->input('gateway', config('services.default_payment_gateway', 'razorpay'));
 
         try {
-            $order = $this->orderService->prepareAndCreateOrder($user, $request->validated());
+            $result = $this->commerce->checkout($user, $request->validated(), $gateway);
         } catch (\InvalidArgumentException $e) {
             return response()->json([
                 'error' => $e->getMessage(),
             ], 422);
         }
-
-        $gateway = $request->input('gateway', config('services.default_payment_gateway', 'razorpay'));
-        $result = $this->orderService->processCheckout($order, $gateway);
 
         if (! $result['success']) {
             $statusCode = ($result['error'] ?? '') === 'This purchase requires a payment gateway; free checkout only applies when the total is zero.' ? 422 : 500;
@@ -96,17 +88,13 @@ class CommerceController extends Controller
      */
     public function show(Request $request): JsonResponse
     {
-        $orderId = $request->route('order');
-        $order = Order::findOrFail($orderId);
-
-        // Verify ownership to prevent IDOR
-        if ($order->user_id !== $request->user()->id) {
+        try {
+            $order = $this->commerce->orderFor($request->user(), $request->route('order'));
+        } catch (AuthorizationException $e) {
             return response()->json([
                 'error' => 'Unauthorized access to this order.',
             ], 403);
         }
-
-        $order = $order->load(['items', 'payment', 'user']);
 
         return response()->json([
             'data' => $this->formatOrder($order),
@@ -118,7 +106,7 @@ class CommerceController extends Controller
      */
     public function gateways(Request $request): JsonResponse
     {
-        $gateways = $this->orderService->getEnabledGateways();
+        $gateways = $this->commerce->enabledGateways();
 
         return response()->json([
             'data' => $gateways,
@@ -133,10 +121,7 @@ class CommerceController extends Controller
         $validated = $request->validated();
 
         try {
-            $payment = $this->verificationService->verifyAndConfirm(
-                $request->user(),
-                $validated
-            );
+            $payment = $this->commerce->verify($request->user(), $validated);
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'error' => 'Payment not found.',
