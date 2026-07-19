@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * FilterBuilderService
@@ -15,10 +16,13 @@ class FilterBuilderService
     /**
      * Apply search filter across multiple model columns or relationships.
      *
-     * @param  Builder  $query  The database query builder
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query  The database query builder
      * @param  string  $search  The search term
-     * @param  array  $columns  Columns to search in the main table
-     * @param  array  $relations  Array of ['relation' => ['columns']] for relationship searches
+     * @param  array<int, string>  $columns  Columns to search in the main table
+     * @param  array<string, array<int, string>>  $relations  Array of ['relation' => ['columns']] for relationship searches
+     * @return Builder<TModel>
      */
     public function applySearch(Builder $query, string $search, array $columns = [], array $relations = []): Builder
     {
@@ -56,9 +60,12 @@ class FilterBuilderService
     /**
      * Apply status filter to query.
      *
-     * @param  Builder  $query  The database query builder
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query  The database query builder
      * @param  string|null  $status  The status to filter by (null or 'all' returns all)
      * @param  string  $statusColumn  The status column name (default: 'status')
+     * @return Builder<TModel>
      */
     public function applyStatusFilter(Builder $query, ?string $status, string $statusColumn = 'status'): Builder
     {
@@ -72,10 +79,13 @@ class FilterBuilderService
     /**
      * Apply date range filter to query.
      *
-     * @param  Builder  $query  The database query builder
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query  The database query builder
      * @param  string|null  $dateFrom  Start date (Y-m-d format)
      * @param  string|null  $dateTo  End date (Y-m-d format)
      * @param  string  $dateColumn  The date column name (default: 'created_at')
+     * @return Builder<TModel>
      */
     public function applyDateRangeFilter(Builder $query, ?string $dateFrom = null, ?string $dateTo = null, string $dateColumn = 'created_at'): Builder
     {
@@ -93,9 +103,12 @@ class FilterBuilderService
     /**
      * Apply single column filter to query.
      *
-     * @param  Builder  $query  The database query builder
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query  The database query builder
      * @param  string|null  $value  The filter value (null returns all)
      * @param  string  $column  The column to filter
+     * @return Builder<TModel>
      */
     public function applyFilter(Builder $query, ?string $value, string $column): Builder
     {
@@ -109,8 +122,11 @@ class FilterBuilderService
     /**
      * Apply multiple single column filters to query.
      *
-     * @param  Builder  $query  The database query builder
-     * @param  array  $filters  Array of ['column' => value]
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query  The database query builder
+     * @param  array<string, mixed>  $filters  Array of ['column' => value]
+     * @return Builder<TModel>
      */
     public function applyMultipleFilters(Builder $query, array $filters): Builder
     {
@@ -126,9 +142,12 @@ class FilterBuilderService
     /**
      * Apply eager loading based on configuration.
      *
-     * @param  Builder  $query  The database query builder
-     * @param  array  $defaultLoads  Default relationships to load
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query  The database query builder
+     * @param  array<int, string|array<string, mixed>>  $defaultLoads  Default relationships to load
      * @param  string|null  $requestKey  Request parameter key for dynamic loading
+     * @return Builder<TModel>
      */
     public function applyEagerLoading(Builder $query, array $defaultLoads, ?string $requestKey = null): Builder
     {

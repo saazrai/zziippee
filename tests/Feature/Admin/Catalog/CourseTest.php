@@ -7,7 +7,11 @@ use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\Course;
 use App\Models\CourseLevel;
+use App\Models\Domain;
 use App\Models\Enrollment;
+use App\Models\Lesson;
+use App\Models\Objective;
+use App\Models\Topic;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -214,6 +218,27 @@ test('admin users can view course details', function () {
 
     $response->assertStatus(200);
     $response->assertInertia(fn ($page) => $page->has('course'));
+});
+
+test('course details include topics and their objective metadata', function () {
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->create(['course_id' => $course->id, 'number' => 1]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id, 'code' => '1.1']);
+    $topic = Topic::factory()->create([
+        'objective_id' => $objective->id,
+        'name' => 'Topic name',
+        'slug' => 'topic-name',
+    ]);
+    $lesson = Lesson::factory()->create(['course_id' => $course->id]);
+    $lesson->topics()->attach($topic->id, ['order' => 1]);
+
+    $response = $this->actingAs($this->adminUser)
+        ->get(route('admin.catalog.courses.show', $course->slug));
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('course.domains.0.topics.0.name', 'Topic name')
+        ->where('course.domains.0.topics.0.objective_id', $objective->id)
+        ->where('course.domains.0.topics.0.objective_code', null));
 });
 
 test('admin users can see create form', function () {

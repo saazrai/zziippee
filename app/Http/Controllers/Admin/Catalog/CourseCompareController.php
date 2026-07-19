@@ -257,7 +257,7 @@ class CourseCompareController extends Controller
             ->get(['id', 'objective_id', 'code', 'name', 'order'])
             ->map(function ($t) {
                 $l = $t->lessons->first();
-                $t->lesson = $l ? ['id' => $l->id, 'number' => $l->number, 'name' => $l->name] : null;
+                $t->setAttribute('lesson', $l ? ['id' => $l->id, 'number' => $l->number, 'name' => $l->name] : null);
 
                 return $t;
             });

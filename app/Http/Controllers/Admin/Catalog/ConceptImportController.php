@@ -159,7 +159,7 @@ class ConceptImportController
             ignore_user_abort(true);
 
             while (ob_get_level() > 0) {
-                ob_endFlush();
+                ob_end_flush();
             }
             ob_implicit_flush(true);
 
@@ -271,6 +271,9 @@ class ConceptImportController
         }
     }
 
+    /**
+     * @return array{created: int, updated: int, processed: int, total: int, errors: int, errorMessages: array<int, string>}
+     */
     private function buildImportData(ConceptImportRun $run): array
     {
         return [

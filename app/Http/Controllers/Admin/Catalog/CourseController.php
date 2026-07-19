@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin\Catalog;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseLevel;
+use App\Models\Domain;
+use App\Models\Topic;
 use App\Models\Vendor;
 use App\Services\FilterBuilderService;
 use Illuminate\Http\RedirectResponse;
@@ -451,7 +453,7 @@ class CourseController extends Controller
     /**
      * @param  array{byNumber: array<int, int>, byName: array<string, int>}  $domainMaps
      * @param  array<int, array<string, mixed>>  $rows
-     * @return array{0: array{created:int, updated:int}, 1: array<int, string>}
+     * @return array{0: array{created:int, updated:int}, 1: array<int, array<int, string>>}
      */
     private function importLessonsSheet(array $domainMaps, array $rows): array
     {
@@ -947,8 +949,8 @@ class CourseController extends Controller
             'is_active', 'vendor_id', 'course_level_id',
         ]);
         $data['vendor'] = $course->vendor;
-        $data['level'] = $course->courseLevel?->code
-            ?? $course->courseLevel?->name
+        $data['level'] = $course->courseLevel->code
+            ?? $course->courseLevel->name
             ?? '—';
 
         return $data;
@@ -960,7 +962,7 @@ class CourseController extends Controller
     private function transformCourseDetail(Course $course): array
     {
         $base = $this->transformCourseRow($course);
-        $base['domains'] = $course->domains->map(function ($domain) {
+        $base['domains'] = $course->domains->map(function (Domain $domain): array {
             return [
                 'id' => $domain->id,
                 'name' => $domain->name,
@@ -968,13 +970,13 @@ class CourseController extends Controller
                 'sort_order' => $domain->number,
                 'weight_percentage' => $domain->weight_percentage,
                 'is_active' => $domain->is_active,
-                'topics' => $domain->topics->map(fn ($topic) => [
+                'topics' => $domain->topics->map(fn (Topic $topic): array => [
                     'id' => $topic->id,
                     'name' => $topic->name,
                     'code' => $topic->slug,
                     'objective_id' => $topic->objective_id,
-                    'objective_code' => $topic->objective_code,
-                    'objectives' => $topic->description,
+                    'objective_code' => $topic->getAttribute('objective_code'),
+                    'objectives' => $topic->getAttribute('description'),
                     'sort_order' => $topic->order,
                     'is_active' => $topic->is_active,
                 ])->values()->all(),
