@@ -6,8 +6,11 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Inertia\Response;
 
 /**
  * AdminOrderController
@@ -24,10 +27,8 @@ class AdminOrderController extends InertiaController
      * - Search by user name/email or order number
      * - Filter by status (pending, processing, paid, failed, cancelled, refunded)
      * - Filter by date range
-     *
-     * @return Response
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $this->authorize('viewAny', Order::class);
 
@@ -97,10 +98,8 @@ class AdminOrderController extends InertiaController
      * Display a specific order.
      *
      * Shows order details including user, items, payment information.
-     *
-     * @return Response
      */
-    public function show(Order $order)
+    public function show(Order $order): Response
     {
         $this->authorize('view', $order);
 
@@ -121,10 +120,8 @@ class AdminOrderController extends InertiaController
      * Update order status.
      *
      * Changes the status of an order (pending, processing, paid, failed, cancelled, refunded).
-     *
-     * @return RedirectResponse
      */
-    public function updateStatus(Request $request, Order $order)
+    public function updateStatus(Request $request, Order $order): RedirectResponse
     {
         $this->authorize('updateStatus', $order);
 
@@ -163,9 +160,9 @@ class AdminOrderController extends InertiaController
      *
      * @param  string|null  $dateFrom  Start date for filtering
      * @param  string|null  $dateTo  End date for filtering
-     * @return array
+     * @return array{total_orders: int, completed_orders: int, pending_orders: int, cancelled_orders: int, total_revenue: string, average_order_value: string, revenue_growth: float, monthly_revenue: Collection<int, array{period: string, revenue: float, orders: int}>, top_products: Collection<int, \stdClass>, conversion_rate: float}
      */
-    private function getOrderStatistics($dateFrom = null, $dateTo = null)
+    private function getOrderStatistics($dateFrom = null, $dateTo = null): array
     {
         $query = Order::query();
 
@@ -205,20 +202,22 @@ class AdminOrderController extends InertiaController
             : 0;
 
         // Monthly revenue for chart (last 12 months)
-        $monthlyRevenue = Order::where('status', 'paid')
+        /** @var Collection<int, object> $rawMonthly */
+        $rawMonthly = Order::where('status', 'paid')
             ->where('created_at', '>=', Carbon::now()->subMonths(12))
             ->selectRaw('EXTRACT(YEAR FROM created_at) as year, EXTRACT(MONTH FROM created_at) as month, SUM(total_amount) as revenue, COUNT(*) as orders')
             ->groupBy('year', 'month')
             ->orderBy('year', 'desc')
             ->orderBy('month', 'desc')
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'period' => Carbon::createFromDate($item->year, $item->month, 1)->format('M Y'),
-                    'revenue' => (float) $item->revenue,
-                    'orders' => $item->orders,
-                ];
-            });
+            ->get();
+
+        $monthlyRevenue = $rawMonthly->map(function (object $item): array {
+            return [
+                'period' => Carbon::createFromDate((int) $item->year, (int) $item->month, 1)->format('M Y'),
+                'revenue' => (float) $item->revenue,
+                'orders' => (int) $item->orders,
+            ];
+        });
 
         // Top products
         $topProducts = DB::table('order_items')
@@ -250,22 +249,23 @@ class AdminOrderController extends InertiaController
      *
      * Returns the 10 most recent orders with user and status information.
      *
-     * @return array
+     * @return array<int, array{id: int, user_name: string|null, amount: float, status: string, created_at: string}>
      */
-    private function getRecentActivity()
+    private function getRecentActivity(): array
     {
         return Order::with('user:id,name')
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get()
-            ->map(function ($order) {
+            ->map(function (Order $order): array {
                 return [
                     'id' => $order->id,
                     'user_name' => $order->user->name ?? 'Guest',
-                    'amount' => $order->total_amount,
+                    'amount' => (float) $order->total_amount,
                     'status' => $order->status,
                     'created_at' => $order->created_at->diffForHumans(),
                 ];
-            });
+            })
+            ->toArray();
     }
 }
