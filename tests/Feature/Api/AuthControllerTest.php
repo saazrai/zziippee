@@ -6,6 +6,7 @@ use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\User;
+use App\Services\CountryDetectionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -132,7 +133,7 @@ test('register rejects mismatched passwords', function () {
 });
 
 test('register sets country_code from IP address when not explicitly provided', function () {
-    $this->mock(\App\Services\CountryDetectionService::class, function ($mock) {
+    $this->mock(CountryDetectionService::class, function ($mock) {
         $mock->shouldReceive('detectFromIp')->once()->andReturn('CA');
     });
 
@@ -157,7 +158,7 @@ test('register sets country_code from IP address when not explicitly provided', 
 });
 
 test('register prioritizes user provided country_code over IP detection', function () {
-    $this->mock(\App\Services\CountryDetectionService::class, function ($mock) {
+    $this->mock(CountryDetectionService::class, function ($mock) {
         $mock->shouldReceive('detectFromIp')->andReturn('US');
     });
 
@@ -173,7 +174,7 @@ test('register prioritizes user provided country_code over IP detection', functi
         'password' => 'MyS3cur3P@ssw0rd!',
         'password_confirmation' => 'MyS3cur3P@ssw0rd!',
         'consent' => true,
-        'country_code' => 'gb',
+        'country_code' => 'GB',
     ]);
 
     $response->assertStatus(201);

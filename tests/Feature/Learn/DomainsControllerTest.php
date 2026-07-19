@@ -65,7 +65,7 @@ test('domains index returns correct inertia component and props', function () {
     $response = $this->actingAs($user)->get(route('learn.domains.index', $product->slug));
 
     $response->assertInertia(fn ($page) => $page
-        ->component('learn/Domains/Index')
+        ->component('learn/domains/Index')
         ->has('product.id')
         ->has('product.name')
         ->has('product.slug')

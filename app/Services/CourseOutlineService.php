@@ -3,9 +3,13 @@
 namespace App\Services;
 
 use App\Models\Course;
+use App\Models\Domain;
+use App\Models\Lesson;
+use App\Models\Product;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Build a hierarchical course outline (domains > lessons > topics > notes).
@@ -16,6 +20,111 @@ use Illuminate\Support\Facades\DB;
  */
 class CourseOutlineService
 {
+    /**
+     * Load a complete course outline with domain/lesson/topic hierarchy for a Product.
+     * Includes all active study notes grouped by topic.
+     *
+     * @param  Product  $product  The product to outline
+     * @return array<string, mixed> Course outline with id, name, code, domains
+     */
+    public function forProduct(Product $product): array
+    {
+        $course = $product->course()->firstOrFail();
+        $domains = Domain::where('course_id', $course->id)
+            ->orderBy('number')
+            ->orderBy('name')
+            ->get();
+
+        $lessons = Lesson::where('course_id', $course->id)
+            ->orderBy('number')
+            ->orderBy('code')
+            ->get();
+
+        $lessonIdsByDomain = DB::table('lesson_topic')
+            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
+            ->select('objectives.domain_id', 'lesson_topic.lesson_id')
+            ->distinct()
+            ->get()
+            ->groupBy('domain_id')
+            ->map(fn ($rows) => $rows->pluck('lesson_id')->values()->all());
+
+        $lessonsById = $lessons->keyBy('id');
+
+        $topics = DB::table('lesson_topic')
+            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
+            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
+            ->whereIn('objectives.domain_id', $domains->pluck('id'))
+            ->orderBy('lesson_topic.order')
+            ->select(
+                'lesson_topic.lesson_id',
+                'topics.id',
+                'topics.name',
+                'topics.slug'
+            )
+            ->get()
+            ->groupBy('lesson_id');
+
+        $topicIds = $topics->flatten()->pluck('id')->unique()->values()->all();
+        $studyNotesByTopic = collect();
+
+        if (Schema::hasTable('study_notes') && count($topicIds) > 0) {
+            $studyNotesByTopic = DB::table('study_notes')
+                ->whereIn('topic_id', $topicIds)
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->get()
+                ->groupBy('topic_id');
+        }
+
+        return [
+            'id' => $course->id,
+            'name' => $course->name,
+            'code' => $course->code,
+            'domains' => $domains->map(function ($domain) use ($lessonIdsByDomain, $lessonsById, $topics, $studyNotesByTopic) {
+                $domainLessonIds = $lessonIdsByDomain->get($domain->id, []);
+                $domainLessons = collect($domainLessonIds)
+                    ->map(fn ($lessonId) => $lessonsById->get($lessonId))
+                    ->filter()
+                    ->values()
+                    ->map(function ($lesson) use ($topics, $studyNotesByTopic) {
+                        $lessonTopics = ($topics[$lesson->id] ?? collect())->map(function ($topic) use ($studyNotesByTopic) {
+                            $notes = $studyNotesByTopic->get($topic->id, collect());
+
+                            return [
+                                'id' => $topic->id,
+                                'name' => $topic->name,
+                                'code' => null,
+                                'slug' => $topic->slug,
+                                'study_notes' => $notes->map(fn ($n) => [
+                                    'id' => $n->id,
+                                    'title' => $n->title,
+                                ])->values()->all(),
+                            ];
+                        })->values()->all();
+
+                        return [
+                            'id' => $lesson->id,
+                            'number' => $lesson->number ?? 0,
+                            'code' => $lesson->code,
+                            'name' => $lesson->name,
+                            'slug' => $lesson->slug,
+                            'topics' => $lessonTopics,
+                        ];
+                    })->values()->all();
+
+                return [
+                    'id' => $domain->id,
+                    'number' => $domain->number,
+                    'name' => $domain->name,
+                    'slug' => $domain->slug,
+                    'lessons' => $domainLessons,
+                ];
+            })->values()->all(),
+        ];
+    }
+
     /**
      * Load a complete course outline with domain/lesson/topic hierarchy.
      *

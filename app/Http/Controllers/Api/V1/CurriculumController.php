@@ -9,6 +9,8 @@ use App\Models\Domain;
 use App\Models\Lesson;
 use App\Models\Objective;
 use App\Models\Product;
+use App\Services\CourseOutlineService;
+use App\Services\CurriculumQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,12 +18,19 @@ use Illuminate\Support\Facades\Schema;
 
 class CurriculumController extends Controller
 {
+    public function __construct(
+        private readonly CurriculumQueryService $curriculumQuery,
+        private readonly CourseOutlineService $courseOutline,
+    ) {}
+
     /**
      * Display the user's dashboard with enrollments and recent results.
      */
     public function dashboard(): JsonResponse
     {
         $user = request()->user();
+
+        return response()->json(['data' => $this->curriculumQuery->getDashboardData($user)]);
 
         $enrollments = $user->enrollments()
             ->where('status', 'active')
@@ -101,6 +110,8 @@ class CurriculumController extends Controller
     {
         $user = request()->user();
 
+        return response()->json(['data' => $this->curriculumQuery->getActiveEnrollments($user)->all()]);
+
         $enrollments = $user->enrollments()
             ->where('status', 'active')
             ->with(['course:id,name,code', 'product:id,name,slug'])
@@ -132,6 +143,33 @@ class CurriculumController extends Controller
     {
         $productSlug = $request->route('product');
         $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
+
+        $course = $product->course()->firstOrFail();
+        $stats = $this->curriculumQuery->getProductCourseStats($product);
+
+        return response()->json([
+            'data' => [
+                'product' => [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'slug' => $product->slug,
+                    'description' => $product->description,
+                    'short_description' => $product->short_description,
+                    'types' => $this->curriculumQuery->getProductTypes($product),
+                ],
+                'course' => [
+                    'id' => $course->id,
+                    'name' => $course->name,
+                    'code' => $course->code,
+                    'domains' => $this->courseOutline->forProduct($product)['domains'],
+                ],
+                'progress' => [
+                    'completed_lessons' => 0,
+                    'total_lessons' => $stats['totalLessons'],
+                ],
+                'stats' => $stats,
+            ],
+        ]);
 
         $course = $product->course()->with(['domains' => fn ($q) => $q->orderBy('number')->orderBy('name')])->firstOrFail();
         $domainIds = $course->domains->pluck('id');
@@ -204,6 +242,17 @@ class CurriculumController extends Controller
     {
         $productSlug = $request->route('product');
         $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
+
+        $course = $product->course()->firstOrFail();
+
+        return response()->json([
+            'data' => [
+                'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+                'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+                'domains' => $this->curriculumQuery->getDomainsList($product, includeObjectives: true),
+                'latestAssessments' => $this->curriculumQuery->getLatestDomainAssessments($product, $request->user()),
+            ],
+        ]);
 
         $course = $product->course()->firstOrFail();
         $domains = Domain::with('objectives')
@@ -298,6 +347,21 @@ class CurriculumController extends Controller
         $product = Product::where('slug', $productSlug)->firstOrFail();
 
         $course = $product->course()->firstOrFail();
+        $detail = $this->curriculumQuery->getDomainDetailData($product, $domain, $request->user());
+
+        return response()->json([
+            'data' => [
+                'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+                'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+                'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
+                'assessment' => $detail['assessmentData'],
+                'totalQuestions' => $detail['totalQuestions'],
+                'completedAssessments' => $detail['completedCount'],
+                'averageScore' => $detail['bestScore'],
+            ],
+        ]);
+
+        $course = $product->course()->firstOrFail();
 
         $assessment = Assessment::query()
             ->where('user_id', $request->user()->id)
@@ -382,6 +446,19 @@ class CurriculumController extends Controller
     {
         $productSlug = $request->route('product');
         $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
+
+        $course = $product->course()->firstOrFail();
+        $data = $this->curriculumQuery->getObjectivesList($product, $request->user());
+
+        return response()->json([
+            'data' => [
+                'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+                'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+                'domains' => $data['domainsWithObjectives'],
+                'latestAssessments' => $data['latestAssessmentsWithResponses'],
+                'proficiency' => $data['proficiency'],
+            ],
+        ]);
 
         $course = $product->course()->firstOrFail();
 
@@ -471,6 +548,25 @@ class CurriculumController extends Controller
     public function objectiveDetail(Request $request, string $productSlug, Objective $objective): JsonResponse
     {
         $product = Product::where('slug', $productSlug)->firstOrFail();
+
+        $course = $product->course()->firstOrFail();
+        $domain = $objective->domain;
+        $detail = $this->curriculumQuery->getObjectiveDetailData($product, $objective, $request->user());
+
+        return response()->json([
+            'data' => [
+                'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+                'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+                'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
+                'objective' => ['id' => $objective->id, 'number' => $objective->number, 'name' => $objective->name, 'slug' => $objective->slug],
+                'assessment' => $detail['assessmentData'],
+                'totalQuestions' => $detail['totalQuestions'],
+                'completedAssessments' => $detail['completedCount'],
+                'bestScore' => $detail['bestScore'],
+                'topics' => $detail['topics'],
+                'adaptiveBounds' => $detail['adaptiveBounds'],
+            ],
+        ]);
 
         $course = $product->course()->firstOrFail();
         $domain = $objective->domain;

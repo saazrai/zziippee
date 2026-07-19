@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Domain;
 use App\Models\Lesson;
 use App\Models\Product;
+use App\Services\CourseOutlineService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
@@ -13,6 +14,8 @@ use Inertia\Response;
 
 class LearnController extends Controller
 {
+    public function __construct(private readonly CourseOutlineService $courseOutline) {}
+
     /**
      * Display the learn product home page
      */
@@ -56,7 +59,7 @@ class LearnController extends Controller
             ->all();
 
         return Inertia::render('learn/ProductHome', [
-            'course' => $this->courseOutlineForProduct($product),
+            'course' => $this->courseOutline->forProduct($product),
             'product' => [
                 'id' => $product->id,
                 'name' => $product->name,

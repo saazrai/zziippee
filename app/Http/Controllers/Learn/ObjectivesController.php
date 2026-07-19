@@ -11,6 +11,7 @@ use App\Models\Objective;
 use App\Models\Product;
 use App\Models\Question;
 use App\Services\AdaptivePracticeService;
+use App\Services\CurriculumQueryService;
 use App\Services\LearnerProficiencyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,8 +21,41 @@ use Inertia\Response;
 
 class ObjectivesController extends Controller
 {
-    public function index(Product $product): Response
+    public function index(Product $product, CurriculumQueryService $curriculumQuery): Response
     {
+        $course = $product->course()->firstOrFail();
+        $data = $curriculumQuery->getObjectivesList($product, auth()->user());
+
+        $types = $product->productTypes()
+            ->where('is_active', true)
+            ->orderBy('product_product_type.sort_order', 'asc')
+            ->orderBy('product_types.name', 'asc')
+            ->get()
+            ->map(fn ($type) => [
+                'id' => $type->id,
+                'name' => $type->name,
+                'slug' => $type->slug,
+                'route' => [
+                    'study-notes' => 'learn.study-notes.index',
+                    'lesson' => 'learn.lessons.index',
+                    'practice-quiz' => 'learn.objectives.index',
+                    'exam' => 'learn.exams.index',
+                    'flashcards' => 'learn.resources.flashcards',
+                    'videos' => 'learn.resources.videos',
+                    'resources' => 'learn.resources.index',
+                ][$type->slug] ?? null,
+            ])
+            ->values()
+            ->all();
+
+        return Inertia::render('learn/objectives/Index', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug, 'types' => $types],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'domains' => $data['domainsWithObjectives'],
+            'latestAssessments' => $data['latestAssessmentsWithResponses'],
+            'proficiency' => $data['proficiency'],
+        ]);
+
         $course = $product->course()->firstOrFail();
 
         $domains = Domain::where('course_id', $course->id)
@@ -136,8 +170,25 @@ class ObjectivesController extends Controller
         ]);
     }
 
-    public function show(Product $product, Objective $objective): Response
+    public function show(Product $product, Objective $objective, CurriculumQueryService $curriculumQuery): Response
     {
+        $course = $product->course()->firstOrFail();
+        $domain = $objective->domain;
+        $detail = $curriculumQuery->getObjectiveDetailData($product, $objective, auth()->user());
+
+        return Inertia::render('learn/objectives/Show', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
+            'objective' => ['id' => $objective->id, 'number' => $objective->number, 'name' => $objective->name, 'slug' => $objective->slug],
+            'assessment' => $detail['assessmentData'],
+            'totalQuestions' => $detail['totalQuestions'],
+            'completedAssessments' => $detail['completedCount'],
+            'bestScore' => $detail['bestScore'],
+            'topics' => $detail['topics'],
+            'adaptiveBounds' => $detail['adaptiveBounds'],
+        ]);
+
         $course = $product->course()->firstOrFail();
         $domain = $objective->domain;
 

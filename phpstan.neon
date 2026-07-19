@@ -13,7 +13,7 @@ parameters:
     treatPhpDocTypesAsCertain: false
     ignoreErrors:
          # Pest macros inject methods dynamically (withToken, postJson, getJson, etc.)
-         - '#Call to an undefined method .*::(withToken|postJson|getJson|putJson|patchJson|deleteJson|withoutMiddleware)\(\)#'
+         - '#Call to an undefined method .*::(withToken|postJson|getJson|putJson|patchJson|deleteJson|withoutMiddleware|mock|get|post|put|delete|patch|actingAs)\(\)#'
          - '#Expectation.*::or#'
          # Pest macros inject dynamic properties on TestCall (adminUser, adminRole, etc.)
          - '#Access to an undefined property Pest\\PendingCalls\\TestCall::\$#'

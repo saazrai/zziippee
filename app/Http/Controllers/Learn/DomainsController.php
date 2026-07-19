@@ -10,6 +10,7 @@ use App\Models\Domain;
 use App\Models\Lesson;
 use App\Models\Product;
 use App\Models\Question;
+use App\Services\CurriculumQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,8 +19,17 @@ use Inertia\Response;
 
 class DomainsController extends Controller
 {
-    public function index(Product $product): Response
+    public function index(Product $product, CurriculumQueryService $curriculumQuery): Response
     {
+        $course = $product->course()->firstOrFail();
+
+        return Inertia::render('learn/domains/Index', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'domains' => $curriculumQuery->getDomainsList($product),
+            'latestAssessments' => $curriculumQuery->getLatestDomainAssessments($product, auth()->user()),
+        ]);
+
         $course = $product->course()->firstOrFail();
         $domains = Domain::where('course_id', $course->id)
             ->orderBy('number')
@@ -92,8 +102,21 @@ class DomainsController extends Controller
         ]);
     }
 
-    public function show(Product $product, Domain $domain): Response
+    public function show(Product $product, Domain $domain, CurriculumQueryService $curriculumQuery): Response
     {
+        $course = $product->course()->firstOrFail();
+        $detail = $curriculumQuery->getDomainDetailData($product, $domain, auth()->user(), includeSelectedOptions: true);
+
+        return Inertia::render('learn/domains/Show', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
+            'assessment' => $detail['assessmentData'],
+            'totalQuestions' => $detail['totalQuestions'],
+            'completedAssessments' => $detail['completedCount'],
+            'averageScore' => $detail['bestScore'],
+        ]);
+
         $course = $product->course()->firstOrFail();
 
         $assessment = Assessment::query()
