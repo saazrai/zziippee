@@ -439,9 +439,6 @@ function coveredCount(total: number, coverage: number | null): number {
                                 <p :class="['text-sm leading-snug', isDark ? 'text-gray-200' : 'text-gray-800']">
                                     {{ obj.name }}
                                 </p>
-                                <p :class="['text-xs mt-0.5', isDark ? 'text-gray-500' : 'text-gray-400']">
-                                    {{ obj.questions_count }} {{ obj.questions_count === 1 ? 'question' : 'questions' }}
-                                </p>
                             </div>
 
                             <!-- Action buttons -->
