@@ -125,9 +125,41 @@ test('study notes show requires authentication', function () {
 });
 
 test('study notes show returns sanitized content (script tags stripped)', function () {
-    // This test requires StudyNote factory to work properly with the current database schema.
-    // Skipping for now as there's a foreign key issue with study_note_id column.
-    expect(true)->toBeTrue();
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    $topic = Topic::factory()->for($objective)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'sanitized-product']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
+    StudyNoteBlock::factory()->create([
+        'study_note_id' => $studyNote->id,
+        'type' => 'text',
+        'is_active' => true,
+        'content' => [
+            'html' => '<p>Good content <script>alert("xss")</script><img src="x" onerror="alert(1)"></p>',
+            'text' => 'Plain <script>bad()</script>',
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/study-notes/{$topic->slug}");
+
+    $response->assertStatus(200);
+
+    $html = $response->json('data.studyNote.blocks.0.content.html');
+    $text = $response->json('data.studyNote.blocks.0.content.text');
+
+    expect($html)->not->toContain('<script>')
+        ->not->toContain('onerror')
+        ->toContain('<p>Good content <img src="x" alt="x"></p>');
+    expect($text)->not->toContain('<script>')
+        ->toContain('Plain ');
 });
 
 test('study notes index returns empty array when no notes exist', function () {

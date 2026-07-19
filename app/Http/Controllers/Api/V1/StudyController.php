@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\StudyNote;
 use App\Models\StudyNoteBlock;
 use App\Models\StudyNoteBlockCompletion;
+use App\Services\HtmlSanitizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Schema;
 
 class StudyController extends Controller
 {
+    public function __construct(protected HtmlSanitizationService $sanitizationService) {}
+
     /**
      * List study notes index for a product.
      */
@@ -120,9 +123,9 @@ class StudyController extends Controller
                 ->orderBy('sort_order')
                 ->get()
                 ->map(function ($block) {
-                    // Sanitize HTML content to prevent XSS (basic protection until T0-5 is implemented)
-                    if (isset($block->content['html'])) {
-                        $block->content['html'] = $this->sanitizeHtml($block->content['html']);
+                    $content = $block->content;
+                    if (is_array($content)) {
+                        $block->content = $this->sanitizationService->sanitizeBlockContent($content);
                     }
 
                     return $block;
@@ -183,7 +186,7 @@ class StudyController extends Controller
         $productSlug = $request->route('product');
         $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
 
-        $courseId = $block->studyNote?->topic?->domain?->course_id;
+        $courseId = $block->studyNote->topic?->domain?->course_id;
         if ((int) $courseId !== (int) $product->course_id) {
             return response()->json(['status' => 'ok']);
         }
@@ -399,6 +402,8 @@ class StudyController extends Controller
 
     /**
      * Validate quiz answer against the block's content.
+     *
+     * @param  array<int|string, mixed>  $selected
      */
     private function validateQuizAnswer(StudyNoteBlock $block, array $selected): bool
     {
@@ -420,25 +425,5 @@ class StudyController extends Controller
 
         return collect($selected)->every(fn ($s) => in_array($s, $correct))
             && count($selected) === count($correct);
-    }
-
-    /**
-     * Basic HTML sanitization to prevent XSS.
-     * NOTE: This is a temporary solution until T0-5 (HTMLPurifier integration) is implemented.
-     * Should be replaced with proper HTMLPurifier when available.
-     */
-    private function sanitizeHtml(string $html): string
-    {
-        // Remove script tags and their content
-        $html = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $html);
-
-        // Remove event handlers (onclick, onerror, onload, etc.)
-        $html = preg_replace('/\s+on\w+\s*=\s*"([^"]*)"|\'([^\']*)\'|([^\s]+)/i', '', $html);
-
-        // Remove javascript: URLs in href/src attributes
-        $html = preg_replace('/(href|src)\s*=\s*"javascript:[^"]*"/i', '$1=""', $html);
-        $html = preg_replace("/(href|src)\s*=\s*'javascript:[^']*'/i", '$1=""', $html);
-
-        return $html;
     }
 }

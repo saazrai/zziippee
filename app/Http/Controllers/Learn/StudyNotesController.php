@@ -8,6 +8,7 @@ use App\Models\StudyNote;
 use App\Models\StudyNoteBlock;
 use App\Models\StudyNoteBlockCompletion;
 use App\Services\CourseOutlineService;
+use App\Services\HtmlSanitizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,7 @@ class StudyNotesController extends Controller
 {
     public function __construct(
         private readonly CourseOutlineService $outline,
+        private readonly HtmlSanitizationService $sanitizationService,
     ) {}
 
     /**
@@ -64,7 +66,15 @@ class StudyNotesController extends Controller
             $blocks = $studyNote->blocks()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
-                ->get();
+                ->get()
+                ->map(function ($block) {
+                    $content = $block->content;
+                    if (is_array($content)) {
+                        $block->content = $this->sanitizationService->sanitizeBlockContent($content);
+                    }
+
+                    return $block;
+                });
         }
 
         // Get next/previous topics
@@ -148,6 +158,8 @@ class StudyNotesController extends Controller
 
     /**
      * Validate quiz answer against the block's content.
+     *
+     * @param  array<int|string, mixed>  $selected
      */
     protected function validateQuizAnswer(StudyNoteBlock $block, array $selected): bool
     {

@@ -29,6 +29,12 @@ use Illuminate\Support\Str;
  * @property string $description
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read string $pbq_id
+ * @property-read bool $is_published
+ * @property-read Carbon|null $published_at
+ * @property-read Carbon|null $archived_at
+ * @property-read string $slug
+ * @property-read array $constraints
  */
 class PBQ extends BaseModel
 {

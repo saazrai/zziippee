@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property-read int $sales_count
  * @property-read string $revenue
+ * @property-read string|null $access_type
  */
 class Product extends BaseModel
 {

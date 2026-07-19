@@ -263,6 +263,44 @@ test('quiz answer correctness is derived server-side and ignores client is_corre
         ->where('user_id', $user->id)
         ->where('study_note_block_id', $block->id)
         ->first();
-    expect($completion)->not->toBeNull();
     expect($completion->is_correct)->toBeFalse();
+});
+
+test('study note show returns sanitized blocks (script tags and onerror stripped)', function () {
+    $product = Product::factory()->create();
+    $course = $product->course;
+    $domain = Domain::factory()->create(['course_id' => $course->id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
+
+    $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
+    StudyNoteBlock::factory()->create([
+        'study_note_id' => $studyNote->id,
+        'type' => 'text',
+        'is_active' => true,
+        'content' => [
+            'html' => '<p>Web note <script>alert("xss")</script><img src="x" onerror="alert(1)"></p>',
+            'text' => 'Plain <script>bad()</script>',
+        ],
+    ]);
+
+    $user = studyNotesEnrolledUser($product);
+
+    $response = $this->actingAs($user)->get(route('learn.study-notes.slug', [
+        'product' => $product->slug,
+        'topicSlug' => $topic->slug,
+    ]));
+
+    $response->assertOk();
+
+    $response->assertInertia(function ($page) {
+        $blocks = $page->toArray()['props']['blocks'];
+        expect($blocks[0]['content']['html'])->not->toContain('<script>')
+            ->not->toContain('onerror')
+            ->toContain('<p>Web note <img src="x" alt="x"></p>');
+        expect($blocks[0]['content']['text'])->not->toContain('<script>')
+            ->toContain('Plain ');
+
+        return true;
+    });
 });

@@ -5,6 +5,10 @@ namespace Tests\Unit;
 use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
+/**
+ * @property-read string $name
+ * @property-read bool $is_active
+ */
 class TestModel extends BaseModel
 {
     use HasFactory;

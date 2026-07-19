@@ -31,6 +31,13 @@ return [
             'AutoFormat.AutoParagraph' => true,
             'AutoFormat.RemoveEmpty' => true,
         ],
+        'study_notes' => [
+            'HTML.Doctype' => 'HTML 4.01 Transitional',
+            'HTML.Allowed' => 'h1,h2,h3,h4,h5,h6,div[class|style],p[style],b,strong,i,em,u,sub,sup,mark,span[style],a[href|title|target],ul,ol,li,br,img[width|height|alt|src],table,thead,tbody,tr,th,td,pre,code,blockquote,hr,figure,figcaption',
+            'CSS.AllowedProperties' => 'font,font-size,font-weight,font-style,font-family,text-decoration,padding-left,color,background-color,text-align',
+            'AutoFormat.AutoParagraph' => false,
+            'AutoFormat.RemoveEmpty' => false,
+        ],
         'test' => [
             'Attr.EnableID' => 'true',
         ],

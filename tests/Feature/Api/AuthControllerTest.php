@@ -131,6 +131,81 @@ test('register rejects mismatched passwords', function () {
         ->assertJsonValidationErrors('password');
 });
 
+test('register sets country_code from IP address when not explicitly provided', function () {
+    $this->mock(\App\Services\CountryDetectionService::class, function ($mock) {
+        $mock->shouldReceive('detectFromIp')->once()->andReturn('CA');
+    });
+
+    Cache::put(
+        'temp_registration_data_ca@example.com',
+        ['email_verified' => true],
+        now()->addHour()
+    );
+
+    $response = $this->postJson('/api/v1/auth/register', [
+        'name' => 'Canada User',
+        'email' => 'ca@example.com',
+        'password' => 'MyS3cur3P@ssw0rd!',
+        'password_confirmation' => 'MyS3cur3P@ssw0rd!',
+        'consent' => true,
+    ]);
+
+    $response->assertStatus(201);
+    $user = User::where('email', 'ca@example.com')->first();
+    expect($user)->not->toBeNull()
+        ->and($user->country_code)->toBe('CA');
+});
+
+test('register prioritizes user provided country_code over IP detection', function () {
+    $this->mock(\App\Services\CountryDetectionService::class, function ($mock) {
+        $mock->shouldReceive('detectFromIp')->andReturn('US');
+    });
+
+    Cache::put(
+        'temp_registration_data_uk@example.com',
+        ['email_verified' => true],
+        now()->addHour()
+    );
+
+    $response = $this->postJson('/api/v1/auth/register', [
+        'name' => 'UK User',
+        'email' => 'uk@example.com',
+        'password' => 'MyS3cur3P@ssw0rd!',
+        'password_confirmation' => 'MyS3cur3P@ssw0rd!',
+        'consent' => true,
+        'country_code' => 'gb',
+    ]);
+
+    $response->assertStatus(201);
+    $user = User::where('email', 'uk@example.com')->first();
+    expect($user)->not->toBeNull()
+        ->and($user->country_code)->toBe('GB');
+});
+
+test('register accepts optional device_name for token creation', function () {
+    Cache::put(
+        'temp_registration_data_device@example.com',
+        ['email_verified' => true],
+        now()->addHour()
+    );
+
+    $response = $this->postJson('/api/v1/auth/register', [
+        'name' => 'Device User',
+        'email' => 'device@example.com',
+        'password' => 'MyS3cur3P@ssw0rd!',
+        'password_confirmation' => 'MyS3cur3P@ssw0rd!',
+        'consent' => true,
+        'device_name' => 'My iPhone 15',
+    ]);
+
+    $response->assertStatus(201);
+    $user = User::where('email', 'device@example.com')->first();
+    expect($user)->not->toBeNull();
+    expect(PersonalAccessToken::where('tokenable_id', $user->id)
+        ->where('name', 'My iPhone 15')->exists())
+        ->toBeTrue();
+});
+
 // ── Login ───────────────────────────────────────────────────────────────────
 
 test('login returns 422 when required fields are missing', function () {

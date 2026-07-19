@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ApiRegisterUserRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Responses\ApiResponse;
 use App\Models\User;
+use App\Services\UserRegistrationService;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use GuzzleHttp\Client;
@@ -28,39 +30,16 @@ use Laravel\Sanctum\TransientToken;
 
 class AuthController extends Controller
 {
+    public function __construct(
+        protected UserRegistrationService $userRegistrationService
+    ) {}
+
     /**
      * Register a new user. Requires prior email verification via the 3-step flow.
      */
-    public function register(Request $request): JsonResponse
+    public function register(ApiRegisterUserRequest $request): JsonResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'consent' => 'required|accepted',
-        ]);
-
-        // Email must have been verified through the 3-step process first.
-        $tempDataKey = "temp_registration_data_{$request->email}";
-        $tempData = Cache::get($tempDataKey);
-
-        if (! $tempData || ! isset($tempData['email_verified']) || ! $tempData['email_verified']) {
-            throw ValidationException::withMessages([
-                'email' => ['Email verification is required. Please complete the verification process first.'],
-            ]);
-        }
-
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'email_verified_at' => now(),
-        ]);
-
-        event(new Registered($user));
-
-        // Clear temp registration data.
-        Cache::forget($tempDataKey);
+        $user = $this->userRegistrationService->register($request->validated(), $request->ip());
 
         // Issue Sanctum token for the mobile device.
         $deviceName = $request->input('device_name', 'Mobile App');
