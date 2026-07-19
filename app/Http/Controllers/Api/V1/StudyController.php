@@ -9,6 +9,7 @@ use App\Models\StudyNote;
 use App\Models\StudyNoteBlock;
 use App\Models\StudyNoteBlockCompletion;
 use App\Services\HtmlSanitizationService;
+use App\Services\StudyNoteInteractionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,10 @@ use Illuminate\Support\Facades\Schema;
 
 class StudyController extends Controller
 {
-    public function __construct(protected HtmlSanitizationService $sanitizationService) {}
+    public function __construct(
+        protected HtmlSanitizationService $sanitizationService,
+        protected StudyNoteInteractionService $interactions,
+    ) {}
 
     /**
      * List study notes index for a product.
@@ -175,6 +179,22 @@ class StudyController extends Controller
      */
     public function trackInteraction(Request $request): JsonResponse
     {
+        $productSlug = $request->route('product');
+        $product = is_string($productSlug) ? Product::where('slug', $productSlug)->firstOrFail() : $productSlug;
+        $block = StudyNoteBlock::find($request->route('block'));
+        if (! $block) {
+            return response()->json(['status' => 'ok']);
+        }
+
+        $data = $request->validate([
+            'action' => ['required', 'in:view,answer'],
+            'completion_time' => ['nullable', 'numeric'],
+            'selected_options' => ['nullable', 'array'],
+            'selected_options.*' => ['string'],
+        ]);
+
+        return response()->json($this->interactions->track($request->user(), $product, $block, $data));
+
         $blockId = $request->route('block');
         $block = StudyNoteBlock::find($blockId);
 

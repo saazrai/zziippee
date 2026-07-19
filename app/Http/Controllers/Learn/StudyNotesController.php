@@ -9,6 +9,7 @@ use App\Models\StudyNoteBlock;
 use App\Models\StudyNoteBlockCompletion;
 use App\Services\CourseOutlineService;
 use App\Services\HtmlSanitizationService;
+use App\Services\StudyNoteInteractionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,7 @@ class StudyNotesController extends Controller
     public function __construct(
         private readonly CourseOutlineService $outline,
         private readonly HtmlSanitizationService $sanitizationService,
+        private readonly StudyNoteInteractionService $interactions,
     ) {}
 
     /**
@@ -111,6 +113,15 @@ class StudyNotesController extends Controller
      */
     public function trackInteraction(Product $product, StudyNoteBlock $block): JsonResponse
     {
+        $data = request()->validate([
+            'action' => ['required', 'in:view,answer'],
+            'completion_time' => ['nullable', 'numeric'],
+            'selected_options' => ['nullable', 'array'],
+            'selected_options.*' => ['string'],
+        ]);
+
+        return response()->json($this->interactions->track(request()->user(), $product, $block, $data));
+
         // Silently skip orphaned blocks or blocks not belonging to this product's course
         $courseId = $block->studyNote?->topic?->domain?->course_id;
         if (! $block->studyNote || (int) $courseId !== (int) $product->course_id) {

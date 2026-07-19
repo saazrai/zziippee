@@ -153,9 +153,6 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
         return $this->hasMany(Enrollment::class);
     }
 
-    /**
-     * Check whether user has paid access to a product.
-     */
     public function hasAccessToProduct(Product $product): bool
     {
         return OrderItem::query()
