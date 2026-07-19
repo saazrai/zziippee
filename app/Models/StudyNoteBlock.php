@@ -17,6 +17,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * and Bloom's taxonomy level. Supports JSONB array containment queries
  * via the QueriesDifficultyLevels trait.
  */
+/**
+ * @property-read bool $is_active
+ */
 class StudyNoteBlock extends Model
 {
     use HasFactory, QueriesDifficultyLevels;

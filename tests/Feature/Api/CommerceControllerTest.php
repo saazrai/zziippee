@@ -43,9 +43,28 @@ test('orders index requires authentication', function () {
 // ── List Orders ───────────────────────────────────────────────────────────
 
 test('index returns paginated orders for authenticated user', function () {
-    // This test requires User model to have an orders() relationship, which is missing.
-    // Skipping for now as it's a controller bug that needs fixing first.
-    expect(true)->toBeTrue();
+    $user = User::factory()->create();
+    Order::factory()->for($user)->count(3)->create();
+
+    $this->actingAs($user);
+
+    $response = $this->getJson('/api/v1/orders');
+
+    $response->assertStatus(200)
+        ->assertJsonStructure([
+            'data' => [
+                'orders',
+                'pagination' => [
+                    'current_page',
+                    'last_page',
+                    'per_page',
+                    'total',
+                ],
+            ],
+        ]);
+
+    expect($response->json('data.orders'))->toHaveCount(3);
+    expect($response->json('data.pagination.total'))->toBe(3);
 });
 
 // ── Create Order (free checkout) ──────────────────────────────────────────
@@ -55,21 +74,18 @@ test('store creates order with free gateway when total is zero', function () {
     $course = Course::factory()->create();
     $product = Product::factory()->for($course)->create(['slug' => 'free-product']);
 
-    // Create a price plan for the product (id=1 assumed) - create directly since no factory exists
-    ProductPrice::create([
-        'id' => 1,
+    $price = ProductPrice::create([
         'product_id' => $product->id,
         'price' => 0,
-        'currency' => 'USD',
+        'currency_code' => 'USD',
         'is_active' => true,
-        'valid_from' => now(),
     ]);
 
     $this->actingAs($user);
 
     $response = $this->postJson('/api/v1/orders', [
         'product_ids' => [$product->id],
-        'product_price_ids' => [1],
+        'product_price_ids' => [$price->id],
         'gateway' => 'free',
         'billing_details' => [
             'name' => $user->name,

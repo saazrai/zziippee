@@ -13,6 +13,7 @@ use App\Models\ExamSetting;
 use App\Models\Product;
 use App\Models\Question;
 use App\Services\ExamPolicyResolver;
+use App\Services\ExamSessionService;
 use App\Services\ExamStateGuardService;
 use App\Services\ExamStatePersistenceService;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,8 @@ use Illuminate\Support\Facades\Cache;
 
 class ExamController extends Controller
 {
+    public function __construct(private readonly ExamSessionService $examSessionService) {}
+
     /**
      * List exam settings for a product with policy flags, attempt counts, cooldowns.
      */
@@ -346,15 +349,16 @@ class ExamController extends Controller
 
         $currentIndex = (int) ($stateData['current_index'] ?? 0);
         $questionIds = $stateData['question_ids'] ?? [];
-        $totalQuestions = count($questionIds);
+        $totalQuestions = (int) ($assessment->total_questions ?: ($stateData['target_question_count'] ?? count($questionIds)));
         $answeredCount = count($stateData['answers'] ?? []);
 
         // Load current question
         $currentQuestionId = $questionIds[$currentIndex] ?? 0;
         $currentQuestion = $this->loadQuestion($currentQuestionId);
 
-        // Compute remaining seconds
-        $remainingSeconds = max(0, now()->diffInSeconds($this->computeDeadlineAt($assessment, $examSetting)));
+        $limitSeconds = $examSetting ? (int) ($examSetting->duration_minutes * 60) : 0;
+        $elapsedSeconds = $this->examSessionService->computeAuthoritativeElapsedSeconds($assessment);
+        $remainingSeconds = max(0, $limitSeconds - $elapsedSeconds);
 
         return ApiResponse::success([
             'assessment_id' => (string) $assessment->id,
@@ -376,18 +380,13 @@ class ExamController extends Controller
      */
     private function isAssessmentExpired(Assessment $assessment, ExamSetting $examSetting): bool
     {
-        if (! $examSetting || (int) ($examSetting->duration_minutes ?? 0) <= 0) {
-            return false;
-        }
+        $stateData = $this->loadAssessmentState($assessment) ?? [];
+        $sessionElapsed = max(
+            (int) ($stateData['total_elapsed'] ?? 0),
+            $this->examSessionService->computeAuthoritativeElapsedSeconds($assessment)
+        );
 
-        if (! $assessment->started_at) {
-            return false;
-        }
-
-        $elapsed = now()->diffInSeconds($assessment->started_at);
-        $limitSeconds = (int) ($examSetting->duration_minutes * 60);
-
-        return $elapsed >= $limitSeconds;
+        return $this->examSessionService->isExpiredForSetting($assessment, $examSetting, $sessionElapsed);
     }
 
     /**
@@ -395,13 +394,15 @@ class ExamController extends Controller
      */
     private function finalizeAssessment(Assessment $assessment): void
     {
+        $authoritativeDuration = max(
+            (int) ($assessment->duration_seconds ?? 0),
+            $this->examSessionService->computeAuthoritativeElapsedSeconds($assessment)
+        );
+
         $assessment->update([
             'status' => 'completed',
             'completed_at' => now(),
-            'duration_seconds' => max(
-                (int) ($assessment->duration_seconds ?? 0),
-                $assessment->started_at ? now()->diffInSeconds($assessment->started_at) : 0
-            ),
+            'duration_seconds' => $authoritativeDuration,
         ]);
     }
 
@@ -483,9 +484,9 @@ class ExamController extends Controller
             'policy' => $stateData['policy'] ?? [],
             'mock_question' => $stateData['mock_question'] ?? null,
             'target_question_count' => (int) ($stateData['target_question_count'] ?? count($stateData['question_ids'] ?? [])),
-            'use_weighted_selection' => false,
-            'weighted_domains' => [],
-            'exam_pool_only' => false,
+            'use_weighted_selection' => (bool) ($stateData['use_weighted_selection'] ?? false),
+            'weighted_domains' => is_array($stateData['weighted_domains'] ?? null) ? $stateData['weighted_domains'] : [],
+            'exam_pool_only' => (bool) ($stateData['exam_pool_only'] ?? false),
             'state_version' => $serverStateVersion,
             'idempotency_keys' => $stateData['idempotency_keys'] ?? [],
         ]);
@@ -499,6 +500,8 @@ class ExamController extends Controller
 
         $newStateVersion = $serverStateVersion + 1;
         $newState = $engineState->toSessionArray();
+        $this->examSessionService->extendQuestionPoolIfNeeded((int) $product->course_id, $newState);
+        $engineState = ExamState::fromSessionArray($newState);
         $newState['state_version'] = $newStateVersion;
         if ($idempotencyKey !== '') {
             $newState = $stateGuard->registerIdempotencyKey($newState, $idempotencyKey);
@@ -521,6 +524,7 @@ class ExamController extends Controller
 
             $reviewQuestionId = $engineState->questionIds[$lastIndex] ?? 0;
             $reviewQuestion = $this->loadQuestion($reviewQuestionId);
+            $totalQuestions = (int) ($assessment->total_questions ?: ($newState['target_question_count'] ?? count($engineState->questionIds)));
 
             return ApiResponse::success([
                 'completed' => false,
@@ -528,8 +532,8 @@ class ExamController extends Controller
                 'question' => $reviewQuestion,
                 'currentQuestionNumber' => $lastIndex + 1,
                 'current_question_number' => $lastIndex + 1,
-                'totalQuestions' => count($engineState->questionIds),
-                'total_questions' => count($engineState->questionIds),
+                'totalQuestions' => $totalQuestions,
+                'total_questions' => $totalQuestions,
                 'answeredCount' => count($engineState->answers),
                 'answered_count' => count($engineState->answers),
                 'state_version' => $newStateVersion,
@@ -554,14 +558,15 @@ class ExamController extends Controller
         // Load next question
         $nextQuestionId = $engineState->questionIds[$engineState->currentIndex] ?? 0;
         $nextQuestion = $this->loadQuestion($nextQuestionId);
+        $totalQuestions = (int) ($assessment->total_questions ?: ($newState['target_question_count'] ?? count($engineState->questionIds)));
 
         return ApiResponse::success([
             'completed' => false,
             'question' => $nextQuestion,
             'currentQuestionNumber' => $engineState->currentIndex + 1,
             'current_question_number' => $engineState->currentIndex + 1,
-            'totalQuestions' => count($engineState->questionIds),
-            'total_questions' => count($engineState->questionIds),
+            'totalQuestions' => $totalQuestions,
+            'total_questions' => $totalQuestions,
             'answeredCount' => count($engineState->answers),
             'answered_count' => count($engineState->answers),
             'state_version' => $newStateVersion,
@@ -602,10 +607,15 @@ class ExamController extends Controller
         }
 
         // Update assessment status to paused
+        $authoritativeDuration = max(
+            (int) ($assessment->duration_seconds ?? 0),
+            $this->examSessionService->computeAuthoritativeElapsedSeconds($assessment)
+        );
         $newStateVersion = $serverStateVersion + 1;
         $assessment->update([
             'status' => 'paused',
             'paused_at' => now(),
+            'duration_seconds' => $authoritativeDuration,
             'state_version' => $newStateVersion,
         ]);
 
@@ -650,8 +660,9 @@ class ExamController extends Controller
             return ApiResponse::unprocessable('Invalid exam setting.');
         }
 
-        $deadlineAt = $this->computeDeadlineAt($assessment, $examSetting);
-        $remainingSeconds = max(0, now()->diffInSeconds($deadlineAt));
+        $limitSeconds = (int) ($examSetting->duration_minutes * 60);
+        $elapsedSeconds = $this->examSessionService->computeAuthoritativeElapsedSeconds($assessment);
+        $remainingSeconds = max(0, $limitSeconds - $elapsedSeconds);
 
         return ApiResponse::success([
             'ok' => true,

@@ -125,7 +125,7 @@ test('study note show returns blocks when note exists', function () {
 
     $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
     StudyNoteBlock::factory()->count(2)->create([
-        'study_note_id' => $studyNote->study_note_id,
+        'study_note_id' => $studyNote->id,
         'is_active' => true,
     ]);
 
@@ -186,7 +186,7 @@ test('guest cannot track study note interaction', function () {
     $objective = Objective::factory()->create(['domain_id' => $domain->id]);
     $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
-    $block = StudyNoteBlock::factory()->create(['study_note_id' => $studyNote->study_note_id, 'is_active' => true]);
+    $block = StudyNoteBlock::factory()->create(['study_note_id' => $studyNote->id, 'is_active' => true]);
 
     $response = $this->postJson(route('api.study-note-blocks.track-interaction', [
         'product' => $product->slug,
@@ -203,7 +203,7 @@ test('enrolled user can track a view interaction', function () {
     $objective = Objective::factory()->create(['domain_id' => $domain->id]);
     $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
-    $block = StudyNoteBlock::factory()->create(['study_note_id' => $studyNote->study_note_id, 'is_active' => true]);
+    $block = StudyNoteBlock::factory()->create(['study_note_id' => $studyNote->id, 'is_active' => true]);
 
     $user = studyNotesEnrolledUser($product);
 
@@ -223,7 +223,7 @@ test('quiz answer correctness is derived server-side and ignores client is_corre
     $objective = Objective::factory()->create(['domain_id' => $domain->id]);
     $topic = Topic::factory()->create(['objective_id' => $objective->id]);
     $studyNote = StudyNote::factory()->create(['topic_id' => $topic->id, 'is_active' => true]);
-    $block = StudyNoteBlock::factory()->create(['study_note_id' => $studyNote->study_note_id, 'is_active' => true]);
+    $block = StudyNoteBlock::factory()->create(['study_note_id' => $studyNote->id, 'is_active' => true]);
     $block->update([
         'type' => 'quiz',
         'content' => [

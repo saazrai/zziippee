@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Exam\Support\OptionShuffler;
+use App\Models\Assessment;
 use App\Models\Concept;
 use App\Models\Objective;
 use App\Models\Question;
@@ -37,6 +39,72 @@ class AdaptivePracticeService
     public function firstQuestion(Objective $objective): ?Question
     {
         return $this->questionAtDifficulty($objective->id, 3, []);
+    }
+
+    /**
+     * Format a question safely for client consumption without leaking correct options or justifications.
+     *
+     * @return array<string, mixed>
+     */
+    public function formatQuestionForClient(Question $question, bool $includeDifficulty = false): array
+    {
+        $shuffled = OptionShuffler::shuffle(
+            $question->id,
+            is_array($question->options) ? $question->options : [],
+            is_array($question->justifications) ? $question->justifications : []
+        );
+
+        $data = [
+            'id' => $question->id,
+            'content' => $question->content,
+            'options' => $shuffled['options'],
+            'expected_selection_count' => max(1, count(is_array($question->correct_options) ? $question->correct_options : [])),
+            'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
+        ];
+
+        if ($includeDifficulty) {
+            $data['difficulty_id'] = (int) ($question->difficulty_id ?? 3);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Finalize an adaptive practice session, updating the assessment status and recomputing learner proficiency.
+     *
+     * @param  array<string, mixed>  $metadata
+     * @param  array{level: int, label: string}  $mastery
+     */
+    public function completeAdaptivePractice(
+        Assessment $assessment,
+        array $metadata,
+        array $mastery,
+        float $score,
+        int $totalAnswered,
+        int $totalCorrect
+    ): void {
+        $metadata['mastery_level'] = $mastery['level'];
+        $metadata['mastery_label'] = $mastery['label'];
+        $metadata['current_question_id'] = null;
+
+        $assessment->update([
+            'status' => 'completed',
+            'answered_questions' => $totalAnswered,
+            'correct_answers' => $totalCorrect,
+            'total_questions' => $totalAnswered,
+            'score' => $score,
+            'completed_at' => now(),
+            'metadata' => $metadata,
+        ]);
+
+        app(LearnerProficiencyService::class)->recomputeForObjective(
+            (int) $assessment->user_id,
+            (int) $assessment->product_id,
+            (int) $metadata['objective_id'],
+            (int) $mastery['level'],
+            (string) $assessment->id,
+            $score,
+        );
     }
 
     /**

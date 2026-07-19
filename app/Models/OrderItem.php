@@ -6,6 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property-read int $product_id
+ * @property-read int $sales_count
+ * @property-read string $subtotal
+ * @property-read string $revenue
+ * @property-read int $total_sales
+ * @property-read string $total_revenue
+ */
 class OrderItem extends Model
 {
     use HasFactory;

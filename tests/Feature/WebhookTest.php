@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Jobs\ProcessPaymentWebhookJob;
 use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Job;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Log;
 
 uses(RefreshDatabase::class);
@@ -26,7 +26,7 @@ test('razorpay webhook verifies signature and processes job', function () {
         'status' => 'pending',
     ]);
 
-    Job::fake(ProcessPaymentWebhookJob::class);
+    Bus::fake(ProcessPaymentWebhookJob::class);
 
     $response = $this->postJson(route('webhooks.razorpay'), [
         'id' => 'order_123',
@@ -37,7 +37,7 @@ test('razorpay webhook verifies signature and processes job', function () {
     $response->assertStatus(200);
     $response->assertJson(['message' => 'OK']);
 
-    Job::assertDispatched(ProcessPaymentWebhookJob::class, function ($job) {
+    Bus::assertDispatched(ProcessPaymentWebhookJob::class, function ($job) {
         return $job->gateway === 'razorpay' && $job->eventId === 'order_123';
     });
 });
@@ -80,7 +80,7 @@ test('razorpay webhook rejects already processed events', function () {
     $response->assertStatus(200);
     $response->assertJson(['message' => 'Already processed']);
 
-    Job::assertNotDispatched(ProcessPaymentWebhookJob::class);
+    Bus::assertNotDispatched(ProcessPaymentWebhookJob::class);
 });
 
 test('razorpay webhook without signature returns unauthorized', function () {
@@ -102,7 +102,7 @@ test('stripe webhook verifies signature and processes job', function () {
         'status' => 'pending',
     ]);
 
-    Job::fake(ProcessPaymentWebhookJob::class);
+    Bus::fake(ProcessPaymentWebhookJob::class);
 
     $response = $this->postJson(route('webhooks.stripe'), $body, [
         'Stripe-Signature' => $sigHeader,
@@ -111,7 +111,7 @@ test('stripe webhook verifies signature and processes job', function () {
     $response->assertStatus(200);
     $response->assertJson(['message' => 'OK']);
 
-    Job::assertDispatched(ProcessPaymentWebhookJob::class, function ($job) {
+    Bus::assertDispatched(ProcessPaymentWebhookJob::class, function ($job) {
         return $job->gateway === 'stripe' && $job->eventId === 'evt_stripe_123';
     });
 });
@@ -144,7 +144,7 @@ test('stripe webhook rejects already processed events', function () {
         'status' => 'pending',
     ]);
 
-    Job::fake();
+    Bus::fake();
 
     $response = $this->postJson(route('webhooks.stripe'), $body, [
         'Stripe-Signature' => 'stripe_sig_valid',
@@ -153,7 +153,7 @@ test('stripe webhook rejects already processed events', function () {
     $response->assertStatus(200);
     $response->assertJson(['message' => 'Already processed']);
 
-    Job::assertNotDispatched(ProcessPaymentWebhookJob::class);
+    Bus::assertNotDispatched(ProcessPaymentWebhookJob::class);
 });
 
 test('stripe webhook without signature header returns unauthorized', function () {

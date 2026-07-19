@@ -20,6 +20,10 @@ class StudyNote extends Model
 
     protected $table = 'study_notes';
 
+    protected $keyType = 'string';
+
+    public $incrementing = false;
+
     protected $fillable = [
         'topic_id',
         'slug',
@@ -44,6 +48,16 @@ class StudyNote extends Model
     public function getRouteKeyName(): string
     {
         return 'id';
+    }
+
+    public function getStudyNoteIdAttribute(): ?string
+    {
+        return isset($this->attributes['id']) ? (string) $this->attributes['id'] : null;
+    }
+
+    public function setStudyNoteIdAttribute(?string $value): void
+    {
+        $this->attributes['id'] = $value;
     }
 
     /**

@@ -471,6 +471,10 @@ const props = defineProps({
     topic: Object,
     previousNote: Object,
     nextNote: Object,
+    needsGeneration: {
+        type: Boolean,
+        default: false
+    },
     studyDuration: {
         type: Number,
         default: 0

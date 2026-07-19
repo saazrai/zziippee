@@ -11,6 +11,8 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Question;
+use App\Models\QuestionType;
+use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -637,4 +639,120 @@ test('exam endpoints return snake_case fields and exam_type object to match mobi
                 'answered_count',
             ],
         ]);
+});
+
+test('pause computes and persists duration_seconds on mobile API attempt', function () {
+    $product = Product::factory()->create();
+    $examSetting = createExamSetting($product);
+    $user = apiExamEnrolledUser($product);
+
+    $this->postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+    Question::factory()->count(10)->create([
+        'course_id' => $product->course_id,
+        'status' => 'published',
+    ]);
+
+    $startResponse = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$examSetting->id}/start");
+    $assessmentId = $startResponse->json('data.assessment_id');
+    $stateVersion = $startResponse->json('data.state_version');
+
+    $assessment = Assessment::find($assessmentId);
+    $assessment->update(['started_at' => now()->subSeconds(125)]);
+
+    $pauseResponse = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$assessmentId}/pause", [
+        'state_version' => $stateVersion,
+    ]);
+
+    expect($pauseResponse->status())->toBe(200);
+    $assessment->refresh();
+    expect((int) $assessment->duration_seconds)->toBeGreaterThanOrEqual(125);
+});
+
+test('submitAnswer extends question pool in weighted selection mode on mobile API attempt', function () {
+    $product = Product::factory()->create();
+    $examSetting = createExamSetting($product);
+    $user = apiExamEnrolledUser($product);
+
+    $this->postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $domain = Domain::factory()->create(['course_id' => $product->course_id, 'weight_percentage' => 100]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topic = Topic::factory()->create(['objective_id' => $objective->id]);
+    $type = QuestionType::factory()->create();
+
+    $q1 = Question::query()->create([
+        'uuid' => (string) Str::uuid(),
+        'hash' => hash('sha256', 'q1-'.Str::random(12)),
+        'type_id' => $type->id,
+        'content' => 'Question 1',
+        'options' => ['A' => 'Opt A', 'B' => 'Opt B'],
+        'correct_options' => ['A'],
+        'justifications' => ['Because A'],
+        'settings' => [],
+        'status' => 'published',
+    ]);
+    $q1->topics()->attach($topic->id);
+
+    $q2 = Question::query()->create([
+        'uuid' => (string) Str::uuid(),
+        'hash' => hash('sha256', 'q2-'.Str::random(12)),
+        'type_id' => $type->id,
+        'content' => 'Question 2',
+        'options' => ['A' => 'Opt A', 'B' => 'Opt B'],
+        'correct_options' => ['A'],
+        'justifications' => ['Because A'],
+        'settings' => [],
+        'status' => 'published',
+    ]);
+    $q2->topics()->attach($topic->id);
+
+    $assessment = Assessment::query()->create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'exam_setting_id' => $examSetting->id,
+        'type' => 'exam',
+        'status' => 'in_progress',
+        'state_version' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'exam_state' => [
+                'assessment_id' => '1',
+                'exam_setting_id' => (int) $examSetting->id,
+                'question_ids' => [$q1->id],
+                'current_index' => 0,
+                'answers' => [],
+                'total_elapsed' => 0,
+                'policy' => [],
+                'target_question_count' => 2,
+                'use_weighted_selection' => true,
+                'weighted_domains' => [
+                    ['id' => $domain->id, 'weight' => 100],
+                ],
+                'exam_pool_only' => false,
+                'state_version' => 0,
+                'idempotency_keys' => [],
+            ],
+        ],
+    ]);
+    $assessment->update(['metadata' => ['exam_state' => array_merge($assessment->metadata['exam_state'], ['assessment_id' => (string) $assessment->id])]]);
+
+    $response = $this->withToken($user)->postJson("/api/v1/learn/{$product->slug}/exams/{$assessment->id}/submit-answer", [
+        'question_id' => $q1->id,
+        'selected_options' => ['A'],
+        'duration' => 10,
+        'state_version' => 0,
+        'idempotency_key' => (string) Str::uuid(),
+    ]);
+
+    expect($response->status())->toBe(200);
+    $assessment->refresh();
+    $stateData = $assessment->metadata['exam_state'] ?? [];
+    expect($stateData['question_ids'] ?? [])->toHaveCount(2)
+        ->and($stateData['question_ids'][1])->toBe($q2->id);
 });

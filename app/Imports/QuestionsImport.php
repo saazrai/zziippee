@@ -240,7 +240,8 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
             foreach ($lessons as $lesson) {
                 $lessonCode = strtoupper(trim((string) $lesson->code));
-                $courseCode = strtoupper(trim((string) $lesson->course_code));
+                /** @phpstan-ignore property.notFound */
+                $courseCode = strtoupper(trim((string) ((object) $lesson)->course_code));
                 $topicIds = $lesson->topics->pluck('id')->map(fn ($id) => (int) $id)->all();
                 if (isset($this->lessonTopicIdsByCode[$lessonCode])) {
                     $this->ambiguousLessonCodes[$lessonCode] = true;

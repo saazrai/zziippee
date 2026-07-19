@@ -25,7 +25,7 @@ class EnforceConsentForAnalyticsAndMarketing
             return redirect()->route('privacy.settings')->with('warning', 'You must consent to marketing to use this feature.');
         }
         $requiredVersion = config('privacy.current_version', '1.0');
-        if (! $consent || $consent->version !== $requiredVersion) {
+        if (! $consent || (string) $consent->consent_version !== $requiredVersion) {
             return redirect()->route('privacy.consent');
         }
 

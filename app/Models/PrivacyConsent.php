@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use OwenIt\Auditing\Contracts\Auditable;
 
+/**
+ * @property-read string $version
+ */
 class PrivacyConsent extends BaseModel implements Auditable
 {
     use \OwenIt\Auditing\Auditable;

@@ -598,6 +598,8 @@ class PracticeController extends Controller
 
     /**
      * Process an adaptive practice answer and return next question or completion.
+     *
+     * @param  array<string, mixed>  $metadata
      */
     private function processAdaptiveAnswer(
         Assessment $assessment,
@@ -642,19 +644,14 @@ class PracticeController extends Controller
             $totalCorrect = count(array_filter($resultHistory));
             $score = $totalAnswered > 0 ? round(($totalCorrect / $totalAnswered) * 100, 2) : 0.0;
 
-            $updatedMetadata['mastery_level'] = $mastery['level'];
-            $updatedMetadata['mastery_label'] = $mastery['label'];
-            $updatedMetadata['current_question_id'] = null;
-
-            $assessment->update([
-                'status' => 'completed',
-                'answered_questions' => $totalAnswered,
-                'correct_answers' => $totalCorrect,
-                'total_questions' => $totalAnswered,
-                'score' => $score,
-                'completed_at' => now(),
-                'metadata' => $updatedMetadata,
-            ]);
+            $adaptiveService->completeAdaptivePractice(
+                $assessment,
+                $updatedMetadata,
+                $mastery,
+                $score,
+                $totalAnswered,
+                $totalCorrect
+            );
 
             return response()->json([
                 'data' => [
@@ -691,22 +688,11 @@ class PracticeController extends Controller
 
     /**
      * Format an adaptive question for API response.
+     *
+     * @return array<string, mixed>
      */
     private function formatAdaptiveQuestion(Question $question): array
     {
-        $shuffled = OptionShuffler::shuffle(
-            $question->id,
-            is_array($question->options) ? $question->options : [],
-            is_array($question->justifications) ? $question->justifications : []
-        );
-
-        return [
-            'id' => $question->id,
-            'content' => $question->content,
-            'options' => $shuffled['options'],
-            'expected_selection_count' => max(1, count(is_array($question->correct_options) ? $question->correct_options : [])),
-            'type' => $question->type ? ['id' => $question->type->id, 'name' => $question->type->name] : null,
-            'difficulty_id' => (int) ($question->difficulty_id ?? 3),
-        ];
+        return app(AdaptivePracticeService::class)->formatQuestionForClient($question, true);
     }
 }

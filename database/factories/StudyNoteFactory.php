@@ -19,7 +19,7 @@ class StudyNoteFactory extends Factory
         $title = fake()->sentence(4);
 
         return [
-            'study_note_id' => (string) Str::uuid(),
+            'id' => (string) Str::uuid(),
             'topic_id' => Topic::factory(),
             'slug' => Str::slug($title).'-'.fake()->unique()->numberBetween(1, 99999),
             'title' => $title,

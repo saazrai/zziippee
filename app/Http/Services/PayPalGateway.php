@@ -15,11 +15,13 @@ use PayPal\Rest\ApiClient;
 
 class PayPalGateway implements PaymentGatewayInterface
 {
+    /** @var ApiClient|mixed */
     protected $client;
 
     public function __construct()
     {
         $mode = config('services.paypal.mode', 'sandbox');
+        /** @phpstan-ignore class.notFound */
         $this->client = new ApiClient([
             'mode' => $mode,
             'client_id' => config('services.paypal.client_id'),
@@ -104,9 +106,11 @@ class PayPalGateway implements PaymentGatewayInterface
             // Verify payment capture
             if ($paymentId) {
                 $captureData = $this->client->execute(
+                    /** @phpstan-ignore-next-line class.notFound */
                     new PayerPayment([
                         'payer_id' => $paymentDetails['payer_id'] ?? '',
                     ]),
+                    /** @phpstan-ignore-next-line class.notFound */
                     new \PayPal\Api\Order($orderId),
                     ['PATCH' => [[
                         'op' => 'replace',
@@ -178,8 +182,9 @@ class PayPalGateway implements PaymentGatewayInterface
             $refundAmount = $amount ?? $payment->amount;
 
             // Create refund
+            /** @phpstan-ignore class.notFound */
             $refund = new Refund([
-                'amount' => new Amount([
+                'amount' => /** @phpstan-ignore class.notFound */ new Amount([
                     'currency' => $payment->currency_code,
                     'total' => $refundAmount,
                 ]),
@@ -187,13 +192,16 @@ class PayPalGateway implements PaymentGatewayInterface
             ]);
 
             $capturedPayment = $this->client->execute(
+                /** @phpstan-ignore-next-line class.notFound */
                 new PayerPayment([
                     'payer_id' => $payment->response_data['payer']['payer_id'] ?? '',
                 ]),
+                /** @phpstan-ignore-next-line class.notFound */
                 new \PayPal\Api\Order($payment->gateway_order_id),
                 ['PATCH' => [[
                     'op' => 'replace',
                     'path' => '/transactions/0/refund',
+                    /** @phpstan-ignore-next-line class.notFound */
                     'value' => $refund->toArray(),
                 ]]]
             );

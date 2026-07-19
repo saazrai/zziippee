@@ -72,7 +72,7 @@ class StudyNoteBlockService
 
     public function toggleVisibility(StudyNoteBlock $block): StudyNoteBlock
     {
-        $block->update(['is_visible' => ! $block->is_visible]);
+        $block->update(['is_active' => ! $block->is_active]);
 
         return $block->refresh();
     }

@@ -26,6 +26,7 @@ use Illuminate\Support\Str;
  * @property array $scoring Scoring configuration
  * @property array|null $metadata Additional metadata (tags, difficulty, option_groups, etc.)
  * @property string $status draft | active | archived
+ * @property string $description
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

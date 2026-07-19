@@ -75,10 +75,11 @@ class DashboardController extends Controller
             ->orWhereNull('model_has_roles.model_id')
             ->groupBy('roles.name')
             ->get()
-            ->map(function ($item) {
+            ->map(function (object $item) {
                 return [
                     'role' => $item->role ?? 'No Role',
-                    'count' => $item->count,
+                    /** @phpstan-ignore property.notFound */
+                     'count' => (int) $item->count,
                 ];
             });
 

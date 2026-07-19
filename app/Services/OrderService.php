@@ -7,6 +7,8 @@ use App\Events\RefundProcessedEvent;
 use App\Http\Services\PaymentGatewayManager;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
+use App\Models\PaymentGatewaySetting;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\User;
@@ -24,6 +26,7 @@ class OrderService
      * Create an order with explicit product_price_id per line.
      *
      * @param  array<int, array{product_id: int, product_price_id: int}>  $lineItems
+     * @param  array<string, mixed>  $billingDetails
      *
      * @throws \InvalidArgumentException
      */
@@ -132,6 +135,9 @@ class OrderService
         return $order;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function createPaymentOrder(Order $order, string $gateway): array
     {
         return $this->gatewayManager->createOrder($order, $gateway);
@@ -157,6 +163,119 @@ class OrderService
         event(new PaymentConfirmedEvent($order));
     }
 
+    /**
+     * Prepare line items from validated product/price arrays and create the order.
+     *
+     * @param  array{product_ids: array<int>, product_price_ids: array<int>, billing_details?: array<string, mixed>, gateway?: string, currency?: string}  $data
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function prepareAndCreateOrder(User $user, array $data): Order
+    {
+        $productIds = $data['product_ids'];
+        $productPriceIds = $data['product_price_ids'];
+
+        if (count($productIds) !== count($productPriceIds)) {
+            throw new \InvalidArgumentException('product_ids and product_price_ids must have the same count.');
+        }
+
+        $combinedProducts = [];
+        foreach ($productIds as $index => $productId) {
+            $combinedProducts[] = [
+                'product_id' => $productId,
+                'product_price_id' => $productPriceIds[$index],
+            ];
+        }
+
+        $billingDetails = array_merge([
+            'name' => $user->name ?? '',
+            'email' => $user->email ?? '',
+        ], $data['billing_details'] ?? []);
+
+        if (($billingDetails['name'] ?? '') === '' || ($billingDetails['email'] ?? '') === '') {
+            throw new \InvalidArgumentException('Billing name and email are required.');
+        }
+
+        $gateway = $data['gateway'] ?? config('services.default_payment_gateway', 'razorpay');
+        $currency = $data['currency'] ?? 'USD';
+
+        return $this->createOrder($user, $combinedProducts, $billingDetails, $gateway, $currency);
+    }
+
+    /**
+     * Process checkout or initialization for a created order.
+     *
+     * @return array<string, mixed>
+     */
+    public function processCheckout(Order $order, string $gateway): array
+    {
+        if ($gateway === 'free') {
+            $isZeroTotal = abs((float) $order->total_amount) < 0.001;
+
+            if ($isZeroTotal) {
+                if ($order->status !== Order::STATUS_PAID) {
+                    $this->handlePaymentConfirmed($order);
+                    $order->refresh();
+                }
+
+                return [
+                    'success' => true,
+                    'free' => true,
+                    'order' => $order,
+                ];
+            }
+
+            return [
+                'success' => false,
+                'error' => 'This purchase requires a payment gateway; free checkout only applies when the total is zero.',
+            ];
+        }
+
+        if ($order->status === Order::STATUS_PAID) {
+            return [
+                'success' => true,
+                'free' => true,
+                'order' => $order,
+            ];
+        }
+
+        $paymentResult = $this->createPaymentOrder($order, $gateway);
+        if (! $paymentResult['success']) {
+            return [
+                'success' => false,
+                'error' => 'Payment initialization failed.',
+            ];
+        }
+
+        return [
+            'success' => true,
+            'order' => $order,
+            'gateway' => $gateway,
+            'paymentData' => $paymentResult['data'],
+        ];
+    }
+
+    /**
+     * Get enabled payment gateways and default gateway.
+     *
+     * @return array{enabled: array<string>, default: string|null}
+     */
+    public function getEnabledGateways(): array
+    {
+        $rows = PaymentGatewaySetting::where('is_enabled', true)->get();
+
+        $enabled = $rows->pluck('gateway')->values()->toArray();
+        $default = $rows->where('is_default', true)->value('gateway') ?? $enabled[0] ?? null;
+
+        return [
+            'enabled' => $enabled,
+            'default' => $default,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function processRefund(Order $order, ?float $amount = null): array
     {
         $payment = $order->payment;
@@ -200,6 +319,7 @@ class OrderService
 
     /**
      * @param  array<int, array{product: Product, price: ProductPrice}>  $lines
+     * @param  array<string, mixed>  $billingDetails
      */
     private function createOrderRecord(
         User $user,

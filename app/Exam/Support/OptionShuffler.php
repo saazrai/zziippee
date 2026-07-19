@@ -17,9 +17,11 @@ class OptionShuffler
      */
     public static function shuffle(int $questionId, array $options, array $justifications): array
     {
+        $options = array_values($options);
+        $justifications = array_values($justifications);
         $count = count($options);
         if ($count <= 1) {
-            return ['options' => array_values($options), 'justifications' => array_values($justifications)];
+            return ['options' => $options, 'justifications' => $justifications];
         }
 
         $indices = range(0, $count - 1);

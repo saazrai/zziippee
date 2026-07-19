@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Services\FilterBuilderService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -32,8 +33,6 @@ class EnrollmentController extends InertiaController
      * Retrieves paginated enrollments with comprehensive filtering:
      * - Search by user name/email, course name/code, or product name
      * - Filter by status, course, user, and date range
-     *
-     * @return Response
      */
     public function index(Request $request)
     {
@@ -102,8 +101,6 @@ class EnrollmentController extends InertiaController
      *
      * Shows enrollment details including associated user, course, product,
      * order information, and enrollment history.
-     *
-     * @return Response
      */
     public function show(Enrollment $enrollment)
     {

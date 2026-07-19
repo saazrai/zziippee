@@ -9,6 +9,7 @@ use App\Listeners\CreateEnrollmentsOnPayment;
 use App\Listeners\RevokeEnrollmentsOnRefund;
 use App\Listeners\SendEnrollmentConfirmationEmail;
 use App\Listeners\SendRefundNotificationEmail;
+use App\Listeners\TrackPaymentAnalytics;
 use App\Listeners\UpdateLastLoginAt;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;

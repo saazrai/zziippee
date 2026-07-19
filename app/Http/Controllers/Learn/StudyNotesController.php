@@ -92,6 +92,7 @@ class StudyNotesController extends Controller
             'blocks' => $blocks->values()->all(),
             'previousNote' => $previousNote ? (array) $previousNote : null,
             'nextNote' => $nextNote ? (array) $nextNote : null,
+            'needsGeneration' => ! $studyNote,
         ]);
     }
 

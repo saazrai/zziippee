@@ -7,7 +7,9 @@ use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\Assessment;
 use App\Models\Course;
+use App\Models\DifficultyLevel;
 use App\Models\Domain;
+use App\Models\LearnerProficiency;
 use App\Models\Objective;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -381,6 +383,62 @@ test('saveAnswer does not leak correct_options or justifications on next_questio
     }
 });
 
+test('saveAnswer calls LearnerProficiencyService::recomputeForObjective when adaptive assessment completes', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-mastery-update']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $difficulty = DifficultyLevel::factory()->create(['difficulty_score' => 3]);
+    $currentQuestion = Question::factory()->create(['correct_options' => ['A'], 'difficulty_id' => $difficulty->id]);
+    $currentQuestion->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 1,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'current_question_id' => $currentQuestion->id,
+            'question_ids' => [],
+            'current_difficulty' => 3,
+            'difficulty_history' => [],
+            'result_history' => [],
+            'max_questions' => 1,
+            'min_questions' => 1,
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}/answer", [
+        'question_id' => $currentQuestion->id,
+        'selected_options' => ['A'],
+    ]);
+
+    $response->assertStatus(200);
+    expect($response->json('data.is_done'))->toBeTrue();
+
+    $proficiency = LearnerProficiency::where('user_id', $user->id)
+        ->where('product_id', $product->id)
+        ->where('scope_type', 'objective')
+        ->where('scope_id', $objective->id)
+        ->first();
+
+    expect($proficiency)->not->toBeNull();
+    expect((float) $proficiency->proficiency_score)->toBe(100.0);
+});
+
 // ── IDOR protection ───────────────────────────────────────────────────────
 
 test('saveAnswer returns 403 for another user assessment', function () {
@@ -583,4 +641,3 @@ test('submit finalizes assessment and returns score and correct answers', functi
     expect($assessment->status)->toBe('completed');
     expect($assessment->completed_at)->not->toBeNull();
 });
-

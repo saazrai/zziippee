@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @property-read string $url
+ * @property-read string $disk
+ * @property-read string $type
+ */
 class Image extends BaseModel
 {
     use HasFactory;

@@ -131,7 +131,7 @@ class PaymentGatewayController extends Controller
                     $keyId = $setting->credential('key_id') ?? config('services.razorpay.key_id');
                     $keySecret = $setting->credential('key_secret') ?? config('services.razorpay.key_secret');
                     $api = new Api($keyId, $keySecret);
-                    $api->order->fetch('test_connection_probe');
+                    $api->order()->fetch('test_connection_probe');
                     break;
 
                 case 'stripe':

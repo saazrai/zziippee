@@ -17,13 +17,13 @@ class RazorpayPaymentService
         $orderData = [
             'receipt' => $order->order_number,
             'amount' => $order->total_amount * 100, // convert to paise
-            'currency' => strtoupper($order->currency),
+            'currency' => strtoupper($order->currency_code),
             'notes' => [
                 'order_id' => $order->id,
             ],
         ];
 
-        $razorpayOrder = $razorpay->order->create($orderData);
+        $razorpayOrder = $razorpay->order()->create($orderData);
 
         return [
             'id' => $razorpayOrder->id,
@@ -43,6 +43,6 @@ class RazorpayPaymentService
             'razorpay_signature' => $paymentDetails['razorpay_signature'],
         ];
 
-        return $razorpay->payment->fetch($paymentDetails['razorpay_payment_id'])->verifySignature($attributes['razorpay_signature']);
+        return $razorpay->payment()->fetch($paymentDetails['razorpay_payment_id'])->verifySignature($attributes['razorpay_signature']);
     }
 }

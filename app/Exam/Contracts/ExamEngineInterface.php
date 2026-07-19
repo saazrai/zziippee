@@ -20,12 +20,12 @@ interface ExamEngineInterface
     public function nextQuestion(ExamState $state): ?array;
 
     /**
-     * @param array<string, mixed> $response
+     * @param  array<string, mixed>  $response
      */
     public function submitResponse(ExamState $state, array $response): ExamState;
 
     /**
-     * @param array<string, mixed> $response
+     * @param  array<string, mixed>  $response
      */
     public function updateReviewedResponse(ExamState $state, array $response): ExamState;
 

@@ -13,8 +13,8 @@ use App\Models\ExamSetting;
 use App\Models\Product;
 use App\Models\Question;
 use App\Services\ExamPolicyResolver;
-use App\Services\ExamQuestionSelectionService;
 use App\Services\ExamSessionManager;
+use App\Services\ExamSessionService;
 use App\Services\ExamStateGuardService;
 use App\Services\ExamStatePersistenceService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -32,7 +32,8 @@ class ExamsController extends Controller
 {
     public function __construct(
         private readonly ExamPolicyResolver $policyResolver,
-        private readonly ExamStatePersistenceService $statePersistence
+        private readonly ExamStatePersistenceService $statePersistence,
+        private readonly ExamSessionService $sessionService
     ) {}
 
     /**
@@ -442,25 +443,9 @@ class ExamsController extends Controller
         ]);
         $state = $engineState->toSessionArray();
 
+        $this->sessionService->extendQuestionPoolIfNeeded((int) $product->course_id, $state);
         $targetQuestionCount = (int) ($state['target_question_count'] ?? count($state['question_ids'] ?? []));
         $isWeightedSelection = (bool) ($state['use_weighted_selection'] ?? false);
-        if ($isWeightedSelection
-            && $state['current_index'] >= count($state['question_ids'] ?? [])
-            && $state['current_index'] < $targetQuestionCount) {
-            $weightedDomains = is_array($state['weighted_domains'] ?? null)
-                ? $state['weighted_domains']
-                : app(ExamQuestionSelectionService::class)->weightedDomainsForCourse((int) $product->course_id);
-            $askedQuestionIds = array_values(array_filter(
-                $state['question_ids'] ?? [],
-                fn ($id) => is_int($id) && $id > 0
-            ));
-            $nextQuestionId = app(ExamQuestionSelectionService::class)
-                ->selectNextWeightedQuestionId((int) $product->course_id, $weightedDomains, $askedQuestionIds, (bool) ($state['exam_pool_only'] ?? false));
-            if ($nextQuestionId !== null) {
-                $state['question_ids'][] = $nextQuestionId;
-                $state['weighted_domains'] = $weightedDomains;
-            }
-        }
 
         $sessionManager->persist($product, ExamState::fromSessionArray($state));
         $this->statePersistence->syncAssessmentState($state['assessment_id'], (int) auth()->id(), $state);
@@ -1083,27 +1068,21 @@ class ExamsController extends Controller
 
     private function isAssessmentExpired(?Assessment $assessment, int $sessionElapsedSeconds, int $durationLimitSeconds): bool
     {
-        if ($durationLimitSeconds <= 0) {
-            return false;
-        }
-
-        if ($sessionElapsedSeconds >= $durationLimitSeconds) {
-            return true;
-        }
-
-        if ($assessment?->started_at) {
-            return now()->diffInSeconds($assessment->started_at) >= $durationLimitSeconds;
-        }
-
-        return false;
+        return $this->sessionService->isAssessmentExpired($assessment, $sessionElapsedSeconds, $durationLimitSeconds);
     }
 
     private function finalizeAssessment(Assessment $assessment, int $elapsedSeconds): void
     {
+        $authoritativeDuration = max(
+            (int) $assessment->duration_seconds,
+            $elapsedSeconds,
+            $this->sessionService->computeAuthoritativeElapsedSeconds($assessment)
+        );
+
         $assessment->update([
             'status' => 'completed',
             'completed_at' => now(),
-            'duration_seconds' => max((int) $assessment->duration_seconds, $elapsedSeconds),
+            'duration_seconds' => $authoritativeDuration,
         ]);
     }
 

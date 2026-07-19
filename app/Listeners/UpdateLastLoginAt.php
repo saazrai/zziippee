@@ -2,6 +2,7 @@
 
 namespace App\Listeners;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Login;
 
 class UpdateLastLoginAt
@@ -11,6 +12,7 @@ class UpdateLastLoginAt
      */
     public function handle(Login $event): void
     {
+        /** @var User $user */
         $user = $event->user;
 
         // Update last login timestamp and increment login count
