@@ -1,8 +1,24 @@
 # Web / Mobile-API Business-Logic Duplication — Refactor Plan
 
 **Date started**: 2026-07-19
-**Status**: Scoped, not started
+**Status**: Archived — implementation superseded this inventory on 2026-07-19
 **Priority**: High for items in §1 (scoring/mastery/security drift), Medium for the rest
+
+---
+
+## Archive disposition
+
+The active correctness risks identified here were resolved before this plan was archived:
+
+- adaptive-practice mastery persistence and pre-answer answer-key exposure now use `AdaptivePracticeService`;
+- mobile exam timing, expiry, and weighted selection use `ExamSessionService`;
+- study-note HTML is sanitized by `HtmlSanitizationService` on both web and mobile;
+- registration uses the shared `UserRegistrationService` and API Form Request;
+- dashboard, curriculum reads, course outlines, commerce operations, study-note interactions, and exam access policy now have shared service owners.
+
+The controller-specific response adapters remain deliberately separate because Inertia and JSON have different contracts. The previous status, “Scoped, not started,” was stale at archival time.
+
+Verification at archival: focused feature/unit suites covering each refactor passed, and Pint passed. The repository-wide Pest run remains blocked by pre-existing admin-suite failures and a 128 MB XLSX-fixture memory exhaustion; PHPStan completes only with a higher memory limit and reports existing repository-wide findings outside this refactor.
 
 ---
 
