@@ -37,28 +37,36 @@ class AdminStatsController extends Controller
 
     public function recentOrders(): JsonResponse
     {
+        /** @var Order[] $orders */
         $orders = Order::with(['items.product', 'user'])
             ->orderByDesc('created_at')
             ->limit(10)
-            ->get()
-            ->map(function ($order) {
-                return [
-                    'id' => $order->id,
-                    'order_number' => $order->order_number,
-                    'items' => $order->items->map(function ($item) {
-                        return [
-                            'id' => $item->id,
-                            'product_id' => $item->product_id,
-                            'quantity' => $item->quantity,
-                            'subtotal' => $item->subtotal,
-                        ];
-                    }),
-                    'total_amount' => (float) $order->total_amount,
-                    'status' => $order->status,
-                    'created_at' => $order->created_at->toIso8601String(),
-                ];
-            });
+            ->get();
 
-        return response()->json(['orders' => $orders]);
+        $ordersData = [];
+
+        foreach ($orders as $order) {
+            $items = [];
+
+            foreach ($order->items as $item) {
+                $items[] = [
+                    'id' => (int) $item->id,
+                    'product_id' => $item->product_id,
+                    'quantity' => (int) $item->quantity,
+                    'subtotal' => (float) $item->subtotal,
+                ];
+            }
+
+            $ordersData[] = [
+                'id' => (int) $order->id,
+                'order_number' => $order->order_number,
+                'items' => $items,
+                'total_amount' => (float) $order->total_amount,
+                'status' => $order->status,
+                'created_at' => $order->created_at->toIso8601String(),
+            ];
+        }
+
+        return response()->json(['orders' => $ordersData]);
     }
 }

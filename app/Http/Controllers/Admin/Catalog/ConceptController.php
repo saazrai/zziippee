@@ -9,6 +9,7 @@ use App\Models\Course;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -38,20 +39,27 @@ class ConceptController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        $paginator->getCollection()->transform(function (Concept $concept): Concept {
-            $concept->course_codes = $concept->topics
+        $concepts = $paginator->getCollection()->map(function (Concept $concept): array {
+            $data = $concept->toArray();
+            $data['course_codes'] = $concept->topics
                 ->map(fn ($t) => $t->objective?->domain?->course?->code)
                 ->filter()
                 ->unique()
                 ->sort()
                 ->values()
                 ->implode(', ');
-            $concept->makeHidden('topics');
+            unset($data['topics']);
 
-            return $concept;
+            return $data;
         });
 
-        $concepts = $paginator;
+        $concepts = new LengthAwarePaginator(
+            $concepts->all(),
+            $paginator->total(),
+            $paginator->perPage(),
+            $paginator->currentPage(),
+            ['path' => $paginator->path(), 'query' => $request->query()]
+        );
         $courses = Course::orderBy('name')->get(['id', 'name']);
 
         return Inertia::render('Admin/Catalog/concepts/Index', [
@@ -176,33 +184,64 @@ class ConceptController extends Controller
         ]);
     }
 
+    /** @return array<int, mixed> */
     private function buildTopicsTree(): array
     {
-        return Course::with([
+        $courses = Course::with([
             'domains' => fn ($q) => $q->orderBy('number'),
             'domains.objectives' => fn ($q) => $q->orderBy('number')->orderBy('order'),
             'domains.objectives.topics' => fn ($q) => $q->select('topics.id', 'topics.name', 'topics.objective_id', 'topics.order')->orderBy('order'),
         ])
             ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(fn ($course) => [
-                'id' => $course->id,
-                'name' => $course->name,
-                'domains' => $course->domains->map(fn ($domain) => [
-                    'id' => $domain->id,
-                    'name' => $domain->name,
-                    'objectives' => $domain->objectives->map(fn ($obj) => [
-                        'id' => $obj->id,
-                        'label' => $obj->number ? "{$obj->number} — {$obj->code}" : $obj->code,
-                        'topics' => $obj->topics->map(fn ($topic) => [
-                            'id' => $topic->id,
-                            'name' => $topic->name,
-                        ])->values()->all(),
-                    ])->values()->all(),
-                ])->values()->all(),
-            ])->all();
+            ->get(['id', 'name']);
+
+        /** @var list<array{id: int, name: string, domains: list<array{id: int, name: string, objectives: list<array{id: int, label: string, topics: list<array{id: int, name: string}>}>}>}> $tree */
+        $tree = [];
+
+        foreach ($courses as $course) {
+            /** @var list<array{id: int, name: string, objectives: list<array{id: int, label: string, topics: list<array{id: int, name: string}>}>}> $domains */
+            $domains = [];
+
+            foreach ($course->domains as $domain) {
+                /** @var list<array{id: int, label: string, topics: list<array{id: int, name: string}>}> $objectives */
+                $objectives = [];
+
+                foreach ($domain->objectives as $obj) {
+                    /** @var list<array{id: int, name: string}> $topics */
+                    $topics = [];
+
+                    foreach ($obj->topics as $topic) {
+                        $topics[] = [
+                            'id' => (int) $topic->id,
+                            'name' => (string) $topic->name,
+                        ];
+                    }
+
+                    $objectives[] = [
+                        'id' => (int) $obj->id,
+                        'label' => $obj->number ? "{$obj->number} — {$obj->code}" : (string) $obj->code,
+                        'topics' => $topics,
+                    ];
+                }
+
+                $domains[] = [
+                    'id' => (int) $domain->id,
+                    'name' => (string) $domain->name,
+                    'objectives' => $objectives,
+                ];
+            }
+
+            $tree[] = [
+                'id' => (int) $course->id,
+                'name' => (string) $course->name,
+                'domains' => $domains,
+            ];
+        }
+
+        return $tree;
     }
 
+    /** @param list<int> $topicIds */
     private function syncTopics(Concept $concept, array $topicIds): void
     {
         $current = $concept->topics()->pluck('topics.id')->toArray();

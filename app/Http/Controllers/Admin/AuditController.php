@@ -25,7 +25,7 @@ class AuditController extends Controller
      */
     public function index(Request $request): Response
     {
-        $query = Audit::with('user')
+        $query = Audit::query()
             ->latest()
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
@@ -68,9 +68,9 @@ class AuditController extends Controller
             'filters' => $request->only(['search', 'event', 'model', 'date_from', 'date_to']),
             'filterOptions' => [
                 'events' => array_keys(config('audit.admin_events', [])),
-                'models' => collect(config('audit.admin_models', []))->map(function ($label, $value) {
+                'models' => collect((array) config('audit.admin_models', []))->map(function (string $label, string $value) {
                     return ['value' => $value, 'label' => $label];
-                })->values(),
+                })->values()->all(),
             ],
         ]);
     }
@@ -87,19 +87,19 @@ class AuditController extends Controller
 
         return Inertia::render('admin/audits/Show', [
             'audit' => [
-                'id' => $audit->id,
-                'event' => $audit->event,
-                'auditable_type' => $audit->auditable_type,
-                'auditable_id' => $audit->auditable_id,
-                'user_id' => $audit->user_id,
-                'user' => $audit->user,
-                'ip_address' => $audit->ip_address,
-                'user_agent' => $audit->user_agent,
-                'url' => $audit->url,
-                'old_values' => $audit->old_values,
-                'new_values' => $audit->new_values,
-                'created_at' => $audit->created_at,
-                'updated_at' => $audit->updated_at,
+                'id' => $audit->getAttribute('id'),
+                'event' => $audit->getAttribute('event'),
+                'auditable_type' => $audit->getAttribute('auditable_type'),
+                'auditable_id' => $audit->getAttribute('auditable_id'),
+                'user_id' => $audit->getAttribute('user_id'),
+                'user' => $audit->getRelation('user'),
+                'ip_address' => $audit->getAttribute('ip_address'),
+                'user_agent' => $audit->getAttribute('user_agent'),
+                'url' => $audit->getAttribute('url'),
+                'old_values' => $audit->getAttribute('old_values'),
+                'new_values' => $audit->getAttribute('new_values'),
+                'created_at' => $audit->getAttribute('created_at'),
+                'updated_at' => $audit->getAttribute('updated_at'),
             ],
         ]);
     }
