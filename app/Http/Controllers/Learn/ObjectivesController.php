@@ -523,7 +523,7 @@ class ObjectivesController extends Controller
         if ((bool) ($metadata['adaptive'] ?? false)) {
             abort_unless((int) ($metadata['current_question_id'] ?? 0) === $questionId, 422);
 
-            return $this->processAdaptiveAnswer($product, $objective, $assessment, $metadata, $questionId, (int) ($question->difficulty_id ?? 3), $isCorrect);
+            return $this->processAdaptiveAnswer($product, $objective, $assessment, $metadata, $question, $isCorrect);
         }
 
         // Linear path
@@ -546,78 +546,27 @@ class ObjectivesController extends Controller
         Objective $objective,
         Assessment $assessment,
         array $metadata,
-        int $questionId,
-        int $questionDifficulty,
+        Question $question,
         bool $isCorrect
     ): JsonResponse {
-        $adaptiveService = app(AdaptivePracticeService::class);
+        $result = app(AdaptivePracticeService::class)->recordAnswer($assessment, $metadata, $question, $isCorrect, $objective);
 
-        $questionIds = array_values($metadata['question_ids'] ?? []);
-        $questionIds[] = $questionId;
-        $difficultyHistory = array_values($metadata['difficulty_history'] ?? []);
-        $difficultyHistory[] = $questionDifficulty;
-        $resultHistory = array_values($metadata['result_history'] ?? []);
-        $resultHistory[] = $isCorrect;
-
-        $updatedMetadata = array_merge($metadata, [
-            'question_ids' => $questionIds,
-            'difficulty_history' => $difficultyHistory,
-            'result_history' => $resultHistory,
-        ]);
-
-        $isDone = $adaptiveService->isDone($updatedMetadata);
-        $nextQuestion = null;
-
-        if (! $isDone) {
-            $nextQuestion = $adaptiveService->nextQuestion($objective, $updatedMetadata, $isCorrect);
-            if ($nextQuestion === null) {
-                $isDone = true;
-            }
-        }
-
-        if ($isDone) {
-            $mastery = $adaptiveService->computeMastery($updatedMetadata);
-            $totalAnswered = count($questionIds);
-            $totalCorrect = count(array_filter($resultHistory));
-            $score = $totalAnswered > 0 ? round(($totalCorrect / $totalAnswered) * 100, 2) : 0.0;
-
-            $adaptiveService->completeAdaptivePractice(
-                $assessment,
-                $updatedMetadata,
-                $mastery,
-                $score,
-                $totalAnswered,
-                $totalCorrect
-            );
-
-            $proficiency = app(LearnerProficiencyService::class)->bandForScore($score);
-
+        if ($result['is_done']) {
             return response()->json([
                 'saved' => true,
                 'is_correct' => $isCorrect,
                 'is_done' => true,
-                'proficiency' => $proficiency,
+                'proficiency' => $result['proficiency'],
                 'redirect' => route('learn.objectives.test.review', [$product->slug, $objective->slug, $assessment->id]),
             ]);
         }
-
-        $nextDifficulty = (int) ($nextQuestion->difficulty_id ?? 3);
-        $updatedMetadata['current_question_id'] = $nextQuestion->id;
-        $updatedMetadata['current_difficulty'] = $nextDifficulty;
-
-        $assessment->update(['metadata' => $updatedMetadata]);
 
         return response()->json([
             'saved' => true,
             'is_correct' => $isCorrect,
             'is_done' => false,
-            'next_question' => $this->formatAdaptiveQuestion($nextQuestion),
-            'adaptive_progress' => [
-                'answered' => count($questionIds),
-                'estimatedTotal' => (int) ($updatedMetadata['max_questions'] ?? 10),
-                'currentDifficulty' => $nextDifficulty,
-                'minQuestions' => (int) ($updatedMetadata['min_questions'] ?? 5),
-            ],
+            'next_question' => $this->formatAdaptiveQuestion($result['next_question']),
+            'adaptive_progress' => $result['adaptive_progress'],
         ]);
     }
 
@@ -728,46 +677,9 @@ class ObjectivesController extends Controller
             ->values()
             ->all();
 
-        $questions = Question::whereIn('id', $questionIds)
-            ->with(['type:id,name'])
-            ->get()
-            ->keyBy('id');
-
-        $responses = AssessmentResponse::where('assessment_id', $assessment->id)
-            ->get()
-            ->keyBy('questionable_id');
-
-        $reviewQuestions = collect($questionIds)
-            ->map(fn ($id) => $questions[$id] ?? null)
-            ->filter()
-            ->map(function ($q) use ($responses) {
-                $response = $responses[$q->id] ?? null;
-                $shuffled = OptionShuffler::shuffle(
-                    $q->id,
-                    is_array($q->options) ? $q->options : [],
-                    is_array($q->justifications) ? $q->justifications : []
-                );
-
-                return [
-                    'id' => $q->id,
-                    'content' => $q->content,
-                    'options' => $shuffled['options'],
-                    'correct_options' => $q->correct_options ?? [],
-                    'justifications' => $shuffled['justifications'],
-                    'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
-                    'selected_options' => $response ? ($response->selected_options ?? []) : [],
-                    'is_correct' => $response ? $response->is_correct : null,
-                    'answered' => $response !== null,
-                ];
-            })
-            ->values()
-            ->all();
-
         $assessmentMeta = is_array($assessment->metadata) ? $assessment->metadata : [];
-        $isAdaptive = (bool) ($assessmentMeta['adaptive'] ?? false);
-        $proficiency = $isAdaptive && $assessment->score !== null
-            ? app(LearnerProficiencyService::class)->bandForScore((float) $assessment->score)
-            : null;
+        $reviewQuestions = app(AdaptivePracticeService::class)->buildReviewQuestions($questionIds, (string) $assessment->id);
+        $proficiency = app(LearnerProficiencyService::class)->proficiencyForAssessment($assessment);
 
         return Inertia::render('learn/objectives/Review', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug, 'types' => $types],

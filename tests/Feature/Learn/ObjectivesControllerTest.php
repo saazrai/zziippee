@@ -6,6 +6,7 @@ use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\Assessment;
+use App\Models\AssessmentResponse;
 use App\Models\Course;
 use App\Models\DifficultyLevel;
 use App\Models\Domain;
@@ -236,5 +237,117 @@ test('attempts page does not leak another users assessments for the same objecti
         ->has('attempts', 0)
         ->where('summary.count', 0)
         ->where('summary.hasPrevious', false)
+    );
+});
+
+test('saveAnswer returns a score-derived proficiency band when the adaptive assessment completes', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'obj-slug-complete']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-web-complete']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $difficulty = DifficultyLevel::factory()->create(['difficulty_score' => 3]);
+    $question = Question::factory()->create(['correct_options' => ['A'], 'difficulty_id' => $difficulty->id]);
+    $question->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 1,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'current_question_id' => $question->id,
+            'question_ids' => [],
+            'current_difficulty' => 3,
+            'difficulty_history' => [],
+            'result_history' => [],
+            'max_questions' => 1,
+            'min_questions' => 1,
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson(route('learn.objectives.test.answer', [$product->slug, $objective->slug, $assessment->id]), [
+        'question_id' => $question->id,
+        'selected_options' => ['A'],
+    ]);
+
+    $response->assertOk()
+        ->assertJsonPath('is_done', true)
+        ->assertJsonPath('proficiency.level', 6)
+        ->assertJsonPath('proficiency.label', 'Expert');
+});
+
+test('review page shows the score-derived proficiency band and question review rows for a completed adaptive assessment', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'obj-slug-review']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-web-review']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $question = Question::factory()->create([
+        'options' => ['A', 'B'],
+        'correct_options' => ['A'],
+        'justifications' => ['A' => 'Because A is right.', 'B' => 'B is wrong.'],
+    ]);
+    $question->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'completed',
+        'total_questions' => 1,
+        'answered_questions' => 1,
+        'correct_answers' => 1,
+        'score' => 100,
+        'started_at' => now(),
+        'completed_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'question_ids' => [$question->id],
+            'difficulty_history' => [3],
+            'result_history' => [true],
+        ],
+    ]);
+
+    AssessmentResponse::create([
+        'assessment_id' => $assessment->id,
+        'questionable_type' => Question::class,
+        'questionable_id' => $question->id,
+        'selected_options' => ['A'],
+        'is_correct' => true,
+        'answered_at' => now(),
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->get(route('learn.objectives.test.review', [$product->slug, $objective->slug, $assessment->id]));
+
+    $response->assertOk();
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('learn/objectives/Review')
+        ->where('assessment.proficiency_level', 6)
+        ->where('assessment.proficiency_label', 'Expert')
+        ->has('questions', 1)
+        ->where('questions.0.id', $question->id)
+        ->where('questions.0.correct_options', ['A'])
+        ->where('questions.0.is_correct', true)
+        ->where('questions.0.answered', true)
     );
 });

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exam\Support\OptionShuffler;
 use App\Models\Assessment;
+use App\Models\AssessmentResponse;
 use App\Models\Concept;
 use App\Models\Objective;
 use App\Models\Question;
@@ -104,6 +105,153 @@ class AdaptivePracticeService
             (string) $assessment->id,
             $score,
         );
+    }
+
+    /**
+     * Record one answer within an adaptive practice session: persist the updated
+     * question/difficulty/result history, then either select the next question or
+     * complete the assessment (recording mastery internally and the score-derived
+     * proficiency band for display). Shared by the web and mobile API controllers —
+     * only response shaping (Inertia vs JSON, which fields to reveal) stays in each.
+     *
+     * $objective may be passed when the caller already has it (avoids a redundant
+     * lookup); otherwise it's loaded from $metadata['objective_id'] only when needed.
+     *
+     * @param  array<string, mixed>  $metadata
+     * @return array{
+     *     is_done: bool,
+     *     next_question: ?Question,
+     *     next_difficulty: ?int,
+     *     adaptive_progress: array<string, int>,
+     *     score: ?float,
+     *     mastery: ?array{level: int, label: string},
+     *     proficiency: ?array{level: int, label: string},
+     * }
+     */
+    public function recordAnswer(
+        Assessment $assessment,
+        array $metadata,
+        Question $question,
+        bool $isCorrect,
+        ?Objective $objective = null,
+    ): array {
+        $questionDifficulty = (int) ($question->difficulty_id ?? 3);
+
+        $questionIds = array_values($metadata['question_ids'] ?? []);
+        $questionIds[] = $question->id;
+        $difficultyHistory = array_values($metadata['difficulty_history'] ?? []);
+        $difficultyHistory[] = $questionDifficulty;
+        $resultHistory = array_values($metadata['result_history'] ?? []);
+        $resultHistory[] = $isCorrect;
+
+        $updatedMetadata = array_merge($metadata, [
+            'question_ids' => $questionIds,
+            'difficulty_history' => $difficultyHistory,
+            'result_history' => $resultHistory,
+        ]);
+
+        $isDone = $this->isDone($updatedMetadata);
+        $nextQuestion = null;
+
+        if (! $isDone) {
+            $objective ??= Objective::findOrFail($metadata['objective_id']);
+            $nextQuestion = $this->nextQuestion($objective, $updatedMetadata, $isCorrect);
+            if ($nextQuestion === null) {
+                $isDone = true;
+            }
+        }
+
+        if ($isDone) {
+            $mastery = $this->computeMastery($updatedMetadata);
+            $totalAnswered = count($questionIds);
+            $totalCorrect = count(array_filter($resultHistory));
+            $score = $totalAnswered > 0 ? round(($totalCorrect / $totalAnswered) * 100, 2) : 0.0;
+
+            $this->completeAdaptivePractice($assessment, $updatedMetadata, $mastery, $score, $totalAnswered, $totalCorrect);
+
+            return [
+                'is_done' => true,
+                'next_question' => null,
+                'next_difficulty' => null,
+                'adaptive_progress' => [
+                    'answered' => $totalAnswered,
+                    'estimatedTotal' => (int) ($updatedMetadata['max_questions'] ?? 10),
+                    'currentDifficulty' => $questionDifficulty,
+                    'minQuestions' => (int) ($updatedMetadata['min_questions'] ?? 5),
+                ],
+                'score' => $score,
+                'mastery' => $mastery,
+                'proficiency' => app(LearnerProficiencyService::class)->bandForScore($score),
+            ];
+        }
+
+        $nextDifficulty = (int) ($nextQuestion->difficulty_id ?? 3);
+        $updatedMetadata['current_question_id'] = $nextQuestion->id;
+        $updatedMetadata['current_difficulty'] = $nextDifficulty;
+
+        $assessment->update(['metadata' => $updatedMetadata]);
+
+        return [
+            'is_done' => false,
+            'next_question' => $nextQuestion,
+            'next_difficulty' => $nextDifficulty,
+            'adaptive_progress' => [
+                'answered' => count($questionIds),
+                'estimatedTotal' => (int) ($updatedMetadata['max_questions'] ?? 10),
+                'currentDifficulty' => $nextDifficulty,
+                'minQuestions' => (int) ($updatedMetadata['min_questions'] ?? 5),
+            ],
+            'score' => null,
+            'mastery' => null,
+            'proficiency' => null,
+        ];
+    }
+
+    /**
+     * Assemble review rows (content, shuffled options, correct answer, and the
+     * learner's own response) for a completed assessment's question set. Shared by
+     * every review endpoint (web objective review, API objective adaptive/linear
+     * review branches) so they never drift apart.
+     *
+     * @param  int[]  $questionIds
+     * @return array<int, array<string, mixed>>
+     */
+    public function buildReviewQuestions(array $questionIds, string $assessmentId): array
+    {
+        $questions = Question::whereIn('id', $questionIds)
+            ->with(['type:id,name'])
+            ->get()
+            ->keyBy('id');
+
+        $responses = AssessmentResponse::where('assessment_id', $assessmentId)
+            ->get()
+            ->keyBy('questionable_id');
+
+        return collect($questionIds)
+            ->map(fn ($id) => $questions[$id] ?? null)
+            ->filter()
+            ->map(function ($q) use ($responses) {
+                $response = $responses[$q->id] ?? null;
+                $shuffled = OptionShuffler::shuffle(
+                    $q->id,
+                    is_array($q->options) ? $q->options : [],
+                    is_array($q->justifications) ? $q->justifications : []
+                );
+
+                return [
+                    'id' => $q->id,
+                    'content' => $q->content,
+                    'options' => $shuffled['options'],
+                    'correct_options' => $q->correct_options ?? [],
+                    'justifications' => $shuffled['justifications'],
+                    'type' => $q->type ? ['id' => $q->type->id, 'name' => $q->type->name] : null,
+                    'selected_options' => $response ? ($response->selected_options ?? []) : [],
+                    'is_correct' => $response ? $response->is_correct : null,
+                    'answered' => $response !== null,
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     /**

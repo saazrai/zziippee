@@ -6,6 +6,7 @@ use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\Assessment;
+use App\Models\AssessmentResponse;
 use App\Models\Course;
 use App\Models\DifficultyLevel;
 use App\Models\Domain;
@@ -251,6 +252,116 @@ test('review returns 403 for in-progress assessment', function () {
         ->assertJsonStructure([
             'error',
         ]);
+});
+
+test('review returns the score-derived proficiency band and question rows for a completed adaptive assessment', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-review-adaptive']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $question = Question::factory()->create([
+        'options' => ['A', 'B'],
+        'correct_options' => ['A'],
+        'justifications' => ['A' => 'Because A is right.', 'B' => 'B is wrong.'],
+    ]);
+    $question->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'completed',
+        'total_questions' => 1,
+        'answered_questions' => 1,
+        'correct_answers' => 1,
+        'score' => 100,
+        'started_at' => now(),
+        'completed_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'question_ids' => [$question->id],
+            'difficulty_history' => [3],
+            'result_history' => [true],
+        ],
+    ]);
+
+    AssessmentResponse::create([
+        'assessment_id' => $assessment->id,
+        'questionable_type' => Question::class,
+        'questionable_id' => $question->id,
+        'selected_options' => ['A'],
+        'is_correct' => true,
+        'answered_at' => now(),
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}/review");
+
+    $response->assertOk()
+        ->assertJsonPath('data.proficiency_level', 6)
+        ->assertJsonPath('data.proficiency_label', 'Expert')
+        ->assertJsonPath('data.questions.0.id', $question->id)
+        ->assertJsonPath('data.questions.0.correct_options', ['A'])
+        ->assertJsonPath('data.questions.0.is_correct', true)
+        ->assertJsonPath('data.questions.0.answered', true);
+});
+
+test('review omits proficiency fields for a completed linear (non-adaptive) assessment', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-review-linear']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $question = Question::factory()->create(['options' => ['A', 'B'], 'correct_options' => ['A']]);
+    $question->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'completed',
+        'total_questions' => 1,
+        'answered_questions' => 1,
+        'correct_answers' => 1,
+        'score' => 100,
+        'started_at' => now(),
+        'completed_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => false,
+            'question_ids' => [$question->id],
+        ],
+    ]);
+
+    AssessmentResponse::create([
+        'assessment_id' => $assessment->id,
+        'questionable_type' => Question::class,
+        'questionable_id' => $question->id,
+        'selected_options' => ['A'],
+        'is_correct' => true,
+        'answered_at' => now(),
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}/review");
+
+    $response->assertOk()
+        ->assertJsonMissingPath('data.proficiency_level')
+        ->assertJsonMissingPath('data.proficiency_label')
+        ->assertJsonPath('data.questions.0.id', $question->id)
+        ->assertJsonPath('data.questions.0.is_correct', true);
 });
 
 // ── Answer-key leak (adaptive practice) ───────────────────────────────────

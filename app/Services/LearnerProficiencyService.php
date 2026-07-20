@@ -253,6 +253,23 @@ class LearnerProficiencyService
     }
 
     /**
+     * The score-derived proficiency band shown on an assessment's review page —
+     * null for non-adaptive assessments or ones without a score yet. Shared by
+     * every review endpoint (web and mobile API) so they never disagree.
+     *
+     * @return array{level: int, label: string}|null
+     */
+    public function proficiencyForAssessment(Assessment $assessment): ?array
+    {
+        $metadata = is_array($assessment->metadata) ? $assessment->metadata : [];
+        if (! ($metadata['adaptive'] ?? false) || $assessment->score === null) {
+            return null;
+        }
+
+        return $this->bandForScore((float) $assessment->score);
+    }
+
+    /**
      * Canonical proficiency band: the single source of truth for mapping a
      * score to the level/label a learner sees, at every scope (objective,
      * domain, course). Never duplicate these thresholds elsewhere — see
