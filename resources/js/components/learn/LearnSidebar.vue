@@ -1,15 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ArrowRightOnRectangleIcon, BookOpenIcon, RectangleStackIcon, Squares2X2Icon, UserCircleIcon } from '@heroicons/vue/24/outline';
 import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { route } from 'ziggy-js';
-import {
-    ArrowRightOnRectangleIcon,
-    BookOpenIcon,
-    HomeIcon,
-    RectangleStackIcon,
-    Squares2X2Icon,
-    UserCircleIcon,
-} from '@heroicons/vue/24/outline';
 
 defineEmits<{ close: [] }>();
 
@@ -27,13 +20,12 @@ const certificationsActive = computed(() => (page.url || '').startsWith('/certif
 const settingsActive = computed(() => (page.url || '').startsWith('/settings'));
 
 /** Subtle selected state */
-const navActiveClass =
-    'border border-gray-200 bg-gray-100 font-medium text-gray-900 dark:border-gray-600 dark:bg-gray-700/50 dark:text-white';
+const navActiveClass = 'border border-gray-200 bg-gray-100 font-medium text-gray-900 dark:border-gray-600 dark:bg-gray-700/50 dark:text-white';
 </script>
 
 <template>
     <aside
-        class="w-64 shrink-0 h-screen rounded-2xl shadow-xl my-3 ms-3 overflow-y-auto border theme-transition bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700"
+        class="theme-transition my-3 ms-3 h-screen w-64 shrink-0 overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800"
     >
         <div class="mb-8 p-4 pb-0">
             <Link
@@ -43,7 +35,7 @@ const navActiveClass =
             >
                 <span class="text-lg tracking-tight">zziippee</span>
             </Link>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Learn</p>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Learn</p>
         </div>
 
         <nav class="space-y-1 px-4" aria-label="Learn navigation">
@@ -100,10 +92,9 @@ const navActiveClass =
                 />
                 Certifications
             </Link>
-
         </nav>
 
-        <hr class="my-6 mx-4 border-0 h-px bg-gray-200 dark:bg-gray-700" />
+        <hr class="mx-4 my-6 h-px border-0 bg-gray-200 dark:bg-gray-700" />
 
         <nav class="space-y-1 px-4 pb-4" aria-label="Account">
             <Link
@@ -128,7 +119,7 @@ const navActiveClass =
                 :href="route('logout')"
                 method="post"
                 as="button"
-                class="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white transition-colors text-left"
+                class="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
                 @click="$emit('close')"
             >
                 <ArrowRightOnRectangleIcon class="h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400" />

@@ -2,27 +2,19 @@
     <AdminLayout>
         <template #header>
             <div class="flex items-center gap-4">
-                <Button
-                    variant="ghost"
-                    @click="$inertia.visit(safeRoute('admin.permissions.index'))"
-                    class="flex items-center gap-2"
-                >
+                <Button variant="ghost" @click="$inertia.visit(safeRoute('admin.permissions.index'))" class="flex items-center gap-2">
                     <ArrowLeft class="h-4 w-4" />
                     Back to Permissions
                 </Button>
                 <div>
-                    <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">
-                        Create Permission
-                    </h1>
-                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                        Create a new system permission
-                    </p>
+                    <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Create Permission</h1>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Create a new system permission</p>
                 </div>
             </div>
         </template>
 
         <div class="py-6">
-            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
                 <Card>
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
@@ -38,9 +30,7 @@
                             <div class="grid grid-cols-1 gap-6">
                                 <!-- Permission Name -->
                                 <div>
-                                    <Label for="name" class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                        Permission Name *
-                                    </Label>
+                                    <Label for="name" class="text-sm font-medium text-gray-700 dark:text-gray-300"> Permission Name * </Label>
                                     <Input
                                         id="name"
                                         v-model="form.name"
@@ -58,9 +48,7 @@
 
                                 <!-- Guard Name -->
                                 <div>
-                                    <Label for="guard_name" class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                        Guard Name
-                                    </Label>
+                                    <Label for="guard_name" class="text-sm font-medium text-gray-700 dark:text-gray-300"> Guard Name </Label>
                                     <Input
                                         id="guard_name"
                                         v-model="form.guard_name"
@@ -77,26 +65,17 @@
 
                                 <!-- Role Assignment -->
                                 <div>
-                                    <Label class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                        Assign to Roles (Optional)
-                                    </Label>
+                                    <Label class="text-sm font-medium text-gray-700 dark:text-gray-300"> Assign to Roles (Optional) </Label>
                                     <div class="mt-2 space-y-2">
-                                        <div
-                                            v-for="role in roles"
-                                            :key="role.id"
-                                            class="flex items-center space-x-3"
-                                        >
+                                        <div v-for="role in roles" :key="role.id" class="flex items-center space-x-3">
                                             <input
                                                 :id="`role-${role.id}`"
                                                 v-model="form.roles"
                                                 :value="role.id"
                                                 type="checkbox"
-                                                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                                class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                                             />
-                                            <Label
-                                                :for="`role-${role.id}`"
-                                                class="text-sm text-gray-700 dark:text-gray-300 cursor-pointer"
-                                            >
+                                            <Label :for="`role-${role.id}`" class="cursor-pointer text-sm text-gray-700 dark:text-gray-300">
                                                 {{ role.name }}
                                             </Label>
                                         </div>
@@ -109,26 +88,16 @@
                             </div>
 
                             <!-- Actions -->
-                            <div class="flex items-center justify-end gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    @click="$inertia.visit(safeRoute('admin.permissions.index'))"
-                                >
+                            <div class="flex items-center justify-end gap-4 border-t border-gray-200 pt-6 dark:border-gray-700">
+                                <Button type="button" variant="outline" @click="$inertia.visit(safeRoute('admin.permissions.index'))">
                                     Cancel
                                 </Button>
-                                <Button
-                                    type="submit"
-                                    :disabled="processing"
-                                    class="flex items-center gap-2"
-                                >
+                                <Button type="submit" :disabled="processing" class="flex items-center gap-2">
                                     <span v-if="processing">
                                         <Loader2 class="h-4 w-4 animate-spin" />
                                         Creating...
                                     </span>
-                                    <span v-else>
-                                        Create Permission
-                                    </span>
+                                    <span v-else> Create Permission </span>
                                 </Button>
                             </div>
                         </form>
@@ -140,45 +109,45 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { router } from '@inertiajs/vue3'
-import AdminLayout from '@/layouts/AdminLayout.vue'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/shadcn/ui/card'
-import { Button } from '@/components/shadcn/ui/button'
-import { Input } from '@/components/shadcn/ui/input'
-import { Label } from '@/components/shadcn/ui/label'
-import { Shield, ArrowLeft, Loader2 } from 'lucide-vue-next'
+import { Button } from '@/components/shadcn/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/shadcn/ui/card';
+import { Input } from '@/components/shadcn/ui/input';
+import { Label } from '@/components/shadcn/ui/label';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import { router } from '@inertiajs/vue3';
+import { ArrowLeft, Loader2, Shield } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 // Helper function to safely generate routes
 const safeRoute = (routeName, params = {}) => {
     try {
-        return route(routeName, params)
+        return route(routeName, params);
     } catch {
-        console.warn(`Route ${routeName} not found`)
-        return '#'
+        console.warn(`Route ${routeName} not found`);
+        return '#';
     }
-}
+};
 
 defineProps({
     roles: Array,
-    errors: Object
-})
+    errors: Object,
+});
 
 const form = ref({
     name: '',
     guard_name: 'web',
-    roles: []
-})
+    roles: [],
+});
 
-const processing = ref(false)
+const processing = ref(false);
 
 const submit = () => {
-    processing.value = true
-    
+    processing.value = true;
+
     router.post(safeRoute('admin.permissions.store'), form.value, {
         onFinish: () => {
-            processing.value = false
-        }
-    })
-}
+            processing.value = false;
+        },
+    });
+};
 </script>

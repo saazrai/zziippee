@@ -1,40 +1,55 @@
 <template>
     <div class="min-h-screen bg-[#F2F2F7] dark:bg-slate-950">
         <!-- Modern Header -->
-        <div class="relative bg-white border-b border-gray-200 shadow-sm dark:bg-slate-900 dark:border-slate-700">
+        <div class="relative border-b border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div class="absolute inset-0 bg-gray-50/30 dark:bg-slate-800/30"></div>
             <div class="relative px-6 py-4">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                     <!-- Course Info -->
                     <div class="flex-1">
                         <div class="flex items-center space-x-3">
-                            <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl shadow-lg">
-                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 shadow-lg">
+                                <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                    />
                                 </svg>
                             </div>
                             <div>
-                                <h1 class="text-xl lg:text-2xl font-bold text-gray-900 dark:text-slate-100">
+                                <h1 class="text-xl font-bold text-gray-900 lg:text-2xl dark:text-slate-100">
                                     {{ course?.name || 'Course' }} - Course Exam
                                 </h1>
-                                <p class="text-sm text-gray-600 mt-1 dark:text-slate-300">Final Course Assessment</p>
+                                <p class="mt-1 text-sm text-gray-600 dark:text-slate-300">Final Course Assessment</p>
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Timer -->
                     <div class="flex items-center space-x-4">
                         <button
                             @click="toggleTheme(false)"
-                            class="inline-flex items-center justify-center w-10 h-10 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 text-gray-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-600 dark:text-slate-200"
+                            class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-sm transition-all duration-200 hover:bg-gray-50 hover:shadow-md dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                             title="Toggle dark mode"
                             aria-label="Toggle dark mode"
                         >
-                            <svg v-if="isDarkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+                            <svg v-if="isDarkMode" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z"
+                                />
                             </svg>
-                            <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                            <svg v-else class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                                />
                             </svg>
                         </button>
                         <Timer
@@ -46,7 +61,7 @@
                             widthClass="w-72"
                             @time-up="handleTimeUp"
                             @question-tick="handleQuestionTick"
-                            class="bg-white rounded-lg px-4 py-2 border border-gray-300 shadow-sm dark:bg-slate-800 dark:border-slate-600"
+                            class="rounded-lg border border-gray-300 bg-white px-4 py-2 shadow-sm dark:border-slate-600 dark:bg-slate-800"
                         />
                     </div>
                 </div>
@@ -54,30 +69,34 @@
         </div>
 
         <!-- Progress Section -->
-        <div class="px-6 py-4 bg-[#F2F2F7] border-b border-gray-200 dark:bg-slate-900 dark:border-slate-700">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="border-b border-gray-200 bg-[#F2F2F7] px-6 py-4 dark:border-slate-700 dark:bg-slate-900">
+            <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
                 <!-- Question Counter -->
                 <div class="flex items-center space-x-3">
-                    <div class="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">
                         <span class="text-sm font-bold text-blue-600">{{ currentQuestionNum }}</span>
                     </div>
                     <div>
-                        <p class="text-lg font-semibold text-gray-900 dark:text-slate-100">Question {{ currentQuestionNum }} of {{ totalQuestionsCount }}</p>
+                        <p class="text-lg font-semibold text-gray-900 dark:text-slate-100">
+                            Question {{ currentQuestionNum }} of {{ totalQuestionsCount }}
+                        </p>
                         <p class="text-sm text-gray-600 dark:text-slate-300">{{ answeredQuestionsCount }} completed</p>
                     </div>
                 </div>
 
                 <!-- Progress Bar -->
-                <div class="flex-1 max-w-md">
-                    <div class="flex items-center justify-between mb-2.5">
+                <div class="max-w-md flex-1">
+                    <div class="mb-2.5 flex items-center justify-between">
                         <span class="text-sm font-semibold text-gray-700 dark:text-slate-200">Progress</span>
-                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                        <span
+                            class="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+                        >
                             {{ Math.round(currentProgress) }}%
                         </span>
                     </div>
-                    <div class="w-full h-2 rounded-full overflow-hidden bg-gray-200 dark:bg-slate-700">
+                    <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-slate-700">
                         <div
-                            class="h-full rounded-full transition-all duration-500 ease-out bg-[#007AFF] dark:bg-blue-400"
+                            class="h-full rounded-full bg-[#007AFF] transition-all duration-500 ease-out dark:bg-blue-400"
                             :style="{ width: `${currentProgress}%` }"
                         ></div>
                     </div>
@@ -85,33 +104,34 @@
                         {{ answeredQuestionsCount }} / {{ totalQuestionsCount }} answered
                     </p>
                 </div>
-
             </div>
         </div>
 
         <!-- Control Buttons -->
-        <div class="w-full flex flex-row flex-wrap justify-between items-center gap-3 px-6 py-3">
+        <div class="flex w-full flex-row flex-wrap items-center justify-between gap-3 px-6 py-3">
             <div class="flex gap-3">
                 <button
                     v-if="showQuestionNavigator && !reviewEnded"
                     @click="showPaletteDrawer = true"
-                    class="inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 lg:hidden"
+                    class="inline-flex items-center rounded-lg border border-gray-200 bg-white px-4 py-2 font-medium text-gray-700 transition-colors duration-200 hover:bg-gray-50 lg:hidden dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
                 >
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                     Questions
                 </button>
                 <button
                     v-if="allowMarkForReview && !reviewEnded"
                     @click="toggleMarkForReview"
-                    class="inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-sm"
-                    :class="isMarkedForReview
-                        ? 'bg-[#FF9500] hover:bg-[#E68600] text-white'
-                        : 'bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100'"
+                    class="inline-flex items-center rounded-lg px-4 py-2 font-medium shadow-sm transition-colors duration-200"
+                    :class="
+                        isMarkedForReview
+                            ? 'bg-[#FF9500] text-white hover:bg-[#E68600]'
+                            : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600'
+                    "
                 >
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5v16l7-4 7 4V5a2 2 0 00-2-2H7a2 2 0 00-2 2z"/>
+                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5v16l7-4 7 4V5a2 2 0 00-2-2H7a2 2 0 00-2 2z" />
                     </svg>
                     {{ isMarkedForReview ? 'Marked for Review' : 'Mark for Review' }}
                 </button>
@@ -119,9 +139,9 @@
                 <button
                     v-if="canBacktrack && !isFirstQuestion && !isOnCurrentUnansweredQuestion && !reviewEnded"
                     @click="prevQuestion"
-                    class="inline-flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg text-white font-medium transition-colors duration-200 shadow-sm"
+                    class="inline-flex items-center rounded-lg bg-gray-600 px-4 py-2 font-medium text-white shadow-sm transition-colors duration-200 hover:bg-gray-700"
                 >
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                     </svg>
                     Previous
@@ -131,11 +151,11 @@
 
         <!-- Main Content Area -->
         <div class="flex-1 px-4 py-4">
-            <div class="max-w-7xl mx-auto">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 h-full">
-                    <div class="lg:col-span-9 flex-1 space-y-4">
+            <div class="mx-auto max-w-7xl">
+                <div class="grid h-full grid-cols-1 gap-4 lg:grid-cols-12">
+                    <div class="flex-1 space-y-4 lg:col-span-9">
                         <div
-                            class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden dark:bg-slate-900 dark:border-slate-700"
+                            class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900"
                             :class="reviewEnded ? 'pointer-events-none opacity-95' : ''"
                         >
                             <div class="p-8">
@@ -150,19 +170,27 @@
                         </div>
                     </div>
 
-                    <aside v-if="showQuestionNavigator" class="hidden lg:flex lg:col-span-3 justify-end">
-                        <div class="sticky top-24 w-full max-w-[17rem] bg-white rounded-2xl shadow-lg border border-gray-200 p-3.5 dark:bg-slate-900 dark:border-slate-700">
+                    <aside v-if="showQuestionNavigator" class="hidden justify-end lg:col-span-3 lg:flex">
+                        <div
+                            class="sticky top-24 w-full max-w-[17rem] rounded-2xl border border-gray-200 bg-white p-3.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+                        >
                             <h3 class="text-base font-bold text-gray-900 dark:text-slate-100">Question Navigator</h3>
                             <p class="mt-1 text-xs text-gray-500 dark:text-slate-400">Jump to any answered or current question.</p>
                             <div class="mt-3 flex flex-wrap gap-2 text-[11px]">
-                                <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Answered
+                                <span
+                                    class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+                                >
+                                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Answered
                                 </span>
-                                <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span> Flagged
+                                <span
+                                    class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                                >
+                                    <span class="h-2 w-2 rounded-full bg-amber-500"></span> Flagged
                                 </span>
-                                <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-gray-200 text-gray-700 dark:bg-slate-700 dark:text-slate-200">
-                                    <span class="w-2 h-2 rounded-full bg-gray-500"></span> Unanswered
+                                <span
+                                    class="inline-flex items-center gap-1 rounded-full bg-gray-200 px-2 py-1 text-gray-700 dark:bg-slate-700 dark:text-slate-200"
+                                >
+                                    <span class="h-2 w-2 rounded-full bg-gray-500"></span> Unanswered
                                 </span>
                             </div>
                             <div class="mt-3.5 grid grid-cols-5 gap-1.5">
@@ -171,7 +199,7 @@
                                     :key="`palette-question-${item.questionNumber}`"
                                     @click="goToQuestionFromPalette(item)"
                                     :disabled="!item.canNavigate || reviewEnded"
-                                    class="w-9 h-9 rounded-full text-[11px] font-bold border transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    class="h-9 w-9 rounded-full border text-[11px] font-bold transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50"
                                     :class="paletteItemClass(item)"
                                     :aria-label="paletteItemAriaLabel(item)"
                                 >
@@ -181,8 +209,8 @@
                             <button
                                 v-if="showEndReviewButton"
                                 @click="endReview"
-                                class="mt-5 w-full inline-flex items-center justify-center rounded-lg px-4 py-2.5 font-semibold transition-all duration-200"
-                                :class="'bg-[#FF9500] hover:bg-[#E68600] text-white'"
+                                class="mt-5 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 font-semibold transition-all duration-200"
+                                :class="'bg-[#FF9500] text-white hover:bg-[#E68600]'"
                             >
                                 End Review
                             </button>
@@ -192,36 +220,39 @@
             </div>
         </div>
 
-        <div
-            v-if="showQuestionNavigator && showPaletteDrawer"
-            class="fixed inset-0 z-[70] lg:hidden"
-            role="dialog"
-            aria-modal="true"
-        >
+        <div v-if="showQuestionNavigator && showPaletteDrawer" class="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true">
             <div class="absolute inset-0 bg-black/50" @click="showPaletteDrawer = false"></div>
-            <div class="absolute right-0 top-0 h-full w-80 max-w-[88vw] bg-white border-l border-gray-200 shadow-2xl p-4 dark:bg-slate-900 dark:border-slate-700">
+            <div
+                class="absolute top-0 right-0 h-full w-80 max-w-[88vw] border-l border-gray-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+            >
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-gray-900 dark:text-slate-100">Question Navigator</h3>
                     <button
                         @click="showPaletteDrawer = false"
-                        class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                         aria-label="Close questions drawer"
                     >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
                 <p class="mt-1 text-xs text-gray-500 dark:text-slate-400">Tap a question to navigate.</p>
                 <div class="mt-3 flex flex-wrap gap-2 text-[11px]">
-                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Answered
+                    <span
+                        class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+                    >
+                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Answered
                     </span>
-                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Flagged
+                    <span
+                        class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                    >
+                        <span class="h-2 w-2 rounded-full bg-amber-500"></span> Flagged
                     </span>
-                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 bg-gray-200 text-gray-700 dark:bg-slate-700 dark:text-slate-200">
-                        <span class="w-2 h-2 rounded-full bg-gray-500"></span> Unanswered
+                    <span
+                        class="inline-flex items-center gap-1 rounded-full bg-gray-200 px-2 py-1 text-gray-700 dark:bg-slate-700 dark:text-slate-200"
+                    >
+                        <span class="h-2 w-2 rounded-full bg-gray-500"></span> Unanswered
                     </span>
                 </div>
                 <div class="mt-4 grid grid-cols-5 gap-1.5">
@@ -230,7 +261,7 @@
                         :key="`drawer-question-${item.questionNumber}`"
                         @click="goToQuestionFromPalette(item)"
                         :disabled="!item.canNavigate || reviewEnded"
-                        class="w-9 h-9 rounded-full text-[11px] font-bold border transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="h-9 w-9 rounded-full border text-[11px] font-bold transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50"
                         :class="paletteItemClass(item)"
                         :aria-label="paletteItemAriaLabel(item)"
                     >
@@ -240,8 +271,8 @@
                 <button
                     v-if="showEndReviewButton"
                     @click="endReview"
-                    class="mt-5 w-full inline-flex items-center justify-center rounded-lg px-4 py-2.5 font-semibold transition-all duration-200"
-                    :class="'bg-[#FF9500] hover:bg-[#E68600] text-white'"
+                    class="mt-5 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 font-semibold transition-all duration-200"
+                    :class="'bg-[#FF9500] text-white hover:bg-[#E68600]'"
                 >
                     End Review
                 </button>
@@ -249,32 +280,31 @@
         </div>
 
         <!-- Modern Footer Controls -->
-        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 dark:bg-slate-900 dark:border-slate-700">
+        <div class="fixed right-0 bottom-0 left-0 z-50 border-t border-gray-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
             <div class="px-6 py-4">
-                <div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
-                    
+                <div class="mx-auto flex max-w-4xl items-center justify-between gap-4">
                     <!-- Previous Button -->
                     <button
                         v-if="canBacktrack && !reviewEnded"
                         @click="prevQuestion"
                         :disabled="isFirstQuestion"
                         :class="[
-                            'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
+                            'flex items-center space-x-2 rounded-xl px-6 py-3 font-semibold shadow-lg transition-all duration-200',
                             isFirstQuestion
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+                                ? 'cursor-not-allowed bg-gray-100 text-gray-400 shadow-none'
+                                : 'bg-gray-200 text-gray-800 hover:bg-gray-300',
                         ]"
                     >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                         <span>Previous</span>
                     </button>
 
                     <!-- Progress Indicator -->
-                    <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-600 dark:text-slate-300">
+                    <div class="hidden items-center space-x-2 text-sm text-gray-600 sm:flex dark:text-slate-300">
                         <span>{{ currentQuestionNum }} of {{ totalQuestionsCount }}</span>
-                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                        <div class="h-2 w-2 rounded-full bg-gray-300"></div>
                         <span>{{ answeredQuestionsCount }} completed</span>
                     </div>
 
@@ -284,15 +314,15 @@
                         @click="submitAnswer"
                         :disabled="isSubmitDisabled"
                         :class="[
-                            'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
+                            'flex items-center space-x-2 rounded-xl px-6 py-3 font-semibold shadow-lg transition-all duration-200',
                             isSubmitDisabled
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-[#007AFF] hover:bg-[#006AE0] text-white'
+                                ? 'cursor-not-allowed bg-gray-100 text-gray-400 shadow-none'
+                                : 'bg-[#007AFF] text-white hover:bg-[#006AE0]',
                         ]"
                     >
                         <span>Next</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
                     </button>
 
@@ -301,34 +331,29 @@
                         @click="endExam"
                         :disabled="isBottomEndExamDisabled"
                         :class="[
-                            'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
+                            'flex items-center space-x-2 rounded-xl px-6 py-3 font-semibold shadow-lg transition-all duration-200',
                             isBottomEndExamDisabled
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-[#FF3B30] hover:bg-[#E5361C] text-white'
+                                ? 'cursor-not-allowed bg-gray-100 text-gray-400 shadow-none'
+                                : 'bg-[#FF3B30] text-white hover:bg-[#E5361C]',
                         ]"
                     >
                         <span>End Exam</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </button>
                 </div>
             </div>
         </div>
-        
+
         <!-- Add padding to prevent footer overlap -->
         <div class="h-24"></div>
 
         <!-- Time Up Modal -->
-        <div
-            v-if="showTimeUpModal"
-            class="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 px-4"
-        >
+        <div v-if="showTimeUpModal" class="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 px-4">
             <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
                 <h3 class="text-xl font-bold text-gray-900 dark:text-slate-100">Exam Ended</h3>
-                <p class="mt-2 text-sm text-gray-600 dark:text-slate-300">
-                    Time is up. Your exam has been submitted automatically.
-                </p>
+                <p class="mt-2 text-sm text-gray-600 dark:text-slate-300">Time is up. Your exam has been submitted automatically.</p>
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                     <button
                         v-if="allowReviewAfterSubmit"
@@ -339,7 +364,7 @@
                     </button>
                     <button
                         @click="goToReport()"
-                        class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#007AFF] hover:bg-[#006AE0] px-4 py-2.5 text-sm font-semibold text-white"
+                        class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#007AFF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#006AE0]"
                     >
                         View Report
                     </button>
@@ -347,10 +372,7 @@
             </div>
         </div>
 
-        <div
-            v-if="showEndReviewConfirmModal"
-            class="fixed inset-0 z-[85] flex items-center justify-center bg-black/60 px-4"
-        >
+        <div v-if="showEndReviewConfirmModal" class="fixed inset-0 z-[85] flex items-center justify-center bg-black/60 px-4">
             <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
                 <h3 class="text-xl font-bold text-gray-900 dark:text-slate-100">End Review?</h3>
                 <p class="mt-2 text-sm text-gray-600 dark:text-slate-300">
@@ -365,7 +387,7 @@
                     </button>
                     <button
                         @click="confirmEndReview"
-                        class="inline-flex items-center justify-center rounded-lg bg-[#FF9500] hover:bg-[#E68600] px-4 py-2.5 text-sm font-semibold text-white"
+                        class="inline-flex items-center justify-center rounded-lg bg-[#FF9500] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#E68600]"
                     >
                         End Review
                     </button>
@@ -376,16 +398,16 @@
 </template>
 
 <script>
+import Timer from '@/components/QuizTimer.vue';
+import Type1 from '@/components/quiz-types/Type1.vue';
+import Type2 from '@/components/quiz-types/Type2.vue';
+import Type3 from '@/components/quiz-types/Type3.vue';
+import Type4 from '@/components/quiz-types/Type4.vue';
+import Type5 from '@/components/quiz-types/Type5.vue';
+import { useTheme } from '@/composables/useTheme';
 import { showConfirm, showError, showSuccess } from '@/utils/dialogService';
-import { Head, Link } from "@inertiajs/vue3";
-import Timer from "@/components/QuizTimer.vue";
-import Type1 from "@/components/quiz-types/Type1.vue";
-import Type2 from "@/components/quiz-types/Type2.vue";
-import Type3 from "@/components/quiz-types/Type3.vue";
-import Type4 from "@/components/quiz-types/Type4.vue";
-import Type5 from "@/components/quiz-types/Type5.vue";
-import axios from "axios";
-import { useTheme } from "@/composables/useTheme";
+import { Head, Link } from '@inertiajs/vue3';
+import axios from 'axios';
 
 export default {
     components: { Head, Link, Timer, Type1, Type2, Type3, Type4, Type5 },
@@ -402,23 +424,23 @@ export default {
         response: Object,
         progress: {
             type: Number,
-            default: 0
+            default: 0,
         },
         currentQuestionNumber: {
             type: Number,
-            default: 1
+            default: 1,
         },
         totalQuestions: {
             type: Number,
-            default: 0
+            default: 0,
         },
         answeredCount: {
             type: Number,
-            default: 0
+            default: 0,
         },
         initialTimeElapsed: {
             type: Number,
-            default: 0
+            default: 0,
         },
         stateVersion: {
             type: Number,
@@ -426,16 +448,16 @@ export default {
         },
         previouslyAnsweredQuestions: {
             type: Array,
-            default: () => []
+            default: () => [],
         },
         durationLimit: {
             type: Number,
-            default: 3600
+            default: 3600,
         },
         policy: {
             type: Object,
-            default: () => ({})
-        }
+            default: () => ({}),
+        },
     },
     data() {
         return {
@@ -465,7 +487,7 @@ export default {
             showPaletteDrawer: false,
             reviewEnded: false,
             showEndReviewConfirmModal: false,
-            endReviewWarningMessage: "",
+            endReviewWarningMessage: '',
             reviewReadyGate: false,
             heartbeatIntervalId: null,
         };
@@ -478,18 +500,13 @@ export default {
             // Special handling for Type4 (drag and drop ordering) questions
             if (this.currentQuestion?.type_id === 4) {
                 // For Type4, allow submit when at least one option has been moved to target area
-                return (
-                    Array.isArray(this.selectedOptions) &&
-                    this.selectedOptions.length > 0
-                );
+                return Array.isArray(this.selectedOptions) && this.selectedOptions.length > 0;
             }
-            
+
             // Default handling for other question types
             return (
                 this.selectedOptions &&
-                (Array.isArray(this.selectedOptions)
-                    ? this.selectedOptions.length > 0
-                    : Object.keys(this.selectedOptions).length > 0)
+                (Array.isArray(this.selectedOptions) ? this.selectedOptions.length > 0 : Object.keys(this.selectedOptions).length > 0)
             );
         },
         isMultiChoice() {
@@ -512,9 +529,7 @@ export default {
         },
         currentQuestionAnswered() {
             // Check if the current question has been answered (used for highlighting)
-            return this.answeredQuestions.some(q => 
-                q.question.id === this.currentQuestion?.id && q.isAnswered
-            );
+            return this.answeredQuestions.some((q) => q.question.id === this.currentQuestion?.id && q.isAnswered);
         },
         isOnCurrentUnansweredQuestion() {
             // Check if we're currently viewing the unanswered question (not in review mode)
@@ -522,10 +537,12 @@ export default {
         },
         hasValidSelection() {
             // Check if there are actual selections to display
-            return this.selectedOptions && 
-                   ((Array.isArray(this.selectedOptions) && this.selectedOptions.length > 0) ||
+            return (
+                this.selectedOptions &&
+                ((Array.isArray(this.selectedOptions) && this.selectedOptions.length > 0) ||
                     (typeof this.selectedOptions === 'string' && this.selectedOptions.trim() !== '') ||
-                    (typeof this.selectedOptions === 'object' && this.selectedOptions !== null && Object.keys(this.selectedOptions).length > 0));
+                    (typeof this.selectedOptions === 'object' && this.selectedOptions !== null && Object.keys(this.selectedOptions).length > 0))
+            );
         },
         normalizedPolicy() {
             return {
@@ -643,7 +660,7 @@ export default {
                         isAnswered: this.hasSelectionValue(answered.selectedOptions),
                         isMarked: Boolean(answered.isFlagged),
                         isCurrent: this.currentQuestionNum === number,
-                        source: "answered",
+                        source: 'answered',
                         canNavigate: this.canBacktrack === true,
                     });
                     continue;
@@ -656,7 +673,7 @@ export default {
                         isAnswered: this.hasSelectionValue(activeState.selectedOptions),
                         isMarked: Boolean(activeState.isFlagged),
                         isCurrent: this.currentQuestionNum === number,
-                        source: "current",
+                        source: 'current',
                         canNavigate: true,
                     });
                     continue;
@@ -668,7 +685,7 @@ export default {
                     isAnswered: false,
                     isMarked: false,
                     isCurrent: false,
-                    source: "unseen",
+                    source: 'unseen',
                     canNavigate: false,
                 });
             }
@@ -690,7 +707,7 @@ export default {
             return false;
         },
         paletteItemClass(item) {
-            const activeRing = item.isCurrent ? "ring-2 ring-offset-2 ring-blue-500 dark:ring-blue-400 dark:ring-offset-slate-900" : "";
+            const activeRing = item.isCurrent ? 'ring-2 ring-offset-2 ring-blue-500 dark:ring-blue-400 dark:ring-offset-slate-900' : '';
             if (item.isMarked) {
                 return `border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-300 ${activeRing}`;
             }
@@ -700,7 +717,7 @@ export default {
             return `border-gray-300 bg-gray-100 text-gray-700 hover:bg-gray-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 ${activeRing}`;
         },
         paletteItemAriaLabel(item) {
-            const status = item.isMarked ? "flagged" : (item.isAnswered ? "answered" : "unanswered");
+            const status = item.isMarked ? 'flagged' : item.isAnswered ? 'answered' : 'unanswered';
             return `Question ${item.questionNumber}, ${status}`;
         },
         goToQuestionFromPalette(item) {
@@ -711,19 +728,20 @@ export default {
                 return;
             }
             this.showPaletteDrawer = false;
-            if (item.source === "current") {
+            if (item.source === 'current') {
                 this.returnToActiveQuestion();
                 return;
             }
-            if (item.source === "unseen" || item.index < 0) {
+            if (item.source === 'unseen' || item.index < 0) {
                 return;
             }
             this.navigateToAnsweredQuestion(item.index);
         },
         async endReview() {
-            this.endReviewWarningMessage = this.unansweredQuestionCount > 0
-                ? `You still have ${this.unansweredQuestionCount} unanswered question(s). You will not be able to make further changes after ending review.`
-                : "You will not be able to make further changes after ending review.";
+            this.endReviewWarningMessage =
+                this.unansweredQuestionCount > 0
+                    ? `You still have ${this.unansweredQuestionCount} unanswered question(s). You will not be able to make further changes after ending review.`
+                    : 'You will not be able to make further changes after ending review.';
             this.showEndReviewConfirmModal = true;
         },
         cancelEndReview() {
@@ -743,7 +761,7 @@ export default {
                 question_id: this.currentQuestion?.id || null,
                 response_id: this.currentResponse?.id || null,
                 answerable_id: null,
-                answerable_type: "App\\Models\\Course",
+                answerable_type: 'App\\Models\\Course',
                 selected_options: [],
                 duration: 0,
                 is_correct: false,
@@ -761,13 +779,13 @@ export default {
             this.selectedOptions = [];
         },
         timerStorageKey() {
-            return `exam_elapsed_${this.product?.id ?? "product"}_${this.assessment?.id ?? "assessment"}`;
+            return `exam_elapsed_${this.product?.id ?? 'product'}_${this.assessment?.id ?? 'assessment'}`;
         },
         questionTimerStorageKey() {
-            return `exam_question_elapsed_${this.product?.id ?? "product"}_${this.assessment?.id ?? "assessment"}_${this.currentQuestion?.id ?? "question"}`;
+            return `exam_question_elapsed_${this.product?.id ?? 'product'}_${this.assessment?.id ?? 'assessment'}_${this.currentQuestion?.id ?? 'question'}`;
         },
         hydrateElapsedTime() {
-            if (typeof window === "undefined") {
+            if (typeof window === 'undefined') {
                 return;
             }
             const saved = window.localStorage.getItem(this.timerStorageKey());
@@ -783,7 +801,7 @@ export default {
             }
         },
         persistElapsedTime(totalSeconds, questionSeconds = null) {
-            if (typeof window === "undefined") {
+            if (typeof window === 'undefined') {
                 return;
             }
             const value = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0;
@@ -794,14 +812,14 @@ export default {
             }
         },
         clearElapsedTime() {
-            if (typeof window === "undefined") {
+            if (typeof window === 'undefined') {
                 return;
             }
             window.localStorage.removeItem(this.timerStorageKey());
             window.localStorage.removeItem(this.questionTimerStorageKey());
         },
         clearQuestionElapsedTime() {
-            if (typeof window === "undefined") {
+            if (typeof window === 'undefined') {
                 return;
             }
             window.localStorage.removeItem(this.questionTimerStorageKey());
@@ -850,12 +868,12 @@ export default {
             if (Array.isArray(options)) {
                 return [...options];
             }
-            if (options && typeof options === "object") {
+            if (options && typeof options === 'object') {
                 return { ...options };
             }
             return options ?? [];
         },
-        buildIdempotencyKey(prefix = "exam") {
+        buildIdempotencyKey(prefix = 'exam') {
             const rand = Math.random().toString(36).slice(2, 10);
             return `${prefix}_${Date.now()}_${rand}`;
         },
@@ -927,23 +945,17 @@ export default {
 
             // Prepare answer
             const duration = this.$refs.timer?.questionTimer || 0;
-            
+
             try {
-                const response = await axios.post(
-                    this.route("exam.submitAnswer", [
-                        this.product.slug,
-                        this.assessment.id,
-                    ]),
-                    {
-                        response_id: this.currentResponse.id, // Always send the latest response id
-                        question_id: this.currentQuestion.id,
-                        selected_options: this.selectedOptions,
-                        duration: duration,
-                        state_version: this.currentStateVersion,
-                        idempotency_key: this.buildIdempotencyKey("submit"),
-                    }
-                );
-                
+                const response = await axios.post(this.route('exam.submitAnswer', [this.product.slug, this.assessment.id]), {
+                    response_id: this.currentResponse.id, // Always send the latest response id
+                    question_id: this.currentQuestion.id,
+                    selected_options: this.selectedOptions,
+                    duration: duration,
+                    state_version: this.currentStateVersion,
+                    idempotency_key: this.buildIdempotencyKey('submit'),
+                });
+
                 if (response.data.completed) {
                     this.clearElapsedTime();
                     this.$inertia.visit(response.data.redirect);
@@ -974,10 +986,10 @@ export default {
                         duration: duration,
                         isFlagged: this.isMarkedForReview,
                     };
-                    
+
                     // Add to answered questions for navigation
                     this.addToAnsweredQuestions(currentQuestionData);
-                    
+
                     // Store the next question data and automatically proceed
                     if (response.data.question && response.data.response) {
                         this.currentQuestion = response.data.question;
@@ -989,18 +1001,17 @@ export default {
                         this.currentStateVersion = response.data.state_version ?? this.currentStateVersion;
                         this.reviewEnded = false;
                         this.reviewReadyGate = false;
-                        
+
                         // Reset selection state for next question
                         this.selectedOptions = [];
                         this.answer = this.initialAnswer();
                         this.isMarkedForReview = this.markedQuestionIds.includes(this.currentQuestion?.id);
                         this.clearQuestionElapsedTime();
-                        
+
                         // Reset question timer for the new question
                         if (this.$refs.timer?.resetQuestionTimer) {
                             this.$refs.timer.resetQuestionTimer();
                         }
-                        
                     } else {
                         showError('Error', 'Failed to load the next question.');
                     }
@@ -1013,28 +1024,22 @@ export default {
                 if (this.$refs.timer?.resume) {
                     this.$refs.timer.resume();
                 }
-                
+
                 const message = error?.response?.data?.message || 'Failed to submit your answer. Please try again.';
                 showError('Error', message);
             }
         },
         async resubmitReviewedAnswer() {
             try {
-                const response = await axios.post(
-                    this.route("exam.submitAnswer", [
-                        this.product.slug,
-                        this.assessment.id,
-                    ]),
-                    {
-                        response_id: this.currentResponse.id,
-                        review_index: this.currentQuestionIndex,
-                        question_id: this.currentQuestion.id,
-                        selected_options: this.selectedOptions,
-                        duration: 0,
-                        state_version: this.currentStateVersion,
-                        idempotency_key: this.buildIdempotencyKey("review"),
-                    }
-                );
+                const response = await axios.post(this.route('exam.submitAnswer', [this.product.slug, this.assessment.id]), {
+                    response_id: this.currentResponse.id,
+                    review_index: this.currentQuestionIndex,
+                    question_id: this.currentQuestion.id,
+                    selected_options: this.selectedOptions,
+                    duration: 0,
+                    state_version: this.currentStateVersion,
+                    idempotency_key: this.buildIdempotencyKey('review'),
+                });
                 this.currentStateVersion = response.data.state_version ?? this.currentStateVersion;
 
                 if (this.currentQuestionIndex >= 0 && this.currentQuestionIndex < this.answeredQuestions.length) {
@@ -1067,23 +1072,20 @@ export default {
                 this.finalSubmit(true);
             } else {
                 // Manual pause with SweetAlert confirmation
-                showConfirm(
-                    "Pause Exam?",
-                    "You can resume the exam later from the results page.",
-                    "Yes, Pause it!",
-                    "Continue Exam"
-                ).then((result) => {
-                    if (result.isConfirmed) {
-                        this.prepareAnswer();
-                        this.saveAnswer();
-                        this.finalSubmit();
-                    } else {
-                        // Resume the timer if the user cancels manual pause
-                        if (this.$refs.timer?.resume) {
-                            this.$refs.timer.resume();
+                showConfirm('Pause Exam?', 'You can resume the exam later from the results page.', 'Yes, Pause it!', 'Continue Exam').then(
+                    (result) => {
+                        if (result.isConfirmed) {
+                            this.prepareAnswer();
+                            this.saveAnswer();
+                            this.finalSubmit();
+                        } else {
+                            // Resume the timer if the user cancels manual pause
+                            if (this.$refs.timer?.resume) {
+                                this.$refs.timer.resume();
+                            }
                         }
-                    }
-                });
+                    },
+                );
             }
         },
         prepareAnswer() {
@@ -1092,13 +1094,11 @@ export default {
                 response_id: this.currentResponse.id,
                 duration: this.$refs.timer.questionTimer,
                 selected_options: this.selectedOptions,
-                is_correct: false
+                is_correct: false,
             };
         },
         saveAnswer() {
-            const index = this.answers.findIndex(
-                (ans) => ans.question_id === this.answer.question_id
-            );
+            const index = this.answers.findIndex((ans) => ans.question_id === this.answer.question_id);
             if (index !== -1) {
                 this.answers[index] = {
                     ...this.answers[index],
@@ -1110,25 +1110,19 @@ export default {
         },
         async finalSubmit(isAuto = false) {
             try {
-                const response = await axios.post(
-                    this.route("exam.pause", [
-                        this.product.slug,
-                        this.assessment.id,
-                    ]),
-                    {
-                        answers: this.answers,
-                        is_auto: isAuto,
-                        total_time: this.$refs.timer?.totalTimer || 0,
-                        state_version: this.currentStateVersion,
-                        idempotency_key: this.buildIdempotencyKey("pause"),
-                    }
-                );
-                
+                const response = await axios.post(this.route('exam.pause', [this.product.slug, this.assessment.id]), {
+                    answers: this.answers,
+                    is_auto: isAuto,
+                    total_time: this.$refs.timer?.totalTimer || 0,
+                    state_version: this.currentStateVersion,
+                    idempotency_key: this.buildIdempotencyKey('pause'),
+                });
+
                 if (response.data.status === 'paused') {
                     this.$inertia.visit(
-                        this.route("learn.exams.index", {
+                        this.route('learn.exams.index', {
                             product: this.product.slug,
-                        })
+                        }),
                     );
                 }
             } catch (error) {
@@ -1144,20 +1138,17 @@ export default {
 
             // Note: This auto-pause with countdown requires custom implementation
             // For now, using a simple confirm dialog
-            showConfirm(
-                "Paused due to Inactivity",
-                `You were inactive for too long. The exam will be paused.`,
-                "Pause Exam Now",
-                "Continue"
-            ).then((result) => {
-                if (result.isConfirmed) {
-                    this.pauseExam(true);
-                    return;
-                }
-                if (this.$refs.timer?.resume) {
-                    this.$refs.timer.resume();
-                }
-            });
+            showConfirm('Paused due to Inactivity', `You were inactive for too long. The exam will be paused.`, 'Pause Exam Now', 'Continue').then(
+                (result) => {
+                    if (result.isConfirmed) {
+                        this.pauseExam(true);
+                        return;
+                    }
+                    if (this.$refs.timer?.resume) {
+                        this.$refs.timer.resume();
+                    }
+                },
+            );
         },
         autoPauseExam() {
             this.prepareAnswer();
@@ -1178,10 +1169,7 @@ export default {
             }
             const elapsed = Number(this.$refs.timer?.totalTimer || this.effectiveInitialElapsed || 0);
             try {
-                await axios.post(
-                    this.route("exam.heartbeat", [this.product.slug, this.assessment.id]),
-                    { elapsed }
-                );
+                await axios.post(this.route('exam.heartbeat', [this.product.slug, this.assessment.id]), { elapsed });
             } catch (_error) {
                 // Heartbeat failures should not interrupt the exam flow.
             }
@@ -1211,22 +1199,16 @@ export default {
             try {
                 // First submit the current answer if user has made a selection
                 if (this.hasSelection) {
-                    const submitResponse = await axios.post(
-                        this.route("exam.submitAnswer", [
-                            this.product.slug,
-                            this.assessment.id,
-                        ]),
-                        {
-                            response_id: this.currentResponse.id,
-                            question_id: this.currentQuestion.id,
-                            selected_options: this.selectedOptions,
-                            duration: this.$refs.timer?.questionTimer || 0,
-                            state_version: this.currentStateVersion,
-                            idempotency_key: this.buildIdempotencyKey("submit-finish"),
-                        }
-                    );
+                    const submitResponse = await axios.post(this.route('exam.submitAnswer', [this.product.slug, this.assessment.id]), {
+                        response_id: this.currentResponse.id,
+                        question_id: this.currentQuestion.id,
+                        selected_options: this.selectedOptions,
+                        duration: this.$refs.timer?.questionTimer || 0,
+                        state_version: this.currentStateVersion,
+                        idempotency_key: this.buildIdempotencyKey('submit-finish'),
+                    });
                     this.currentStateVersion = submitResponse.data.state_version ?? this.currentStateVersion;
-                    
+
                     // If the last answer submission completes the exam, redirect immediately
                     if (submitResponse.data.completed) {
                         this.clearElapsedTime();
@@ -1238,17 +1220,11 @@ export default {
                 }
 
                 // Then call the endExam endpoint to mark assessment as completed
-                const response = await axios.post(
-                    this.route("exam.end", [
-                        this.product.slug,
-                        this.assessment.id,
-                    ]),
-                    {
-                        total_time: this.$refs.timer?.totalTimer || 0,
-                        state_version: this.currentStateVersion,
-                        idempotency_key: this.buildIdempotencyKey("end"),
-                    }
-                );
+                const response = await axios.post(this.route('exam.end', [this.product.slug, this.assessment.id]), {
+                    total_time: this.$refs.timer?.totalTimer || 0,
+                    state_version: this.currentStateVersion,
+                    idempotency_key: this.buildIdempotencyKey('end'),
+                });
 
                 if (response.data.completed) {
                     this.clearElapsedTime();
@@ -1271,25 +1247,16 @@ export default {
         },
         async handleTimeUp() {
             const redirect = await this.submitAndFinish({ redirectOnComplete: false });
-            this.timeUpReportRedirect = redirect || this.route("learn.exams.results", [
-                this.product.slug,
-                this.assessment.id,
-            ]);
+            this.timeUpReportRedirect = redirect || this.route('learn.exams.results', [this.product.slug, this.assessment.id]);
             this.showTimeUpModal = true;
         },
         goToReport() {
-            const target = this.timeUpReportRedirect || this.route("learn.exams.results", [
-                this.product.slug,
-                this.assessment.id,
-            ]);
+            const target = this.timeUpReportRedirect || this.route('learn.exams.results', [this.product.slug, this.assessment.id]);
             this.showTimeUpModal = false;
             this.$inertia.visit(target);
         },
         goToReview() {
-            const target = this.route("learn.exams.review", [
-                this.product.slug,
-                this.assessment.id,
-            ]);
+            const target = this.route('learn.exams.review', [this.product.slug, this.assessment.id]);
             this.showTimeUpModal = false;
             this.$inertia.visit(target);
         },
@@ -1342,21 +1309,21 @@ export default {
                 // Question data
                 question: { ...questionData.question },
                 response: { ...questionData.response },
-                
+
                 // User's answer and timing
                 selectedOptions: this.cloneSelectedOptions(questionData.selectedOptions),
                 duration: questionData.duration || 0,
                 isFlagged: Boolean(questionData.isFlagged),
-                
+
                 // Display data
                 questionNumber: this.currentQuestionNum,
                 progress: this.currentProgress,
-                
+
                 // Metadata
                 timestamp: new Date().toISOString(),
-                isAnswered: true
+                isAnswered: true,
             };
-            
+
             this.answeredQuestions.push(answeredQuestion);
             // Keep pointer on the active unanswered question after auto-advance.
             // Without this, UI can incorrectly switch to review mode and show "End Exam" too early.
@@ -1365,10 +1332,10 @@ export default {
     },
     created() {
         this.checkScreen();
-        window.addEventListener("resize", this.checkScreen);
+        window.addEventListener('resize', this.checkScreen);
         this.hydrateElapsedTime();
         this.activeQuestionState = this.captureCurrentQuestionState();
-        
+
         // Initialize answeredQuestions with previously answered questions when resuming
         if (this.previouslyAnsweredQuestions && this.previouslyAnsweredQuestions.length > 0) {
             this.answeredQuestions = this.previouslyAnsweredQuestions.map((item) => ({
@@ -1376,26 +1343,23 @@ export default {
                 selectedOptions: this.cloneSelectedOptions(item.selectedOptions),
                 isFlagged: Boolean(item.isFlagged),
             }));
-            this.markedQuestionIds = this.answeredQuestions
-                .filter((item) => item.isFlagged && item.question?.id)
-                .map((item) => item.question.id);
+            this.markedQuestionIds = this.answeredQuestions.filter((item) => item.isFlagged && item.question?.id).map((item) => item.question.id);
             // After refresh/resume, user is on the active unanswered question.
             // Keep index aligned so Previous is enabled when history exists.
             this.currentQuestionIndex = this.answeredQuestions.length;
         }
         this.isMarkedForReview = this.markedQuestionIds.includes(this.currentQuestion?.id);
-        this.reviewReadyGate = this.allowReviewBeforeSubmit
-            && this.totalQuestionsCount > 0
-            && this.answeredQuestions.length >= this.totalQuestionsCount;
+        this.reviewReadyGate =
+            this.allowReviewBeforeSubmit && this.totalQuestionsCount > 0 && this.answeredQuestions.length >= this.totalQuestionsCount;
         this.startHeartbeat();
     },
     beforeUnmount() {
         this.stopHeartbeat();
         this.persistElapsedTime(
             this.$refs.timer?.totalTimer || this.effectiveInitialElapsed || 0,
-            this.$refs.timer?.questionTimer ?? this.effectiveInitialQuestionElapsed ?? 0
+            this.$refs.timer?.questionTimer ?? this.effectiveInitialQuestionElapsed ?? 0,
         );
-        window.removeEventListener("resize", this.checkScreen);
+        window.removeEventListener('resize', this.checkScreen);
     },
 };
 </script>

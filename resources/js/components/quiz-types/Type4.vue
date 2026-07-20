@@ -1,29 +1,26 @@
 <template>
-    <div :class="[
-            'transition-all duration-300 w-full backdrop-blur-md rounded-2xl p-3 lg:p-6 font-medium border shadow-xl',
-            isThemeDark 
-                ? 'bg-gray-800 border-gray-700' 
-                : 'bg-white border-gray-200'
-         ]">
+    <div
+        :class="[
+            'w-full rounded-2xl border p-3 font-medium shadow-xl backdrop-blur-md transition-all duration-300 lg:p-6',
+            isThemeDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white',
+        ]"
+    >
         <div>
-            <div class="text-base lg:text-lg font-medium leading-tight lg:leading-normal mb-6"
-                :class="isThemeDark 
-                    ? 'text-white' 
-                    : 'text-slate-900'"
-                v-html="renderedQuestion">
-            </div>
-            
-            <div class="flex flex-col sm:flex-row gap-6">
+            <div
+                class="mb-6 text-base leading-tight font-medium lg:text-lg lg:leading-normal"
+                :class="isThemeDark ? 'text-white' : 'text-slate-900'"
+                v-html="renderedQuestion"
+            ></div>
+
+            <div class="flex flex-col gap-6 sm:flex-row">
                 <!-- Source Items (Left Side) -->
                 <div class="flex-1">
-                    <h3 class="mb-4 font-semibold text-sm uppercase tracking-wider"
-                        :class="isThemeDark 
-                            ? 'text-gray-400' 
-                            : 'text-gray-600'">Available Items</h3>
-                    <p class="text-sm mb-4"
-                       :class="isThemeDark 
-                           ? 'text-gray-500' 
-                           : 'text-gray-500'">Drag items to the right panel to order them ({{ sourceItems.length }} remaining)</p>
+                    <h3 class="mb-4 text-sm font-semibold tracking-wider uppercase" :class="isThemeDark ? 'text-gray-400' : 'text-gray-600'">
+                        Available Items
+                    </h3>
+                    <p class="mb-4 text-sm" :class="isThemeDark ? 'text-gray-500' : 'text-gray-500'">
+                        Drag items to the right panel to order them ({{ sourceItems.length }} remaining)
+                    </p>
                     <draggable
                         v-model="sourceItems"
                         class="min-h-[150px] space-y-2"
@@ -35,42 +32,34 @@
                             <div
                                 :key="element.id"
                                 :class="[
-                                    'text-base font-medium rounded-lg px-4 py-3 transition-all duration-200 hover:scale-[1.02] cursor-move border',
-                                    isThemeDark 
-                                        ? 'bg-gray-700 border-gray-500 text-gray-200 hover:bg-gray-700/80 hover:border-blue-500' 
-                                        : 'bg-gray-200 border-gray-400 text-gray-900 hover:bg-blue-50 hover:border-blue-500 shadow-lg hover:shadow-blue-500/20'
+                                    'cursor-move rounded-lg border px-4 py-3 text-base font-medium transition-all duration-200 hover:scale-[1.02]',
+                                    isThemeDark
+                                        ? 'border-gray-500 bg-gray-700 text-gray-200 hover:border-blue-500 hover:bg-gray-700/80'
+                                        : 'border-gray-400 bg-gray-200 text-gray-900 shadow-lg hover:border-blue-500 hover:bg-blue-50 hover:shadow-blue-500/20',
                                 ]"
                             >
                                 {{ element.text }}
                             </div>
                         </template>
                         <template #footer>
-                            <div v-if="sourceItems.length === 0" 
-                                 :class="[
-                                     'text-center py-8',
-                                     isThemeDark 
-                                         ? 'text-gray-500' 
-                                         : 'text-gray-400'
-                                 ]">
+                            <div v-if="sourceItems.length === 0" :class="['py-8 text-center', isThemeDark ? 'text-gray-500' : 'text-gray-400']">
                                 All items have been moved
                             </div>
                         </template>
                     </draggable>
                 </div>
-                
+
                 <!-- Drop Zone (Right Side) -->
                 <div class="flex-1">
-                    <h3 class="mb-4 font-semibold text-sm uppercase tracking-wider"
-                        :class="isThemeDark 
-                            ? 'text-gray-400' 
-                            : 'text-gray-600'">Order Items</h3>
-                    <p class="text-sm mb-4"
-                       :class="isThemeDark 
-                           ? 'text-gray-500' 
-                           : 'text-gray-500'">Arrange items in the correct order ({{ orderedItems.length }} items placed)</p>
+                    <h3 class="mb-4 text-sm font-semibold tracking-wider uppercase" :class="isThemeDark ? 'text-gray-400' : 'text-gray-600'">
+                        Order Items
+                    </h3>
+                    <p class="mb-4 text-sm" :class="isThemeDark ? 'text-gray-500' : 'text-gray-500'">
+                        Arrange items in the correct order ({{ orderedItems.length }} items placed)
+                    </p>
                     <draggable
                         v-model="orderedItems"
-                        class="min-h-[250px] p-4 border border-dashed rounded-xl transition-colors"
+                        class="min-h-[250px] rounded-xl border border-dashed p-4 transition-colors"
                         :class="getDropZoneClasses()"
                         :group="{ name: 'sorting', pull: true, put: true }"
                         :itemKey="getItemKey"
@@ -79,23 +68,23 @@
                             <div
                                 :key="element.id"
                                 :class="[
-                                    'text-base font-medium rounded-lg px-4 py-3 mb-2 transition-all duration-200 hover:scale-[1.02] cursor-move border',
-                                    isThemeDark 
-                                        ? 'bg-blue-600/30 border-blue-500 text-white hover:bg-blue-600/40' 
-                                        : 'bg-blue-500 border-blue-600 text-white hover:bg-blue-600 shadow-md'
+                                    'mb-2 cursor-move rounded-lg border px-4 py-3 text-base font-medium transition-all duration-200 hover:scale-[1.02]',
+                                    isThemeDark
+                                        ? 'border-blue-500 bg-blue-600/30 text-white hover:bg-blue-600/40'
+                                        : 'border-blue-600 bg-blue-500 text-white shadow-md hover:bg-blue-600',
                                 ]"
                             >
                                 {{ element.text }}
                             </div>
                         </template>
                         <template #footer>
-                            <div v-if="orderedItems.length === 0" 
-                                 :class="[
-                                     'flex items-center justify-center text-base font-medium pointer-events-none min-h-[200px]',
-                                     isThemeDark 
-                                         ? 'text-gray-500' 
-                                         : 'text-gray-400'
-                                 ]">
+                            <div
+                                v-if="orderedItems.length === 0"
+                                :class="[
+                                    'pointer-events-none flex min-h-[200px] items-center justify-center text-base font-medium',
+                                    isThemeDark ? 'text-gray-500' : 'text-gray-400',
+                                ]"
+                            >
                                 Drop items here to order them
                             </div>
                         </template>
@@ -107,14 +96,14 @@
 </template>
 
 <script lang="ts">
-import draggable from "vuedraggable";
 import { renderMarkdown } from '@/utils/markdown';
+import draggable from 'vuedraggable';
 
 export default {
     props: {
         question: {
             type: Object,
-            required: true
+            required: true,
         },
         answer: {
             type: Object,
@@ -122,13 +111,13 @@ export default {
                 question_id: null,
                 selected_options: [],
                 duration: 0,
-                is_correct: false
-            })
+                is_correct: false,
+            }),
         },
         isDark: {
             type: Boolean,
-            default: null
-        }
+            default: null,
+        },
     },
     components: {
         draggable,
@@ -145,7 +134,7 @@ export default {
         },
         hasItemsInTarget() {
             return this.orderedItems.length > 0;
-        }
+        },
     },
     data() {
         return {
@@ -167,24 +156,24 @@ export default {
                     const allItems = this.question.options.map((option, index) => ({
                         id: `item-${index}`,
                         text: option,
-                        originalIndex: index
+                        originalIndex: index,
                     }));
-                    
+
                     // Separate saved ordered items from remaining source items
                     this.orderedItems = [];
                     this.sourceItems = [];
-                    
+
                     // First, add saved items in their saved order
-                    this.answer.selected_options.forEach(savedOption => {
-                        const item = allItems.find(i => i.text === savedOption);
+                    this.answer.selected_options.forEach((savedOption) => {
+                        const item = allItems.find((i) => i.text === savedOption);
                         if (item) {
                             this.orderedItems.push(item);
                         }
                     });
-                    
+
                     // Then add remaining items to source
-                    allItems.forEach(item => {
-                        if (!this.orderedItems.find(i => i.id === item.id)) {
+                    allItems.forEach((item) => {
+                        if (!this.orderedItems.find((i) => i.id === item.id)) {
                             this.sourceItems.push(item);
                         }
                     });
@@ -193,13 +182,13 @@ export default {
                     this.sourceItems = this.question.options.map((option, index) => ({
                         id: `item-${index}`,
                         text: option,
-                        originalIndex: index
+                        originalIndex: index,
                     }));
-                    
+
                     // Initialize empty ordered items
                     this.orderedItems = [];
                 }
-                
+
                 // Emit initial selection
                 this.emitSelection();
             }
@@ -209,25 +198,21 @@ export default {
         },
         getDropZoneClasses() {
             const hasItems = this.orderedItems.length > 0;
-            
+
             if (this.isThemeDark) {
-                return hasItems 
-                    ? 'bg-gray-700/40 border-gray-600 hover:bg-gray-700/50' 
-                    : 'bg-gray-700/30 border-gray-600 hover:bg-gray-700/40';
+                return hasItems ? 'bg-gray-700/40 border-gray-600 hover:bg-gray-700/50' : 'bg-gray-700/30 border-gray-600 hover:bg-gray-700/40';
             } else {
-                return hasItems 
-                    ? 'bg-blue-100/50 border-blue-400 hover:bg-blue-100' 
-                    : 'bg-blue-50/50 border-blue-300 hover:bg-blue-50';
+                return hasItems ? 'bg-blue-100/50 border-blue-400 hover:bg-blue-100' : 'bg-blue-50/50 border-blue-300 hover:bg-blue-50';
             }
         },
         emitSelection() {
             // Emit the ordered text values - now only items in the target area
             // Filter out any null/undefined values that might have been introduced
             const selectedOptions = this.orderedItems
-                .map(item => item ? item.text : null)
-                .filter(text => text !== null && text !== undefined && text !== '');
-            this.$emit("selected", selectedOptions);
-        }
+                .map((item) => (item ? item.text : null))
+                .filter((text) => text !== null && text !== undefined && text !== '');
+            this.$emit('selected', selectedOptions);
+        },
     },
     watch: {
         question() {
@@ -237,8 +222,8 @@ export default {
             handler() {
                 this.emitSelection();
             },
-            deep: true
-        }
+            deep: true,
+        },
     },
 };
 </script>

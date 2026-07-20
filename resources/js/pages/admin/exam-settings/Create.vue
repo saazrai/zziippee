@@ -6,21 +6,19 @@
         </div>
 
         <form @submit.prevent="submit" class="max-w-4xl">
-            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 space-y-6">
+            <div class="space-y-6 rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
                 <!-- Course Selection -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Course <span class="text-red-500">*</span>
                     </label>
                     <select
                         v-model="form.course_id"
-                        class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 bg-white dark:bg-gray-700 px-3 py-2"
+                        class="w-full rounded-md border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
                         required
                     >
                         <option value="">Select a course</option>
-                        <option v-for="course in courses" :key="course.id" :value="course.id">
-                            {{ course.name }} ({{ course.code }})
-                        </option>
+                        <option v-for="course in courses" :key="course.id" :value="course.id">{{ course.name }} ({{ course.code }})</option>
                     </select>
                     <div v-if="form.errors.course_id" class="mt-1 text-sm text-red-600 dark:text-red-400">
                         {{ form.errors.course_id }}
@@ -29,12 +27,12 @@
 
                 <!-- Exam Type -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Exam Type <span class="text-red-500">*</span>
                     </label>
                     <select
                         v-model="form.exam_type_id"
-                        class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 bg-white dark:bg-gray-700 px-3 py-2"
+                        class="w-full rounded-md border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
                         required
                     >
                         <option value="">Select exam type</option>
@@ -48,9 +46,9 @@
                 </div>
 
                 <!-- Basic Settings -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                             Question Count <span class="text-red-500">*</span>
                         </label>
                         <input
@@ -58,7 +56,7 @@
                             type="number"
                             min="1"
                             max="500"
-                            class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 bg-white dark:bg-gray-700 px-3 py-2"
+                            class="w-full rounded-md border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
                             required
                         />
                         <div v-if="form.errors.question_count" class="mt-1 text-sm text-red-600 dark:text-red-400">
@@ -67,7 +65,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                             Duration (minutes) <span class="text-red-500">*</span>
                         </label>
                         <input
@@ -75,7 +73,7 @@
                             type="number"
                             min="1"
                             max="600"
-                            class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 bg-white dark:bg-gray-700 px-3 py-2"
+                            class="w-full rounded-md border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
                             required
                         />
                         <div v-if="form.errors.duration_minutes" class="mt-1 text-sm text-red-600 dark:text-red-400">
@@ -84,7 +82,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                             Passing Percentage <span class="text-red-500">*</span>
                         </label>
                         <input
@@ -92,7 +90,7 @@
                             type="number"
                             min="0"
                             max="100"
-                            class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 bg-white dark:bg-gray-700 px-3 py-2"
+                            class="w-full rounded-md border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
                             required
                         />
                         <div v-if="form.errors.passing_percentage" class="mt-1 text-sm text-red-600 dark:text-red-400">
@@ -102,9 +100,9 @@
                 </div>
 
                 <!-- Attempt Settings -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                             Max Attempts <span class="text-red-500">*</span>
                         </label>
                         <input
@@ -112,19 +110,17 @@
                             type="number"
                             min="0"
                             max="100"
-                            class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 bg-white dark:bg-gray-700 px-3 py-2"
+                            class="w-full rounded-md border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
                             required
                         />
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                            Set to 0 for unlimited attempts
-                        </p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Set to 0 for unlimited attempts</p>
                         <div v-if="form.errors.max_attempts" class="mt-1 text-sm text-red-600 dark:text-red-400">
                             {{ form.errors.max_attempts }}
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                             Cooldown (minutes) <span class="text-red-500">*</span>
                         </label>
                         <input
@@ -132,12 +128,10 @@
                             type="number"
                             min="0"
                             max="10080"
-                            class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 bg-white dark:bg-gray-700 px-3 py-2"
+                            class="w-full rounded-md border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
                             required
                         />
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                            Time to wait between attempts (0 = no cooldown)
-                        </p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Time to wait between attempts (0 = no cooldown)</p>
                         <div v-if="form.errors.cooldown_minutes" class="mt-1 text-sm text-red-600 dark:text-red-400">
                             {{ form.errors.cooldown_minutes }}
                         </div>
@@ -145,78 +139,66 @@
                 </div>
 
                 <!-- Display Options -->
-                <div class="border-t dark:border-gray-700 pt-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Display Options</h3>
+                <div class="border-t pt-6 dark:border-gray-700">
+                    <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Display Options</h3>
                     <div class="space-y-3">
                         <label class="flex items-center">
                             <input
                                 v-model="form.randomize_questions"
                                 type="checkbox"
-                                class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-500"
+                                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600"
                             />
-                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                Randomize question order
-                            </span>
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300"> Randomize question order </span>
                         </label>
 
                         <label class="flex items-center">
                             <input
                                 v-model="form.randomize_answers"
                                 type="checkbox"
-                                class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-500"
+                                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600"
                             />
-                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                Randomize answer order
-                            </span>
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300"> Randomize answer order </span>
                         </label>
 
                         <label class="flex items-center">
                             <input
                                 v-model="form.show_results"
                                 type="checkbox"
-                                class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-500"
+                                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600"
                             />
-                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                Show results immediately after completion
-                            </span>
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300"> Show results immediately after completion </span>
                         </label>
 
                         <label class="flex items-center">
                             <input
                                 v-model="form.show_correct_answers"
                                 type="checkbox"
-                                class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-500"
+                                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600"
                             />
-                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                Show correct answers in results
-                            </span>
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300"> Show correct answers in results </span>
                         </label>
 
                         <label class="flex items-center">
                             <input
                                 v-model="form.allow_review"
                                 type="checkbox"
-                                class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-500"
+                                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600"
                             />
-                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                Allow users to review their answers after submission
-                            </span>
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300"> Allow users to review their answers after submission </span>
                         </label>
                     </div>
                 </div>
 
                 <!-- Scheduling -->
-                <div class="border-t dark:border-gray-700 pt-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Scheduling (Optional)</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="border-t pt-6 dark:border-gray-700">
+                    <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Scheduling (Optional)</h3>
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                Available From
-                            </label>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Available From </label>
                             <input
                                 v-model="form.available_from"
                                 type="datetime-local"
-                                class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 bg-white dark:bg-gray-700 px-3 py-2"
+                                class="w-full rounded-md border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
                             />
                             <div v-if="form.errors.available_from" class="mt-1 text-sm text-red-600 dark:text-red-400">
                                 {{ form.errors.available_from }}
@@ -224,13 +206,11 @@
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                Available Until
-                            </label>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Available Until </label>
                             <input
                                 v-model="form.available_until"
                                 type="datetime-local"
-                                class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 bg-white dark:bg-gray-700 px-3 py-2"
+                                class="w-full rounded-md border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
                             />
                             <div v-if="form.errors.available_until" class="mt-1 text-sm text-red-600 dark:text-red-400">
                                 {{ form.errors.available_until }}
@@ -240,31 +220,29 @@
                 </div>
 
                 <!-- Status -->
-                <div class="border-t dark:border-gray-700 pt-6">
+                <div class="border-t pt-6 dark:border-gray-700">
                     <label class="flex items-center">
                         <input
                             v-model="form.is_active"
                             type="checkbox"
-                            class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-500"
+                            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600"
                         />
-                        <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                            Active
-                        </span>
+                        <span class="ml-2 text-sm text-gray-700 dark:text-gray-300"> Active </span>
                     </label>
                 </div>
 
                 <!-- Form Actions -->
-                <div class="flex justify-end space-x-3 pt-6 border-t dark:border-gray-700">
+                <div class="flex justify-end space-x-3 border-t pt-6 dark:border-gray-700">
                     <Link
                         :href="route('admin.exam-settings.index')"
-                        class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                        class="rounded-md border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
                     >
                         Cancel
                     </Link>
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md disabled:opacity-50"
+                        class="rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:opacity-50"
                     >
                         {{ form.processing ? 'Creating...' : 'Create Exam Settings' }}
                     </button>
@@ -275,11 +253,11 @@
 </template>
 
 <script setup>
-import { Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Link, useForm } from '@inertiajs/vue3';
 
 defineOptions({
-    layout: AdminLayout
+    layout: AdminLayout,
 });
 
 const props = defineProps({

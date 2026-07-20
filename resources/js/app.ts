@@ -1,14 +1,14 @@
-import './bootstrap';
 import '../css/app.css';
-import '../css/theme.css';
 import '../css/neo-theme.css';
+import '../css/theme.css';
+import './bootstrap';
 
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { createPinia } from 'pinia';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from 'ziggy-js';
-import { createPinia } from 'pinia';
 import { initializeTheme } from './config/theme';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -59,9 +59,7 @@ function applyAdminThemeFromPage(page: { component?: string } | undefined): void
     }
 
     // Read stored admin theme; fall back to legacy key, then default to 'light'.
-    const adminTheme = localStorage.getItem('adminTheme')
-        ?? (localStorage.getItem('adminDarkMode') === 'true' ? 'dark' : null)
-        ?? 'light';
+    const adminTheme = localStorage.getItem('adminTheme') ?? (localStorage.getItem('adminDarkMode') === 'true' ? 'dark' : null) ?? 'light';
 
     document.documentElement.setAttribute('data-admin-theme', adminTheme);
 
@@ -77,17 +75,13 @@ createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) => {
         // For V1, exclude certain admin pages that aren't ready yet
-        const excludedPages = [
-            'admin/Analytics/Dashboard',
-            'admin/Telescope',
-            'admin/Diagnostics/Quality/Index'
-        ];
+        const excludedPages = ['admin/Analytics/Dashboard', 'admin/Telescope', 'admin/Diagnostics/Quality/Index'];
 
         if (excludedPages.includes(name)) {
             console.warn(`Page ${name} is not available in V1`);
             return resolvePageComponent('./pages/Admin/Dashboard.vue', pages);
         }
-        
+
         const requestedPath = `./pages/${name}.vue`;
         const resolvedPath = pages[requestedPath]
             ? requestedPath

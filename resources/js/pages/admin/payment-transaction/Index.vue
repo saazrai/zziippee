@@ -1,21 +1,21 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import { Head, router } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
 const props = defineProps({
     transactions: {
         type: Object,
-        default: () => ({ data: [], links: [], meta: {} })
-      },
+        default: () => ({ data: [], links: [], meta: {} }),
+    },
     filters: {
         type: Object,
-        default: () => ({})
-      },
+        default: () => ({}),
+    },
     stats: {
         type: Object,
-        default: () => ({})
-     }
+        default: () => ({}),
+    },
 });
 
 const loading = ref(false);
@@ -113,124 +113,124 @@ const totalAmount = (transactions) => {
 
     <AdminLayout>
         <div class="py-12">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
                 <!-- Page Header -->
                 <div class="mb-8">
                     <h1 class="text-3xl font-bold text-gray-900">Payment Transactions</h1>
-                     <p class="text-gray-600 mt-2">View and manage all payment transactions</p>
-                 </div>
+                    <p class="mt-2 text-gray-600">View and manage all payment transactions</p>
+                </div>
 
-                 <!-- Statistics Cards -->
-                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <div class="flex items-center justify-between">
-                             <div>
-                                 <p class="text-sm text-gray-600">Total Transactions</p>
-                                 <p class="text-2xl font-bold text-gray-900">{{ stats.total_transactions || 0 }}</p>
-                             </div>
-                             <div class="text-3xl">📊</div>
-                         </div>
-                     </div>
+                <!-- Statistics Cards -->
+                <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Transactions</p>
+                                <p class="text-2xl font-bold text-gray-900">{{ stats.total_transactions || 0 }}</p>
+                            </div>
+                            <div class="text-3xl">📊</div>
+                        </div>
+                    </div>
 
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <div class="flex items-center justify-between">
-                             <div>
-                                 <p class="text-sm text-gray-600">Successful</p>
-                                 <p class="text-2xl font-bold text-green-600">{{ stats.successful_transactions || 0 }}</p>
-                             </div>
-                             <div class="text-3xl">✅</div>
-                         </div>
-                     </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Successful</p>
+                                <p class="text-2xl font-bold text-green-600">{{ stats.successful_transactions || 0 }}</p>
+                            </div>
+                            <div class="text-3xl">✅</div>
+                        </div>
+                    </div>
 
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <div class="flex items-center justify-between">
-                             <div>
-                                 <p class="text-sm text-gray-600">Failed</p>
-                                 <p class="text-2xl font-bold text-red-600">{{ stats.failed_transactions || 0 }}</p>
-                             </div>
-                             <div class="text-3xl">❌</div>
-                         </div>
-                     </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Failed</p>
+                                <p class="text-2xl font-bold text-red-600">{{ stats.failed_transactions || 0 }}</p>
+                            </div>
+                            <div class="text-3xl">❌</div>
+                        </div>
+                    </div>
 
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <div class="flex items-center justify-between">
-                             <div>
-                                 <p class="text-sm text-gray-600">Today</p>
-                                 <p class="text-2xl font-bold text-blue-600">{{ stats.today?.count || 0 }}</p>
-                             </div>
-                             <div class="text-3xl">📅</div>
-                         </div>
-                     </div>
-                 </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Today</p>
+                                <p class="text-2xl font-bold text-blue-600">{{ stats.today?.count || 0 }}</p>
+                            </div>
+                            <div class="text-3xl">📅</div>
+                        </div>
+                    </div>
+                </div>
 
-                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <div class="flex items-center justify-between">
-                             <div>
-                                 <p class="text-sm text-gray-600">Total Amount</p>
-                                 <p class="text-2xl font-bold text-gray-900">${{ (stats.total_amount || 0).toFixed(2) }}</p>
-                             </div>
-                             <div class="text-3xl">💰</div>
-                         </div>
-                     </div>
+                <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-4">
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Amount</p>
+                                <p class="text-2xl font-bold text-gray-900">${{ (stats.total_amount || 0).toFixed(2) }}</p>
+                            </div>
+                            <div class="text-3xl">💰</div>
+                        </div>
+                    </div>
 
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <div class="flex items-center justify-between">
-                             <div>
-                                 <p class="text-sm text-gray-600">Successful Amount</p>
-                                 <p class="text-2xl font-bold text-green-600">${{ (stats.successful_amount || 0).toFixed(2) }}</p>
-                             </div>
-                             <div class="text-3xl">💵</div>
-                         </div>
-                     </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Successful Amount</p>
+                                <p class="text-2xl font-bold text-green-600">${{ (stats.successful_amount || 0).toFixed(2) }}</p>
+                            </div>
+                            <div class="text-3xl">💵</div>
+                        </div>
+                    </div>
 
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <div class="flex items-center justify-between">
-                             <div>
-                                 <p class="text-sm text-gray-600">Refunded</p>
-                                 <p class="text-2xl font-bold text-purple-600">${{ (stats.refunded_amount || 0).toFixed(2) }}</p>
-                             </div>
-                             <div class="text-3xl">💸</div>
-                         </div>
-                     </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Refunded</p>
+                                <p class="text-2xl font-bold text-purple-600">${{ (stats.refunded_amount || 0).toFixed(2) }}</p>
+                            </div>
+                            <div class="text-3xl">💸</div>
+                        </div>
+                    </div>
 
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <div class="flex items-center justify-between">
-                             <div>
-                                 <p class="text-sm text-gray-600">Today Amount</p>
-                                 <p class="text-2xl font-bold text-blue-600">${{ (stats.today?.amount || 0).toFixed(2) }}</p>
-                             </div>
-                             <div class="text-3xl">📈</div>
-                         </div>
-                     </div>
-                 </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Today Amount</p>
+                                <p class="text-2xl font-bold text-blue-600">${{ (stats.today?.amount || 0).toFixed(2) }}</p>
+                            </div>
+                            <div class="text-3xl">📈</div>
+                        </div>
+                    </div>
+                </div>
 
-                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <p class="text-sm text-gray-600 mb-2">Razorpay</p>
-                         <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.razorpay || 0 }}</p>
-                     </div>
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <p class="text-sm text-gray-600 mb-2">Stripe</p>
-                         <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.stripe || 0 }}</p>
-                     </div>
-                     <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                         <p class="text-sm text-gray-600 mb-2">PayPal</p>
-                         <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.paypal || 0 }}</p>
-                     </div>
-                 </div>
+                <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <p class="mb-2 text-sm text-gray-600">Razorpay</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.razorpay || 0 }}</p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <p class="mb-2 text-sm text-gray-600">Stripe</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.stripe || 0 }}</p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <p class="mb-2 text-sm text-gray-600">PayPal</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.paypal || 0 }}</p>
+                    </div>
+                </div>
 
-                 <!-- Filters -->
-                 <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
-                     <h3 class="text-lg font-semibold text-gray-900 mb-4">Filters</h3>
+                <!-- Filters -->
+                <div class="mb-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                    <h3 class="mb-4 text-lg font-semibold text-gray-900">Filters</h3>
 
-                     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                         <div>
-                             <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                             <select
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700">Status</label>
+                            <select
                                 v-model="filters.status"
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                             >
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                            >
                                 <option value="">All Statuses</option>
                                 <option value="created">Created</option>
                                 <option value="captured">Captured</option>
@@ -238,191 +238,216 @@ const totalAmount = (transactions) => {
                                 <option value="completed">Completed</option>
                                 <option value="failed">Failed</option>
                                 <option value="refunded">Refunded</option>
-                             </select>
-                         </div>
+                            </select>
+                        </div>
 
-                         <div>
-                             <label class="block text-sm font-medium text-gray-700 mb-2">Gateway</label>
-                             <select
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700">Gateway</label>
+                            <select
                                 v-model="filters.gateway"
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                             >
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                            >
                                 <option value="">All Gateways</option>
                                 <option value="razorpay">Razorpay</option>
                                 <option value="stripe">Stripe</option>
                                 <option value="paypal">PayPal</option>
-                             </select>
-                         </div>
+                            </select>
+                        </div>
 
-                         <div>
-                             <label class="block text-sm font-medium text-gray-700 mb-2">From Date</label>
-                             <input
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700">From Date</label>
+                            <input
                                 v-model="filters.start_date"
                                 type="date"
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                             />
-                         </div>
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                            />
+                        </div>
 
-                         <div>
-                             <label class="block text-sm font-medium text-gray-700 mb-2">To Date</label>
-                             <input
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700">To Date</label>
+                            <input
                                 v-model="filters.end_date"
                                 type="date"
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                             />
-                         </div>
-                     </div>
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                            />
+                        </div>
+                    </div>
 
-                     <div class="flex gap-4 mt-4">
-                         <button
+                    <div class="mt-4 flex gap-4">
+                        <button
                             @click="applyFilters"
-                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors"
-                         >
+                            class="rounded-lg bg-blue-600 px-6 py-2 font-semibold text-white transition-colors hover:bg-blue-700"
+                        >
                             Apply Filters
-                         </button>
-                         <button
+                        </button>
+                        <button
                             @click="resetFilters"
-                            class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg transition-colors"
-                         >
+                            class="rounded-lg bg-gray-200 px-6 py-2 font-semibold text-gray-800 transition-colors hover:bg-gray-300"
+                        >
                             Reset
-                         </button>
-                         <button
+                        </button>
+                        <button
                             @click="exportTransactions"
-                            class="ml-auto px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors"
-                         >
+                            class="ml-auto rounded-lg bg-green-600 px-6 py-2 font-semibold text-white transition-colors hover:bg-green-700"
+                        >
                             Export CSV
-                         </button>
-                     </div>
-                 </div>
+                        </button>
+                    </div>
+                </div>
 
-                 <!-- Transactions Table -->
-                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                     <div class="px-6 py-4 border-b border-gray-200">
-                         <h3 class="text-lg font-semibold text-gray-900">Recent Transactions</h3>
-                     </div>
+                <!-- Transactions Table -->
+                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Recent Transactions</h3>
+                    </div>
 
-                     <div class="overflow-x-auto">
-                         <table class="w-full">
-                             <thead class="bg-gray-50">
-                                 <tr>
-                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order</th>
-                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gateway</th>
-                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                                 </tr>
-                             </thead>
-                             <tbody class="bg-white divide-y divide-gray-200">
-                                 <tr v-for="transaction in transactions.data" :key="transaction.id">
-                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#{{ transaction.id }}</td>
-                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ transaction.order?.order_number || '-' }}</td>
-                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                         <div>{{ transaction.order?.user?.name || '-' }}</div>
-                                         <div class="text-gray-500 text-xs">{{ transaction.order?.user?.email || '-' }}</div>
-                                     </td>
-                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                         {{ getGatewayIcon(transaction.payment_gateway) }} {{ transaction.payment_gateway }}
-                                     </td>
-                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                         ${{ parseFloat(transaction.amount || 0).toFixed(2) }}
-                                     </td>
-                                     <td class="px-6 py-4 whitespace-nowrap">
-                                         <span :class="['px-2 py-1 text-xs rounded-full', getStatusClass(transaction.status)]">
-                                             {{ transaction.status }}
-                                         </span>
-                                     </td>
-                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                         {{ formatDate(transaction.created_at) }}
-                                     </td>
-                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                         <button
-                                            @click="viewTransaction(transaction.id)"
-                                            class="text-blue-600 hover:text-blue-900"
-                                         >
-                                            View
-                                         </button>
-                                     </td>
-                                 </tr>
-                                 <tr v-if="!transactions.data || transactions.data.length === 0">
-                                     <td colspan="8" class="px-6 py-12 text-center text-gray-500">
-                                         No transactions found
-                                     </td>
-                                 </tr>
-                             </tbody>
-                         </table>
-                     </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Order</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Customer</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Gateway</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Amount</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Date</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 bg-white">
+                                <tr v-for="transaction in transactions.data" :key="transaction.id">
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900">#{{ transaction.id }}</td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900">{{ transaction.order?.order_number || '-' }}</td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900">
+                                        <div>{{ transaction.order?.user?.name || '-' }}</div>
+                                        <div class="text-xs text-gray-500">{{ transaction.order?.user?.email || '-' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900">
+                                        {{ getGatewayIcon(transaction.payment_gateway) }} {{ transaction.payment_gateway }}
+                                    </td>
+                                    <td class="px-6 py-4 text-sm font-medium whitespace-nowrap text-gray-900">
+                                        ${{ parseFloat(transaction.amount || 0).toFixed(2) }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="['rounded-full px-2 py-1 text-xs', getStatusClass(transaction.status)]">
+                                            {{ transaction.status }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">
+                                        {{ formatDate(transaction.created_at) }}
+                                    </td>
+                                    <td class="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
+                                        <button @click="viewTransaction(transaction.id)" class="text-blue-600 hover:text-blue-900">View</button>
+                                    </td>
+                                </tr>
+                                <tr v-if="!transactions.data || transactions.data.length === 0">
+                                    <td colspan="8" class="px-6 py-12 text-center text-gray-500">No transactions found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
-                     <!-- Pagination -->
-                     <div v-if="transactions.links && transactions.links.length > 2" class="px-6 py-4 border-t border-gray-200">
-                         <nav class="flex items-center justify-between">
-                             <div class="flex-1 flex justify-between sm:hidden">
-                                 <a v-if="paginationMeta.current_page > 1" href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    <!-- Pagination -->
+                    <div v-if="transactions.links && transactions.links.length > 2" class="border-t border-gray-200 px-6 py-4">
+                        <nav class="flex items-center justify-between">
+                            <div class="flex flex-1 justify-between sm:hidden">
+                                <a
+                                    v-if="paginationMeta.current_page > 1"
+                                    href="#"
+                                    class="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                                >
                                     Previous
-                                 </a>
-                                 <a v-else href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-300 bg-white cursor-not-allowed">
+                                </a>
+                                <a
+                                    v-else
+                                    href="#"
+                                    class="relative inline-flex cursor-not-allowed items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-300"
+                                >
                                     Previous
-                                 </a>
-                                 <a v-if="paginationMeta.current_page < paginationMeta.last_page" href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                </a>
+                                <a
+                                    v-if="paginationMeta.current_page < paginationMeta.last_page"
+                                    href="#"
+                                    class="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                                >
                                     Next
-                                 </a>
-                                 <a v-else href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-300 bg-white cursor-not-allowed">
+                                </a>
+                                <a
+                                    v-else
+                                    href="#"
+                                    class="relative inline-flex cursor-not-allowed items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-300"
+                                >
                                     Next
-                                 </a>
-                             </div>
-                             <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-                                 <div>
-                                     <p class="text-sm text-gray-700">
-                                         Showing <span class="font-medium">{{ paginationMeta.from }}</span> to <span class="font-medium">{{ paginationMeta.to }}</span> of <span class="font-medium">{{ paginationMeta.total }}</span> results
-                                     </p>
-                                 </div>
-                                 <div>
-                                     <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
-                                         <a
-                                           v-if="paginationMeta.current_page > 1"
+                                </a>
+                            </div>
+                            <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-700">
+                                        Showing <span class="font-medium">{{ paginationMeta.from }}</span> to
+                                        <span class="font-medium">{{ paginationMeta.to }}</span> of
+                                        <span class="font-medium">{{ paginationMeta.total }}</span> results
+                                    </p>
+                                </div>
+                                <div>
+                                    <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                                        <a
+                                            v-if="paginationMeta.current_page > 1"
                                             href="#"
-                                            class="relative inline-flex items-center px-2 py-2 rounded-l-md ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
-                                         >
+                                            class="relative inline-flex items-center rounded-l-md px-2 py-2 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
+                                        >
                                             Previous
-                                         </a>
-                                         <span v-else class="relative inline-flex items-center px-2 py-2 rounded-l-md ring-1 ring-inset ring-gray-300 cursor-not-allowed text-gray-400">
+                                        </a>
+                                        <span
+                                            v-else
+                                            class="relative inline-flex cursor-not-allowed items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-gray-300 ring-inset"
+                                        >
                                             Previous
-                                         </span>
+                                        </span>
 
-                                         <template v-for="page in 5" :key="page">
-                                             <span v-if="page === paginationMeta.current_page" class="relative z-10 inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 focus:z-20 focus-visible-outline-offset-0">
-                                                 {{ page }}
-                                             </span>
-                                             <a v-else href="#" class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">
-                                                 {{ page }}
-                                             </a>
-                                         </template>
+                                        <template v-for="page in 5" :key="page">
+                                            <span
+                                                v-if="page === paginationMeta.current_page"
+                                                class="focus-visible-outline-offset-0 relative z-10 inline-flex items-center bg-blue-600 px-4 py-2 text-sm font-semibold text-white focus:z-20"
+                                            >
+                                                {{ page }}
+                                            </span>
+                                            <a
+                                                v-else
+                                                href="#"
+                                                class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
+                                            >
+                                                {{ page }}
+                                            </a>
+                                        </template>
 
-                                         <a
-                                           v-if="paginationMeta.current_page < paginationMeta.last_page"
+                                        <a
+                                            v-if="paginationMeta.current_page < paginationMeta.last_page"
                                             href="#"
-                                            class="relative inline-flex items-center px-2 py-2 rounded-r-md ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
-                                         >
+                                            class="relative inline-flex items-center rounded-r-md px-2 py-2 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
+                                        >
                                             Next
-                                         </a>
-                                         <span v-else class="relative inline-flex items-center px-2 py-2 rounded-r-md ring-1 ring-inset ring-gray-300 cursor-not-allowed text-gray-400">
+                                        </a>
+                                        <span
+                                            v-else
+                                            class="relative inline-flex cursor-not-allowed items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-gray-300 ring-inset"
+                                        >
                                             Next
-                                         </span>
-                                     </nav>
-                                 </div>
-                             </div>
-                         </nav>
-                     </div>
-                 </div>
-             </div>
-         </div>
-     </AdminLayout>
+                                        </span>
+                                    </nav>
+                                </div>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </AdminLayout>
 </template>
 
 <style scoped>
-select:focus, input:focus {
+select:focus,
+input:focus {
     outline: none;
 }
 </style>

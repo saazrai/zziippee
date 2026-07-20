@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Head } from '@inertiajs/vue3';
 
 interface Stats {
     total_users: number;
@@ -59,74 +59,72 @@ const formatDuration = (seconds: number) => {
 <template>
     <Head title="Admin Dashboard" />
     <AdminLayout>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <div class="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
             <div>
                 <h1 class="text-3xl font-semibold text-gray-900 dark:text-white">Dashboard</h1>
                 <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">Operational and exam-cohort analytics.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
                 <div class="admin-panel p-5">
                     <p class="text-xs text-gray-500 dark:text-gray-400">Total Users</p>
-                    <p class="text-2xl font-semibold text-gray-900 dark:text-white mt-1">{{ stats.total_users }}</p>
+                    <p class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">{{ stats.total_users }}</p>
                 </div>
                 <div class="admin-panel p-5">
                     <p class="text-xs text-gray-500 dark:text-gray-400">Active Users</p>
-                    <p class="text-2xl font-semibold text-gray-900 dark:text-white mt-1">{{ stats.active_users }}</p>
+                    <p class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">{{ stats.active_users }}</p>
                 </div>
                 <div class="admin-panel p-5">
                     <p class="text-xs text-gray-500 dark:text-gray-400">Total Enrollments</p>
-                    <p class="text-2xl font-semibold text-gray-900 dark:text-white mt-1">{{ stats.total_enrollments }}</p>
+                    <p class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">{{ stats.total_enrollments }}</p>
                 </div>
                 <div class="admin-panel p-5">
                     <p class="text-xs text-gray-500 dark:text-gray-400">Active Enrollments</p>
-                    <p class="text-2xl font-semibold text-gray-900 dark:text-white mt-1">{{ stats.active_enrollments }}</p>
+                    <p class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">{{ stats.active_enrollments }}</p>
                 </div>
                 <div class="admin-panel p-5">
                     <p class="text-xs text-gray-500 dark:text-gray-400">Live Courses</p>
-                    <p class="text-2xl font-semibold text-gray-900 dark:text-white mt-1">{{ stats.total_courses }}</p>
+                    <p class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">{{ stats.total_courses }}</p>
                 </div>
             </div>
 
             <div class="admin-panel p-6">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Exam Cohort Metrics</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <div class="rounded-xl p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+                <h2 class="mb-4 text-xl font-semibold text-gray-900 dark:text-white">Exam Cohort Metrics</h2>
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/60">
                         <p class="text-xs text-gray-500 dark:text-gray-400">Total Attempts</p>
                         <p class="text-2xl font-semibold text-gray-900 dark:text-white">{{ examStats.total_attempts }}</p>
                     </div>
-                    <div class="rounded-xl p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/60">
                         <p class="text-xs text-gray-500 dark:text-gray-400">Completed</p>
                         <p class="text-2xl font-semibold text-gray-900 dark:text-white">{{ examStats.completed_attempts }}</p>
                     </div>
-                    <div class="rounded-xl p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/60">
                         <p class="text-xs text-gray-500 dark:text-gray-400">Average Score</p>
                         <p class="text-2xl font-semibold text-gray-900 dark:text-white">{{ examStats.average_score }}%</p>
                     </div>
-                    <div class="rounded-xl p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/60">
                         <p class="text-xs text-gray-500 dark:text-gray-400">Pass Rate</p>
                         <p class="text-2xl font-semibold text-gray-900 dark:text-white">{{ examStats.pass_rate }}%</p>
                     </div>
-                    <div class="rounded-xl p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900/60">
                         <p class="text-xs text-gray-500 dark:text-gray-400">Avg Duration</p>
                         <p class="text-2xl font-semibold text-gray-900 dark:text-white">{{ formatDuration(examStats.average_duration_seconds) }}</p>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <div class="admin-panel p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Top Domain Weaknesses (Cohort)</h3>
-                    <div v-if="examDomainWeaknesses.length === 0" class="text-sm text-gray-500 dark:text-gray-400">
-                        No exam performance data yet.
-                    </div>
+                    <h3 class="mb-3 text-lg font-semibold text-gray-900 dark:text-white">Top Domain Weaknesses (Cohort)</h3>
+                    <div v-if="examDomainWeaknesses.length === 0" class="text-sm text-gray-500 dark:text-gray-400">No exam performance data yet.</div>
                     <div v-else class="space-y-3">
                         <div v-for="item in examDomainWeaknesses" :key="item.id" class="text-sm">
-                            <div class="flex items-center justify-between mb-1">
+                            <div class="mb-1 flex items-center justify-between">
                                 <span class="text-gray-700 dark:text-gray-200">{{ item.name }}</span>
                                 <span class="font-semibold text-red-600 dark:text-red-300">{{ item.accuracy }}%</span>
                             </div>
-                            <div class="h-2 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                            <div class="h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
                                 <div class="h-2 rounded-full bg-red-500" :style="{ width: `${item.accuracy}%` }"></div>
                             </div>
                         </div>
@@ -134,15 +132,13 @@ const formatDuration = (seconds: number) => {
                 </div>
 
                 <div class="admin-panel p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Recent Exam Attempts</h3>
-                    <div v-if="recentExamAttempts.length === 0" class="text-sm text-gray-500 dark:text-gray-400">
-                        No recent completed attempts.
-                    </div>
+                    <h3 class="mb-3 text-lg font-semibold text-gray-900 dark:text-white">Recent Exam Attempts</h3>
+                    <div v-if="recentExamAttempts.length === 0" class="text-sm text-gray-500 dark:text-gray-400">No recent completed attempts.</div>
                     <div v-else class="space-y-3">
                         <div
                             v-for="attempt in recentExamAttempts"
                             :key="attempt.id"
-                            class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 pb-2"
+                            class="flex items-center justify-between border-b border-gray-100 pb-2 dark:border-gray-700"
                         >
                             <div>
                                 <p class="text-sm font-medium text-gray-900 dark:text-white">{{ attempt.user_name || 'Unknown user' }}</p>

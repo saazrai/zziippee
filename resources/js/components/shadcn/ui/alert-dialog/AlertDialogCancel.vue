@@ -5,25 +5,20 @@ import { AlertDialogCancel } from 'radix-vue';
 import { computed } from 'vue';
 
 const props = defineProps({
-  asChild: { type: Boolean, required: false },
-  as: { type: null, required: false },
-  class: { type: null, required: false },
+    asChild: { type: Boolean, required: false },
+    as: { type: null, required: false },
+    class: { type: null, required: false },
 });
 
 const delegatedProps = computed(() => {
-  const { ...delegated } = props;
+    const { ...delegated } = props;
 
-  return delegated;
+    return delegated;
 });
 </script>
 
 <template>
-  <AlertDialogCancel
-    v-bind="delegatedProps"
-    :class="
-      cn(buttonVariants({ variant: 'outline' }), 'mt-2 sm:mt-0', props.class)
-    "
-  >
-    <slot />
-  </AlertDialogCancel>
+    <AlertDialogCancel v-bind="delegatedProps" :class="cn(buttonVariants({ variant: 'outline' }), 'mt-2 sm:mt-0', props.class)">
+        <slot />
+    </AlertDialogCancel>
 </template>

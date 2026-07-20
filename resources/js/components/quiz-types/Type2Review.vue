@@ -1,53 +1,50 @@
 <template>
     <!-- Question Review Panel - True/False Style -->
-    <div :class="[
-            'transition-all duration-300 w-full',
+    <div
+        :class="[
+            'w-full transition-all duration-300',
             // Small screens: original card styling
-            'backdrop-blur-md rounded-3xl border-0',
+            'rounded-3xl border-0 backdrop-blur-md',
             // Large screens: match Question Details styling
-            'xl:bg-white/90 xl:dark:bg-gray-800/90 xl:backdrop-blur-xl xl:rounded-2xl xl:shadow-xl xl:border xl:border-gray-200/30 xl:dark:border-gray-700/30',
+            'xl:rounded-2xl xl:border xl:border-gray-200/30 xl:bg-white/90 xl:shadow-xl xl:backdrop-blur-xl xl:dark:border-gray-700/30 xl:dark:bg-gray-800/90',
             // Colors for small screens
-            isThemeDark 
-                ? 'bg-gray-800/90' 
-                : 'bg-white/90'
-         ]">
+            isThemeDark ? 'bg-gray-800/90' : 'bg-white/90',
+        ]"
+    >
         <div class="xl:p-0">
             <div
-                class="xl:px-0 xl:pt-0 xl:pb-4 rounded text-lg font-medium mb-4"
-                :class="isThemeDark 
-                    ? 'text-white' 
-                    : 'text-gray-800'"
+                class="mb-4 rounded text-lg font-medium xl:px-0 xl:pt-0 xl:pb-4"
+                :class="isThemeDark ? 'text-white' : 'text-gray-800'"
                 v-html="renderedQuestion"
             ></div>
 
-            <div class="flex gap-4 justify-center xl:px-0 xl:pb-0">
+            <div class="flex justify-center gap-4 xl:px-0 xl:pb-0">
                 <div
                     v-for="option in ['True', 'False']"
                     :key="option"
-                    class="flex-1 max-w-xs py-4 px-8 rounded-xl font-medium text-lg transition-all"
+                    class="max-w-xs flex-1 rounded-xl px-8 py-4 text-lg font-medium transition-all"
                     :class="getButtonClasses(option)"
                 >
                     <div class="flex items-center justify-center gap-3">
-                        <svg v-if="option === 'True'" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg v-if="option === 'True'" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <svg v-else class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <svg v-else class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
                         </svg>
                         <span>{{ option }}</span>
-                        <span
-                            v-if="isCorrectAnswer(option)"
-                            class="ml-2"
-                        >
-                            <svg class="w-6 h-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <span v-if="isCorrectAnswer(option)" class="ml-2">
+                            <svg class="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
                         </span>
-                        <span
-                            v-else-if="isUserAnswer(option) && !isCorrectAnswer(option)"
-                            class="ml-2"
-                        >
-                            <svg class="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <span v-else-if="isUserAnswer(option) && !isCorrectAnswer(option)" class="ml-2">
+                            <svg class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </span>
@@ -55,25 +52,23 @@
                 </div>
             </div>
 
-
             <!-- Explanation Section -->
-            <div v-if="shouldShowExplanations" 
-                 class="xl:mx-0 xl:mb-0 xl:mt-6 rounded-lg mt-6 p-4"
-                 :class="isThemeDark 
-                     ? 'bg-blue-900/20 border border-blue-600/50' 
-                     : 'bg-blue-50 border border-blue-200'">
-                <h4 class="font-semibold mb-2"
-                    :class="isThemeDark ? 'text-blue-300' : 'text-blue-800'">
-                    Explanation
-                </h4>
-                <div v-if="question.explanation"
-                     :class="isThemeDark ? 'text-gray-300' : 'text-gray-700'"
-                     v-html="renderMarkdown(question.explanation)">
-                </div>
-                <div v-else-if="question.justifications && question.justifications[0]"
-                     :class="isThemeDark ? 'text-gray-300' : 'text-gray-700'"
-                     v-html="renderMarkdown(question.justifications[0])">
-                </div>
+            <div
+                v-if="shouldShowExplanations"
+                class="mt-6 rounded-lg p-4 xl:mx-0 xl:mt-6 xl:mb-0"
+                :class="isThemeDark ? 'border border-blue-600/50 bg-blue-900/20' : 'border border-blue-200 bg-blue-50'"
+            >
+                <h4 class="mb-2 font-semibold" :class="isThemeDark ? 'text-blue-300' : 'text-blue-800'">Explanation</h4>
+                <div
+                    v-if="question.explanation"
+                    :class="isThemeDark ? 'text-gray-300' : 'text-gray-700'"
+                    v-html="renderMarkdown(question.explanation)"
+                ></div>
+                <div
+                    v-else-if="question.justifications && question.justifications[0]"
+                    :class="isThemeDark ? 'text-gray-300' : 'text-gray-700'"
+                    v-html="renderMarkdown(question.justifications[0])"
+                ></div>
             </div>
         </div>
     </div>
@@ -91,21 +86,21 @@ export default {
                 question_id: null,
                 selected_options: [],
                 duration: 0,
-                is_correct: false
-            })
+                is_correct: false,
+            }),
         },
         isDark: {
             type: Boolean,
-            default: null
+            default: null,
         },
         showExplanations: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     data() {
         return {
-            windowWidth: typeof window !== 'undefined' ? window.innerWidth : 1024
+            windowWidth: typeof window !== 'undefined' ? window.innerWidth : 1024,
         };
     },
     computed: {
@@ -126,7 +121,7 @@ export default {
             } else {
                 return this.showExplanations && this.hasAnyExplanations;
             }
-        }
+        },
     },
     methods: {
         isCorrectAnswer(option) {
@@ -143,7 +138,7 @@ export default {
         getButtonClasses(option) {
             const isCorrect = this.isCorrectAnswer(option);
             const isUserSelected = this.isUserAnswer(option);
-            
+
             if (this.isThemeDark) {
                 if (isCorrect) {
                     return 'bg-green-700/40 text-white font-medium border-2 border-green-400 shadow-lg shadow-green-400/20';
@@ -167,7 +162,7 @@ export default {
         },
         updateWindowWidth() {
             this.windowWidth = window.innerWidth;
-        }
+        },
     },
     mounted() {
         if (typeof window !== 'undefined') {
@@ -178,7 +173,7 @@ export default {
         if (typeof window !== 'undefined') {
             window.removeEventListener('resize', this.updateWindowWidth);
         }
-    }
+    },
 };
 </script>
 

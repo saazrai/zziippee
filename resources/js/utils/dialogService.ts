@@ -1,7 +1,7 @@
-import { toast, type ToastProps } from '@/components/shadcn/ui/toast/use-toast';
-import { h, type VNode } from 'vue';
 import { Button } from '@/components/shadcn/ui/button';
-import { ToastAction, ToastClose } from '@/components/shadcn/ui/toast';
+import { ToastAction } from '@/components/shadcn/ui/toast';
+import { toast } from '@/components/shadcn/ui/toast/use-toast';
+import { h, type VNode } from 'vue';
 
 interface ConfirmResult {
     isConfirmed: boolean;
@@ -11,26 +11,29 @@ let confirmResolver: ((result: ConfirmResult) => void) | null = null;
 let confirmRejecter: ((reason?: any) => void) | null = null;
 
 function createButton(label: string, onClick: () => void): VNode {
-    return h(Button, {
-        variant: 'outline',
-        size: 'sm',
-        onClick,
-    }, () => label);
+    return h(
+        Button,
+        {
+            variant: 'outline',
+            size: 'sm',
+            onClick,
+        },
+        () => label,
+    );
 }
 
 function createToastAction(label: string, onClick: () => void): VNode {
-    return h(ToastAction, {
-        altText: label,
-        onClick,
-    }, () => label);
+    return h(
+        ToastAction,
+        {
+            altText: label,
+            onClick,
+        },
+        () => label,
+    );
 }
 
-function createConfirmDialog(
-    title: string,
-    description: string,
-    confirmText: string,
-    cancelText: string
-): VNode {
+function createConfirmDialog(title: string, description: string, confirmText: string, cancelText: string): VNode {
     return h('div', { class: 'flex gap-2' }, [
         createButton(confirmText, () => {
             confirmResolver?.({ isConfirmed: true });
@@ -73,20 +76,9 @@ export function showInfo(message: string, duration: number = 5000): void {
 }
 
 /** Variant-first helper used by study flows (matches legacy call style). */
-export function showToast(
-    variant: 'success' | 'error' | 'info' | 'warning',
-    message: string,
-    options?: { duration?: number | null },
-): void {
+export function showToast(variant: 'success' | 'error' | 'info' | 'warning', message: string, options?: { duration?: number | null }): void {
     const duration = options?.duration === undefined ? 5000 : options.duration;
-    const title =
-        variant === 'success'
-            ? 'Success'
-            : variant === 'error'
-              ? 'Error'
-              : variant === 'warning'
-                ? 'Warning'
-                : 'Info';
+    const title = variant === 'success' ? 'Success' : variant === 'error' ? 'Error' : variant === 'warning' ? 'Warning' : 'Info';
     toast({
         variant: variant === 'error' ? 'destructive' : 'default',
         title,
@@ -114,7 +106,7 @@ export function showConfirm(
     title: string,
     description: string,
     confirmText: string = 'Confirm',
-    cancelText: string = 'Cancel'
+    cancelText: string = 'Cancel',
 ): Promise<ConfirmResult> {
     return new Promise((resolve, reject) => {
         confirmResolver = resolve;

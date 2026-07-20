@@ -181,6 +181,21 @@ These per-row definitions for a **question worksheet** are canonical and live in
 
 Drive layout: root folder **"Courses"** (`GOOGLE_DRIVE_INVENTORY_ROOT_FOLDER_ID`) → one subfolder per vendor → one spreadsheet per course. Loose config sheets at the root (`Vendors`, `Courses`, `Products`, `Product Types`, `ExamTopics`) belong to the catalog import, not the inventory scan. The UI reads only Laravel's DB; Drive is contacted only on explicit Refresh Inventory (Level 1) or Refresh Course (Level 2+3).
 
+## Canonical Proficiency Bands
+
+The learner-facing proficiency label/level shown *anywhere* (Practice Quizzes index, quiz completion banner, attempt review) is canonical and lives in exactly one place — `App\Services\LearnerProficiencyService::bandForScore()` — never duplicate these thresholds:
+
+| Score | Level | Label |
+|---|---|---|
+| 90–100 | 6 | Expert |
+| 80–89 | 5 | Advanced |
+| 70–79 | 4 | Proficient |
+| 60–69 | 3 | Developing |
+| 40–59 | 2 | Emerging |
+| < 40 | 1 | Foundational |
+
+This is **score-derived only**. The adaptive practice engine (`AdaptivePracticeService`) separately tracks a 1–5 difficulty tier (`computeMastery()`) to drive question selection and stopping rules — that value is internal to the engine and must never be surfaced to a learner as a "proficiency" result. When adding a new place that shows a learner their proficiency, call `bandForScore()`, don't re-derive thresholds.
+
 ## Feature Workflow
 
 Full lifecycle: [docs/FEATURE_DEVELOPMENT.md](docs/FEATURE_DEVELOPMENT.md). Condensed loop:

@@ -495,4 +495,18 @@ class DomainsController extends Controller
             'questions' => $reviewQuestions,
         ]);
     }
+
+    public function attempts(Product $product, Domain $domain, CurriculumQueryService $curriculumQuery): Response
+    {
+        $course = $product->course()->firstOrFail();
+        $history = $curriculumQuery->getDomainAttemptHistory($product, $domain, auth()->user());
+
+        return Inertia::render('learn/domains/Attempts', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
+            'attempts' => $history['attempts'],
+            'summary' => $history['summary'],
+        ]);
+    }
 }

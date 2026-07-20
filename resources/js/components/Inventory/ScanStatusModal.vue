@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import Modal from '@/Components/Modal.vue';
 import { useScanStatus, type ScanPayload } from '@/composables/useScanStatus';
-import {
-    AlertCircle,
-    CheckCircle2,
-    Loader2,
-    Radio,
-} from 'lucide-vue-next';
+import { AlertCircle, CheckCircle2, Loader2, Radio } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const props = withDefaults(
@@ -17,7 +12,7 @@ const props = withDefaults(
     }>(),
     {
         title: 'Inventory Scan Status',
-    }
+    },
 );
 
 const emit = defineEmits<{
@@ -32,12 +27,10 @@ const { state, isPolling, displayProgress } = useScanStatus(
     {
         onCompleted: (payload) => emit('completed', payload),
         onFailed: (payload) => emit('failed', payload),
-    }
+    },
 );
 
-const isFinished = computed(
-    () => state.status === 'completed' || state.status === 'failed'
-);
+const isFinished = computed(() => state.status === 'completed' || state.status === 'failed');
 
 const canClose = computed(() => isFinished.value || !props.scanId);
 
@@ -114,7 +107,7 @@ watch(
             stopElapsedTimer();
         }
     },
-    { immediate: true }
+    { immediate: true },
 );
 
 onMounted(updateElapsed);
@@ -122,21 +115,20 @@ onUnmounted(stopElapsedTimer);
 </script>
 
 <template>
-    <Modal
-        :show="show"
-        max-width="lg"
-        :closeable="canClose"
-        @close="handleClose"
-    >
+    <Modal :show="show" max-width="lg" :closeable="canClose" @close="handleClose">
         <div class="p-6">
             <!-- Header -->
             <div class="flex items-center justify-between border-b border-gray-100 pb-4 dark:border-gray-700">
                 <div class="flex items-center space-x-3">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full" :class="{
-                        'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400': state.status === 'queued' || state.status === 'running',
-                        'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400': state.status === 'completed',
-                        'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400': state.status === 'failed',
-                    }">
+                    <div
+                        class="flex h-10 w-10 items-center justify-center rounded-full"
+                        :class="{
+                            'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400':
+                                state.status === 'queued' || state.status === 'running',
+                            'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400': state.status === 'completed',
+                            'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400': state.status === 'failed',
+                        }"
+                    >
                         <Loader2 v-if="state.status === 'queued' || state.status === 'running'" class="h-5 w-5 animate-spin" />
                         <CheckCircle2 v-else-if="state.status === 'completed'" class="h-5 w-5" />
                         <AlertCircle v-else class="h-5 w-5" />
@@ -145,14 +137,15 @@ onUnmounted(stopElapsedTimer);
                         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
                             {{ title }}
                         </h3>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">
-                            Scan ID #{{ state.scanId || '---' }}
-                        </p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Scan ID #{{ state.scanId || '---' }}</p>
                     </div>
                 </div>
 
                 <!-- Polling fallback indicator -->
-                <div v-if="isPolling" class="flex items-center space-x-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                <div
+                    v-if="isPolling"
+                    class="flex items-center space-x-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                >
                     <Radio class="h-3.5 w-3.5 animate-pulse" />
                     <span>Polling fallback</span>
                 </div>
@@ -166,15 +159,10 @@ onUnmounted(stopElapsedTimer);
                         {{ stageLabel }}
                     </span>
                     <span class="flex items-center gap-2">
-                        <span
-                            v-if="state.status === 'queued' || state.status === 'running'"
-                            class="text-xs text-gray-400 dark:text-gray-500"
-                        >
+                        <span v-if="state.status === 'queued' || state.status === 'running'" class="text-xs text-gray-400 dark:text-gray-500">
                             {{ formatElapsed(elapsedSeconds) }}
                         </span>
-                        <span class="font-semibold text-gray-900 dark:text-white">
-                            {{ Math.round(displayProgress) }}%
-                        </span>
+                        <span class="font-semibold text-gray-900 dark:text-white"> {{ Math.round(displayProgress) }}% </span>
                     </span>
                 </div>
 
@@ -211,9 +199,7 @@ onUnmounted(stopElapsedTimer);
                     v-if="state.stats && Object.keys(state.stats).length > 0"
                     class="rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50"
                 >
-                    <h4 class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                        Scan Results
-                    </h4>
+                    <h4 class="mb-3 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">Scan Results</h4>
                     <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3">
                         <div
                             v-for="(val, key) in state.stats"
@@ -236,14 +222,14 @@ onUnmounted(stopElapsedTimer);
                 <button
                     v-if="state.status === 'failed'"
                     type="button"
-                    class="inline-flex items-center justify-center rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+                    class="inline-flex items-center justify-center rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:ring-2 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
                     @click="handleRetry"
                 >
                     Retry
                 </button>
                 <button
                     type="button"
-                    class="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none"
                     :class="
                         canClose
                             ? 'bg-gray-900 text-white hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-200'

@@ -456,6 +456,7 @@ class CurriculumController extends Controller
                 'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
                 'domains' => $data['domainsWithObjectives'],
                 'latestAssessments' => $data['latestAssessmentsWithResponses'],
+                'latestCompletedAssessments' => $data['latestCompletedAssessmentsWithResponses'],
                 'proficiency' => $data['proficiency'],
             ],
         ]);
@@ -652,6 +653,27 @@ class CurriculumController extends Controller
                 'completedAssessments' => $completedCount,
                 'bestScore' => round((float) $bestScore, 1),
                 'topics' => $topics,
+            ],
+        ]);
+    }
+
+    /**
+     * Full attempt history for one objective — every attempt (resumable or
+     * completed), not just the latest. Mirrors the web Attempts page.
+     */
+    public function objectiveAttempts(Request $request, string $productSlug, Objective $objective): JsonResponse
+    {
+        $product = Product::where('slug', $productSlug)->firstOrFail();
+        $domain = $objective->domain;
+        $history = $this->curriculumQuery->getObjectiveAttemptHistory($product, $objective, $request->user());
+
+        return response()->json([
+            'data' => [
+                'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+                'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
+                'objective' => ['id' => $objective->id, 'number' => $objective->number, 'name' => $objective->name, 'slug' => $objective->slug],
+                'attempts' => $history['attempts'],
+                'summary' => $history['summary'],
             ],
         ]);
     }

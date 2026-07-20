@@ -1,130 +1,154 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3'
-import AdminLayout from '@/layouts/AdminLayout.vue'
-import { useTheme } from '@/composables/useTheme'
+import { useTheme } from '@/composables/useTheme';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Head, Link, router } from '@inertiajs/vue3';
 
 interface ProductPrice {
-    id: number
-    plan: string
-    currency_code: string
-    price: string
-    discount_percent: number
-    final_price: number
-    duration: number | null
-    is_active: boolean
+    id: number;
+    plan: string;
+    currency_code: string;
+    price: string;
+    discount_percent: number;
+    final_price: number;
+    duration: number | null;
+    is_active: boolean;
 }
 
 interface Enrollment {
-    id: number
-    status: string
-    purchased_at: string
-    user: { id: number; name: string; email: string }
+    id: number;
+    status: string;
+    purchased_at: string;
+    user: { id: number; name: string; email: string };
 }
 
 interface Product {
-    id: number
-    name: string
-    slug: string
-    short_description: string | null
-    description: string | null
-    is_active: boolean
-    status: string
-    starts_at: string | null
-    ends_at: string | null
-    created_at: string
-    course: { id: number; name: string; code: string; vendor: { name: string; code: string } }
-    prices: ProductPrice[]
-    enrollments: Enrollment[]
+    id: number;
+    name: string;
+    slug: string;
+    short_description: string | null;
+    description: string | null;
+    is_active: boolean;
+    status: string;
+    starts_at: string | null;
+    ends_at: string | null;
+    created_at: string;
+    course: { id: number; name: string; code: string; vendor: { name: string; code: string } };
+    prices: ProductPrice[];
+    enrollments: Enrollment[];
 }
 
 interface SalesData {
-    total_sales: number
-    total_revenue: string
-    monthly: Array<{ month: string; sales: number; revenue: string }>
+    total_sales: number;
+    total_revenue: string;
+    monthly: Array<{ month: string; sales: number; revenue: string }>;
 }
 
-const props = defineProps<{ product: Product; salesData: SalesData }>()
+const props = defineProps<{ product: Product; salesData: SalesData }>();
 
-const { isDark } = useTheme()
+const { isDark } = useTheme();
 
 const toggleStatus = () => {
-    router.post(route('admin.products.toggle-status', props.product.slug), {}, { preserveScroll: true })
-}
+    router.post(route('admin.products.toggle-status', props.product.slug), {}, { preserveScroll: true });
+};
 
 const formatDate = (d: string | null) => {
-    if (!d) return '—'
-    return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-}
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+};
 
 const statusBadge = () => {
-    if (!props.product.is_active) return { label: 'Inactive', cls: isDark.value ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-600' }
-    if (props.product.status === 'coming_soon') return { label: 'Coming Soon', cls: 'bg-yellow-900/40 text-yellow-400' }
-    if (props.product.status === 'closed') return { label: 'Closed', cls: 'bg-red-900/40 text-red-400' }
-    return { label: 'Active', cls: isDark.value ? 'bg-green-900/40 text-green-400' : 'bg-green-100 text-green-700' }
-}
+    if (!props.product.is_active) return { label: 'Inactive', cls: isDark.value ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-600' };
+    if (props.product.status === 'coming_soon') return { label: 'Coming Soon', cls: 'bg-yellow-900/40 text-yellow-400' };
+    if (props.product.status === 'closed') return { label: 'Closed', cls: 'bg-red-900/40 text-red-400' };
+    return { label: 'Active', cls: isDark.value ? 'bg-green-900/40 text-green-400' : 'bg-green-100 text-green-700' };
+};
 
 const enrollmentStatusCls = (status: string) => {
     const map: Record<string, string> = {
-        active:    isDark.value ? 'bg-green-900/40 text-green-400' : 'bg-green-100 text-green-700',
-        revoked:   isDark.value ? 'bg-red-900/40 text-red-400'     : 'bg-red-100 text-red-700',
-        expired:   isDark.value ? 'bg-gray-700 text-gray-400'      : 'bg-gray-100 text-gray-600',
-        completed: isDark.value ? 'bg-blue-900/40 text-blue-400'   : 'bg-blue-100 text-blue-700',
-    }
-    return map[status] ?? (isDark.value ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-600')
-}
+        active: isDark.value ? 'bg-green-900/40 text-green-400' : 'bg-green-100 text-green-700',
+        revoked: isDark.value ? 'bg-red-900/40 text-red-400' : 'bg-red-100 text-red-700',
+        expired: isDark.value ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-600',
+        completed: isDark.value ? 'bg-blue-900/40 text-blue-400' : 'bg-blue-100 text-blue-700',
+    };
+    return map[status] ?? (isDark.value ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-600');
+};
 </script>
 
 <template>
     <AdminLayout>
         <Head :title="product.name" />
 
-        <div class="p-6 space-y-6 max-w-5xl mx-auto">
+        <div class="mx-auto max-w-5xl space-y-6 p-6">
             <!-- Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div class="flex items-center gap-4">
-                    <Link :href="route('admin.products.index')" :class="['p-2 rounded-lg shrink-0', isDark ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-500']">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <Link
+                        :href="route('admin.products.index')"
+                        :class="['shrink-0 rounded-lg p-2', isDark ? 'text-gray-400 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100']"
+                    >
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                     </Link>
                     <div>
                         <div class="flex items-center gap-3">
                             <h1 :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">{{ product.name }}</h1>
-                            <span :class="['px-2.5 py-1 rounded-full text-xs font-medium', statusBadge().cls]">{{ statusBadge().label }}</span>
+                            <span :class="['rounded-full px-2.5 py-1 text-xs font-medium', statusBadge().cls]">{{ statusBadge().label }}</span>
                         </div>
-                        <p :class="['text-sm mt-0.5', isDark ? 'text-gray-400' : 'text-gray-500']">{{ product.course?.vendor?.name }} · {{ product.course?.code }}</p>
+                        <p :class="['mt-0.5 text-sm', isDark ? 'text-gray-400' : 'text-gray-500']">
+                            {{ product.course?.vendor?.name }} · {{ product.course?.code }}
+                        </p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button @click="toggleStatus" :class="['px-4 py-2 rounded-lg text-sm font-medium transition-colors', product.is_active ? (isDark ? 'bg-yellow-900/40 text-yellow-400 hover:bg-yellow-900/60' : 'bg-yellow-50 text-yellow-600 hover:bg-yellow-100') : (isDark ? 'bg-green-900/40 text-green-400 hover:bg-green-900/60' : 'bg-green-50 text-green-600 hover:bg-green-100')]">
+                <div class="flex shrink-0 items-center gap-2">
+                    <button
+                        @click="toggleStatus"
+                        :class="[
+                            'rounded-lg px-4 py-2 text-sm font-medium transition-colors',
+                            product.is_active
+                                ? isDark
+                                    ? 'bg-yellow-900/40 text-yellow-400 hover:bg-yellow-900/60'
+                                    : 'bg-yellow-50 text-yellow-600 hover:bg-yellow-100'
+                                : isDark
+                                  ? 'bg-green-900/40 text-green-400 hover:bg-green-900/60'
+                                  : 'bg-green-50 text-green-600 hover:bg-green-100',
+                        ]"
+                    >
                         {{ product.is_active ? 'Deactivate' : 'Activate' }}
                     </button>
-                    <Link :href="route('admin.products.edit', product.slug)" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors">
+                    <Link
+                        :href="route('admin.products.edit', product.slug)"
+                        class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                    >
                         Edit
                     </Link>
                 </div>
             </div>
 
             <!-- Stats row -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div v-for="(card, i) in [
-                    { label: 'Total Sales',   value: String(salesData.total_sales), icon: '🛒' },
-                    { label: 'Revenue',       value: '$' + salesData.total_revenue, icon: '💰' },
-                    { label: 'Enrollments',   value: String(product.enrollments.length), icon: '🎓' },
-                    { label: 'Price Plans',   value: String(product.prices.length), icon: '💳' },
-                ]" :key="i" :class="['rounded-xl p-5', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-sm border border-gray-200']">
-                    <p :class="['text-2xl mb-1', isDark ? 'text-white' : 'text-gray-900']">{{ card.icon }}</p>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div
+                    v-for="(card, i) in [
+                        { label: 'Total Sales', value: String(salesData.total_sales), icon: '🛒' },
+                        { label: 'Revenue', value: '$' + salesData.total_revenue, icon: '💰' },
+                        { label: 'Enrollments', value: String(product.enrollments.length), icon: '🎓' },
+                        { label: 'Price Plans', value: String(product.prices.length), icon: '💳' },
+                    ]"
+                    :key="i"
+                    :class="['rounded-xl p-5', isDark ? 'border border-gray-700 bg-gray-800' : 'border border-gray-200 bg-white shadow-sm']"
+                >
+                    <p :class="['mb-1 text-2xl', isDark ? 'text-white' : 'text-gray-900']">{{ card.icon }}</p>
                     <p :class="['text-xl font-bold', isDark ? 'text-white' : 'text-gray-900']">{{ card.value }}</p>
                     <p :class="['text-xs', isDark ? 'text-gray-400' : 'text-gray-500']">{{ card.label }}</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <!-- Left: details + prices -->
-                <div class="lg:col-span-2 space-y-6">
+                <div class="space-y-6 lg:col-span-2">
                     <!-- Details -->
-                    <div :class="['rounded-xl p-6', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-sm border border-gray-200']">
-                        <h2 :class="['font-semibold mb-4', isDark ? 'text-white' : 'text-gray-900']">Details</h2>
+                    <div :class="['rounded-xl p-6', isDark ? 'border border-gray-700 bg-gray-800' : 'border border-gray-200 bg-white shadow-sm']">
+                        <h2 :class="['mb-4 font-semibold', isDark ? 'text-white' : 'text-gray-900']">Details</h2>
                         <dl class="space-y-3 text-sm">
                             <div class="flex gap-4">
                                 <dt :class="['w-32 shrink-0 font-medium', isDark ? 'text-gray-400' : 'text-gray-500']">Course</dt>
@@ -154,17 +178,32 @@ const enrollmentStatusCls = (status: string) => {
                     </div>
 
                     <!-- Pricing table -->
-                    <div :class="['rounded-xl overflow-hidden', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-sm border border-gray-200']">
-                        <div class="px-6 py-4 flex items-center justify-between">
+                    <div
+                        :class="[
+                            'overflow-hidden rounded-xl',
+                            isDark ? 'border border-gray-700 bg-gray-800' : 'border border-gray-200 bg-white shadow-sm',
+                        ]"
+                    >
+                        <div class="flex items-center justify-between px-6 py-4">
                             <h2 :class="['font-semibold', isDark ? 'text-white' : 'text-gray-900']">Pricing Plans</h2>
-                            <Link :href="route('admin.products.edit', product.slug)" :class="['text-xs font-medium', isDark ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-800']">
+                            <Link
+                                :href="route('admin.products.edit', product.slug)"
+                                :class="['text-xs font-medium', isDark ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-800']"
+                            >
                                 Edit prices
                             </Link>
                         </div>
-                        <div v-if="!product.prices.length" :class="['px-6 pb-6 text-sm', isDark ? 'text-gray-500' : 'text-gray-400']">No pricing plans configured.</div>
+                        <div v-if="!product.prices.length" :class="['px-6 pb-6 text-sm', isDark ? 'text-gray-500' : 'text-gray-400']">
+                            No pricing plans configured.
+                        </div>
                         <table v-else class="w-full text-sm">
                             <thead>
-                                <tr :class="['border-t text-xs uppercase tracking-wider', isDark ? 'border-gray-700 text-gray-400' : 'border-gray-200 text-gray-500']">
+                                <tr
+                                    :class="[
+                                        'border-t text-xs tracking-wider uppercase',
+                                        isDark ? 'border-gray-700 text-gray-400' : 'border-gray-200 text-gray-500',
+                                    ]"
+                                >
                                     <th class="px-6 py-3 text-left font-medium">Plan</th>
                                     <th class="px-6 py-3 text-left font-medium">Duration</th>
                                     <th class="px-6 py-3 text-left font-medium">Price</th>
@@ -174,14 +213,33 @@ const enrollmentStatusCls = (status: string) => {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="price in product.prices" :key="price.id" :class="['border-t', isDark ? 'border-gray-700' : 'border-gray-100']">
+                                <tr
+                                    v-for="price in product.prices"
+                                    :key="price.id"
+                                    :class="['border-t', isDark ? 'border-gray-700' : 'border-gray-100']"
+                                >
                                     <td :class="['px-6 py-3 font-medium capitalize', isDark ? 'text-white' : 'text-gray-900']">{{ price.plan }}</td>
-                                    <td :class="['px-6 py-3', isDark ? 'text-gray-300' : 'text-gray-600']">{{ price.duration ? price.duration + ' mo' : '∞' }}</td>
+                                    <td :class="['px-6 py-3', isDark ? 'text-gray-300' : 'text-gray-600']">
+                                        {{ price.duration ? price.duration + ' mo' : '∞' }}
+                                    </td>
                                     <td :class="['px-6 py-3', isDark ? 'text-gray-300' : 'text-gray-600']">${{ price.price }}</td>
                                     <td :class="['px-6 py-3', isDark ? 'text-gray-300' : 'text-gray-600']">{{ price.discount_percent }}%</td>
-                                    <td :class="['px-6 py-3 font-semibold', isDark ? 'text-green-400' : 'text-green-600']">${{ price.final_price }}</td>
+                                    <td :class="['px-6 py-3 font-semibold', isDark ? 'text-green-400' : 'text-green-600']">
+                                        ${{ price.final_price }}
+                                    </td>
                                     <td class="px-6 py-3">
-                                        <span :class="['px-2 py-0.5 rounded-full text-xs font-medium', price.is_active ? (isDark ? 'bg-green-900/40 text-green-400' : 'bg-green-100 text-green-700') : (isDark ? 'bg-gray-700 text-gray-500' : 'bg-gray-100 text-gray-500')]">
+                                        <span
+                                            :class="[
+                                                'rounded-full px-2 py-0.5 text-xs font-medium',
+                                                price.is_active
+                                                    ? isDark
+                                                        ? 'bg-green-900/40 text-green-400'
+                                                        : 'bg-green-100 text-green-700'
+                                                    : isDark
+                                                      ? 'bg-gray-700 text-gray-500'
+                                                      : 'bg-gray-100 text-gray-500',
+                                            ]"
+                                        >
                                             {{ price.is_active ? 'Active' : 'Off' }}
                                         </span>
                                     </td>
@@ -192,9 +250,14 @@ const enrollmentStatusCls = (status: string) => {
                 </div>
 
                 <!-- Right: enrollments -->
-                <div :class="['rounded-xl overflow-hidden self-start', isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-sm border border-gray-200']">
+                <div
+                    :class="[
+                        'self-start overflow-hidden rounded-xl',
+                        isDark ? 'border border-gray-700 bg-gray-800' : 'border border-gray-200 bg-white shadow-sm',
+                    ]"
+                >
                     <div class="px-5 py-4">
-                        <h2 :class="['font-semibold text-sm', isDark ? 'text-white' : 'text-gray-900']">Recent Enrollments</h2>
+                        <h2 :class="['text-sm font-semibold', isDark ? 'text-white' : 'text-gray-900']">Recent Enrollments</h2>
                     </div>
                     <div v-if="!product.enrollments.length" :class="['px-5 pb-5 text-sm', isDark ? 'text-gray-500' : 'text-gray-400']">
                         No enrollments yet.
@@ -203,14 +266,21 @@ const enrollmentStatusCls = (status: string) => {
                         <li v-for="enrollment in product.enrollments" :key="enrollment.id" class="px-5 py-3">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
-                                    <p :class="['text-sm font-medium truncate', isDark ? 'text-gray-200' : 'text-gray-800']">{{ enrollment.user?.name }}</p>
-                                    <p :class="['text-xs truncate', isDark ? 'text-gray-500' : 'text-gray-400']">{{ enrollment.user?.email }}</p>
+                                    <p :class="['truncate text-sm font-medium', isDark ? 'text-gray-200' : 'text-gray-800']">
+                                        {{ enrollment.user?.name }}
+                                    </p>
+                                    <p :class="['truncate text-xs', isDark ? 'text-gray-500' : 'text-gray-400']">{{ enrollment.user?.email }}</p>
                                 </div>
-                                <span :class="['shrink-0 px-2 py-0.5 rounded-full text-xs font-medium capitalize', enrollmentStatusCls(enrollment.status)]">
+                                <span
+                                    :class="[
+                                        'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium capitalize',
+                                        enrollmentStatusCls(enrollment.status),
+                                    ]"
+                                >
                                     {{ enrollment.status }}
                                 </span>
                             </div>
-                            <p :class="['text-xs mt-1', isDark ? 'text-gray-500' : 'text-gray-400']">{{ formatDate(enrollment.purchased_at) }}</p>
+                            <p :class="['mt-1 text-xs', isDark ? 'text-gray-500' : 'text-gray-400']">{{ formatDate(enrollment.purchased_at) }}</p>
                         </li>
                     </ul>
                 </div>

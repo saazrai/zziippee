@@ -1,30 +1,25 @@
 <template>
     <!-- Question Panel -->
-    <div :class="[
-            'transition-all duration-300 w-full backdrop-blur-md rounded-2xl border shadow-xl p-3 lg:p-6',
-            isThemeDark 
-                ? 'bg-gray-800 border-gray-700' 
-                : 'bg-white border-gray-200 shadow-sm shadow-gray-100'
-         ]"
-         :data-theme="isThemeDark ? 'dark' : 'light'">
+    <div
+        :class="[
+            'w-full rounded-2xl border p-3 shadow-xl backdrop-blur-md transition-all duration-300 lg:p-6',
+            isThemeDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white shadow-sm shadow-gray-100',
+        ]"
+        :data-theme="isThemeDark ? 'dark' : 'light'"
+    >
         <div>
             <div
-                class="rounded text-base lg:text-lg font-medium leading-tight lg:leading-normal"
-                :class="isThemeDark 
-                    ? 'text-white' 
-                    : 'text-slate-900'"
+                class="rounded text-base leading-tight font-medium lg:text-lg lg:leading-normal"
+                :class="isThemeDark ? 'text-white' : 'text-slate-900'"
                 v-html="renderedQuestion"
             ></div>
 
-            <div class="pb-2 my-4 lg:my-6 space-y-2">
+            <div class="my-4 space-y-2 pb-2 lg:my-6">
                 <div
                     v-for="(option, i) in options"
                     :key="i"
-                    class="relative p-4 rounded-xl transition-all duration-200 ease-in-out active:scale-98"
-                    :class="[
-                        getCardClasses(option),
-                        isOptionDisabled(option) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:shadow-lg'
-                    ]"
+                    class="relative rounded-xl p-4 transition-all duration-200 ease-in-out active:scale-98"
+                    :class="[getCardClasses(option), isOptionDisabled(option) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:shadow-lg']"
                     @click="handleOptionClick(option)"
                     role="button"
                     :aria-pressed="isSelectedOption(option)"
@@ -33,39 +28,47 @@
                     <!-- Option Content -->
                     <div class="flex items-start space-x-3">
                         <!-- Option Label (Desktop only) -->
-                        <span 
+                        <span
                             :class="[
-                                'hidden lg:inline-flex items-center justify-center w-8 h-8 text-sm font-bold transition-colors',
+                                'hidden h-8 w-8 items-center justify-center text-sm font-bold transition-colors lg:inline-flex',
                                 isMultiSelect ? 'rounded-md' : 'rounded-full',
                                 isSelectedOption(option)
-                                    ? (isThemeDark ? 'bg-blue-500 text-white' : 'bg-[#007AFF] text-white')
-                                    : (isThemeDark ? 'bg-gray-500 text-gray-300' : 'bg-gray-100 text-gray-600')
+                                    ? isThemeDark
+                                        ? 'bg-blue-500 text-white'
+                                        : 'bg-[#007AFF] text-white'
+                                    : isThemeDark
+                                      ? 'bg-gray-500 text-gray-300'
+                                      : 'bg-gray-100 text-gray-600',
                             ]"
                         >
                             {{ bullets[i] }}
                         </span>
-                        
+
                         <!-- Option Text -->
-                        <div 
-                            class="flex-1 text-base lg:text-lg leading-relaxed"
-                            :class="[
-                                isSelectedOption(option) ? 'font-semibold' : 'font-medium',
-                                isThemeDark ? 'text-white' : 'text-gray-900'
-                            ]"
+                        <div
+                            class="flex-1 text-base leading-relaxed lg:text-lg"
+                            :class="[isSelectedOption(option) ? 'font-semibold' : 'font-medium', isThemeDark ? 'text-white' : 'text-gray-900']"
                             v-html="renderMarkdown(option)"
                         ></div>
                     </div>
                 </div>
             </div>
-            
+
             <!-- Max Selection Message -->
-            <div v-if="showMaxSelectionMessage" 
-                 class="mx-6 mb-6 p-3 rounded-lg flex items-center gap-2 text-sm"
-                 :class="isThemeDark 
-                     ? 'bg-amber-900/20 border border-amber-600/50 text-amber-300' 
-                     : 'bg-amber-50 border border-amber-200 text-amber-700'">
-                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            <div
+                v-if="showMaxSelectionMessage"
+                class="mx-6 mb-6 flex items-center gap-2 rounded-lg p-3 text-sm"
+                :class="
+                    isThemeDark ? 'border border-amber-600/50 bg-amber-900/20 text-amber-300' : 'border border-amber-200 bg-amber-50 text-amber-700'
+                "
+            >
+                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    />
                 </svg>
                 <span>Maximum {{ maxSelectable }} selections reached. Deselect an option to choose another.</span>
             </div>
@@ -85,18 +88,18 @@ export default {
                 question_id: null,
                 selected_options: [],
                 duration: 0,
-                is_correct: false
-            })
+                is_correct: false,
+            }),
         },
         isDark: {
             type: Boolean,
-            default: null
-        }
+            default: null,
+        },
     },
     data() {
         return {
             selectedOptions: [],
-            bullets: ["A", "B", "C", "D", "E", "F", "G", "H"],
+            bullets: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
             showMaxSelectionMessage: false,
         };
     },
@@ -127,7 +130,7 @@ export default {
             return this.options.length || 999;
         },
         renderedQuestion() {
-             return renderMarkdown(this.question?.content, this.isThemeDark);
+            return renderMarkdown(this.question?.content, this.isThemeDark);
         },
         isThemeDark() {
             return this.isDark === true;
@@ -136,7 +139,7 @@ export default {
     methods: {
         isSelectedOption(option) {
             return this.isMultiSelect
-                ? (Array.isArray(this.selectedOptions) && this.selectedOptions.includes(option))
+                ? Array.isArray(this.selectedOptions) && this.selectedOptions.includes(option)
                 : this.selectedOptions === option;
         },
         isOptionDisabled(option) {
@@ -144,14 +147,12 @@ export default {
             if (!this.isMultiSelect) {
                 return false;
             }
-            return !this.isSelectedOption(option) && 
-                   Array.isArray(this.selectedOptions) && 
-                   this.selectedOptions.length >= this.maxSelectable;
+            return !this.isSelectedOption(option) && Array.isArray(this.selectedOptions) && this.selectedOptions.length >= this.maxSelectable;
         },
         getCardClasses(option) {
             const isSelected = this.isSelectedOption(option);
             const isDisabled = this.isOptionDisabled(option);
-            
+
             if (this.isThemeDark) {
                 if (isSelected) {
                     return 'bg-blue-600/20 border-2 border-blue-400 shadow-xl shadow-blue-400/30 ring-1 ring-blue-300/50';
@@ -175,17 +176,17 @@ export default {
             if (this.isOptionDisabled(option)) {
                 return;
             }
-            
+
             if (this.isMultiSelect) {
                 // Ensure we have an array
                 if (!Array.isArray(this.selectedOptions)) {
                     this.selectedOptions = [];
                 }
-                
+
                 // Create a new array to trigger Vue's reactivity
                 const newSelection = [...this.selectedOptions];
                 const index = newSelection.indexOf(option);
-                
+
                 if (index > -1) {
                     // Option is already selected, remove it
                     newSelection.splice(index, 1);
@@ -198,7 +199,7 @@ export default {
                         this.showMaxSelectionMessage = true;
                     }
                 }
-                
+
                 // Update the selectedOptions with the new array
                 this.selectedOptions = newSelection;
             } else {
@@ -209,7 +210,7 @@ export default {
             // Always return an array, even for single-choice questions
             if (Array.isArray(value)) {
                 // Filter out null values from arrays
-                const filtered = value.filter(v => v !== null && v !== undefined && v !== '');
+                const filtered = value.filter((v) => v !== null && v !== undefined && v !== '');
                 return filtered;
             } else if (value !== null && value !== undefined && value !== '') {
                 return [value];
@@ -219,8 +220,8 @@ export default {
             }
         },
         renderMarkdown(text) {
-             return renderMarkdown(text, this.isThemeDark);
-        }
+            return renderMarkdown(text, this.isThemeDark);
+        },
     },
     watch: {
         question: {
@@ -237,14 +238,14 @@ export default {
                     }
                 } else {
                     // Initialize with empty value
-                    this.selectedOptions = this.isMultiSelect ? [] : "";
+                    this.selectedOptions = this.isMultiSelect ? [] : '';
                 }
             },
         },
         selectedOptions: {
             deep: true,
             handler(val) {
-                this.$emit("selected", this.normalizeSelected(val));
+                this.$emit('selected', this.normalizeSelected(val));
                 // Update message visibility based on selection count
                 if (this.isMultiSelect && Array.isArray(val)) {
                     this.showMaxSelectionMessage = val.length >= this.maxSelectable;
@@ -259,32 +260,32 @@ export default {
 /* No form inputs - pure card-based selection */
 
 /* Markdown styles - Dark theme */
-[data-theme="dark"] :deep(strong) {
+[data-theme='dark'] :deep(strong) {
     color: white;
     font-weight: 600;
 }
 
-[data-theme="dark"] :deep(p) {
+[data-theme='dark'] :deep(p) {
     color: #d1d5db;
 }
 
-[data-theme="dark"] :deep(code) {
+[data-theme='dark'] :deep(code) {
     background-color: #374151;
     color: #e5e7eb;
     padding: 2px 8px;
     border-radius: 4px;
 }
 
-[data-theme="dark"] :deep(h1),
-[data-theme="dark"] :deep(h2),
-[data-theme="dark"] :deep(h3),
-[data-theme="dark"] :deep(h4),
-[data-theme="dark"] :deep(h5),
-[data-theme="dark"] :deep(h6) {
+[data-theme='dark'] :deep(h1),
+[data-theme='dark'] :deep(h2),
+[data-theme='dark'] :deep(h3),
+[data-theme='dark'] :deep(h4),
+[data-theme='dark'] :deep(h5),
+[data-theme='dark'] :deep(h6) {
     color: white;
 }
 
-[data-theme="dark"] :deep(pre) {
+[data-theme='dark'] :deep(pre) {
     background-color: #111;
     border: 1px solid #374151;
     border-radius: 8px;
@@ -293,7 +294,7 @@ export default {
     margin: 8px 0;
 }
 
-[data-theme="dark"] :deep(pre code) {
+[data-theme='dark'] :deep(pre code) {
     background-color: transparent;
     padding: 0;
     border-radius: 0;
@@ -304,7 +305,7 @@ export default {
     white-space: pre;
 }
 
-[data-theme="dark"] :deep(table) {
+[data-theme='dark'] :deep(table) {
     border-collapse: collapse;
     display: block;
     overflow-x: auto;
@@ -313,7 +314,7 @@ export default {
     font-size: 0.875em;
 }
 
-[data-theme="dark"] :deep(th) {
+[data-theme='dark'] :deep(th) {
     border: 1px solid #4b5563;
     padding: 6px 12px;
     background-color: #374151;
@@ -322,35 +323,35 @@ export default {
     text-align: left;
 }
 
-[data-theme="dark"] :deep(td) {
+[data-theme='dark'] :deep(td) {
     border: 1px solid #4b5563;
     padding: 6px 12px;
     color: #d1d5db;
 }
 
 /* Markdown styles - Light theme */
-[data-theme="light"] :deep(strong) {
+[data-theme='light'] :deep(strong) {
     color: #111827;
     font-weight: 700;
 }
 
-[data-theme="light"] :deep(code) {
+[data-theme='light'] :deep(code) {
     background-color: #f3f4f6;
     color: #1f2937;
     padding: 2px 4px;
     border-radius: 4px;
 }
 
-[data-theme="light"] :deep(h1),
-[data-theme="light"] :deep(h2),
-[data-theme="light"] :deep(h3),
-[data-theme="light"] :deep(h4),
-[data-theme="light"] :deep(h5),
-[data-theme="light"] :deep(h6) {
+[data-theme='light'] :deep(h1),
+[data-theme='light'] :deep(h2),
+[data-theme='light'] :deep(h3),
+[data-theme='light'] :deep(h4),
+[data-theme='light'] :deep(h5),
+[data-theme='light'] :deep(h6) {
     color: #111827;
 }
 
-[data-theme="light"] :deep(pre) {
+[data-theme='light'] :deep(pre) {
     background-color: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
@@ -359,7 +360,7 @@ export default {
     margin: 8px 0;
 }
 
-[data-theme="light"] :deep(pre code) {
+[data-theme='light'] :deep(pre code) {
     background-color: transparent;
     padding: 0;
     border-radius: 0;
@@ -370,7 +371,7 @@ export default {
     white-space: pre;
 }
 
-[data-theme="light"] :deep(table) {
+[data-theme='light'] :deep(table) {
     border-collapse: collapse;
     display: block;
     overflow-x: auto;
@@ -379,7 +380,7 @@ export default {
     font-size: 0.875em;
 }
 
-[data-theme="light"] :deep(th) {
+[data-theme='light'] :deep(th) {
     border: 1px solid #d1d5db;
     padding: 6px 12px;
     background-color: #f1f5f9;
@@ -388,7 +389,7 @@ export default {
     text-align: left;
 }
 
-[data-theme="light"] :deep(td) {
+[data-theme='light'] :deep(td) {
     border: 1px solid #e5e7eb;
     padding: 6px 12px;
     color: #374151;

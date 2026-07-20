@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watchEffect } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
-import LearnSidebar from '@/components/learn/LearnSidebar.vue';
-import Dropdown from '@/components/Dropdown.vue';
 import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
+import Dropdown from '@/components/Dropdown.vue';
+import LearnSidebar from '@/components/learn/LearnSidebar.vue';
 import NavigationLoader from '@/components/NavigationLoader.vue';
 import { Button } from '@/components/shadcn/ui/button';
-import { Moon, Sun } from 'lucide-vue-next';
 import { useTheme } from '@/composables/useTheme';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Moon, Sun } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
+import { route } from 'ziggy-js';
 
 const props = defineProps<{
     pageTitle?: string;
@@ -68,27 +68,16 @@ watchEffect(() => {
 </script>
 
 <template>
-    <div class="min-h-screen flex bg-gray-200 dark:bg-gray-900">
+    <div class="flex min-h-screen bg-gray-200 dark:bg-gray-900">
         <NavigationLoader />
 
         <transition name="learn-slide">
-            <LearnSidebar
-                v-if="showingSidebar || !isMobile"
-                class="z-50 fixed lg:static top-0 left-0"
-                @close="showingSidebar = false"
-            />
+            <LearnSidebar v-if="showingSidebar || !isMobile" class="fixed top-0 left-0 z-50 lg:static" @close="showingSidebar = false" />
         </transition>
 
-        <div
-            v-if="isMobile && showingSidebar"
-            class="fixed inset-0 z-40 bg-black/50 lg:hidden"
-            aria-hidden="true"
-            @click="showingSidebar = false"
-        />
+        <div v-if="isMobile && showingSidebar" class="fixed inset-0 z-40 bg-black/50 lg:hidden" aria-hidden="true" @click="showingSidebar = false" />
 
-        <div
-            class="flex-1 flex flex-col min-h-screen bg-gray-200 dark:bg-gray-900 px-2 md:px-4 lg:px-8 pb-8"
-        >
+        <div class="flex min-h-screen flex-1 flex-col bg-gray-200 px-2 pb-8 md:px-4 lg:px-8 dark:bg-gray-900">
             <header class="shrink-0 pt-3 lg:pt-4">
                 <div
                     class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
@@ -96,7 +85,7 @@ watchEffect(() => {
                     <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                         <button
                             type="button"
-                            class="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 lg:hidden"
+                            class="inline-flex shrink-0 items-center justify-center rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden dark:text-gray-300 dark:hover:bg-gray-700"
                             aria-label="Open menu"
                             @click="showingSidebar = !showingSidebar"
                         >
@@ -106,7 +95,7 @@ watchEffect(() => {
                         </button>
                         <nav
                             v-if="settingsBreadcrumb"
-                            class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-gray-900 dark:text-white lg:text-base"
+                            class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-gray-900 lg:text-base dark:text-white"
                             aria-label="Breadcrumb"
                         >
                             <div
@@ -124,14 +113,11 @@ watchEffect(() => {
                         <div
                             v-else-if="isDashboard"
                             :href="route('dashboard')"
-                            class="truncate text-2xl font-semibold text-gray-900 dark:text-white lg:text-2xl py-2"
+                            class="truncate py-2 text-2xl font-semibold text-gray-900 lg:text-2xl dark:text-white"
                         >
                             Dashboard
                         </div>
-                        <div
-                            v-else-if="pageTitle"
-                            class="truncate text-2xl font-semibold text-gray-900 dark:text-white lg:text-2xl py-2"
-                        >
+                        <div v-else-if="pageTitle" class="truncate py-2 text-2xl font-semibold text-gray-900 lg:text-2xl dark:text-white">
                             {{ pageTitle }}
                         </div>
                     </div>
@@ -144,58 +130,67 @@ watchEffect(() => {
                             @click="toggleTheme(false)"
                         >
                             <Sun class="hidden h-5 w-5 dark:block dark:text-white" />
-                            <Moon class="h-5 w-5 dark:hidden text-gray-700" />
+                            <Moon class="h-5 w-5 text-gray-700 dark:hidden" />
                         </Button>
 
                         <div v-if="user">
-                        <Dropdown
-                            align="right"
-                            width="48"
-                            :content-classes="'py-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700'"
-                        >
-                            <template #trigger>
-                                <button
-                                    type="button"
-                                    class="inline-flex max-w-[12rem] items-center rounded-lg border border-transparent bg-gray-100 dark:bg-gray-700/80 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700"
-                                >
-                                    <span class="truncate">{{ user.name }}</span>
-                                    <svg class="ms-2 h-4 w-4 shrink-0 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </button>
-                            </template>
-                            <template #content>
-                                <!-- Admin Access (only show for admin/super-admin/moderator users) -->
-                                <Link
-                                    v-if="$page.props.auth.roles && ($page.props.auth.roles.includes('admin') || $page.props.auth.roles.includes('super-admin') || $page.props.auth.roles.includes('moderator'))"
-                                    :href="route('admin.dashboard')"
-                                    class="block w-full px-4 py-2 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 font-medium"
-                                >
-                                    Admin Panel
-                                </Link>
-                                <Link
-                                    :href="route('settings.profile')"
-                                    preserve-scroll
-                                    class="block w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                                >
-                                    Account settings
-                                </Link>
-                                <Link
-                                    :href="route('logout')"
-                                    method="post"
-                                    as="button"
-                                    class="block w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                                >
-                                    Log out
-                                </Link>
-                            </template>
-                        </Dropdown>
+                            <Dropdown
+                                align="right"
+                                width="48"
+                                :content-classes="'py-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700'"
+                            >
+                                <template #trigger>
+                                    <button
+                                        type="button"
+                                        class="inline-flex max-w-[12rem] items-center rounded-lg border border-transparent bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-700/80 dark:text-gray-200 dark:hover:bg-gray-700"
+                                    >
+                                        <span class="truncate">{{ user.name }}</span>
+                                        <svg class="ms-2 h-4 w-4 shrink-0 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+                                            <path
+                                                fill-rule="evenodd"
+                                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                clip-rule="evenodd"
+                                            />
+                                        </svg>
+                                    </button>
+                                </template>
+                                <template #content>
+                                    <!-- Admin Access (only show for admin/super-admin/moderator users) -->
+                                    <Link
+                                        v-if="
+                                            $page.props.auth.roles &&
+                                            ($page.props.auth.roles.includes('admin') ||
+                                                $page.props.auth.roles.includes('super-admin') ||
+                                                $page.props.auth.roles.includes('moderator'))
+                                        "
+                                        :href="route('admin.dashboard')"
+                                        class="block w-full px-4 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
+                                    >
+                                        Admin Panel
+                                    </Link>
+                                    <Link
+                                        :href="route('settings.profile')"
+                                        preserve-scroll
+                                        class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+                                    >
+                                        Account settings
+                                    </Link>
+                                    <Link
+                                        :href="route('logout')"
+                                        method="post"
+                                        as="button"
+                                        class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+                                    >
+                                        Log out
+                                    </Link>
+                                </template>
+                            </Dropdown>
                         </div>
                     </div>
                 </div>
             </header>
 
-            <main class="flex-1 min-h-0 min-w-0 py-8" @click="showingSidebar = false">
+            <main class="min-h-0 min-w-0 flex-1 py-8" @click="showingSidebar = false">
                 <div class="mx-auto w-full max-w-7xl min-w-0">
                     <slot />
                 </div>

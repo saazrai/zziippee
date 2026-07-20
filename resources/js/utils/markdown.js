@@ -49,7 +49,9 @@ const DATA_URI_IMG_RE = /!\[([^\]]*)\]\s*\n?\s*\((data:image\/[^)\s]+)\)?/g;
 const FENCED_CODE_RE = /```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g;
 
 function normalizeLanguageHint(rawLang) {
-    const lang = String(rawLang || '').trim().toLowerCase();
+    const lang = String(rawLang || '')
+        .trim()
+        .toLowerCase();
     if (!lang) return '';
     if (['yml', 'yaml'].includes(lang)) return 'yaml';
     if (['py', 'python'].includes(lang)) return 'python';
@@ -62,16 +64,14 @@ function normalizeLanguageHint(rawLang) {
 }
 
 function dedentCode(code) {
-    const lines = String(code || '').replace(/\r\n/g, '\n').split('\n');
+    const lines = String(code || '')
+        .replace(/\r\n/g, '\n')
+        .split('\n');
     while (lines.length && lines[0].trim() === '') lines.shift();
     while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
-    const indents = lines
-        .filter((line) => line.trim().length > 0)
-        .map((line) => line.match(/^\s*/)?.[0]?.length || 0);
+    const indents = lines.filter((line) => line.trim().length > 0).map((line) => line.match(/^\s*/)?.[0]?.length || 0);
     const minIndent = indents.length ? Math.min(...indents) : 0;
-    return lines
-        .map((line) => line.replace(/\t/g, '    ').slice(minIndent))
-        .join('\n');
+    return lines.map((line) => line.replace(/\t/g, '    ').slice(minIndent)).join('\n');
 }
 
 function formatJsonCode(code) {
@@ -197,14 +197,21 @@ function looksLikeCodeLine(line) {
     if (/^(\/\/|#|\/\*|\*\/|\*)/.test(t)) return true;
     if (/^[{}()[\];,]+$/.test(t)) return true;
     if (/[{}();=]/.test(t)) return true;
-    if (/^(try|catch|finally|if|else|for|while|switch|case|default|class|def|import|from|return|throw|throws|public|private|protected|static)\b/.test(t)) return true;
+    if (
+        /^(try|catch|finally|if|else|for|while|switch|case|default|class|def|import|from|return|throw|throws|public|private|protected|static)\b/.test(
+            t,
+        )
+    )
+        return true;
     if (/^[\w$.]+\s*\(.*\)\s*;?$/.test(t)) return true;
     const words = t.split(/\s+/).length;
     return words <= 8;
 }
 
 function normalizeLanguageCallBlocks(content) {
-    const lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
+    const lines = String(content || '')
+        .replace(/\r\n/g, '\n')
+        .split('\n');
     const out = [];
     let i = 0;
 
@@ -291,13 +298,10 @@ function renderMarkdownWithImages(content) {
     // the long base64 string. They are restored as <img> tags after rendering.
     // Placeholder uses no markdown special characters (no __ * _ ~ ` etc.)
     const images = [];
-    const processed = normalizeCodeFormatting(normalizeCompactMarkdownTables(content)).replace(
-        DATA_URI_IMG_RE,
-        (_, alt, src) => {
-            images.push(`<img src="${src}" alt="${alt}">`);
-            return `ZDATAIMG${images.length - 1}Z`;
-        }
-    );
+    const processed = normalizeCodeFormatting(normalizeCompactMarkdownTables(content)).replace(DATA_URI_IMG_RE, (_, alt, src) => {
+        images.push(`<img src="${src}" alt="${alt}">`);
+        return `ZDATAIMG${images.length - 1}Z`;
+    });
 
     let html = md.render(processed);
 

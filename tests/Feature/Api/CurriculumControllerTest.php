@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
+use App\Models\Assessment;
 use App\Models\Course;
 use App\Models\Domain;
 use App\Models\Objective;
@@ -280,6 +281,47 @@ test('objectiveDetail also resolves the objective by slug', function () {
 
     $response->assertStatus(200);
     expect($response->json('data.objective.slug'))->toBe('test-objective-by-slug');
+});
+
+test('objectiveAttempts lists every attempt, newest first, including one still in progress', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'test-objective-attempts']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-attempts']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $completed = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'completed',
+        'score' => 60,
+        'total_questions' => 5,
+        'metadata' => ['objective_id' => $objective->id],
+    ]);
+    $completed->newQuery()->where('id', $completed->id)->update(['created_at' => now()->subHour()]);
+
+    $resumable = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 8,
+        'metadata' => ['objective_id' => $objective->id],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/objectives/{$objective->slug}/attempts");
+
+    $response->assertStatus(200);
+    expect($response->json('data.attempts'))->toHaveCount(2)
+        ->and($response->json('data.attempts.0.id'))->toBe($resumable->id)
+        ->and($response->json('data.attempts.0.can_resume'))->toBeTrue()
+        ->and($response->json('data.summary.count'))->toBe(1);
 });
 
 // ── Unpaid user (403 JSON with message key) ───────────────────────────────

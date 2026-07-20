@@ -1,18 +1,16 @@
 <template>
     <AdminLayout>
-        <div class="px-4 sm:px-6 lg:px-8 py-8">
+        <div class="px-4 py-8 sm:px-6 lg:px-8">
             <!-- Header -->
             <div class="sm:flex sm:items-center">
                 <div class="sm:flex-auto">
                     <h1 class="text-3xl font-semibold text-gray-900 dark:text-white">Usages</h1>
-                    <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">
-                        Manage usage classifications (e.g., free, exam, diagnostic, premium)
-                    </p>
+                    <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">Manage usage classifications (e.g., free, exam, diagnostic, premium)</p>
                 </div>
             </div>
 
             <!-- Filters -->
-            <div class="mt-8 bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6">
+            <div class="mt-8 rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <!-- Search -->
                     <div>
@@ -41,7 +39,10 @@
 
             <div class="mt-6 sm:flex sm:items-center sm:justify-between">
                 <div class="sm:mt-0">
-                    <Link :href="route('admin.master.usages.create')" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 font-medium text-sm">
+                    <Link
+                        :href="route('admin.master.usages.create')"
+                        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-indigo-700"
+                    >
                         <Plus class="h-4 w-4" />
                         Create Usage
                     </Link>
@@ -49,35 +50,25 @@
             </div>
 
             <!-- Usages Table -->
-            <div class="mt-8 bg-white dark:bg-gray-800 shadow-sm rounded-lg overflow-hidden">
+            <div class="mt-8 overflow-hidden rounded-lg bg-white shadow-sm dark:bg-gray-800">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                        <thead class="bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
+                        <thead class="border-b border-gray-200 bg-gray-100 dark:border-gray-600 dark:bg-gray-700">
                             <tr>
-                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">
-                                    Name
-                                </th>
-                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">
-                                    Description
-                                </th>
-                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">
-                                    Actions
-                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">Name</th>
+                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">Description</th>
+                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">Actions</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
-                            <tr
-                                v-for="usage in usages.data"
-                                :key="usage.id"
-                                class="hover:bg-gray-50 dark:hover:bg-gray-700"
-                            >
+                        <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                            <tr v-for="usage in usages.data" :key="usage.id" class="hover:bg-gray-50 dark:hover:bg-gray-700">
                                 <td class="px-3 py-4 text-sm text-gray-900 dark:text-white">
                                     <div class="font-medium">{{ usage.name }}</div>
                                 </td>
                                 <td class="px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
                                     <div class="max-w-xs">{{ usage.description || '-' }}</div>
                                 </td>
-                                <td class="whitespace-nowrap px-3 py-4 text-sm">
+                                <td class="px-3 py-4 text-sm whitespace-nowrap">
                                     <div class="flex items-center space-x-3">
                                         <Link
                                             :href="route('admin.master.usages.edit', usage.id)"
@@ -99,7 +90,7 @@
                 </div>
 
                 <!-- Empty State -->
-                <div v-if="usages.data.length === 0" class="text-center py-12">
+                <div v-if="usages.data.length === 0" class="py-12 text-center">
                     <div class="mx-auto h-12 w-12 text-gray-400">
                         <Brain class="h-12 w-12" />
                     </div>
@@ -112,19 +103,8 @@
             <div v-if="usages.data.length > 0" class="mt-6">
                 <nav class="flex items-center justify-between">
                     <div class="flex flex-1 justify-between sm:hidden">
-                        <Button
-                            :disabled="!usages.prev_page_url"
-                            @click="navigate(usages.prev_page_url)"
-                            variant="outline"
-                        >
-                            Previous
-                        </Button>
-                        <Button
-                            :disabled="!usages.next_page_url"
-                            @click="navigate(usages.next_page_url)"
-                            variant="outline"
-                            class="ml-3"
-                        >
+                        <Button :disabled="!usages.prev_page_url" @click="navigate(usages.prev_page_url)" variant="outline"> Previous </Button>
+                        <Button :disabled="!usages.next_page_url" @click="navigate(usages.next_page_url)" variant="outline" class="ml-3">
                             Next
                         </Button>
                     </div>
@@ -164,17 +144,16 @@
                 </nav>
             </div>
         </div>
-
     </AdminLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Brain, Plus } from 'lucide-vue-next';
-import { debounce } from 'lodash';
 import { Button, Input, Label } from '@/components/ui';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Link, router } from '@inertiajs/vue3';
+import { debounce } from 'lodash';
+import { Brain, Plus } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 const props = defineProps({
     usages: Object,
@@ -195,7 +174,7 @@ const applyFilters = () => {
     const filterData = Object.fromEntries(
         Object.entries({
             search: filters.value.search,
-        }).filter(([, value]) => value !== '' && value !== null && value !== undefined)
+        }).filter(([, value]) => value !== '' && value !== null && value !== undefined),
     );
 
     router.get(route('admin.master.usages.index'), filterData, {
@@ -216,10 +195,14 @@ const clearFilters = () => {
 
 const navigate = (url: string | null) => {
     if (url) {
-        router.get(url, {}, {
-            preserveState: true,
-            preserveScroll: true,
-        });
+        router.get(
+            url,
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
     }
 };
 
@@ -231,6 +214,4 @@ const deleteUsage = (usage) => {
         });
     }
 };
-
-
 </script>

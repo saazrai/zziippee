@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
-import LearnLayout from '@/layouts/LearnLayout.vue';
 import ProductTypeNav from '@/components/learn/ProductTypeNav.vue';
 import { useTheme } from '@/composables/useTheme';
+import LearnLayout from '@/layouts/LearnLayout.vue';
 import {
+    AcademicCapIcon,
+    ArrowRightIcon,
+    BeakerIcon,
     BookOpenIcon,
+    ClipboardDocumentListIcon,
     DocumentTextIcon,
     PlayCircleIcon,
-    AcademicCapIcon,
-    ClipboardDocumentListIcon,
-    BeakerIcon,
     RectangleGroupIcon,
     SparklesIcon,
-    ArrowRightIcon,
 } from '@heroicons/vue/24/outline';
+import { Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { route } from 'ziggy-js';
 
 interface ProductType {
     id: number;
@@ -67,24 +67,24 @@ const completionPct = computed(() => {
 
 const typeIconMap: Record<string, any> = {
     'study-notes': DocumentTextIcon,
-    'lesson': BookOpenIcon,
+    lesson: BookOpenIcon,
     'practice-quiz': ClipboardDocumentListIcon,
-    'exam': BeakerIcon,
-    'flashcards': AcademicCapIcon,
-    'videos': PlayCircleIcon,
-    'resources': RectangleGroupIcon,
-    'activities': SparklesIcon,
+    exam: BeakerIcon,
+    flashcards: AcademicCapIcon,
+    videos: PlayCircleIcon,
+    resources: RectangleGroupIcon,
+    activities: SparklesIcon,
 };
 
 const typeTaglineMap: Record<string, string> = {
     'study-notes': 'The condensed body of knowledge, topic by topic',
-    'lesson': 'Structured lessons that build domain by domain',
+    lesson: 'Structured lessons that build domain by domain',
     'practice-quiz': 'Per-objective drills with instant feedback',
-    'exam': 'Full-length, timed exam simulations',
-    'flashcards': 'Rapid-recall drills for key terms',
-    'videos': 'Expert walkthroughs of hard concepts',
-    'resources': 'References, downloads and tools',
-    'activities': 'Hands-on labs and exercises',
+    exam: 'Full-length, timed exam simulations',
+    flashcards: 'Rapid-recall drills for key terms',
+    videos: 'Expert walkthroughs of hard concepts',
+    resources: 'References, downloads and tools',
+    activities: 'Hands-on labs and exercises',
 };
 
 function iconForType(slug: string) {
@@ -116,23 +116,14 @@ function pad(n: number): string {
         <Head :title="product.name" />
 
         <div :class="['flex flex-col gap-6 lg:flex-row', isDark ? 'text-white' : 'text-gray-900']">
-
             <!-- Left: Product Type Navigation -->
             <ProductTypeNav :product="product" />
 
             <!-- Right: Main content -->
-            <div class="flex-1 min-w-0 space-y-5">
-
+            <div class="min-w-0 flex-1 space-y-5">
                 <!-- Hero card -->
-                <div
-                    :class="[
-                        'rounded-2xl border p-6',
-                        isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200',
-                    ]"
-                >
-                    <p :class="['text-xs font-medium mb-2', isDark ? 'text-gray-500' : 'text-gray-400']">
-                        {{ course.code }} · Certification track
-                    </p>
+                <div :class="['rounded-2xl border p-6', isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white']">
+                    <p :class="['mb-2 text-xs font-medium', isDark ? 'text-gray-500' : 'text-gray-400']">{{ course.code }} · Certification track</p>
                     <h1 :class="['text-2xl font-bold', isDark ? 'text-white' : 'text-gray-900']">
                         {{ product.name }}
                     </h1>
@@ -155,13 +146,13 @@ function pad(n: number): string {
                     <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                         <!-- Progress bar -->
                         <div v-if="progress.total_lessons > 0" class="flex-1 sm:max-w-xs">
-                            <div class="flex items-center justify-between text-xs mb-1.5">
+                            <div class="mb-1.5 flex items-center justify-between text-xs">
                                 <span :class="isDark ? 'text-gray-400' : 'text-gray-500'">Progress</span>
                                 <span :class="['font-medium tabular-nums', isDark ? 'text-gray-300' : 'text-gray-700']">
                                     {{ progress.completed_lessons }}/{{ progress.total_lessons }} lessons
                                 </span>
                             </div>
-                            <div :class="['h-2 rounded-full overflow-hidden', isDark ? 'bg-gray-700' : 'bg-gray-200']">
+                            <div :class="['h-2 overflow-hidden rounded-full', isDark ? 'bg-gray-700' : 'bg-gray-200']">
                                 <div
                                     class="h-full rounded-full transition-all duration-700"
                                     :class="isDark ? 'bg-blue-400' : 'bg-[#007AFF]'"
@@ -175,8 +166,8 @@ function pad(n: number): string {
                             v-if="primaryType?.route"
                             :href="route(primaryType.route, product.slug)"
                             :class="[
-                                'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors shrink-0',
-                                isDark ? 'bg-blue-500 hover:bg-blue-400 text-white' : 'bg-[#007AFF] hover:bg-[#006AE0] text-white',
+                                'inline-flex shrink-0 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors',
+                                isDark ? 'bg-blue-500 text-white hover:bg-blue-400' : 'bg-[#007AFF] text-white hover:bg-[#006AE0]',
                             ]"
                         >
                             {{ progress.completed_lessons > 0 ? 'Continue studying' : 'Begin preparation' }}
@@ -187,12 +178,9 @@ function pad(n: number): string {
 
                 <!-- Study modes -->
                 <div>
-                    <h2 :class="['text-sm font-semibold mb-3 px-1', isDark ? 'text-gray-400' : 'text-gray-500']">
-                        Study modes
-                    </h2>
+                    <h2 :class="['mb-3 px-1 text-sm font-semibold', isDark ? 'text-gray-400' : 'text-gray-500']">Study modes</h2>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <template v-for="t in product.types" :key="t.id">
-
                             <!-- Active mode -->
                             <Link
                                 v-if="t.route"
@@ -200,27 +188,27 @@ function pad(n: number): string {
                                 :class="[
                                     'group flex items-start gap-4 rounded-2xl border p-5 transition-colors',
                                     isDark
-                                        ? 'bg-gray-800 border-gray-700 hover:border-gray-600'
-                                        : 'bg-white border-gray-200 hover:border-gray-300 hover:shadow-sm',
+                                        ? 'border-gray-700 bg-gray-800 hover:border-gray-600'
+                                        : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm',
                                 ]"
                             >
                                 <span
                                     :class="[
                                         'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border',
-                                        isDark
-                                            ? 'border-gray-600 bg-gray-700 text-blue-400'
-                                            : 'border-gray-100 bg-gray-50 text-[#007AFF]',
+                                        isDark ? 'border-gray-600 bg-gray-700 text-blue-400' : 'border-gray-100 bg-gray-50 text-[#007AFF]',
                                     ]"
                                 >
                                     <component :is="iconForType(t.slug)" class="h-5 w-5" />
                                 </span>
-                                <div class="flex-1 min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <p :class="['text-sm font-semibold', isDark ? 'text-white' : 'text-gray-900']">{{ t.name }}</p>
-                                    <p :class="['mt-0.5 text-xs leading-relaxed', isDark ? 'text-gray-500' : 'text-gray-500']">{{ taglineForType(t.slug) }}</p>
+                                    <p :class="['mt-0.5 text-xs leading-relaxed', isDark ? 'text-gray-500' : 'text-gray-500']">
+                                        {{ taglineForType(t.slug) }}
+                                    </p>
                                 </div>
                                 <ArrowRightIcon
                                     :class="[
-                                        'h-4 w-4 shrink-0 mt-0.5 opacity-0 -translate-x-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0',
+                                        'mt-0.5 h-4 w-4 shrink-0 -translate-x-1 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100',
                                         isDark ? 'text-gray-400' : 'text-gray-400',
                                     ]"
                                 />
@@ -242,35 +230,28 @@ function pad(n: number): string {
                                 >
                                     <component :is="iconForType(t.slug)" class="h-5 w-5" />
                                 </span>
-                                <div class="flex-1 min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-2">
                                         <p :class="['text-sm font-semibold', isDark ? 'text-gray-400' : 'text-gray-600']">{{ t.name }}</p>
-                                        <span :class="['text-[10px] px-1.5 py-0.5 rounded font-medium', isDark ? 'bg-gray-700 text-gray-500' : 'bg-gray-100 text-gray-400']">Soon</span>
+                                        <span
+                                            :class="[
+                                                'rounded px-1.5 py-0.5 text-[10px] font-medium',
+                                                isDark ? 'bg-gray-700 text-gray-500' : 'bg-gray-100 text-gray-400',
+                                            ]"
+                                            >Soon</span
+                                        >
                                     </div>
                                     <p :class="['mt-0.5 text-xs', isDark ? 'text-gray-600' : 'text-gray-400']">{{ taglineForType(t.slug) }}</p>
                                 </div>
                             </div>
-
                         </template>
                     </div>
                 </div>
 
                 <!-- Body of Knowledge -->
-                <div
-                    :class="[
-                        'rounded-2xl border overflow-hidden',
-                        isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200',
-                    ]"
-                >
-                    <div
-                        :class="[
-                            'flex items-center justify-between px-6 py-4 border-b',
-                            isDark ? 'border-gray-700' : 'border-gray-100',
-                        ]"
-                    >
-                        <h2 :class="['text-sm font-semibold', isDark ? 'text-white' : 'text-gray-900']">
-                            Body of Knowledge
-                        </h2>
+                <div :class="['overflow-hidden rounded-2xl border', isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white']">
+                    <div :class="['flex items-center justify-between border-b px-6 py-4', isDark ? 'border-gray-700' : 'border-gray-100']">
+                        <h2 :class="['text-sm font-semibold', isDark ? 'text-white' : 'text-gray-900']">Body of Knowledge</h2>
                         <span :class="['text-xs tabular-nums', isDark ? 'text-gray-500' : 'text-gray-400']">
                             {{ course.domains.length }} {{ course.domains.length === 1 ? 'domain' : 'domains' }}
                         </span>
@@ -281,11 +262,11 @@ function pad(n: number): string {
                             v-for="domain in course.domains"
                             :key="domain.id"
                             :class="[
-                                'flex items-center gap-4 px-6 py-3.5 border-b last:border-b-0',
+                                'flex items-center gap-4 border-b px-6 py-3.5 last:border-b-0',
                                 isDark ? 'border-gray-700 hover:bg-gray-700/40' : 'border-gray-100 hover:bg-gray-50',
                             ]"
                         >
-                            <span :class="['text-xs font-mono tabular-nums w-6 shrink-0 text-right', isDark ? 'text-gray-600' : 'text-gray-400']">
+                            <span :class="['w-6 shrink-0 text-right font-mono text-xs tabular-nums', isDark ? 'text-gray-600' : 'text-gray-400']">
                                 {{ pad(domain.number) }}
                             </span>
                             <p :class="['flex-1 text-sm font-medium', isDark ? 'text-gray-200' : 'text-gray-800']">
@@ -293,17 +274,14 @@ function pad(n: number): string {
                             </p>
                             <span
                                 v-if="domain.lessons?.length"
-                                :class="['text-xs shrink-0 tabular-nums', isDark ? 'text-gray-500' : 'text-gray-400']"
+                                :class="['shrink-0 text-xs tabular-nums', isDark ? 'text-gray-500' : 'text-gray-400']"
                             >
                                 {{ domain.lessons.length }} {{ domain.lessons.length === 1 ? 'lesson' : 'lessons' }}
                             </span>
                         </li>
                     </ol>
-                    <p v-else :class="['px-6 py-10 text-center text-sm', isDark ? 'text-gray-500' : 'text-gray-400']">
-                        No domains yet.
-                    </p>
+                    <p v-else :class="['px-6 py-10 text-center text-sm', isDark ? 'text-gray-500' : 'text-gray-400']">No domains yet.</p>
                 </div>
-
             </div>
         </div>
     </LearnLayout>

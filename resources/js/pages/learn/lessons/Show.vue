@@ -1,57 +1,68 @@
 <template>
     <div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
         <!-- Hero Section -->
-        <div class="relative overflow-hidden bg-white rounded-2xl shadow-xl mb-8">
+        <div class="relative mb-8 overflow-hidden rounded-2xl bg-white shadow-xl">
             <div class="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-5"></div>
             <div class="relative px-8 py-12">
                 <div class="max-w-4xl">
                     <!-- Breadcrumb -->
-                    <nav class="flex items-center space-x-2 text-sm text-gray-600 mb-6">
-                        <Link :href="route('lessons', { product: product.slug })" 
-                              class="hover:text-blue-600 transition-colors flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    <nav class="mb-6 flex items-center space-x-2 text-sm text-gray-600">
+                        <Link :href="route('lessons', { product: product.slug })" class="flex items-center transition-colors hover:text-blue-600">
+                            <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                             </svg>
                             Quiz Modules
                         </Link>
                         <span class="text-gray-400">/</span>
-                        <span class="font-medium text-gray-900">{{ lesson?.name || "" }}</span>
+                        <span class="font-medium text-gray-900">{{ lesson?.name || '' }}</span>
                     </nav>
 
                     <div class="flex items-center justify-between">
-                        <div class="flex items-center mb-4">
-                            <div class="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl mr-6 shadow-lg">
-                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        <div class="mb-4 flex items-center">
+                            <div
+                                class="mr-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-r from-blue-500 to-purple-500 shadow-lg"
+                            >
+                                <svg class="h-8 w-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                    ></path>
                                 </svg>
                             </div>
                             <div>
-                                <h1 class="text-4xl font-bold text-gray-900 mb-2">{{ lesson?.name || "" }}</h1>
+                                <h1 class="mb-2 text-4xl font-bold text-gray-900">{{ lesson?.name || '' }}</h1>
                                 <div class="flex items-center space-x-4 text-lg text-gray-600">
                                     <span class="flex items-center">
-                                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        <svg class="mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
                                         {{ total_questions }} questions
                                     </span>
                                     <span v-if="assessments?.length" class="flex items-center">
-                                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M5 13l4 4L19 7"/>
+                                        <svg class="mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M5 13l4 4L19 7" />
                                         </svg>
                                         {{ assessments.length }} attempt{{ assessments.length !== 1 ? 's' : '' }}
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <!-- Action Buttons -->
                         <div class="flex space-x-4">
                             <button
                                 @click="startQuiz"
-                                class="inline-flex items-center px-8 py-4 border border-transparent text-lg font-medium rounded-xl text-white bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1"
+                                class="inline-flex transform items-center rounded-xl border border-transparent bg-gradient-to-r from-green-500 to-green-600 px-8 py-4 text-lg font-medium text-white shadow-lg transition-all duration-200 hover:-translate-y-1 hover:from-green-600 hover:to-green-700 hover:shadow-xl focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:outline-none"
                             >
-                                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a2 2 0 011.414.586l.828.828a2 2 0 002.828 0l.828-.828a2 2 0 011.414-.586H18M7 9a2 2 0 012-2h6a2 2 0 012 2v10a2 2 0 01-2-2V9z"/>
+                                <svg class="mr-2 h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a2 2 0 011.414.586l.828.828a2 2 0 002.828 0l.828-.828a2 2 0 011.414-.586H18M7 9a2 2 0 012-2h6a2 2 0 012 2v10a2 2 0 01-2-2V9z"
+                                    />
                                 </svg>
                                 Start Quiz
                             </button>
@@ -63,27 +74,29 @@
 
         <template v-if="assessments?.length">
             <!-- Main Content Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <div class="mb-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
                 <!-- Left Column: Progress & Score -->
-                <div class="lg:col-span-2 space-y-8">
+                <div class="space-y-8 lg:col-span-2">
                     <!-- Overall Progress Card -->
-                    <div class="bg-white rounded-2xl shadow-lg p-8">
-                        <div class="flex items-center justify-between mb-6">
+                    <div class="rounded-2xl bg-white p-8 shadow-lg">
+                        <div class="mb-6 flex items-center justify-between">
                             <h2 class="text-2xl font-bold text-gray-900">Latest Attempt Progress</h2>
                             <div class="text-sm text-gray-500">
                                 {{ new Date(selectedAssessment?.updated_at).toLocaleDateString() }}
                             </div>
                         </div>
-                        
+
                         <!-- Progress Visualization -->
-                        <div class="flex items-center mb-8">
-                            <div class="relative w-32 h-32 mr-8">
-                                <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
-                                    <circle cx="50" cy="50" r="45" stroke="#e5e7eb" stroke-width="8" fill="transparent"/>
-                                    <circle 
-                                        cx="50" cy="50" r="45" 
+                        <div class="mb-8 flex items-center">
+                            <div class="relative mr-8 h-32 w-32">
+                                <svg class="h-32 w-32 -rotate-90 transform" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" stroke="#e5e7eb" stroke-width="8" fill="transparent" />
+                                    <circle
+                                        cx="50"
+                                        cy="50"
+                                        r="45"
                                         :stroke="getProgressColor(summary.progressPercentage)"
-                                        stroke-width="8" 
+                                        stroke-width="8"
                                         fill="transparent"
                                         :stroke-dasharray="`${(summary.progressPercentage * 282.74) / 100} 282.74`"
                                         stroke-linecap="round"
@@ -97,14 +110,14 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div class="flex-1">
                                 <div class="grid grid-cols-2 gap-6">
-                                    <div class="text-center p-4 bg-gray-50 rounded-xl">
+                                    <div class="rounded-xl bg-gray-50 p-4 text-center">
                                         <div class="text-3xl font-bold text-blue-600">{{ attempted }}</div>
                                         <div class="text-sm text-gray-600">Answered</div>
                                     </div>
-                                    <div class="text-center p-4 bg-gray-50 rounded-xl">
+                                    <div class="rounded-xl bg-gray-50 p-4 text-center">
                                         <div class="text-3xl font-bold text-gray-600">{{ total_questions }}</div>
                                         <div class="text-sm text-gray-600">Total</div>
                                     </div>
@@ -114,12 +127,12 @@
 
                         <!-- Progress Bar -->
                         <div class="mb-6">
-                            <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <div class="mb-2 flex justify-between text-sm text-gray-600">
                                 <span>Question Progress</span>
                                 <span>{{ attempted }} of {{ total_questions }} questions</span>
                             </div>
-                            <div class="w-full bg-gray-200 rounded-full h-4">
-                                <div 
+                            <div class="h-4 w-full rounded-full bg-gray-200">
+                                <div
                                     class="h-4 rounded-full transition-all duration-1000"
                                     :class="getProgressColorClass(summary.progressPercentage)"
                                     :style="`width: ${summary.progressPercentage}%`"
@@ -133,21 +146,26 @@
                                 v-if="hasPendingQuestions"
                                 method="post"
                                 :href="resumeUrl"
-                                class="flex-1 inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-xl text-white bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 shadow-md hover:shadow-lg transition-all duration-200"
+                                class="inline-flex flex-1 items-center justify-center rounded-xl border border-transparent bg-gradient-to-r from-green-500 to-green-600 px-6 py-3 text-base font-medium text-white shadow-md transition-all duration-200 hover:from-green-600 hover:to-green-700 hover:shadow-lg focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:outline-none"
                             >
-                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a2 2 0 011.414.586l.828.828a2 2 0 002.828 0l.828-.828a2 2 0 011.414-.586H18M7 9a2 2 0 012-2h6a2 2 0 012 2v10a2 2 0 01-2-2V9z"/>
+                                <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a2 2 0 011.414.586l.828.828a2 2 0 002.828 0l.828-.828a2 2 0 011.414-.586H18M7 9a2 2 0 012-2h6a2 2 0 012 2v10a2 2 0 01-2-2V9z"
+                                    />
                                 </svg>
                                 Resume Quiz
                             </Link>
-                            
+
                             <Link
                                 v-if="attempted > 0"
                                 :href="route('assessment.review', [product.slug, lesson.slug, selectedAssessment.id])"
-                                class="flex-1 inline-flex items-center justify-center px-6 py-3 border border-gray-300 text-base font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 shadow-md hover:shadow-lg transition-all duration-200"
+                                class="inline-flex flex-1 items-center justify-center rounded-xl border border-gray-300 bg-white px-6 py-3 text-base font-medium text-gray-700 shadow-md transition-all duration-200 hover:bg-gray-50 hover:shadow-lg focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
                             >
-                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                 </svg>
                                 Review Quiz
                             </Link>
@@ -158,21 +176,27 @@
                 <!-- Right Column: Score Card -->
                 <div class="space-y-8">
                     <!-- Score Card -->
-                    <div class="bg-white rounded-2xl shadow-lg p-8">
-                        <h3 class="text-xl font-bold text-gray-900 mb-6">Performance Score</h3>
-                        
+                    <div class="rounded-2xl bg-white p-8 shadow-lg">
+                        <h3 class="mb-6 text-xl font-bold text-gray-900">Performance Score</h3>
+
                         <!-- Large Score Display -->
-                        <div class="text-center mb-8">
-                            <div 
-                                class="text-6xl font-bold mb-2"
-                                :class="summary.score_percentage >= (product?.course?.exam_setting?.percentage ?? 70) ? 'text-green-500' : 'text-red-500'"
+                        <div class="mb-8 text-center">
+                            <div
+                                class="mb-2 text-6xl font-bold"
+                                :class="
+                                    summary.score_percentage >= (product?.course?.exam_setting?.percentage ?? 70) ? 'text-green-500' : 'text-red-500'
+                                "
                             >
                                 {{ summary.score_percentage }}%
                             </div>
                             <div class="text-lg text-gray-600">Accuracy</div>
-                            <div 
-                                class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium mt-2"
-                                :class="summary.score_percentage >= (product?.course?.exam_setting?.percentage ?? 70) ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                            <div
+                                class="mt-2 inline-flex items-center rounded-full px-3 py-1 text-sm font-medium"
+                                :class="
+                                    summary.score_percentage >= (product?.course?.exam_setting?.percentage ?? 70)
+                                        ? 'bg-green-100 text-green-800'
+                                        : 'bg-red-100 text-red-800'
+                                "
                             >
                                 {{ summary.score_percentage >= (product?.course?.exam_setting?.percentage ?? 70) ? 'Passing' : 'Needs Improvement' }}
                             </div>
@@ -180,23 +204,23 @@
 
                         <!-- Score Details -->
                         <div class="space-y-4">
-                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg bg-gray-50 p-3">
                                 <span class="text-sm font-medium text-gray-700">Exam Date</span>
                                 <span class="text-sm text-gray-900">{{ new Date(selectedAssessment?.updated_at).toLocaleString() }}</span>
                             </div>
-                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg bg-gray-50 p-3">
                                 <span class="text-sm font-medium text-gray-700">Total Duration</span>
                                 <span class="text-sm text-gray-900">{{ formatTime(summary.duration_seconds) }}</span>
                             </div>
-                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg bg-gray-50 p-3">
                                 <span class="text-sm font-medium text-gray-700">Avg. Answer Time</span>
                                 <span class="text-sm text-gray-900">{{ formatTime(summary.average_response_time) }}</span>
                             </div>
-                            <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg bg-green-50 p-3">
                                 <span class="text-sm font-medium text-green-700">Avg. Correct Time</span>
                                 <span class="text-sm text-green-900">{{ formatTime(summary.average_correct_time) }}</span>
                             </div>
-                            <div class="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg bg-red-50 p-3">
                                 <span class="text-sm font-medium text-red-700">Avg. Incorrect Time</span>
                                 <span class="text-sm text-red-900">{{ formatTime(summary.average_incorrect_time) }}</span>
                             </div>
@@ -206,37 +230,27 @@
             </div>
 
             <!-- Previous Attempts Section -->
-            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
-                <div class="px-8 py-6 border-b border-gray-200">
+            <div class="overflow-hidden rounded-2xl bg-white shadow-lg">
+                <div class="border-b border-gray-200 px-8 py-6">
                     <h2 class="text-2xl font-bold text-gray-900">Previous Attempts</h2>
-                    <p class="text-gray-600 mt-1">Track your progress over time</p>
+                    <p class="mt-1 text-gray-600">Track your progress over time</p>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-8 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">
-                                    Date & Time
-                                </th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">
-                                    Status
-                                </th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">
-                                    Questions
-                                </th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">
-                                    Score
-                                </th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider hidden md:table-cell">
+                                <th class="px-8 py-4 text-left text-sm font-semibold tracking-wider text-gray-700 uppercase">Date & Time</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold tracking-wider text-gray-700 uppercase">Status</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold tracking-wider text-gray-700 uppercase">Questions</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold tracking-wider text-gray-700 uppercase">Score</th>
+                                <th class="hidden px-6 py-4 text-left text-sm font-semibold tracking-wider text-gray-700 uppercase md:table-cell">
                                     Duration
                                 </th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider hidden lg:table-cell">
+                                <th class="hidden px-6 py-4 text-left text-sm font-semibold tracking-wider text-gray-700 uppercase lg:table-cell">
                                     Avg. Time
                                 </th>
-                                <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 uppercase tracking-wider">
-                                    Action
-                                </th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold tracking-wider text-gray-700 uppercase">Action</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
@@ -247,8 +261,8 @@
                                 class="cursor-pointer transition-all duration-200"
                                 :class="[
                                     item.id === selectedAssessment.id
-                                        ? 'bg-blue-50 border-l-4 border-blue-500 shadow-md'
-                                        : 'hover:bg-gray-50 hover:shadow-sm'
+                                        ? 'border-l-4 border-blue-500 bg-blue-50 shadow-md'
+                                        : 'hover:bg-gray-50 hover:shadow-sm',
                                 ]"
                             >
                                 <td class="px-8 py-6">
@@ -261,12 +275,9 @@
                                 </td>
                                 <td class="px-6 py-6">
                                     <div class="flex items-center">
-                                        <div 
-                                            class="flex-shrink-0 w-2 h-2 rounded-full mr-3"
-                                            :class="getStatusColor(item.status)"
-                                        ></div>
-                                        <span 
-                                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize"
+                                        <div class="mr-3 h-2 w-2 flex-shrink-0 rounded-full" :class="getStatusColor(item.status)"></div>
+                                        <span
+                                            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
                                             :class="getStatusBadgeClass(item.status)"
                                         >
                                             {{ item.status }}
@@ -274,25 +285,27 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-6">
-                                    <div class="text-sm font-medium text-gray-900">
-                                        {{ item.responses?.length || 0 }} / {{ total_questions }}
-                                    </div>
+                                    <div class="text-sm font-medium text-gray-900">{{ item.responses?.length || 0 }} / {{ total_questions }}</div>
                                     <div class="text-sm text-gray-500">
                                         {{ Math.round(((item.responses?.length || 0) / total_questions) * 100) }}% complete
                                     </div>
                                 </td>
                                 <td class="px-6 py-6">
-                                    <div 
+                                    <div
                                         class="text-sm font-bold"
-                                        :class="item.score_percentage >= (product?.course?.exam_setting?.percentage ?? 70) ? 'text-green-600' : 'text-red-600'"
+                                        :class="
+                                            item.score_percentage >= (product?.course?.exam_setting?.percentage ?? 70)
+                                                ? 'text-green-600'
+                                                : 'text-red-600'
+                                        "
                                     >
                                         {{ item.score_percentage }}%
                                     </div>
                                 </td>
-                                <td class="px-6 py-6 hidden md:table-cell">
+                                <td class="hidden px-6 py-6 md:table-cell">
                                     <div class="text-sm text-gray-900">{{ formatTime(item.duration_seconds) }}</div>
                                 </td>
-                                <td class="px-6 py-6 hidden lg:table-cell">
+                                <td class="hidden px-6 py-6 lg:table-cell">
                                     <div class="text-sm text-gray-900">{{ formatTime(item.average_response_time) }}</div>
                                 </td>
                                 <td class="px-6 py-6 text-center" @click.stop>
@@ -300,25 +313,32 @@
                                         <Link
                                             v-if="item.status === 'completed'"
                                             :href="route('assessment.review', [product.slug, lesson.slug, item.id])"
-                                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors shadow-sm hover:shadow-md"
+                                            class="inline-flex items-center rounded-lg border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 hover:shadow-md focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
                                         >
-                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                            <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                             </svg>
                                             Review
                                         </Link>
                                         <Link
                                             v-else-if="item.status === 'in_progress' || item.status === 'paused'"
                                             method="post"
-                                            :href="route('assessment.start', {
-                                                product: product.slug,
-                                                lesson: lesson.slug,
-                                                assessment: item.id,
-                                            })"
-                                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors shadow-sm hover:shadow-md"
+                                            :href="
+                                                route('assessment.start', {
+                                                    product: product.slug,
+                                                    lesson: lesson.slug,
+                                                    assessment: item.id,
+                                                })
+                                            "
+                                            class="inline-flex items-center rounded-lg border border-transparent bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 hover:shadow-md focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:outline-none"
                                         >
-                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a2 2 0 011.414.586l.828.828a2 2 0 002.828 0l.828-.828a2 2 0 011.414-.586H18M7 9a2 2 0 012-2h6a2 2 0 012 2v10a2 2 0 01-2-2V9z"/>
+                                            <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    stroke-width="2"
+                                                    d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a2 2 0 011.414.586l.828.828a2 2 0 002.828 0l.828-.828a2 2 0 011.414-.586H18M7 9a2 2 0 012-2h6a2 2 0 012 2v10a2 2 0 01-2-2V9z"
+                                                />
                                             </svg>
                                             Resume
                                         </Link>
@@ -332,22 +352,32 @@
         </template>
 
         <!-- No Attempts State -->
-        <div v-else class="bg-white rounded-2xl shadow-lg p-12 text-center">
-            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        <div v-else class="rounded-2xl bg-white p-12 text-center shadow-lg">
+            <div class="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-gray-100">
+                <svg class="h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    ></path>
                 </svg>
             </div>
-            <h3 class="text-2xl font-bold text-gray-900 mb-4">Ready to Start?</h3>
-            <p class="text-gray-600 mb-8 max-w-md mx-auto">
+            <h3 class="mb-4 text-2xl font-bold text-gray-900">Ready to Start?</h3>
+            <p class="mx-auto mb-8 max-w-md text-gray-600">
                 You haven't attempted this quiz yet. Click the button below to begin your first practice session.
             </p>
             <button
                 @click="startQuiz"
-                class="inline-flex items-center px-8 py-4 border border-transparent text-lg font-medium rounded-xl text-white bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1"
+                class="inline-flex transform items-center rounded-xl border border-transparent bg-gradient-to-r from-blue-500 to-blue-600 px-8 py-4 text-lg font-medium text-white shadow-lg transition-all duration-200 hover:-translate-y-1 hover:from-blue-600 hover:to-blue-700 hover:shadow-xl focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
             >
-                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a2 2 0 011.414.586l.828.828a2 2 0 002.828 0l.828-.828a2 2 0 011.414-.586H18M7 9a2 2 0 012-2h6a2 2 0 012 2v10a2 2 0 01-2-2V9z"/>
+                <svg class="mr-2 h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a2 2 0 011.414.586l.828.828a2 2 0 002.828 0l.828-.828a2 2 0 011.414-.586H18M7 9a2 2 0 012-2h6a2 2 0 012 2v10a2 2 0 01-2-2V9z"
+                    />
                 </svg>
                 Start Your First Quiz
             </button>
@@ -356,10 +386,9 @@
 </template>
 
 <script setup>
-import { Link, router } from "@inertiajs/vue3";
-import axios from "axios";
-import { defineProps, computed, ref } from "vue";
-import Layout from "@/layouts/LearnLayout.vue";
+import Layout from '@/layouts/LearnLayout.vue';
+import { Link, router } from '@inertiajs/vue3';
+import { computed, defineProps, ref } from 'vue';
 
 defineOptions({ layout: Layout });
 
@@ -374,11 +403,7 @@ const props = defineProps({
 });
 
 const selectedAssessment = ref(
-    props.assessments.length
-        ? [...props.assessments].sort(
-              (a, b) => new Date(b.updated_at) - new Date(a.updated_at)
-          )[0]
-        : null
+    props.assessments.length ? [...props.assessments].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))[0] : null,
 );
 const attempted = computed(() => selectedAssessment.value?.responses?.length || 0);
 
@@ -386,25 +411,18 @@ const summary = computed(() => {
     const attemptedCount = attempted.value;
     const totalDuration = selectedAssessment.value?.duration_seconds || 0;
     const averageAnswerTime = selectedAssessment.value?.average_response_time || 0;
-    const passPercentage =
-        props.product?.course?.exam_setting?.percentage ?? 70;
+    const passPercentage = props.product?.course?.exam_setting?.percentage ?? 70;
 
     return {
-        progressPercentage: props.total_questions
-            ? Math.round((attemptedCount / props.total_questions) * 100)
-            : 0,
+        progressPercentage: props.total_questions ? Math.round((attemptedCount / props.total_questions) * 100) : 0,
         progressBarColor:
             Math.round((attemptedCount / props.total_questions) * 100) === 100
-                ? "bg-green-500"
-                : Math.round((attemptedCount / props.total_questions) * 100) >
-                  50
-                ? "bg-blue-500"
-                : "bg-yellow-400",
+                ? 'bg-green-500'
+                : Math.round((attemptedCount / props.total_questions) * 100) > 50
+                  ? 'bg-blue-500'
+                  : 'bg-yellow-400',
         score_percentage: selectedAssessment.value?.score_percentage || 0,
-        scoreColor:
-            (selectedAssessment.value?.score_percentage || 0) >= passPercentage
-                ? "text-green-600"
-                : "text-red-600",
+        scoreColor: (selectedAssessment.value?.score_percentage || 0) >= passPercentage ? 'text-green-600' : 'text-red-600',
         duration_seconds: totalDuration,
         average_response_time: averageAnswerTime,
         average_correct_time: props.average_correct_time,
@@ -412,14 +430,12 @@ const summary = computed(() => {
     };
 });
 
-const hasPendingQuestions = computed(
-    () => selectedAssessment.value?.status !== 'completed'
-);
+const hasPendingQuestions = computed(() => selectedAssessment.value?.status !== 'completed');
 
 const resumeUrl = computed(() => {
-    if (!selectedAssessment.value) return "#";
+    if (!selectedAssessment.value) return '#';
 
-    return route("assessment.start", {
+    return route('assessment.start', {
         product: props.product.slug,
         lesson: props.lesson.slug,
         assessment: selectedAssessment.value.id,
@@ -443,35 +459,41 @@ const getProgressColorClass = (percentage) => {
 
 const getStatusColor = (status) => {
     switch (status) {
-        case 'completed': return 'bg-green-400';
-        case 'in_progress': return 'bg-blue-400';
-        case 'paused': return 'bg-yellow-400';
-        default: return 'bg-gray-400';
+        case 'completed':
+            return 'bg-green-400';
+        case 'in_progress':
+            return 'bg-blue-400';
+        case 'paused':
+            return 'bg-yellow-400';
+        default:
+            return 'bg-gray-400';
     }
 };
 
 const getStatusBadgeClass = (status) => {
     switch (status) {
-        case 'completed': return 'bg-green-100 text-green-800';
-        case 'in_progress': return 'bg-blue-100 text-blue-800';
-        case 'paused': return 'bg-yellow-100 text-yellow-800';
-        default: return 'bg-gray-100 text-gray-800';
+        case 'completed':
+            return 'bg-green-100 text-green-800';
+        case 'in_progress':
+            return 'bg-blue-100 text-blue-800';
+        case 'paused':
+            return 'bg-yellow-100 text-yellow-800';
+        default:
+            return 'bg-gray-100 text-gray-800';
     }
 };
 
 function formatTime(seconds) {
     const min = Math.floor(seconds / 60);
     const sec = Math.round(seconds % 60);
-    return `${min > 0 ? `${min} min ` : ""}${sec} sec${sec !== 1 ? "s" : ""}`;
+    return `${min > 0 ? `${min} min ` : ''}${sec} sec${sec !== 1 ? 's' : ''}`;
 }
 
 async function startQuiz() {
     try {
-        await router.post(
-            route("assessment.start", [props.product.slug, props.lesson.slug])
-        );
+        await router.post(route('assessment.start', [props.product.slug, props.lesson.slug]));
     } catch (error) {
-        console.error("Error starting assessment:", error);
+        console.error('Error starting assessment:', error);
     }
 }
 

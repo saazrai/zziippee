@@ -4,21 +4,18 @@ import { DropdownMenuSeparator } from 'radix-vue';
 import { computed } from 'vue';
 
 const props = defineProps({
-  asChild: { type: Boolean, required: false },
-  as: { type: null, required: false },
-  class: { type: null, required: false },
+    asChild: { type: Boolean, required: false },
+    as: { type: null, required: false },
+    class: { type: null, required: false },
 });
 
 const delegatedProps = computed(() => {
-  const { ...delegated } = props;
+    const { ...delegated } = props;
 
-  return delegated;
+    return delegated;
 });
 </script>
 
 <template>
-  <DropdownMenuSeparator
-    v-bind="delegatedProps"
-    :class="cn('-mx-1 my-1 h-px bg-muted', props.class)"
-  />
+    <DropdownMenuSeparator v-bind="delegatedProps" :class="cn('bg-muted -mx-1 my-1 h-px', props.class)" />
 </template>

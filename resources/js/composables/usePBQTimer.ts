@@ -1,4 +1,4 @@
-import { ref, computed, onUnmounted } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 
 /**
  * Countdown timer for PBQ exam mode.
@@ -11,90 +11,88 @@ import { ref, computed, onUnmounted } from 'vue';
  *   timer.isDanger       // true when < 30 s left
  */
 export function usePBQTimer(timeLimitSeconds: number, onExpiry: () => void) {
-  const remaining = ref(timeLimitSeconds);
-  const isRunning = ref(false);
-  let interval: ReturnType<typeof setInterval> | null = null;
+    const remaining = ref(timeLimitSeconds);
+    const isRunning = ref(false);
+    let interval: ReturnType<typeof setInterval> | null = null;
 
-  // ── Derived state ──────────────────────────────────────────────────────────
+    // ── Derived state ──────────────────────────────────────────────────────────
 
-  const formattedTime = computed(() => {
-    const total = Math.max(0, remaining.value);
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const s = total % 60;
+    const formattedTime = computed(() => {
+        const total = Math.max(0, remaining.value);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
 
-    if (h > 0) {
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  });
+        if (h > 0) {
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    });
 
-  /** Yellow warning: under 2 minutes remaining */
-  const isWarning = computed(() => remaining.value <= 120 && remaining.value > 30);
+    /** Yellow warning: under 2 minutes remaining */
+    const isWarning = computed(() => remaining.value <= 120 && remaining.value > 30);
 
-  /** Red danger: under 30 seconds remaining */
-  const isDanger = computed(() => remaining.value <= 30 && remaining.value > 0);
+    /** Red danger: under 30 seconds remaining */
+    const isDanger = computed(() => remaining.value <= 30 && remaining.value > 0);
 
-  /** Progress 0–1 for a visual ring/bar */
-  const progress = computed(() =>
-    timeLimitSeconds > 0 ? remaining.value / timeLimitSeconds : 0,
-  );
+    /** Progress 0–1 for a visual ring/bar */
+    const progress = computed(() => (timeLimitSeconds > 0 ? remaining.value / timeLimitSeconds : 0));
 
-  // ── Controls ───────────────────────────────────────────────────────────────
+    // ── Controls ───────────────────────────────────────────────────────────────
 
-  const start = () => {
-    if (isRunning.value) return;
-    isRunning.value = true;
-    interval = setInterval(() => {
-      if (remaining.value <= 0) {
+    const start = () => {
+        if (isRunning.value) return;
+        isRunning.value = true;
+        interval = setInterval(() => {
+            if (remaining.value <= 0) {
+                _stop();
+                onExpiry();
+                return;
+            }
+            remaining.value--;
+        }, 1000);
+    };
+
+    const pause = () => {
         _stop();
-        onExpiry();
-        return;
-      }
-      remaining.value--;
-    }, 1000);
-  };
+    };
 
-  const pause = () => {
-    _stop();
-  };
+    const resume = () => {
+        start();
+    };
 
-  const resume = () => {
-    start();
-  };
+    /** Restore a saved time (e.g. from session) then auto-start */
+    const restore = (secondsLeft: number, autoStart = true) => {
+        remaining.value = Math.max(0, secondsLeft);
+        if (autoStart && secondsLeft > 0) start();
+    };
 
-  /** Restore a saved time (e.g. from session) then auto-start */
-  const restore = (secondsLeft: number, autoStart = true) => {
-    remaining.value = Math.max(0, secondsLeft);
-    if (autoStart && secondsLeft > 0) start();
-  };
+    const reset = () => {
+        _stop();
+        remaining.value = timeLimitSeconds;
+    };
 
-  const reset = () => {
-    _stop();
-    remaining.value = timeLimitSeconds;
-  };
+    const _stop = () => {
+        isRunning.value = false;
+        if (interval !== null) {
+            clearInterval(interval);
+            interval = null;
+        }
+    };
 
-  const _stop = () => {
-    isRunning.value = false;
-    if (interval !== null) {
-      clearInterval(interval);
-      interval = null;
-    }
-  };
+    onUnmounted(_stop);
 
-  onUnmounted(_stop);
-
-  return {
-    remaining,
-    formattedTime,
-    isWarning,
-    isDanger,
-    isRunning,
-    progress,
-    start,
-    pause,
-    resume,
-    restore,
-    reset,
-  };
+    return {
+        remaining,
+        formattedTime,
+        isWarning,
+        isDanger,
+        isRunning,
+        progress,
+        start,
+        pause,
+        resume,
+        restore,
+        reset,
+    };
 }

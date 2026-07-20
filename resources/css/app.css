@@ -22,14 +22,30 @@
     -moz-osx-font-smoothing: grayscale;
 }
 
-.material-symbols-outlined.text-5xl { font-size: 48px; }
-.material-symbols-outlined.text-4xl { font-size: 40px; }
-.material-symbols-outlined.text-3xl { font-size: 36px; }
-.material-symbols-outlined.text-2xl { font-size: 30px; }
-.material-symbols-outlined.text-xl { font-size: 24px; }
-.material-symbols-outlined.text-lg { font-size: 20px; }
-.material-symbols-outlined.text-base { font-size: 16px; }
-.material-symbols-outlined.text-sm { font-size: 14px; }
+.material-symbols-outlined.text-5xl {
+    font-size: 48px;
+}
+.material-symbols-outlined.text-4xl {
+    font-size: 40px;
+}
+.material-symbols-outlined.text-3xl {
+    font-size: 36px;
+}
+.material-symbols-outlined.text-2xl {
+    font-size: 30px;
+}
+.material-symbols-outlined.text-xl {
+    font-size: 24px;
+}
+.material-symbols-outlined.text-lg {
+    font-size: 20px;
+}
+.material-symbols-outlined.text-base {
+    font-size: 16px;
+}
+.material-symbols-outlined.text-sm {
+    font-size: 14px;
+}
 
 /* Enable class-based dark mode for Tailwind CSS v4 */
 @variant dark (&:where(.dark, .dark *));
@@ -53,54 +69,54 @@
         background-color: hsl(var(--background));
         color: hsl(var(--foreground));
     }
-    
+
     /* Force form elements to respect theme colors */
-    input[type="text"]:not(.pbq-diagram-text-input),
-    input[type="email"],
-    input[type="password"],
-    input[type="search"],
-    input[type="url"],
-    input[type="tel"],
-    input[type="number"],
-    input[type="datetime-local"],
-    input[type="date"],
-    input[type="time"],
-    input[type="month"],
-    input[type="week"],
+    input[type='text']:not(.pbq-diagram-text-input),
+    input[type='email'],
+    input[type='password'],
+    input[type='search'],
+    input[type='url'],
+    input[type='tel'],
+    input[type='number'],
+    input[type='datetime-local'],
+    input[type='date'],
+    input[type='time'],
+    input[type='month'],
+    input[type='week'],
     select,
     textarea {
         background-color: hsl(var(--background)) !important;
         border-color: hsl(var(--border)) !important;
         color: hsl(var(--foreground)) !important;
     }
-    
+
     /* Ensure form elements in dark mode are properly styled */
-    .dark input[type="text"]:not(.pbq-diagram-text-input),
-    .dark input[type="email"],
-    .dark input[type="password"],
-    .dark input[type="search"],
-    .dark input[type="url"],
-    .dark input[type="tel"],
-    .dark input[type="number"],
-    .dark input[type="datetime-local"],
-    .dark input[type="date"],
-    .dark input[type="time"],
-    .dark input[type="month"],
-    .dark input[type="week"],
+    .dark input[type='text']:not(.pbq-diagram-text-input),
+    .dark input[type='email'],
+    .dark input[type='password'],
+    .dark input[type='search'],
+    .dark input[type='url'],
+    .dark input[type='tel'],
+    .dark input[type='number'],
+    .dark input[type='datetime-local'],
+    .dark input[type='date'],
+    .dark input[type='time'],
+    .dark input[type='month'],
+    .dark input[type='week'],
     .dark select,
     .dark textarea {
         background-color: hsl(var(--input)) !important;
         border-color: hsl(var(--border)) !important;
         color: hsl(var(--foreground)) !important;
     }
-    
+
     /* Ensure placeholders have proper contrast in dark mode */
     .dark input:not(.pbq-diagram-text-input)::placeholder,
     .dark textarea::placeholder {
         color: hsl(var(--muted-foreground)) !important;
         opacity: 1;
     }
-    
+
     /* Focus states for form elements */
     input:not(.pbq-diagram-text-input):focus,
     select:focus,
@@ -108,21 +124,21 @@
         border-color: hsl(var(--ring)) !important;
         box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2) !important;
     }
-    
+
     /* Ensure buttons respect theme colors */
     button {
         color: inherit;
     }
-    
+
     /* Labels should respect theme text color */
     label {
         color: hsl(var(--foreground));
     }
-    
+
     .dark label {
         color: hsl(var(--foreground));
     }
-    
+
     /* Override any potential webkit autofill styles */
     input:not(.pbq-diagram-text-input):-webkit-autofill,
     input:not(.pbq-diagram-text-input):-webkit-autofill:hover,
@@ -131,16 +147,16 @@
         -webkit-box-shadow: 0 0 0px 1000px hsl(var(--background)) inset !important;
         transition: background-color 5000s ease-in-out 0s !important;
     }
-    
+
     /* Ensure dropdown/select backgrounds are themed */
     select option {
         background-color: hsl(var(--background));
         color: hsl(var(--foreground));
     }
-    
+
     /* Fix any potential card backgrounds */
     .card,
-    [class*="card"] {
+    [class*='card'] {
         background-color: hsl(var(--card));
         color: hsl(var(--card-foreground));
     }

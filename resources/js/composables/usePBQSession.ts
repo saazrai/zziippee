@@ -1,6 +1,6 @@
-import { ref } from 'vue';
-import axios from 'axios';
 import type { PBQMode, PBQSessionData } from '@/types/pbq';
+import axios from 'axios';
+import { ref } from 'vue';
 
 /**
  * Manages a PBQ session: start, restore, auto-save progress, submit.
@@ -15,113 +15,94 @@ import type { PBQMode, PBQSessionData } from '@/types/pbq';
  *   const result = await session.submit(id, answers, timeTaken);
  */
 export function usePBQSession() {
-  const sessionData = ref<PBQSessionData | null>(null);
-  const isSaving = ref(false);
-  const lastSaved = ref<Date | null>(null);
-  const saveError = ref<string | null>(null);
+    const sessionData = ref<PBQSessionData | null>(null);
+    const isSaving = ref(false);
+    const lastSaved = ref<Date | null>(null);
+    const saveError = ref<string | null>(null);
 
-  let autoSaveTimeout: ReturnType<typeof setTimeout> | null = null;
+    let autoSaveTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  // ── Lifecycle ──────────────────────────────────────────────────────────────
+    // ── Lifecycle ──────────────────────────────────────────────────────────────
 
-  /** Create a new session on the backend and return its ID. */
-  const start = async (pbqId: string, mode: PBQMode = 'practice'): Promise<string> => {
-    const { data } = await axios.post<{ session: PBQSessionData }>('/api/pbq-sessions', {
-      pbq_id: pbqId,
-      mode,
-    });
-    sessionData.value = data.session;
-    return data.session.id;
-  };
+    /** Create a new session on the backend and return its ID. */
+    const start = async (pbqId: string, mode: PBQMode = 'practice'): Promise<string> => {
+        const { data } = await axios.post<{ session: PBQSessionData }>('/api/pbq-sessions', {
+            pbq_id: pbqId,
+            mode,
+        });
+        sessionData.value = data.session;
+        return data.session.id;
+    };
 
-  /** Load an existing session (for page-refresh resume). Returns null if gone/expired. */
-  const load = async (sessionId: string): Promise<PBQSessionData | null> => {
-    try {
-      const { data } = await axios.get<{ session: PBQSessionData }>(
-        `/api/pbq-sessions/${sessionId}`,
-      );
-      sessionData.value = data.session;
-      return data.session;
-    } catch {
-      return null;
-    }
-  };
+    /** Load an existing session (for page-refresh resume). Returns null if gone/expired. */
+    const load = async (sessionId: string): Promise<PBQSessionData | null> => {
+        try {
+            const { data } = await axios.get<{ session: PBQSessionData }>(`/api/pbq-sessions/${sessionId}`);
+            sessionData.value = data.session;
+            return data.session;
+        } catch {
+            return null;
+        }
+    };
 
-  // ── Auto-save ──────────────────────────────────────────────────────────────
+    // ── Auto-save ──────────────────────────────────────────────────────────────
 
-  /**
-   * Debounced auto-save: waits 2 s after the last call before persisting.
-   * Call this inside every `handleAnswerChange`.
-   */
-  const scheduleAutoSave = (
-    sessionId: string,
-    answers: Map<string, string[]>,
-    currentStep: number,
-    timeRemaining?: number,
-  ) => {
-    if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
-    autoSaveTimeout = setTimeout(
-      () => saveProgress(sessionId, answers, currentStep, timeRemaining),
-      2000,
-    );
-  };
+    /**
+     * Debounced auto-save: waits 2 s after the last call before persisting.
+     * Call this inside every `handleAnswerChange`.
+     */
+    const scheduleAutoSave = (sessionId: string, answers: Map<string, string[]>, currentStep: number, timeRemaining?: number) => {
+        if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
+        autoSaveTimeout = setTimeout(() => saveProgress(sessionId, answers, currentStep, timeRemaining), 2000);
+    };
 
-  /** Immediately persist current progress. */
-  const saveProgress = async (
-    sessionId: string,
-    answers: Map<string, string[]>,
-    currentStep: number,
-    timeRemaining?: number,
-  ) => {
-    isSaving.value = true;
-    saveError.value = null;
-    try {
-      await axios.patch(`/api/pbq-sessions/${sessionId}/progress`, {
-        answers: Object.fromEntries(answers),
-        current_step: currentStep,
-        time_remaining: timeRemaining ?? null,
-      });
-      lastSaved.value = new Date();
-    } catch {
-      saveError.value = 'Auto-save failed';
-    } finally {
-      isSaving.value = false;
-    }
-  };
+    /** Immediately persist current progress. */
+    const saveProgress = async (sessionId: string, answers: Map<string, string[]>, currentStep: number, timeRemaining?: number) => {
+        isSaving.value = true;
+        saveError.value = null;
+        try {
+            await axios.patch(`/api/pbq-sessions/${sessionId}/progress`, {
+                answers: Object.fromEntries(answers),
+                current_step: currentStep,
+                time_remaining: timeRemaining ?? null,
+            });
+            lastSaved.value = new Date();
+        } catch {
+            saveError.value = 'Auto-save failed';
+        } finally {
+            isSaving.value = false;
+        }
+    };
 
-  // ── Submission ─────────────────────────────────────────────────────────────
+    // ── Submission ─────────────────────────────────────────────────────────────
 
-  /**
-   * Submit the session for scoring.
-   * Returns the detailed result from the backend.
-   */
-  const submit = async (
-    sessionId: string,
-    answers: Map<string, string[]>,
-    timeTaken?: number,
-  ) => {
-    if (autoSaveTimeout) {
-      clearTimeout(autoSaveTimeout);
-      autoSaveTimeout = null;
-    }
+    /**
+     * Submit the session for scoring.
+     * Returns the detailed result from the backend.
+     */
+    const submit = async (sessionId: string, answers: Map<string, string[]>, timeTaken?: number) => {
+        if (autoSaveTimeout) {
+            clearTimeout(autoSaveTimeout);
+            autoSaveTimeout = null;
+        }
 
-    const { data } = await axios.post(`/api/pbq-sessions/${sessionId}/submit`, {
-      answers: Object.fromEntries(answers),
-      time_taken: timeTaken ?? null,
-    });
+        const { data } = await axios.post(`/api/pbq-sessions/${sessionId}/submit`, {
+            answers: Object.fromEntries(answers),
+            time_taken: timeTaken ?? null,
+        });
 
-    return data;
-  };
+        return data;
+    };
 
-  return {
-    sessionData,
-    isSaving,
-    lastSaved,
-    saveError,
-    start,
-    load,
-    scheduleAutoSave,
-    saveProgress,
-    submit,
-  };
+    return {
+        sessionData,
+        isSaving,
+        lastSaved,
+        saveError,
+        start,
+        load,
+        scheduleAutoSave,
+        saveProgress,
+        submit,
+    };
 }

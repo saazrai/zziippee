@@ -1,35 +1,40 @@
 <template>
     <div class="min-h-screen bg-[#F2F2F7]">
         <!-- Modern Header -->
-        <div class="relative bg-white border-b border-gray-200 shadow-sm">
+        <div class="relative border-b border-gray-200 bg-white shadow-sm">
             <div class="absolute inset-0 bg-gray-50/30"></div>
             <div class="relative px-6 py-4">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                     <!-- Lesson Info -->
                     <div class="flex-1">
                         <div class="flex items-center space-x-3">
-                            <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl shadow-lg">
-                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 shadow-lg">
+                                <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                                    />
                                 </svg>
                             </div>
                             <div>
-                                <h1 class="text-xl lg:text-2xl font-bold text-gray-900">
+                                <h1 class="text-xl font-bold text-gray-900 lg:text-2xl">
                                     <span class="hidden sm:inline">Lesson</span> {{ lesson.number }}: {{ lesson.name }}
                                 </h1>
-                                <p class="text-sm text-gray-600 mt-1">Interactive Quiz Assessment</p>
+                                <p class="mt-1 text-sm text-gray-600">Interactive Quiz Assessment</p>
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Timer -->
-                    <div                         class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-4">
                         <Timer
                             ref="timer"
                             :isReview="isReview"
                             @question-tick="handleQuestionTick"
                             :initialElapsed="initialTimeElapsed"
-                            class="bg-white rounded-lg px-4 py-2 border border-gray-300 shadow-sm"
+                            class="rounded-lg border border-gray-300 bg-white px-4 py-2 shadow-sm"
                         />
                     </div>
                 </div>
@@ -37,11 +42,11 @@
         </div>
 
         <!-- Progress Section -->
-        <div class="px-6 py-4 bg-[#F2F2F7] border-b border-gray-200">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="border-b border-gray-200 bg-[#F2F2F7] px-6 py-4">
+            <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
                 <!-- Question Counter -->
                 <div class="flex items-center space-x-3">
-                    <div class="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">
                         <span class="text-sm font-bold text-blue-600">{{ currentQuestionNum }}</span>
                     </div>
                     <div>
@@ -51,14 +56,14 @@
                 </div>
 
                 <!-- Progress Bar -->
-                <div class="flex-1 max-w-md">
-                    <div class="flex items-center justify-between mb-2">
+                <div class="max-w-md flex-1">
+                    <div class="mb-2 flex items-center justify-between">
                         <span class="text-sm font-medium text-gray-700">Progress</span>
                         <span class="text-sm font-bold text-blue-600">{{ Math.round(currentProgress) }}%</span>
                     </div>
-                    <div class="w-full h-2 rounded-full overflow-hidden bg-gray-200">
+                    <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
                         <div
-                            class="h-full rounded-full transition-all duration-500 ease-out bg-[#007AFF]"
+                            class="h-full rounded-full bg-[#007AFF] transition-all duration-500 ease-out"
                             :style="{ width: `${currentProgress}%` }"
                         ></div>
                     </div>
@@ -67,24 +72,23 @@
                 <!-- Pause Button -->
                 <button
                     @click="pauseQuiz"
-                    class="flex items-center space-x-2 px-4 py-2 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 text-gray-700 hover:text-gray-900"
+                    class="flex items-center space-x-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-700 shadow-sm transition-all duration-200 hover:bg-gray-50 hover:text-gray-900 hover:shadow-md"
                 >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span class="hidden sm:inline font-medium">Pause</span>
+                    <span class="hidden font-medium sm:inline">Pause</span>
                 </button>
             </div>
         </div>
 
         <!-- Main Content Area -->
         <div class="flex-1 px-4 py-4">
-            <div class="max-w-6xl mx-auto">
-                <div class="flex flex-col lg:flex-row gap-4 h-full">
-                    
+            <div class="mx-auto max-w-6xl">
+                <div class="flex h-full flex-col gap-4 lg:flex-row">
                     <!-- Question Card -->
                     <div class="flex-1 space-y-4">
-                        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+                        <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
                             <div class="p-8">
                                 <component
                                     :is="currentQuestionComponent"
@@ -95,77 +99,86 @@
                                 />
                             </div>
                         </div>
-                        
+
                         <!-- Mobile Question Details Toggle -->
                         <div class="lg:hidden">
                             <button
                                 @click="showMetadata = !showMetadata"
-                                class="w-full flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-200"
+                                class="flex w-full items-center justify-between rounded-2xl border border-gray-200 bg-white p-4 shadow-lg transition-all duration-200 hover:shadow-xl"
                             >
                                 <span class="flex items-center space-x-2 font-medium text-gray-700">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                        />
                                     </svg>
                                     <span>Question Details</span>
                                 </span>
-                                <svg 
-                                    class="w-5 h-5 text-gray-400 transition-transform duration-200"
+                                <svg
+                                    class="h-5 w-5 text-gray-400 transition-transform duration-200"
                                     :class="{ 'rotate-180': showMetadata }"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
                                 >
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </button>
                         </div>
                     </div>
 
                     <!-- Question Details Sidebar -->
-                    <div 
-                        class="lg:w-80 space-y-4"
-                        :class="{ 'hidden lg:block': !showMetadata, 'block': showMetadata }"
-                    >
+                    <div class="space-y-4 lg:w-80" :class="{ 'hidden lg:block': !showMetadata, block: showMetadata }">
                         <!-- Question Info Card -->
-                        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
-                            <h3 class="flex items-center space-x-2 text-lg font-bold text-gray-900 mb-6">
-                                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg">
+                            <h3 class="mb-6 flex items-center space-x-2 text-lg font-bold text-gray-900">
+                                <svg class="h-5 w-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                    />
                                 </svg>
                                 <span>Question Details</span>
                             </h3>
-                            
+
                             <div class="space-y-4">
                                 <!-- Type -->
-                                <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                                <div class="flex items-center justify-between rounded-lg bg-blue-50 p-3">
                                     <span class="font-medium text-gray-700">Type</span>
-                                    <span class="text-sm font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded-full">
+                                    <span class="rounded-full bg-blue-100 px-2 py-1 text-sm font-semibold text-blue-600">
                                         {{ currentQuestion.type?.name || 'Unknown' }}
                                     </span>
                                 </div>
-                                
+
                                 <!-- Difficulty -->
-                                <div class="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                                <div class="flex items-center justify-between rounded-lg bg-orange-50 p-3">
                                     <span class="font-medium text-gray-700">Difficulty</span>
-                                    <span class="text-sm font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded-full">
+                                    <span class="rounded-full bg-orange-100 px-2 py-1 text-sm font-semibold text-orange-600">
                                         {{ currentQuestion.difficulty?.name || 'Unknown' }}
                                     </span>
                                 </div>
-                                
+
                                 <!-- Bloom Level -->
-                                <div class="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                                <div class="flex items-center justify-between rounded-lg bg-purple-50 p-3">
                                     <span class="font-medium text-gray-700">Bloom Level</span>
-                                    <span class="text-sm font-semibold text-purple-600 bg-purple-100 px-2 py-1 rounded-full">
+                                    <span class="rounded-full bg-purple-100 px-2 py-1 text-sm font-semibold text-purple-600">
                                         {{ currentQuestion.bloom?.level || 'Unknown' }}
                                     </span>
                                 </div>
-                                
+
                                 <!-- Topics -->
                                 <div v-if="currentQuestion.topics && currentQuestion.topics.length > 0" class="space-y-2">
                                     <span class="font-medium text-gray-700">Topics</span>
                                     <div class="flex flex-wrap gap-2">
-                                        <span 
+                                        <span
                                             v-for="topic in currentQuestion.topics"
                                             :key="topic.id"
-                                            class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full"
+                                            class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-600"
                                         >
                                             {{ topic.name }}
                                         </span>
@@ -175,23 +188,28 @@
                         </div>
 
                         <!-- Your Answer Card -->
-                        <div v-if="hasValidSelection" class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
-                            <h3 class="flex items-center space-x-2 text-lg font-bold text-gray-900 mb-4">
-                                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <div v-if="hasValidSelection" class="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg">
+                            <h3 class="mb-4 flex items-center space-x-2 text-lg font-bold text-gray-900">
+                                <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                                    />
                                 </svg>
                                 <span>Your Answer</span>
                             </h3>
-                            
+
                             <div class="space-y-2">
-                                <div v-if="!isMultiChoice" class="p-3 bg-green-50 rounded-lg border border-green-200">
+                                <div v-if="!isMultiChoice" class="rounded-lg border border-green-200 bg-green-50 p-3">
                                     <p class="text-sm font-medium text-green-800">{{ formatSelectedOptions(selectedOptions) }}</p>
                                 </div>
                                 <div v-else class="space-y-2">
-                                    <div 
+                                    <div
                                         v-for="option in formatSelectedOptionsArray(selectedOptions)"
                                         :key="option"
-                                        class="p-2 bg-green-50 rounded-lg border border-green-200"
+                                        class="rounded-lg border border-green-200 bg-green-50 p-2"
                                     >
                                         <p class="text-sm font-medium text-green-800">{{ option }}</p>
                                     </div>
@@ -204,31 +222,30 @@
         </div>
 
         <!-- Modern Footer Controls -->
-        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50">
+        <div class="fixed right-0 bottom-0 left-0 z-50 border-t border-gray-200 bg-white shadow-lg">
             <div class="px-6 py-4">
-                <div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
-                    
+                <div class="mx-auto flex max-w-4xl items-center justify-between gap-4">
                     <!-- Previous Button -->
                     <button
                         @click="prevQuestion"
                         :disabled="isFirstQuestion"
                         :class="[
-                            'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
+                            'flex items-center space-x-2 rounded-xl px-6 py-3 font-semibold shadow-lg transition-all duration-200',
                             isFirstQuestion
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+                                ? 'cursor-not-allowed bg-gray-100 text-gray-400 shadow-none'
+                                : 'bg-gray-200 text-gray-800 hover:bg-gray-300',
                         ]"
                     >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                         <span>Previous</span>
                     </button>
 
                     <!-- Progress Indicator -->
-                    <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-600">
+                    <div class="hidden items-center space-x-2 text-sm text-gray-600 sm:flex">
                         <span>{{ currentQuestionNum }} of {{ totalQuestionsCount }}</span>
-                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                        <div class="h-2 w-2 rounded-full bg-gray-300"></div>
                         <span>{{ answeredQuestionsCount }} completed</span>
                     </div>
 
@@ -238,15 +255,13 @@
                         @click="submitAndFinish"
                         :disabled="!hasSelection"
                         :class="[
-                            'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
-                            !hasSelection
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-[#34C759] hover:bg-[#2AAC4C] text-white'
+                            'flex items-center space-x-2 rounded-xl px-6 py-3 font-semibold shadow-lg transition-all duration-200',
+                            !hasSelection ? 'cursor-not-allowed bg-gray-100 text-gray-400 shadow-none' : 'bg-[#34C759] text-white hover:bg-[#2AAC4C]',
                         ]"
                     >
                         <span>Finish Quiz</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </button>
                     <button
@@ -254,37 +269,35 @@
                         @click="submitAnswer"
                         :disabled="!hasSelection"
                         :class="[
-                            'flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg',
-                            !hasSelection
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                : 'bg-[#007AFF] hover:bg-[#006AE0] text-white'
+                            'flex items-center space-x-2 rounded-xl px-6 py-3 font-semibold shadow-lg transition-all duration-200',
+                            !hasSelection ? 'cursor-not-allowed bg-gray-100 text-gray-400 shadow-none' : 'bg-[#007AFF] text-white hover:bg-[#006AE0]',
                         ]"
                     >
                         <span>Submit</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
                     </button>
                 </div>
             </div>
         </div>
-        
+
         <!-- Add padding to prevent footer overlap -->
         <div class="h-24"></div>
     </div>
 </template>
 
 <script>
-import { showError, showSuccess, showConfirm, showLoading } from '@/utils/dialogService';
-import { Head, Link } from "@inertiajs/vue3";
-import Timer from "@/components/QuizTimer.vue";
-import Type1 from "@/components/quiz-types/Type1.vue";
-import Type2 from "@/components/quiz-types/Type2.vue";
-import Type3 from "@/components/quiz-types/Type3.vue";
-import Type4 from "@/components/quiz-types/Type4.vue";
-import Type5 from "@/components/quiz-types/Type5.vue";
-import axios from "axios";
-import { useTheme } from "@/composables/useTheme";
+import Timer from '@/components/QuizTimer.vue';
+import Type1 from '@/components/quiz-types/Type1.vue';
+import Type2 from '@/components/quiz-types/Type2.vue';
+import Type3 from '@/components/quiz-types/Type3.vue';
+import Type4 from '@/components/quiz-types/Type4.vue';
+import Type5 from '@/components/quiz-types/Type5.vue';
+import { useTheme } from '@/composables/useTheme';
+import { showConfirm, showError } from '@/utils/dialogService';
+import { Head, Link } from '@inertiajs/vue3';
+import axios from 'axios';
 
 export default {
     components: { Head, Link, Timer, Type1, Type2, Type3, Type4, Type5 },
@@ -301,27 +314,27 @@ export default {
         response: Object,
         progress: {
             type: Number,
-            default: 0
+            default: 0,
         },
         currentQuestionNumber: {
             type: Number,
-            default: 1
+            default: 1,
         },
         totalQuestions: {
             type: Number,
-            default: 0
+            default: 0,
         },
         answeredCount: {
             type: Number,
-            default: 0
+            default: 0,
         },
         initialTimeElapsed: {
             type: Number,
-            default: 0
+            default: 0,
         },
         previouslyAnsweredQuestions: {
             type: Array,
-            default: () => []
+            default: () => [],
         },
     },
     data() {
@@ -358,33 +371,22 @@ export default {
             // Special handling for Type4 (drag and drop ordering) questions
             if (this.currentQuestion?.type_id === 4) {
                 // For Type4, allow submit when at least one option has been moved to target area
-                return (
-                    Array.isArray(this.selectedOptions) &&
-                    this.selectedOptions.length > 0
-                );
+                return Array.isArray(this.selectedOptions) && this.selectedOptions.length > 0;
             }
-            
+
             // Default handling for other question types
             return (
                 this.selectedOptions &&
-                (Array.isArray(this.selectedOptions)
-                    ? this.selectedOptions.length > 0
-                    : Object.keys(this.selectedOptions).length > 0)
+                (Array.isArray(this.selectedOptions) ? this.selectedOptions.length > 0 : Object.keys(this.selectedOptions).length > 0)
             );
         },
         isMultiChoice() {
-            return (
-                Array.isArray(this.currentQuestion.correct_options) &&
-                this.currentQuestion.correct_options.length > 1
-            );
+            return Array.isArray(this.currentQuestion.correct_options) && this.currentQuestion.correct_options.length > 1;
         },
         canSubmit() {
             if (this.isMultiChoice) {
                 return;
-                this.selectedOptions.length ===
-                this.currentQuestion.correct_options.length
-                    ? true
-                    : false;
+                this.selectedOptions.length === this.currentQuestion.correct_options.length ? true : false;
             }
             return true;
         },
@@ -398,9 +400,7 @@ export default {
         },
         currentQuestionAnswered() {
             // Check if the current question has been answered (used for highlighting)
-            return this.answeredQuestions.some(q => 
-                q.question.id === this.currentQuestion?.id && q.isAnswered
-            );
+            return this.answeredQuestions.some((q) => q.question.id === this.currentQuestion?.id && q.isAnswered);
         },
         isOnCurrentUnansweredQuestion() {
             // Check if we're currently viewing the unanswered question (not in review mode)
@@ -408,10 +408,12 @@ export default {
         },
         hasValidSelection() {
             // Check if there are actual selections to display
-            return this.selectedOptions && 
-                   ((Array.isArray(this.selectedOptions) && this.selectedOptions.length > 0) ||
+            return (
+                this.selectedOptions &&
+                ((Array.isArray(this.selectedOptions) && this.selectedOptions.length > 0) ||
                     (typeof this.selectedOptions === 'string' && this.selectedOptions.trim() !== '') ||
-                    (typeof this.selectedOptions === 'object' && this.selectedOptions !== null && Object.keys(this.selectedOptions).length > 0));
+                    (typeof this.selectedOptions === 'object' && this.selectedOptions !== null && Object.keys(this.selectedOptions).length > 0))
+            );
         },
     },
     methods: {
@@ -424,7 +426,7 @@ export default {
                 question_id: this.currentQuestion?.id || null,
                 response_id: this.currentResponse?.id || null,
                 answerable_id: null,
-                answerable_type: "App\\Models\\Lesson",
+                answerable_type: 'App\\Models\\Lesson',
                 selected_options: [],
                 duration: 0,
                 is_correct: false,
@@ -441,26 +443,19 @@ export default {
         async submitAnswer() {
             // Prepare answer
             const duration = this.$refs.timer?.questionTimer || 0;
-            
+
             console.log('Submitting answer for question:', this.currentQuestion.id, 'with options:', this.selectedOptions);
-            
+
             try {
-                const response = await axios.post(
-                    this.route("assessment.submitAnswer", [
-                        this.product.slug,
-                        this.lesson.slug,
-                        this.assessment.id,
-                    ]),
-                    {
-                        response_id: this.currentResponse.id, // Always send the latest response id
-                        question_id: this.currentQuestion.id,
-                        selected_options: this.selectedOptions,
-                        duration: duration,
-                    }
-                );
-                
+                const response = await axios.post(this.route('assessment.submitAnswer', [this.product.slug, this.lesson.slug, this.assessment.id]), {
+                    response_id: this.currentResponse.id, // Always send the latest response id
+                    question_id: this.currentQuestion.id,
+                    selected_options: this.selectedOptions,
+                    duration: duration,
+                });
+
                 console.log('Submit response received:', response.data);
-                
+
                 if (response.data.completed) {
                     this.$inertia.visit(response.data.redirect);
                 } else {
@@ -469,12 +464,12 @@ export default {
                         question: this.currentQuestion,
                         response: this.currentResponse,
                         selectedOptions: this.selectedOptions,
-                        duration: duration
+                        duration: duration,
                     };
-                    
+
                     // Add to answered questions for navigation
                     this.addToAnsweredQuestions(currentQuestionData);
-                    
+
                     // Store the next question data and automatically proceed
                     if (response.data.question && response.data.response) {
                         this.currentQuestion = response.data.question;
@@ -483,33 +478,33 @@ export default {
                         this.currentQuestionNum = response.data.currentQuestionNumber;
                         this.totalQuestionsCount = response.data.totalQuestions;
                         this.answeredQuestionsCount = response.data.answeredCount;
-                        
+
                         // Reset selection state for next question
                         this.selectedOptions = [];
                         this.answer = this.initialAnswer();
-                        
+
                         // Reset auto-pause warning state for new question
                         this.autoPauseWarningShown = false;
                         this.questionTimeThreshold = 30; // Reset to 30 seconds
-                        
+
                         // Reset question timer for the new question
                         if (this.$refs.timer?.resetQuestionTimer) {
                             this.$refs.timer.resetQuestionTimer();
                         }
-                        
+
                         console.log('Moved to next question:', this.currentQuestion.id, 'Question number:', this.currentQuestionNum);
                     } else {
                         console.error('No next question data in response:', response.data);
                     }
                 }
             } catch (error) {
-                console.error("Error submitting answer:", error);
-                
+                console.error('Error submitting answer:', error);
+
                 // Resume timer since submission failed
                 if (this.$refs.timer?.resume) {
                     this.$refs.timer.resume();
                 }
-                
+
                 showError('Error', 'Failed to submit your answer. Please try again.');
             }
         },
@@ -525,16 +520,10 @@ export default {
                 this.finalSubmit(true);
             } else {
                 // Manual pause with SweetAlert confirmation
-                showConfirm(
-                    "Pause Quiz?",
-                    "You can resume the quiz later from the results page.",
-                    "Yes, Pause it!",
-                    "Continue Quiz",
-                    {
-                        allowOutsideClick: false,
-                        allowEscapeKey: false
-                    }
-                ).then((result) => {
+                showConfirm('Pause Quiz?', 'You can resume the quiz later from the results page.', 'Yes, Pause it!', 'Continue Quiz', {
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                }).then((result) => {
                     if (result.isConfirmed) {
                         this.prepareAnswer();
                         this.saveAnswer();
@@ -554,13 +543,11 @@ export default {
                 response_id: this.currentResponse.id,
                 duration: this.$refs.timer.questionTimer,
                 selected_options: this.selectedOptions,
-                is_correct: false
+                is_correct: false,
             };
         },
         saveAnswer() {
-            const index = this.answers.findIndex(
-                (ans) => ans.question_id === this.answer.question_id
-            );
+            const index = this.answers.findIndex((ans) => ans.question_id === this.answer.question_id);
             if (index !== -1) {
                 this.answers[index] = {
                     ...this.answers[index],
@@ -572,29 +559,22 @@ export default {
         },
         async finalSubmit(isAuto = false) {
             try {
-                const response = await axios.post(
-                    this.route("assessment.pause", [
-                        this.product.slug,
-                        this.lesson.slug,
-                        this.assessment.id,
-                    ]),
-                    {
-                        answers: this.answers,
-                        is_auto: isAuto,
-                        total_time: this.$refs.timer?.totalTimer || 0
-                    }
-                );
-                
+                const response = await axios.post(this.route('assessment.pause', [this.product.slug, this.lesson.slug, this.assessment.id]), {
+                    answers: this.answers,
+                    is_auto: isAuto,
+                    total_time: this.$refs.timer?.totalTimer || 0,
+                });
+
                 if (response.data.status === 'paused') {
                     this.$inertia.visit(
-                        this.route("lessons.show", {
+                        this.route('lessons.show', {
                             product: this.product.slug,
                             lesson: this.lesson.slug,
-                        })
+                        }),
                     );
                 }
             } catch (error) {
-                console.error("Error pausing quiz:", error);
+                console.error('Error pausing quiz:', error);
                 showError('Error', 'Failed to pause the quiz. Please try again.');
             }
         },
@@ -608,16 +588,10 @@ export default {
 
             // Note: This auto-pause with countdown requires custom implementation
             // For now, using a simple confirm dialog
-            showConfirm(
-                "Paused due to Inactivity",
-                `You were inactive for too long. The quiz will be paused.`,
-                "Pause Quiz Now",
-                "Continue",
-                {
-                    allowOutsideClick: false,
-                    allowEscapeKey: false
-                }
-            ).then((result) => {
+            showConfirm('Paused due to Inactivity', `You were inactive for too long. The quiz will be paused.`, 'Pause Quiz Now', 'Continue', {
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+            }).then((result) => {
                 if (result.isConfirmed || !result.isConfirmed) {
                     // Always pause on inactivity
                     paused = true;
@@ -640,12 +614,12 @@ export default {
         showAutoPauseWarning() {
             const secondsLeft = 5;
             const countdownInterval = null;
-            
+
             // Pause timer immediately
             if (this.$refs.timer?.pause) {
                 this.$refs.timer.pause();
             }
-            
+
             // Note: This auto-pause with countdown requires custom implementation
             // For now, using a simple confirm dialog
             showConfirm(
@@ -655,8 +629,8 @@ export default {
                 'Pause Immediately',
                 {
                     allowOutsideClick: false,
-                    allowEscapeKey: false
-                }
+                    allowEscapeKey: false,
+                },
             ).then((result) => {
                 if (result.isConfirmed) {
                     // Reset warning flag and increase threshold for this question
@@ -680,19 +654,15 @@ export default {
                 // First submit the current answer if user has made a selection
                 if (this.hasSelection) {
                     const submitResponse = await axios.post(
-                        this.route("assessment.submitAnswer", [
-                            this.product.slug,
-                            this.lesson.slug,
-                            this.assessment.id,
-                        ]),
+                        this.route('assessment.submitAnswer', [this.product.slug, this.lesson.slug, this.assessment.id]),
                         {
                             response_id: this.currentResponse.id,
                             question_id: this.currentQuestion.id,
                             selected_options: this.selectedOptions,
                             duration: this.$refs.timer?.questionTimer || 0,
-                        }
+                        },
                     );
-                    
+
                     // If the last answer submission completes the quiz, redirect immediately
                     if (submitResponse.data.completed) {
                         this.$inertia.visit(submitResponse.data.redirect);
@@ -701,22 +671,15 @@ export default {
                 }
 
                 // Then call the endQuiz endpoint to mark assessment as completed
-                const response = await axios.post(
-                    this.route("assessment.end", [
-                        this.product.slug,
-                        this.lesson.slug,
-                        this.assessment.id,
-                    ]),
-                    {
-                        total_time: this.$refs.timer?.totalTimer || 0
-                    }
-                );
+                const response = await axios.post(this.route('assessment.end', [this.product.slug, this.lesson.slug, this.assessment.id]), {
+                    total_time: this.$refs.timer?.totalTimer || 0,
+                });
 
                 if (response.data.completed) {
                     this.$inertia.visit(response.data.redirect);
                 }
             } catch (error) {
-                console.error("Error ending quiz:", error);
+                console.error('Error ending quiz:', error);
                 showError('Error', 'Failed to end the quiz. Please try again.');
                 // Resume timer if there was an error
                 if (this.$refs.timer?.resume) {
@@ -734,21 +697,21 @@ export default {
             if (this.currentQuestionIndex > 0) {
                 this.currentQuestionIndex--;
                 const prevQuestionData = this.answeredQuestions[this.currentQuestionIndex];
-                
+
                 if (prevQuestionData) {
                     // Load previous question data
                     this.currentQuestion = prevQuestionData.question;
                     this.currentResponse = prevQuestionData.response;
                     this.selectedOptions = prevQuestionData.selectedOptions;
-                    
+
                     // Pause timer when viewing previous questions
                     if (this.$refs.timer?.pause) {
                         this.$refs.timer.pause();
                     }
-                    
+
                     // Update progress display for previous question
                     this.currentQuestionNum = this.currentQuestionIndex + 1;
-                    
+
                     console.log('Navigated to previous question:', this.currentQuestion.id);
                 }
             }
@@ -779,34 +742,34 @@ export default {
                 // Question data
                 question: { ...questionData.question },
                 response: { ...questionData.response },
-                
+
                 // User's answer and timing
                 selectedOptions: [...questionData.selectedOptions],
                 duration: questionData.duration || 0,
-                
+
                 // Display data
                 questionNumber: this.currentQuestionNum,
                 progress: this.currentProgress,
-                
+
                 // Metadata
                 timestamp: new Date().toISOString(),
-                isAnswered: true
+                isAnswered: true,
             };
-            
+
             this.answeredQuestions.push(answeredQuestion);
         },
     },
     created() {
         this.checkScreen();
-        window.addEventListener("resize", this.checkScreen);
-        
+        window.addEventListener('resize', this.checkScreen);
+
         // Initialize answeredQuestions with previously answered questions when resuming
         if (this.previouslyAnsweredQuestions && this.previouslyAnsweredQuestions.length > 0) {
             this.answeredQuestions = [...this.previouslyAnsweredQuestions];
         }
     },
     beforeUnmount() {
-        window.removeEventListener("resize", this.checkScreen);
+        window.removeEventListener('resize', this.checkScreen);
     },
 };
 </script>

@@ -1,21 +1,21 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import { Head, router } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
 const props = defineProps({
     refunds: {
         type: Object,
-        default: () => ({ data: [], links: [], meta: {} })
-       },
+        default: () => ({ data: [], links: [], meta: {} }),
+    },
     filters: {
         type: Object,
-        default: () => ({})
-       },
+        default: () => ({}),
+    },
     stats: {
         type: Object,
-        default: () => ({})
-      }
+        default: () => ({}),
+    },
 });
 
 const loading = ref(false);
@@ -45,13 +45,13 @@ const formatDate = (date) => {
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
-     });
+    });
 };
 
 const applyFilters = () => {
     router.get('/refunds', filters.value, {
         preserveState: true,
-     });
+    });
 };
 
 const resetFilters = () => {
@@ -59,7 +59,7 @@ const resetFilters = () => {
         gateway: '',
         start_date: '',
         end_date: '',
-     };
+    };
     applyFilters();
 };
 
@@ -68,7 +68,7 @@ const openRefundModal = (payment) => {
     refundForm.value = {
         amount: payment.amount.toString(),
         reason: '',
-     };
+    };
 };
 
 const closeRefundModal = () => {
@@ -76,7 +76,7 @@ const closeRefundModal = () => {
     refundForm.value = {
         amount: '',
         reason: '',
-     };
+    };
 };
 
 const processRefund = async (full = false) => {
@@ -86,23 +86,21 @@ const processRefund = async (full = false) => {
     refundForm.value.amount = full ? selectedPayment.value.amount : refundForm.value.amount;
 
     try {
-        const endpoint = full
-            ? `/refunds/${selectedPayment.value.id}/full`
-            : `/refunds/${selectedPayment.value.id}/partial`;
+        const endpoint = full ? `/refunds/${selectedPayment.value.id}/full` : `/refunds/${selectedPayment.value.id}/partial`;
 
         const response = await fetch(endpoint, {
             method: 'POST',
             headers: {
-                 'Accept': 'application/json',
-                 'Content-Type': 'application/json',
-                 'X-Requested-With': 'XMLHttpRequest',
-                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-             },
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
             body: JSON.stringify({
-                 amount: parseFloat(refundForm.value.amount),
-                 reason: refundForm.value.reason,
-             }),
-         });
+                amount: parseFloat(refundForm.value.amount),
+                reason: refundForm.value.reason,
+            }),
+        });
 
         const result = await response.json();
 
@@ -110,14 +108,14 @@ const processRefund = async (full = false) => {
             alert('Refund processed successfully!');
             closeRefundModal();
             router.visit('/refunds');
-         } else {
+        } else {
             alert(`Refund failed: ${result.message}`);
-         }
-      } catch (err) {
+        }
+    } catch (err) {
         alert(`Error: ${err.message}`);
-      } finally {
+    } finally {
         processingRefund.value = null;
-      }
+    }
 };
 
 const canRefund = (payment) => {
@@ -130,200 +128,240 @@ const canRefund = (payment) => {
 
     <AdminLayout>
         <div class="py-12">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                 <!-- Page Header -->
-                 <div class="mb-8">
-                     <h1 class="text-3xl font-bold text-gray-900">Refunds Management</h1>
-                      <p class="text-gray-600 mt-2">Process and manage payment refunds</p>
-                  </div>
+            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <!-- Page Header -->
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900">Refunds Management</h1>
+                    <p class="mt-2 text-gray-600">Process and manage payment refunds</p>
+                </div>
 
-                  <!-- Statistics -->
-                  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-                      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                          <div class="flex items-center justify-between">
-                              <div>
-                                  <p class="text-sm text-gray-600">Total Refunds</p>
-                                  <p class="text-2xl font-bold text-purple-600">{{ stats.total_refunds || 0 }}</p>
-                              </div>
-                              <div class="text-3xl">💸</div>
-                          </div>
-                      </div>
+                <!-- Statistics -->
+                <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-4">
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Refunds</p>
+                                <p class="text-2xl font-bold text-purple-600">{{ stats.total_refunds || 0 }}</p>
+                            </div>
+                            <div class="text-3xl">💸</div>
+                        </div>
+                    </div>
 
-                      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                          <div class="flex items-center justify-between">
-                              <div>
-                                  <p class="text-sm text-gray-600">Total Refunded</p>
-                                  <p class="text-2xl font-bold text-purple-600">${{ (stats.total_refunded_amount || 0).toFixed(2) }}</p>
-                              </div>
-                              <div class="text-3xl">💵</div>
-                          </div>
-                      </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Refunded</p>
+                                <p class="text-2xl font-bold text-purple-600">${{ (stats.total_refunded_amount || 0).toFixed(2) }}</p>
+                            </div>
+                            <div class="text-3xl">💵</div>
+                        </div>
+                    </div>
 
-                      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                          <div class="flex items-center justify-between">
-                              <div>
-                                  <p class="text-sm text-gray-600">Today</p>
-                                  <p class="text-2xl font-bold text-blue-600">{{ stats.today?.count || 0 }}</p>
-                              </div>
-                              <div class="text-3xl">📅</div>
-                          </div>
-                      </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Today</p>
+                                <p class="text-2xl font-bold text-blue-600">{{ stats.today?.count || 0 }}</p>
+                            </div>
+                            <div class="text-3xl">📅</div>
+                        </div>
+                    </div>
 
-                      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                          <div class="flex items-center justify-between">
-                              <div>
-                                  <p class="text-sm text-gray-600">Today Amount</p>
-                                  <p class="text-2xl font-bold text-blue-600">${{ (stats.today?.amount || 0).toFixed(2) }}</p>
-                              </div>
-                              <div class="text-3xl">📈</div>
-                          </div>
-                      </div>
-                  </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Today Amount</p>
+                                <p class="text-2xl font-bold text-blue-600">${{ (stats.today?.amount || 0).toFixed(2) }}</p>
+                            </div>
+                            <div class="text-3xl">📈</div>
+                        </div>
+                    </div>
+                </div>
 
-                  <!-- Gateway Breakdown -->
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                          <p class="text-sm text-gray-600 mb-2">Razorpay</p>
-                          <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.razorpay || 0 }}</p>
-                      </div>
-                      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                          <p class="text-sm text-gray-600 mb-2">Stripe</p>
-                          <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.stripe || 0 }}</p>
-                      </div>
-                      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-                          <p class="text-sm text-gray-600 mb-2">PayPal</p>
-                          <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.paypal || 0 }}</p>
-                      </div>
-                  </div>
+                <!-- Gateway Breakdown -->
+                <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <p class="mb-2 text-sm text-gray-600">Razorpay</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.razorpay || 0 }}</p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <p class="mb-2 text-sm text-gray-600">Stripe</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.stripe || 0 }}</p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                        <p class="mb-2 text-sm text-gray-600">PayPal</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ stats.by_gateway?.paypal || 0 }}</p>
+                    </div>
+                </div>
 
-                  <!-- Filters -->
-                  <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
-                      <h3 class="text-lg font-semibold text-gray-900 mb-4">Filters</h3>
+                <!-- Filters -->
+                <div class="mb-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                    <h3 class="mb-4 text-lg font-semibold text-gray-900">Filters</h3>
 
-                      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          <div>
-                              <label class="block text-sm font-medium text-gray-700 mb-2">Gateway</label>
-                              <select v-model="filters.gateway" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                  <option value="">All Gateways</option>
-                                  <option value="razorpay">Razorpay</option>
-                                  <option value="stripe">Stripe</option>
-                                  <option value="paypal">PayPal</option>
-                              </select>
-                          </div>
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700">Gateway</label>
+                            <select
+                                v-model="filters.gateway"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                            >
+                                <option value="">All Gateways</option>
+                                <option value="razorpay">Razorpay</option>
+                                <option value="stripe">Stripe</option>
+                                <option value="paypal">PayPal</option>
+                            </select>
+                        </div>
 
-                          <div>
-                              <label class="block text-sm font-medium text-gray-700 mb-2">From Date</label>
-                              <input v-model="filters.start_date" type="date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-                          </div>
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700">From Date</label>
+                            <input
+                                v-model="filters.start_date"
+                                type="date"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                            />
+                        </div>
 
-                          <div>
-                              <label class="block text-sm font-medium text-gray-700 mb-2">To Date</label>
-                              <input v-model="filters.end_date" type="date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-                          </div>
-                      </div>
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700">To Date</label>
+                            <input
+                                v-model="filters.end_date"
+                                type="date"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                            />
+                        </div>
+                    </div>
 
-                      <div class="flex gap-4 mt-4">
-                          <button @click="applyFilters" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors">
+                    <div class="mt-4 flex gap-4">
+                        <button
+                            @click="applyFilters"
+                            class="rounded-lg bg-blue-600 px-6 py-2 font-semibold text-white transition-colors hover:bg-blue-700"
+                        >
                             Apply Filters
-                          </button>
-                          <button @click="resetFilters" class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg transition-colors">
+                        </button>
+                        <button
+                            @click="resetFilters"
+                            class="rounded-lg bg-gray-200 px-6 py-2 font-semibold text-gray-800 transition-colors hover:bg-gray-300"
+                        >
                             Reset
-                          </button>
-                      </div>
-                  </div>
+                        </button>
+                    </div>
+                </div>
 
-                  <!-- Refunds Table -->
-                  <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                      <div class="px-6 py-4 border-b border-gray-200">
-                          <h3 class="text-lg font-semibold text-gray-900">Refunded Transactions</h3>
-                      </div>
+                <!-- Refunds Table -->
+                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Refunded Transactions</h3>
+                    </div>
 
-                      <div class="overflow-x-auto">
-                          <table class="w-full">
-                              <thead class="bg-gray-50">
-                                  <tr>
-                                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order</th>
-                                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-                                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gateway</th>
-                                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Refunded At</th>
-                                      <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                                  </tr>
-                              </thead>
-                              <tbody class="bg-white divide-y divide-gray-200">
-                                  <tr v-for="refund in refunds.data" :key="refund.id">
-                                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#{{ refund.id }}</td>
-                                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ refund.order?.order_number || '-' }}</td>
-                                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                          <div>{{ refund.order?.user?.name || '-' }}</div>
-                                          <div class="text-gray-500 text-xs">{{ refund.order?.user?.email || '-' }}</div>
-                                      </td>
-                                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                          {{ gatewayInfo[refund.payment_gateway]?.icon }} {{ gatewayInfo[refund.payment_gateway]?.name }}
-                                      </td>
-                                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                          ${{ parseFloat(refund.amount || 0).toFixed(2) }}
-                                      </td>
-                                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                          {{ formatDate(refund.paid_at) }}
-                                      </td>
-                                      <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                          <button class="text-blue-600 hover:text-blue-900 mr-4">View Details</button>
-                                      </td>
-                                  </tr>
-                                  <tr v-if="!refunds.data || refunds.data.length === 0">
-                                      <td colspan="7" class="px-6 py-12 text-center text-gray-500">
-                                         No refunds found
-                                      </td>
-                                  </tr>
-                              </tbody>
-                          </table>
-                      </div>
-                  </div>
-              </div>
-          </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Order</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Customer</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Gateway</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Amount</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Refunded At</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 bg-white">
+                                <tr v-for="refund in refunds.data" :key="refund.id">
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900">#{{ refund.id }}</td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900">{{ refund.order?.order_number || '-' }}</td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900">
+                                        <div>{{ refund.order?.user?.name || '-' }}</div>
+                                        <div class="text-xs text-gray-500">{{ refund.order?.user?.email || '-' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900">
+                                        {{ gatewayInfo[refund.payment_gateway]?.icon }} {{ gatewayInfo[refund.payment_gateway]?.name }}
+                                    </td>
+                                    <td class="px-6 py-4 text-sm font-medium whitespace-nowrap text-gray-900">
+                                        ${{ parseFloat(refund.amount || 0).toFixed(2) }}
+                                    </td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">
+                                        {{ formatDate(refund.paid_at) }}
+                                    </td>
+                                    <td class="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
+                                        <button class="mr-4 text-blue-600 hover:text-blue-900">View Details</button>
+                                    </td>
+                                </tr>
+                                <tr v-if="!refunds.data || refunds.data.length === 0">
+                                    <td colspan="7" class="px-6 py-12 text-center text-gray-500">No refunds found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-          <!-- Refund Modal -->
-          <div v-if="selectedPayment" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-              <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-                  <h3 class="text-xl font-semibold text-gray-900 mb-4">Process Refund</h3>
+        <!-- Refund Modal -->
+        <div v-if="selectedPayment" class="bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center bg-black">
+            <div class="mx-4 w-full max-w-md rounded-lg bg-white p-6">
+                <h3 class="mb-4 text-xl font-semibold text-gray-900">Process Refund</h3>
 
-                  <div class="mb-4">
-                      <p class="text-sm text-gray-600 mb-2">Payment ID: #{{ selectedPayment.id }}</p>
-                      <p class="text-sm text-gray-600 mb-2">Order: {{ selectedPayment.order?.order_number }}</p>
-                      <p class="text-sm text-gray-600 mb-2">Customer: {{ selectedPayment.order?.user?.name }}</p>
-                      <p class="text-lg font-semibold text-gray-900">Amount: ${{ parseFloat(selectedPayment.amount || 0).toFixed(2) }}</p>
-                  </div>
+                <div class="mb-4">
+                    <p class="mb-2 text-sm text-gray-600">Payment ID: #{{ selectedPayment.id }}</p>
+                    <p class="mb-2 text-sm text-gray-600">Order: {{ selectedPayment.order?.order_number }}</p>
+                    <p class="mb-2 text-sm text-gray-600">Customer: {{ selectedPayment.order?.user?.name }}</p>
+                    <p class="text-lg font-semibold text-gray-900">Amount: ${{ parseFloat(selectedPayment.amount || 0).toFixed(2) }}</p>
+                </div>
 
-                  <div class="mb-4">
-                      <label class="block text-sm font-medium text-gray-700 mb-2">Refund Amount</label>
-                      <input v-model="refundForm.amount" type="number" step="0.01" min="0.01" :max="selectedPayment.amount" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-                  </div>
+                <div class="mb-4">
+                    <label class="mb-2 block text-sm font-medium text-gray-700">Refund Amount</label>
+                    <input
+                        v-model="refundForm.amount"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        :max="selectedPayment.amount"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                    />
+                </div>
 
-                  <div class="mb-6">
-                      <label class="block text-sm font-medium text-gray-700 mb-2">Reason (Optional)</label>
-                      <textarea v-model="refundForm.reason" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter refund reason..."></textarea>
-                  </div>
+                <div class="mb-6">
+                    <label class="mb-2 block text-sm font-medium text-gray-700">Reason (Optional)</label>
+                    <textarea
+                        v-model="refundForm.reason"
+                        rows="3"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                        placeholder="Enter refund reason..."
+                    ></textarea>
+                </div>
 
-                  <div class="flex gap-4">
-                      <button @click="processRefund(false)" :disabled="processingRefund === selectedPayment.id" class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold rounded-lg transition-colors">
+                <div class="flex gap-4">
+                    <button
+                        @click="processRefund(false)"
+                        :disabled="processingRefund === selectedPayment.id"
+                        class="flex-1 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-gray-400"
+                    >
                         {{ processingRefund === selectedPayment.id ? 'Processing...' : 'Partial Refund' }}
-                      </button>
-                      <button @click="processRefund(true)" :disabled="processingRefund === selectedPayment.id" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-semibold rounded-lg transition-colors">
+                    </button>
+                    <button
+                        @click="processRefund(true)"
+                        :disabled="processingRefund === selectedPayment.id"
+                        class="flex-1 rounded-lg bg-red-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-red-700 disabled:bg-gray-400"
+                    >
                         {{ processingRefund === selectedPayment.id ? 'Processing...' : 'Full Refund' }}
-                      </button>
-                      <button @click="closeRefundModal" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg transition-colors">
+                    </button>
+                    <button
+                        @click="closeRefundModal"
+                        class="rounded-lg bg-gray-200 px-4 py-2 font-semibold text-gray-800 transition-colors hover:bg-gray-300"
+                    >
                         Cancel
-                      </button>
-                  </div>
-              </div>
-          </div>
-      </AdminLayout>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </AdminLayout>
 </template>
 
 <style scoped>
-select:focus, input:focus, textarea:focus {
+select:focus,
+input:focus,
+textarea:focus {
     outline: none;
 }
 </style>

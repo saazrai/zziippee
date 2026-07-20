@@ -1,39 +1,36 @@
 <template>
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors duration-300">
+    <div class="min-h-screen bg-gray-50 transition-colors duration-300 dark:bg-gray-950">
         <Head>
             <title>Certifications — zziippee</title>
-            <meta
-                name="description"
-                content="Browse certification prep products. Flexible plans and full course access."
-            />
+            <meta name="description" content="Browse certification prep products. Flexible plans and full course access." />
         </Head>
 
         <!-- Hero -->
-        <section class="pt-10 pb-6 px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto text-center">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-5 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800">
-                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+        <section class="px-4 pt-10 pb-6 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl text-center">
+                <div
+                    class="mb-5 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300"
+                >
+                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500"></span>
                     {{ products.total ?? products.data.length }} certifications available
                 </div>
-                <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-4 tracking-tight">
-                    Certification Prep Catalog
-                </h1>
-                <p class="text-lg text-gray-500 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+                <h1 class="mb-4 text-4xl font-extrabold tracking-tight text-gray-900 md:text-5xl dark:text-white">Certification Prep Catalog</h1>
+                <p class="mx-auto max-w-2xl text-lg leading-relaxed text-gray-500 dark:text-gray-400">
                     Choose your certification path. Flexible monthly or lifetime access with everything you need to pass.
                 </p>
             </div>
         </section>
 
         <!-- Vendor filter pills -->
-        <section v-if="vendors.length" class="pb-6 px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto flex flex-wrap gap-2 justify-center">
+        <section v-if="vendors.length" class="px-4 pb-6 sm:px-6 lg:px-8">
+            <div class="mx-auto flex max-w-7xl flex-wrap justify-center gap-2">
                 <button
                     @click="selectedVendorId = null"
                     :class="[
-                        'px-4 py-1.5 rounded-full text-sm font-medium transition-all border',
+                        'rounded-full border px-4 py-1.5 text-sm font-medium transition-all',
                         selectedVendorId === null
-                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
-                            : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-indigo-400 dark:hover:border-indigo-600 hover:text-indigo-700 dark:hover:text-indigo-400',
+                            ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                            : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-400 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-indigo-600 dark:hover:text-indigo-400',
                     ]"
                 >
                     All
@@ -43,10 +40,10 @@
                     :key="vendor.id"
                     @click="selectedVendorId = vendor.id"
                     :class="[
-                        'px-4 py-1.5 rounded-full text-sm font-medium transition-all border',
+                        'rounded-full border px-4 py-1.5 text-sm font-medium transition-all',
                         selectedVendorId === vendor.id
-                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
-                            : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-indigo-400 dark:hover:border-indigo-600 hover:text-indigo-700 dark:hover:text-indigo-400',
+                            ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                            : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-400 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-indigo-600 dark:hover:text-indigo-400',
                     ]"
                 >
                     {{ vendor.name }}
@@ -55,59 +52,61 @@
         </section>
 
         <!-- Product grid -->
-        <section class="pb-20 px-4 sm:px-6 lg:px-8">
-            <div class="max-w-7xl mx-auto">
-                <div v-if="filteredProducts.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <section class="px-4 pb-20 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl">
+                <div v-if="filteredProducts.length" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                     <div
                         v-for="product in filteredProducts"
                         :key="product.id"
-                        class="group flex flex-col bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-lg dark:hover:shadow-indigo-950/30 transition-all duration-300 overflow-hidden"
+                        class="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:border-indigo-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-indigo-700 dark:hover:shadow-indigo-950/30"
                     >
                         <!-- Top accent bar -->
-                        <div class="h-1 bg-gradient-to-r from-indigo-500 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div
+                            class="h-1 bg-gradient-to-r from-indigo-500 to-purple-500 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                        ></div>
 
                         <!-- Header -->
                         <div class="p-6 pb-4">
-                            <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="mb-4 flex items-start justify-between gap-3">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0 shadow-sm">
-                                        <span class="text-white font-bold text-xs tracking-wide">{{ product.course?.code }}</span>
+                                    <div
+                                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-sm"
+                                    >
+                                        <span class="text-xs font-bold tracking-wide text-white">{{ product.course?.code }}</span>
                                     </div>
                                     <div>
-                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide">
+                                        <p class="text-xs font-medium tracking-wide text-gray-400 uppercase dark:text-gray-500">
                                             {{ product.course?.vendor?.name }}
                                         </p>
                                     </div>
                                 </div>
                                 <span
                                     v-if="product.status === 'coming_soon'"
-                                    class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-100 dark:border-amber-800"
-                                >Soon</span>
+                                    class="shrink-0 rounded-full border border-amber-100 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
+                                    >Soon</span
+                                >
                                 <span
                                     v-else-if="product.status === 'closed'"
-                                    class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400 border border-red-100 dark:border-red-900"
-                                >Closed</span>
+                                    class="shrink-0 rounded-full border border-red-100 bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600 dark:border-red-900 dark:bg-red-900/20 dark:text-red-400"
+                                    >Closed</span
+                                >
                             </div>
 
-                            <h2 class="text-gray-900 dark:text-white font-bold text-base leading-snug mb-2 line-clamp-2">
+                            <h2 class="mb-2 line-clamp-2 text-base leading-snug font-bold text-gray-900 dark:text-white">
                                 {{ product.name }}
                             </h2>
-                            <p v-if="product.short_description" class="text-gray-500 dark:text-gray-400 text-sm line-clamp-2 leading-relaxed">
+                            <p v-if="product.short_description" class="line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
                                 {{ product.short_description }}
                             </p>
                         </div>
 
                         <!-- Pricing -->
-                        <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex-1">
+                        <div class="flex-1 border-t border-gray-100 px-6 py-4 dark:border-gray-800">
                             <div v-if="product.active_prices?.length" class="space-y-2">
-                                <div
-                                    v-for="price in getSortedPrices(product)"
-                                    :key="price.id"
-                                    class="flex items-center justify-between text-sm"
-                                >
-                                    <span class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 capitalize">
+                                <div v-for="price in getSortedPrices(product)" :key="price.id" class="flex items-center justify-between text-sm">
+                                    <span class="flex items-center gap-1.5 text-gray-500 capitalize dark:text-gray-400">
                                         <span
-                                            class="w-1.5 h-1.5 rounded-full"
+                                            class="h-1.5 w-1.5 rounded-full"
                                             :class="{
                                                 'bg-sky-400': price.plan === 'monthly',
                                                 'bg-violet-400': price.plan === 'annual',
@@ -117,30 +116,33 @@
                                         {{ price.plan }}
                                     </span>
                                     <div class="flex items-center gap-1.5">
-                                        <span v-if="price.discount_percent > 0" class="text-gray-400 text-xs line-through">
-                                            ${{ price.price }}
-                                        </span>
-                                        <span class="text-gray-900 dark:text-white font-semibold">
+                                        <span v-if="price.discount_percent > 0" class="text-xs text-gray-400 line-through"> ${{ price.price }} </span>
+                                        <span class="font-semibold text-gray-900 dark:text-white">
                                             ${{ price.final_price
-                                            }}<span v-if="price.plan === 'monthly'" class="text-gray-400 text-xs font-normal">/mo</span>
+                                            }}<span v-if="price.plan === 'monthly'" class="text-xs font-normal text-gray-400">/mo</span>
                                         </span>
                                         <span
                                             v-if="price.discount_percent > 0"
-                                            class="px-1.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400"
+                                            class="rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
                                         >
                                             -{{ price.discount_percent }}%
                                         </span>
                                     </div>
                                 </div>
                             </div>
-                            <span v-else class="text-gray-400 dark:text-gray-500 text-sm">Free access</span>
+                            <span v-else class="text-sm text-gray-400 dark:text-gray-500">Free access</span>
 
                             <div
                                 v-if="product.course?.exam_duration_minutes"
-                                class="flex items-center gap-1.5 mt-3 text-gray-400 dark:text-gray-600 text-xs"
+                                class="mt-3 flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-600"
                             >
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                    />
                                 </svg>
                                 {{ product.course.exam_duration_minutes }}-minute exam
                             </div>
@@ -150,16 +152,16 @@
                         <div class="p-6 pt-4">
                             <Link
                                 :href="route('catalog.show', product.slug)"
-                                class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl font-semibold text-sm transition-all duration-200"
+                                class="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-all duration-200"
                                 :class="
                                     product.status === 'available'
-                                        ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm hover:shadow-md active:scale-[0.98]'
-                                        : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-600 cursor-default pointer-events-none'
+                                        ? 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 hover:shadow-md active:scale-[0.98]'
+                                        : 'pointer-events-none cursor-default bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-600'
                                 "
                             >
                                 <template v-if="product.status === 'available'">
                                     View Details
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                     </svg>
                                 </template>
@@ -171,38 +173,43 @@
                 </div>
 
                 <!-- Empty state -->
-                <div v-else class="text-center py-24">
-                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                <div v-else class="py-24 text-center">
+                    <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100 dark:bg-gray-800">
+                        <svg class="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.5"
+                                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                            />
                         </svg>
                     </div>
-                    <h3 class="text-gray-700 dark:text-gray-300 font-semibold mb-1">No certifications found</h3>
-                    <p class="text-gray-400 dark:text-gray-500 text-sm">
+                    <h3 class="mb-1 font-semibold text-gray-700 dark:text-gray-300">No certifications found</h3>
+                    <p class="text-sm text-gray-400 dark:text-gray-500">
                         {{ selectedVendorId ? 'Try a different vendor or ' : '' }}Check back soon for new courses.
                     </p>
                     <button
                         v-if="selectedVendorId"
                         @click="selectedVendorId = null"
-                        class="mt-4 text-sm text-indigo-600 dark:text-indigo-400 hover:underline"
+                        class="mt-4 text-sm text-indigo-600 hover:underline dark:text-indigo-400"
                     >
                         Clear filter
                     </button>
                 </div>
 
                 <!-- Pagination -->
-                <div v-if="products.last_page > 1" class="mt-12 flex justify-center gap-1.5 flex-wrap">
+                <div v-if="products.last_page > 1" class="mt-12 flex flex-wrap justify-center gap-1.5">
                     <Link
                         v-for="link in products.links"
                         :key="link.label"
                         :href="link.url || '#'"
                         :class="[
-                            'px-3.5 py-2 rounded-lg text-sm font-medium transition-colors',
+                            'rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
                             link.active
                                 ? 'bg-indigo-600 text-white shadow-sm'
                                 : link.url
-                                  ? 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700'
-                                  : 'text-gray-300 dark:text-gray-700 cursor-not-allowed border border-gray-100 dark:border-gray-800',
+                                  ? 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'
+                                  : 'cursor-not-allowed border border-gray-100 text-gray-300 dark:border-gray-800 dark:text-gray-700',
                         ]"
                         v-html="link.label"
                         :preserve-scroll="true"
@@ -214,9 +221,9 @@
 </template>
 
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
 interface PriceRow {
     id: number;

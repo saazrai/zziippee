@@ -1,114 +1,73 @@
 <template>
     <!-- Configurable Timer Display -->
-    <div 
+    <div
         v-if="actualDisplayMode === 'container'"
         :class="[
-            'flex items-center justify-center px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg',
-            totalOnly || shouldShowTotalOnly ? '' : (isMobileLandscape ? '' : 'gap-1'),
+            'flex items-center justify-center rounded-lg bg-gray-100 px-3 py-2 dark:bg-gray-700',
+            totalOnly || shouldShowTotalOnly ? '' : isMobileLandscape ? '' : 'gap-1',
             widthClass,
-            heightClass
+            heightClass,
         ]"
     >
         <!-- Question Time -->
-        <span 
+        <span
             v-if="!totalOnly && !shouldShowTotalOnly"
-            :class="[
-                'font-mono font-medium text-gray-700 dark:text-gray-300 text-center',
-                fontSizeClass
-            ]"
+            :class="['text-center font-mono font-medium text-gray-700 dark:text-gray-300', fontSizeClass]"
         >
-            <span v-if="showLabels" class="text-xs text-gray-500 dark:text-gray-400 mr-1">Q</span>{{ formatTime(questionTimer) }}
+            <span v-if="showLabels" class="mr-1 text-xs text-gray-500 dark:text-gray-400">Q</span>{{ formatTime(questionTimer) }}
         </span>
-        
-        <!-- Divider - compact for mobile landscape -->
-        <span 
-            v-if="!totalOnly && !shouldShowTotalOnly && !questionOnly && showDivider" 
-            :class="[
-                'font-mono font-medium text-gray-400 dark:text-gray-500',
-                fontSizeClass
-            ]"
-        >{{ isMobileLandscape ? '/' : ' / ' }}</span>
 
-        
-        <!-- Total Time -->
-        <span 
-            v-if="!questionOnly"
-            :class="[
-                'font-mono font-medium text-gray-700 dark:text-gray-300 text-center',
-                fontSizeClass
-            ]"
+        <!-- Divider - compact for mobile landscape -->
+        <span
+            v-if="!totalOnly && !shouldShowTotalOnly && !questionOnly && showDivider"
+            :class="['font-mono font-medium text-gray-400 dark:text-gray-500', fontSizeClass]"
+            >{{ isMobileLandscape ? '/' : ' / ' }}</span
         >
-            <span v-if="showLabels" class="text-xs text-gray-500 dark:text-gray-400 mr-1">T</span>{{ formatTime(totalTimer) }}
+
+        <!-- Total Time -->
+        <span v-if="!questionOnly" :class="['text-center font-mono font-medium text-gray-700 dark:text-gray-300', fontSizeClass]">
+            <span v-if="showLabels" class="mr-1 text-xs text-gray-500 dark:text-gray-400">T</span>{{ formatTime(totalTimer) }}
         </span>
-        
+
         <!-- Remaining Time (for exams) -->
         <template v-if="maxDuration && showRemaining">
-            <div class="w-px h-4 bg-gray-300 dark:bg-gray-600 mx-1"></div>
-            <span 
-                :class="[
-                    'inline-flex items-center gap-1 font-mono font-medium text-red-600 dark:text-red-400 text-center',
-                    fontSizeClass
-                ]"
-            >
-                <span class="text-xs uppercase tracking-wide text-red-500 dark:text-red-400">Remaining</span>
+            <div class="mx-1 h-4 w-px bg-gray-300 dark:bg-gray-600"></div>
+            <span :class="['inline-flex items-center gap-1 text-center font-mono font-medium text-red-600 dark:text-red-400', fontSizeClass]">
+                <span class="text-xs tracking-wide text-red-500 uppercase dark:text-red-400">Remaining</span>
                 <span>{{ formatTime(remaining) }}</span>
             </span>
         </template>
     </div>
-    
+
     <!-- Legacy compact mode (for backward compatibility) -->
-    <div v-else-if="actualDisplayMode === 'legacy-compact'">
-        {{ formatTime(questionTimer) }} / {{ formatTime(totalTimer) }}
-    </div>
-    
+    <div v-else-if="actualDisplayMode === 'legacy-compact'">{{ formatTime(questionTimer) }} / {{ formatTime(totalTimer) }}</div>
+
     <!-- Legacy full mode (for backward compatibility) -->
-    <div
-        v-else-if="actualDisplayMode === 'legacy-full'"
-        class="flex flex-wrap justify-between items-center gap-x-6 gap-y-1 w-full"
-    >
+    <div v-else-if="actualDisplayMode === 'legacy-full'" class="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <div class="flex items-center">
             <span :class="['text-sm', isDark ? 'text-gray-400' : 'text-gray-600']">Question Time:</span>
-            <span :class="['ml-1 font-bold text-sm', isDark ? 'text-gray-100' : 'text-gray-900']">{{
-                formatTime(questionTimer)
-            }}</span>
+            <span :class="['ml-1 text-sm font-bold', isDark ? 'text-gray-100' : 'text-gray-900']">{{ formatTime(questionTimer) }}</span>
         </div>
         <div class="flex items-center">
             <span :class="['text-sm', isDark ? 'text-gray-400' : 'text-gray-600']">Total Time:</span>
-            <span :class="['ml-1 font-bold text-sm', isDark ? 'text-gray-100' : 'text-gray-900']">{{
-                formatTime(totalTimer)
-            }}</span>
+            <span :class="['ml-1 text-sm font-bold', isDark ? 'text-gray-100' : 'text-gray-900']">{{ formatTime(totalTimer) }}</span>
         </div>
-        <div
-            v-if="maxDuration"
-            class="flex items-center font-semibold"
-        >
+        <div v-if="maxDuration" class="flex items-center font-semibold">
             <span :class="['text-sm', isDark ? 'text-red-400' : 'text-red-600']">Time Remaining:</span>
-            <span :class="['ml-1 font-bold text-sm', isDark ? 'text-red-400' : 'text-red-600']">{{ formatTime(remaining) }}</span>
+            <span :class="['ml-1 text-sm font-bold', isDark ? 'text-red-400' : 'text-red-600']">{{ formatTime(remaining) }}</span>
         </div>
     </div>
-    
+
     <!-- Text-only mode (no container) -->
     <template v-else>
-        <span 
-            v-if="!totalOnly && !shouldShowTotalOnly"
-            :class="[
-                'font-mono font-medium text-gray-700 dark:text-gray-300',
-                fontSizeClass
-            ]"
-        >
-            <span v-if="showLabels" class="text-xs text-gray-500 dark:text-gray-400 mr-1">Q</span>{{ formatTime(questionTimer) }}
+        <span v-if="!totalOnly && !shouldShowTotalOnly" :class="['font-mono font-medium text-gray-700 dark:text-gray-300', fontSizeClass]">
+            <span v-if="showLabels" class="mr-1 text-xs text-gray-500 dark:text-gray-400">Q</span>{{ formatTime(questionTimer) }}
         </span>
-        
+
         <span v-if="!totalOnly && !shouldShowTotalOnly && !questionOnly">{{ isMobileLandscape ? '/' : ' / ' }}</span>
-        
-        <span 
-            v-if="!questionOnly"
-            :class="[
-                'font-mono font-medium text-gray-700 dark:text-gray-300',
-                fontSizeClass
-            ]"
-        >
-            <span v-if="showLabels" class="text-xs text-gray-500 dark:text-gray-400 mr-1">T</span>{{ formatTime(totalTimer) }}
+
+        <span v-if="!questionOnly" :class="['font-mono font-medium text-gray-700 dark:text-gray-300', fontSizeClass]">
+            <span v-if="showLabels" class="mr-1 text-xs text-gray-500 dark:text-gray-400">T</span>{{ formatTime(totalTimer) }}
         </span>
     </template>
 </template>
@@ -133,19 +92,19 @@ export default {
             type: Number,
             default: 0, // Time already spent on current question
         },
-        
+
         // Visual configuration
         isDark: {
             type: Boolean,
             default: false,
         },
-        
+
         // Display mode
         displayMode: {
             type: String,
             default: 'container', // 'container', 'text', 'legacy-compact', 'legacy-full'
         },
-        
+
         // Content options
         totalOnly: {
             type: Boolean,
@@ -167,7 +126,7 @@ export default {
             type: Boolean,
             default: false, // Show remaining time (for exams)
         },
-        
+
         // Styling (Tailwind classes)
         widthClass: {
             type: String,
@@ -181,7 +140,7 @@ export default {
             type: String,
             default: 'text-sm', // Font size
         },
-        
+
         // Legacy backward compatibility
         compact: {
             type: Boolean,
@@ -193,9 +152,7 @@ export default {
             totalTimer: this.initialElapsed,
             questionTimer: this.initialQuestionElapsed,
             interval: null,
-            remaining: this.maxDuration
-                ? this.maxDuration - this.initialElapsed
-                : null,
+            remaining: this.maxDuration ? this.maxDuration - this.initialElapsed : null,
             windowWidth: typeof window !== 'undefined' ? window.innerWidth : 1024,
             windowHeight: typeof window !== 'undefined' ? window.innerHeight : 768,
             isStopped: false, // Flag to prevent timer from restarting after being stopped
@@ -208,12 +165,12 @@ export default {
             if (this.displayMode !== 'container') {
                 return this.displayMode;
             }
-            
+
             // Legacy compatibility: convert old compact prop
             if (this.compact) {
                 return 'legacy-compact';
             }
-            
+
             return this.displayMode;
         },
         shouldShowTotalOnly() {
@@ -225,12 +182,12 @@ export default {
             return this.windowWidth < 1024 && this.windowWidth > this.windowHeight;
         },
         isMobilePortrait() {
-            // Mobile portrait: width < height and width < 1024px  
+            // Mobile portrait: width < height and width < 1024px
             return this.windowWidth < 1024 && this.windowHeight > this.windowWidth;
         },
         isMobile() {
             return this.windowWidth < 1024;
-        }
+        },
     },
     watch: {
         isReview(newVal) {
@@ -259,7 +216,7 @@ export default {
             if (this.isStopped) {
                 return;
             }
-            
+
             clearInterval(this.interval); // Just in case
             this.interval = setInterval(() => {
                 // Double-check if timer was stopped during execution
@@ -267,7 +224,7 @@ export default {
                     clearInterval(this.interval);
                     return;
                 }
-                
+
                 this.totalTimer++;
                 if (!this.isReview) {
                     this.questionTimer++;
@@ -278,16 +235,12 @@ export default {
 
                     if (this.remaining <= 0) {
                         clearInterval(this.interval);
-                        this.$emit("time-up"); // ✅ emit only once!
+                        this.$emit('time-up'); // ✅ emit only once!
                         return;
                     }
                 }
 
-                this.$emit(
-                    "question-tick",
-                    this.questionTimer,
-                    this.totalTimer
-                ); // Emit question time and total time
+                this.$emit('question-tick', this.questionTimer, this.totalTimer); // Emit question time and total time
             }, 1000);
         },
         pause() {
@@ -308,7 +261,7 @@ export default {
             const m = Math.floor(seconds / 60);
             const s = seconds % 60;
             // Always pad minutes with leading zero for consistent width
-            return `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
+            return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
         },
         updateWindowDimensions() {
             if (typeof window !== 'undefined') {

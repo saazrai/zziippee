@@ -132,3 +132,109 @@ test('saveAnswer for adaptive assessment does not leak correct_options or justif
     $response->assertJsonMissingPath('next_question.correct_options')
         ->assertJsonMissingPath('next_question.justifications');
 });
+
+test('attempts page lists every attempt for the objective newest first with summary stats', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'obj-attempts-1']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-attempts-1']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $baseAttempt = [
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'answered_questions' => 10,
+        'correct_answers' => 0,
+        'metadata' => ['objective_id' => $objective->id, 'question_ids' => []],
+    ];
+
+    $oldest = createAssessmentAt($baseAttempt + [
+        'status' => 'completed',
+        'total_questions' => 10,
+        'score' => 60,
+        'started_at' => now()->subDays(3),
+        'completed_at' => now()->subDays(3),
+    ], now()->subDays(3));
+    $middle = createAssessmentAt($baseAttempt + [
+        'status' => 'completed',
+        'total_questions' => 10,
+        'score' => 80,
+        'started_at' => now()->subDays(2),
+        'completed_at' => now()->subDays(2),
+    ], now()->subDays(2));
+    $newestCompleted = createAssessmentAt($baseAttempt + [
+        'status' => 'completed',
+        'total_questions' => 10,
+        'score' => 90,
+        'started_at' => now()->subDay(),
+        'completed_at' => now()->subDay(),
+    ], now()->subDay());
+    $inProgress = createAssessmentAt($baseAttempt + [
+        'status' => 'in_progress',
+        'total_questions' => 10,
+        'score' => null,
+        'started_at' => now(),
+    ], now());
+
+    $this->actingAs($user);
+
+    $response = $this->get(route('learn.objectives.test.attempts', [$product->slug, $objective->slug]));
+
+    $response->assertOk();
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('learn/objectives/Attempts')
+        ->has('attempts', 4)
+        ->where('attempts.0.id', $inProgress->id)
+        ->where('attempts.0.can_resume', true)
+        ->where('attempts.1.id', $newestCompleted->id)
+        ->where('attempts.2.id', $middle->id)
+        ->where('attempts.3.id', $oldest->id)
+        ->where('summary.count', 3)
+        ->where('summary.bestScore', fn ($score) => (float) $score === 90.0)
+        ->where('summary.latestScore', fn ($score) => (float) $score === 90.0)
+        ->where('summary.averageScore', 76.7)
+        ->where('summary.hasPrevious', true)
+    );
+});
+
+test('attempts page does not leak another users assessments for the same objective', function () {
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'obj-attempts-2']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-attempts-2']);
+
+    $owner = User::factory()->create();
+    $order = Order::factory()->paid()->create(['user_id' => $owner->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $otherUser = User::factory()->create();
+    Assessment::create([
+        'user_id' => $otherUser->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'completed',
+        'total_questions' => 10,
+        'answered_questions' => 10,
+        'correct_answers' => 10,
+        'score' => 100,
+        'started_at' => now(),
+        'completed_at' => now(),
+        'metadata' => ['objective_id' => $objective->id, 'question_ids' => []],
+    ]);
+
+    $this->actingAs($owner);
+
+    $response = $this->get(route('learn.objectives.test.attempts', [$product->slug, $objective->slug]));
+
+    $response->assertOk();
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('learn/objectives/Attempts')
+        ->has('attempts', 0)
+        ->where('summary.count', 0)
+        ->where('summary.hasPrevious', false)
+    );
+});

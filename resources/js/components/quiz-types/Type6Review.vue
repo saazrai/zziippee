@@ -1,130 +1,131 @@
 <template>
-    <div :class="[
-            'transition-all duration-300 w-full',
+    <div
+        :class="[
+            'w-full transition-all duration-300',
             // Small screens: original card styling
-            'backdrop-blur-md rounded-2xl border shadow-xl',
+            'rounded-2xl border shadow-xl backdrop-blur-md',
             // Large screens: match Question Details styling
-            'xl:bg-white/90 xl:dark:bg-gray-800/90 xl:backdrop-blur-xl xl:rounded-2xl xl:shadow-xl xl:border xl:border-gray-200/30 xl:dark:border-gray-700/30 xl:p-6',
+            'xl:rounded-2xl xl:border xl:border-gray-200/30 xl:bg-white/90 xl:p-6 xl:shadow-xl xl:backdrop-blur-xl xl:dark:border-gray-700/30 xl:dark:bg-gray-800/90',
             // Colors for small screens
-            isThemeDark 
-                ? 'bg-gray-700 border-gray-500' 
-                : 'bg-white border-gray-200'
-         ]">
+            isThemeDark ? 'border-gray-500 bg-gray-700' : 'border-gray-200 bg-white',
+        ]"
+    >
         <div>
-            <div class="text-lg font-medium mb-6"
-                :class="isThemeDark 
-                    ? 'text-white' 
-                    : 'text-gray-800'"
-                v-html="renderedQuestion">
-            </div>
-            
+            <div class="mb-6 text-lg font-medium" :class="isThemeDark ? 'text-white' : 'text-gray-800'" v-html="renderedQuestion"></div>
+
             <div class="overflow-x-auto">
                 <div class="relative inline-block">
-                <!-- Image wrapper with border -->
-                <div v-if="imageUrl" 
-                     class="inline-block mx-auto"
-                     :style="{ 
-                        border: '16px solid white',
-                        borderRadius: '8px',
-                        boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
-                     }">
-                    <img
-                        :src="imageUrl"
-                        alt=""
-                        class="block"
+                    <!-- Image wrapper with border -->
+                    <div
+                        v-if="imageUrl"
+                        class="mx-auto inline-block"
                         :style="{
-                            width: 'auto',
-                            height: 'auto',
-                            maxWidth: 'none',
-                            maxHeight: 'none',
-                            display: 'block'
+                            border: '16px solid white',
+                            borderRadius: '8px',
+                            boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
                         }"
-                    />
-                </div>
-                <div v-else :class="[
-                    'flex items-center justify-center h-96 w-full rounded-lg',
-                    isThemeDark ? 'bg-gray-700' : 'bg-gray-100'
-                ]">
-                    <p :class="isThemeDark ? 'text-gray-400' : 'text-gray-500'">
-                        Image not available
-                    </p>
-                </div>
-                
-                <!-- Hotspot overlays for review -->
-                <div
-                    v-for="(option, i) in question.options"
-                    :key="`review-${i}`"
-                    :class="getReviewOptionClasses(i, option)"
-                    :style="{
-                        position: 'absolute',
-                        top: (option.y + 16) + 'px',
-                        left: (option.x + 16) + 'px',
-                        marginLeft: '-35px',
-                        marginTop: '-35px'
-                    }"
-                ></div>
+                    >
+                        <img
+                            :src="imageUrl"
+                            alt=""
+                            class="block"
+                            :style="{
+                                width: 'auto',
+                                height: 'auto',
+                                maxWidth: 'none',
+                                maxHeight: 'none',
+                                display: 'block',
+                            }"
+                        />
+                    </div>
+                    <div v-else :class="['flex h-96 w-full items-center justify-center rounded-lg', isThemeDark ? 'bg-gray-700' : 'bg-gray-100']">
+                        <p :class="isThemeDark ? 'text-gray-400' : 'text-gray-500'">Image not available</p>
+                    </div>
+
+                    <!-- Hotspot overlays for review -->
+                    <div
+                        v-for="(option, i) in question.options"
+                        :key="`review-${i}`"
+                        :class="getReviewOptionClasses(i, option)"
+                        :style="{
+                            position: 'absolute',
+                            top: option.y + 16 + 'px',
+                            left: option.x + 16 + 'px',
+                            marginLeft: '-35px',
+                            marginTop: '-35px',
+                        }"
+                    ></div>
                 </div>
             </div>
         </div>
-        
+
         <!-- Answer Review Section -->
-        <div v-if="answer"
+        <div
+            v-if="answer"
             :class="[
-                'border-t mt-6 rounded-b-2xl',
+                'mt-6 rounded-b-2xl border-t',
                 answer.is_correct
-                    ? (isThemeDark ? 'bg-green-500/5 border-green-500/30' : 'bg-green-100 border-green-300')
-                    : (isThemeDark ? 'bg-red-500/5 border-red-500/30' : 'bg-red-100 border-red-300')
+                    ? isThemeDark
+                        ? 'border-green-500/30 bg-green-500/5'
+                        : 'border-green-300 bg-green-100'
+                    : isThemeDark
+                      ? 'border-red-500/30 bg-red-500/5'
+                      : 'border-red-300 bg-red-100',
             ]"
         >
             <div class="p-6 lg:p-8">
                 <!-- Section Header -->
-                <div class="flex items-center mb-6">
-                    <div :class="[
-                            'w-10 h-10 rounded-xl flex items-center justify-center mr-3',
+                <div class="mb-6 flex items-center">
+                    <div
+                        :class="[
+                            'mr-3 flex h-10 w-10 items-center justify-center rounded-xl',
                             answer.is_correct
-                                ? (isThemeDark ? 'bg-green-500/20' : 'bg-green-500/20')
-                                : (isThemeDark ? 'bg-red-500/20' : 'bg-red-500/20')
-                        ]">
-                        <svg v-if="answer.is_correct" class="w-6 h-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                ? isThemeDark
+                                    ? 'bg-green-500/20'
+                                    : 'bg-green-500/20'
+                                : isThemeDark
+                                  ? 'bg-red-500/20'
+                                  : 'bg-red-500/20',
+                        ]"
+                    >
+                        <svg v-if="answer.is_correct" class="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <svg v-else class="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <svg v-else class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold"
-                        :class="isThemeDark ? 'text-white' : 'text-gray-900'">
-                        Answer Review
-                    </h3>
+                    <h3 class="text-xl font-bold" :class="isThemeDark ? 'text-white' : 'text-gray-900'">Answer Review</h3>
                 </div>
-                
+
                 <!-- Result Message -->
                 <div class="mb-6">
-                    <p :class="[
-                        'font-semibold text-lg mb-2',
-                        answer.is_correct
-                            ? (isThemeDark ? 'text-green-400' : 'text-green-700')
-                            : (isThemeDark ? 'text-red-400' : 'text-red-700')
-                    ]">
+                    <p
+                        :class="[
+                            'mb-2 text-lg font-semibold',
+                            answer.is_correct ? (isThemeDark ? 'text-green-400' : 'text-green-700') : isThemeDark ? 'text-red-400' : 'text-red-700',
+                        ]"
+                    >
                         {{ answer.is_correct ? '✓ Correct!' : '✗ Incorrect' }}
                     </p>
-                    <p :class="isThemeDark ? 'text-gray-300 text-lg' : 'text-gray-700 text-lg'">
-                        {{ answer.is_correct 
-                            ? 'Great job! You identified the correct placement.' 
-                            : 'Not quite right. See the correct placement below.' }}
+                    <p :class="isThemeDark ? 'text-lg text-gray-300' : 'text-lg text-gray-700'">
+                        {{
+                            answer.is_correct
+                                ? 'Great job! You identified the correct placement.'
+                                : 'Not quite right. See the correct placement below.'
+                        }}
                     </p>
                 </div>
-                
+
                 <!-- Justification/Explanation -->
                 <div v-if="shouldShowExplanations">
-                    <h4 class="font-semibold text-lg mb-2"
-                        :class="isThemeDark ? 'text-white' : 'text-gray-900'">
-                        Explanation:
-                    </h4>
-                    <div class="text-lg"
-                         :class="isThemeDark ? 'text-gray-300' : 'text-gray-700'"
-                         v-html="renderJustification()">
-                    </div>
+                    <h4 class="mb-2 text-lg font-semibold" :class="isThemeDark ? 'text-white' : 'text-gray-900'">Explanation:</h4>
+                    <div class="text-lg" :class="isThemeDark ? 'text-gray-300' : 'text-gray-700'" v-html="renderJustification()"></div>
                 </div>
             </div>
         </div>
@@ -138,24 +139,24 @@ export default {
     props: {
         question: {
             type: Object,
-            required: true
+            required: true,
         },
         answer: {
             type: Object,
-            default: () => ({})
+            default: () => ({}),
         },
         isDark: {
             type: Boolean,
-            default: null
+            default: null,
         },
         showExplanations: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     data() {
         return {
-            windowWidth: typeof window !== 'undefined' ? window.innerWidth : 1024
+            windowWidth: typeof window !== 'undefined' ? window.innerWidth : 1024,
         };
     },
     computed: {
@@ -188,9 +189,7 @@ export default {
         },
         correctOptionIndex() {
             const target = this.question.correct_options;
-            return this.question.options.findIndex(
-                (item) => item.x === target.x && item.y === target.y
-            );
+            return this.question.options.findIndex((item) => item.x === target.x && item.y === target.y);
         },
         hasAnyExplanations() {
             return this.question?.justifications || this.question?.explanation;
@@ -203,7 +202,7 @@ export default {
             } else {
                 return this.showExplanations && this.hasAnyExplanations;
             }
-        }
+        },
     },
     methods: {
         renderJustification() {
@@ -227,12 +226,12 @@ export default {
                         }
                     }
                 }
-                
+
                 // Fallback to explanation field if justifications not available
                 if (this.question?.explanation) {
                     return renderMarkdown(this.question.explanation, this.isThemeDark);
                 }
-                
+
                 return '';
             } catch (error) {
                 console.error('Error rendering justification:', error);
@@ -245,15 +244,11 @@ export default {
         isIncorrectOption(option) {
             const selected = this.answer.selected_options;
             const correct = this.question.correct_options;
-            return (
-                selected?.x === option.x &&
-                selected?.y === option.y &&
-                !(correct?.x === option.x && correct?.y === option.y)
-            );
+            return selected?.x === option.x && selected?.y === option.y && !(correct?.x === option.x && correct?.y === option.y);
         },
         getReviewOptionClasses(i, option) {
             const baseClasses = 'h-[70px] w-[70px] rounded-lg z-200 border-2';
-            
+
             if (this.isCorrectOption(i)) {
                 return `${baseClasses} ${this.isThemeDark ? 'bg-green-500/40 border-green-400' : 'bg-green-400/40 border-green-600'}`;
             } else if (this.isIncorrectOption(option)) {
@@ -263,7 +258,7 @@ export default {
         },
         updateWindowWidth() {
             this.windowWidth = window.innerWidth;
-        }
+        },
     },
     mounted() {
         if (typeof window !== 'undefined') {
@@ -274,6 +269,6 @@ export default {
         if (typeof window !== 'undefined') {
             window.removeEventListener('resize', this.updateWindowWidth);
         }
-    }
+    },
 };
 </script>

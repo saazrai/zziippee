@@ -77,6 +77,7 @@ Route::prefix('v1')->group(function () {
                 // Objectives (adaptive practice entry point)
                 Route::get('/objectives', [CurriculumController::class, 'objectives']);
                 Route::get('/objectives/{objective}', [CurriculumController::class, 'objectiveDetail'])->where('objective', '[a-z0-9\-]+');
+                Route::get('/objectives/{objective}/attempts', [CurriculumController::class, 'objectiveAttempts'])->where('objective', '[a-z0-9\-]+');
             });
 
             // Adaptive practice (objective + domain tests)

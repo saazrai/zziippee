@@ -32,90 +32,98 @@
                     leave-active-class="transition ease-in duration-150"
                     leave-from-class="opacity-100"
                     leave-to-class="opacity-0"
-                 >
-                     <div
+                >
+                    <div
                         v-if="showOverlay"
                         class="absolute inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm dark:bg-gray-900/70"
-                     >
-                         <div class="w-full max-w-lg rounded-lg bg-white p-8 text-center shadow-xl dark:bg-gray-800">
-                            <Loader2 v-if="status === 'queued' || status === 'processing'" class="mx-auto mb-6 h-16 w-16 animate-spin text-blue-500" />
-                             <CheckCircle v-else-if="status === 'done' && errorMessages.length === 0" class="mx-auto mb-6 h-16 w-16 text-green-500" />
-                             <AlertCircle v-else-if="status === 'done'" class="mx-auto mb-6 h-16 w-16 text-yellow-500" />
+                    >
+                        <div class="w-full max-w-lg rounded-lg bg-white p-8 text-center shadow-xl dark:bg-gray-800">
+                            <Loader2
+                                v-if="status === 'queued' || status === 'processing'"
+                                class="mx-auto mb-6 h-16 w-16 animate-spin text-blue-500"
+                            />
+                            <CheckCircle v-else-if="status === 'done' && errorMessages.length === 0" class="mx-auto mb-6 h-16 w-16 text-green-500" />
+                            <AlertCircle v-else-if="status === 'done'" class="mx-auto mb-6 h-16 w-16 text-yellow-500" />
 
-                             <h3 class="mb-4 text-xl font-semibold text-gray-900 dark:text-white">{{ statusTitle }}</h3>
+                            <h3 class="mb-4 text-xl font-semibold text-gray-900 dark:text-white">{{ statusTitle }}</h3>
 
-                             <!-- Progress Messages Area (only during processing) -->
-                             <div
+                            <!-- Progress Messages Area (only during processing) -->
+                            <div
                                 v-if="status === 'processing' && progressMessages.length > 0"
                                 ref="progressLog"
                                 class="mb-6 max-h-48 overflow-y-auto rounded-lg bg-gray-50 p-4 text-left dark:bg-gray-900/50"
-                             >
-                                 <div class="space-y-1.5">
-                                     <div v-for="(msg, index) in progressMessages" :key="index" class="text-sm">
-                                         <span class="font-mono text-xs text-gray-500 dark:text-gray-500">{{ msg.time }}</span>
-                                         <span
+                            >
+                                <div class="space-y-1.5">
+                                    <div v-for="(msg, index) in progressMessages" :key="index" class="text-sm">
+                                        <span class="font-mono text-xs text-gray-500 dark:text-gray-500">{{ msg.time }}</span>
+                                        <span
                                             :class="[
-                                                 'ml-2',
+                                                'ml-2',
                                                 msg.type === 'success'
-                                                     ? 'text-green-600 dark:text-green-400'
-                                                     : msg.type === 'warning'
-                                                       ? 'text-yellow-600 dark:text-yellow-400'
-                                                       : msg.type === 'error'
-                                                         ? 'text-red-600 dark:text-red-400'
-                                                         : 'text-gray-700 dark:text-gray-300',
-                                             ]"
-                                             >{{ msg.message }}</span
-                                         >
-                                     </div>
-                                 </div>
-                             </div>
+                                                    ? 'text-green-600 dark:text-green-400'
+                                                    : msg.type === 'warning'
+                                                      ? 'text-yellow-600 dark:text-yellow-400'
+                                                      : msg.type === 'error'
+                                                        ? 'text-red-600 dark:text-red-400'
+                                                        : 'text-gray-700 dark:text-gray-300',
+                                            ]"
+                                            >{{ msg.message }}</span
+                                        >
+                                    </div>
+                                </div>
+                            </div>
 
-                             <!-- Results Message (only after completion) -->
-                             <p v-if="status === 'done' && resultsMessage" class="mb-4 text-sm font-medium text-gray-600 dark:text-gray-400">
-                                 {{ resultsMessage }}
-                             </p>
+                            <!-- Results Message (only after completion) -->
+                            <p v-if="status === 'done' && resultsMessage" class="mb-4 text-sm font-medium text-gray-600 dark:text-gray-400">
+                                {{ resultsMessage }}
+                            </p>
 
-                             <!-- Error Details (only on errors) -->
-                             <div v-if="status === 'done' && errorMessages.length > 0" class="mb-4 max-h-32 overflow-y-auto rounded-lg bg-red-50 p-3 text-left dark:bg-red-900/20">
-                                 <ul class="list-inside list-disc text-xs text-red-700 dark:text-red-300">
-                                     <li v-for="(err, index) in errorMessages" :key="index">{{ err }}</li>
-                                 </ul>
-                             </div>
+                            <!-- Error Details (only on errors) -->
+                            <div
+                                v-if="status === 'done' && errorMessages.length > 0"
+                                class="mb-4 max-h-32 overflow-y-auto rounded-lg bg-red-50 p-3 text-left dark:bg-red-900/20"
+                            >
+                                <ul class="list-inside list-disc text-xs text-red-700 dark:text-red-300">
+                                    <li v-for="(err, index) in errorMessages" :key="index">{{ err }}</li>
+                                </ul>
+                            </div>
 
-                               <!-- Action Buttons (only after completion) -->
-                               <div v-if="status === 'done'" class="mt-4 flex items-center justify-center gap-3">
-                                   <Link
-                                       :href="route('admin.content.questions.index')"
-                                     class="inline-flex items-center justify-center rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
-                                  >
-                                      <ChevronLeft class="mr-2 h-4 w-4" />
-                                     Back to Questions
-                                  </Link>
-                                  <button
+                            <!-- Action Buttons (only after completion) -->
+                            <div v-if="status === 'done'" class="mt-4 flex items-center justify-center gap-3">
+                                <Link
+                                    :href="route('admin.content.questions.index')"
+                                    class="inline-flex items-center justify-center rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                                >
+                                    <ChevronLeft class="mr-2 h-4 w-4" />
+                                    Back to Questions
+                                </Link>
+                                <button
                                     type="button"
-                                     @click="dismissResults"
+                                    @click="dismissResults"
                                     class="inline-flex items-center justify-center rounded-md bg-blue-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
-                                  >
-                                      <Upload class="mr-2 h-4 w-4" />
-                                     Import Another File
-                                  </button>
-                               </div>
+                                >
+                                    <Upload class="mr-2 h-4 w-4" />
+                                    Import Another File
+                                </button>
+                            </div>
 
-                             <!-- Progress Bar (only during processing) -->
+                            <!-- Progress Bar (only during processing) -->
                             <div v-if="status === 'queued' || status === 'processing'">
-                                 <div class="mb-2 h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-                                     <div
+                                <div class="mb-2 h-3 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                                    <div
                                         class="relative h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-300"
                                         :style="{ width: `${progressPercent}%` }"
-                                     >
-                                         <div class="absolute inset-0 animate-pulse bg-white/20"></div>
-                                     </div>
-                                 </div>
-                                <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ Math.round(progressPercent) }}% · {{ progressLabel }}</p>
-                             </div>
-                         </div>
-                     </div>
-                 </Transition>
+                                    >
+                                        <div class="absolute inset-0 animate-pulse bg-white/20"></div>
+                                    </div>
+                                </div>
+                                <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    {{ Math.round(progressPercent) }}% · {{ progressLabel }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </Transition>
 
                 <!-- Card Header -->
                 <div class="bg-gradient-to-r from-blue-500 to-blue-600 p-6 dark:from-blue-600 dark:to-blue-700">
@@ -141,7 +149,7 @@
                                 ref="fileInput"
                                 type="file"
                                 accept=".xlsx,.xls,.csv"
-                                                                class="sr-only"
+                                class="sr-only"
                                 @change="handleFileSelect"
                                 :disabled="uploading"
                             />
@@ -236,7 +244,9 @@
                     <div class="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-900/50">
                         <h3 class="mb-4 flex items-center text-lg font-semibold text-gray-900 dark:text-white">
                             <svg class="mr-2 h-5 w-5 text-gray-600 dark:text-gray-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+                                <path
+                                    d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"
+                                />
                             </svg>
                             Sync from Google Sheets
                         </h3>
@@ -247,13 +257,15 @@
 
                         <div class="space-y-4">
                             <div v-if="props.courses.length">
-                                <label for="course-select" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                    Course
-                                </label>
+                                <label for="course-select" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"> Course </label>
                                 <select
                                     id="course-select"
-                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-blue-400"
-                                    @change="(e) => { spreadsheetName = e.target.value; }"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-blue-400"
+                                    @change="
+                                        (e) => {
+                                            spreadsheetName = e.target.value;
+                                        }
+                                    "
                                 >
                                     <option value="">— select a course —</option>
                                     <option v-for="course in props.courses" :key="course.id" :value="course.code">
@@ -271,7 +283,7 @@
                                     v-model="spreadsheetName"
                                     type="text"
                                     placeholder="e.g. CISSP (2024)"
-                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-blue-400"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-blue-400"
                                 />
                             </div>
 
@@ -285,7 +297,7 @@
                                     v-model="sheetName"
                                     type="text"
                                     placeholder="MCQs or D1, D2, D3"
-                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-blue-400"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-blue-400"
                                 />
                             </div>
 
@@ -297,7 +309,9 @@
                             >
                                 <Loader2 v-if="syncing" class="mr-2 h-4 w-4 animate-spin" />
                                 <svg v-else class="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+                                    <path
+                                        d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"
+                                    />
                                 </svg>
                                 {{ syncing ? 'Connecting...' : 'Sync from Google Sheets' }}
                             </button>
@@ -324,11 +338,17 @@
                             </li>
                             <li class="flex items-start">
                                 <span class="mr-2 text-blue-500">•</span>
-                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">type_code</code> - Question type code (for example MC)</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">type_code</code> - Question type code (for
+                                    example MC)</span
+                                >
                             </li>
                             <li class="flex items-start">
                                 <span class="mr-2 text-blue-500">•</span>
-                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">difficulty</code> - Difficulty level score/code</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">difficulty</code> - Difficulty level
+                                    score/code</span
+                                >
                             </li>
                             <li class="flex items-start">
                                 <span class="mr-2 text-blue-500">•</span>
@@ -351,8 +371,8 @@
                             <li class="flex items-start">
                                 <span class="mr-2 text-gray-400">•</span>
                                 <span
-                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">bloom_code</code> - Bloom taxonomy
-                                    code (for example L2)</span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">bloom_code</code> - Bloom taxonomy code
+                                    (for example L2)</span
                                 >
                             </li>
                             <li class="flex items-start">
@@ -379,8 +399,8 @@
                             <li class="flex items-start">
                                 <span class="mr-2 text-gray-400">•</span>
                                 <span
-                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">topic_number</code> - Topic
-                                    number within the provided <code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">course_code</code></span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">topic_number</code> - Topic number within
+                                    the provided <code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">course_code</code></span
                                 >
                             </li>
                             <li class="flex items-start">
@@ -396,7 +416,9 @@
 
                 <!-- Type Reference -->
                 <div class="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-900/20">
-                    <p class="text-xs text-blue-700 dark:text-blue-300"><strong>Tip:</strong> Prefer code-based columns like <code>type_code</code> to keep imports portable across environments.</p>
+                    <p class="text-xs text-blue-700 dark:text-blue-300">
+                        <strong>Tip:</strong> Prefer code-based columns like <code>type_code</code> to keep imports portable across environments.
+                    </p>
                 </div>
             </div>
         </div>
@@ -409,9 +431,9 @@ import { Button } from '@/components/shadcn/ui/button';
 import { useToast } from '@/composables/useToast';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
 import { AlertCircle, CheckCircle, ChevronLeft, Download, FileCheck, FileSpreadsheet, FileText, Loader2, Upload, X } from 'lucide-vue-next';
 import { computed, onUnmounted, ref } from 'vue';
+import { route } from 'ziggy-js';
 
 const props = defineProps({
     courses: { type: Array, default: () => [] },
@@ -815,10 +837,9 @@ onUnmounted(() => {
     clearTimeout(idleTimer);
 });
 
-
 // Download template
 const downloadTemplate = () => {
-const csvContent = `uuid,content,type_code,difficulty,bloom_code,options,correct_options,justifications,settings,topics,topic_number,lesson_code,course_code
+    const csvContent = `uuid,content,type_code,difficulty,bloom_code,options,correct_options,justifications,settings,topics,topic_number,lesson_code,course_code
 "","What is the primary goal of information security?","MC","2","L2","A) To eliminate all risks
 B) To protect the confidentiality, integrity, and availability of information
 C) To prevent all cyber attacks

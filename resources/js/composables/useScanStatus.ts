@@ -19,10 +19,7 @@ export interface UseScanStatusOptions {
     onFailed?: (payload: ScanPayload) => void;
 }
 
-export function useScanStatus(
-    scanIdSource: Ref<number | null> | (() => number | null),
-    options: UseScanStatusOptions = {}
-) {
+export function useScanStatus(scanIdSource: Ref<number | null> | (() => number | null), options: UseScanStatusOptions = {}) {
     const state = reactive<ScanPayload>({
         scanId: 0,
         level: '',
@@ -167,7 +164,7 @@ export function useScanStatus(
         (newId) => {
             startTracking(newId);
         },
-        { immediate: true }
+        { immediate: true },
     );
 
     onUnmounted(() => {

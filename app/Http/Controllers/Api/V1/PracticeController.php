@@ -11,6 +11,7 @@ use App\Models\Objective;
 use App\Models\Product;
 use App\Models\Question;
 use App\Services\AdaptivePracticeService;
+use App\Services\LearnerProficiencyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -488,6 +489,9 @@ class PracticeController extends Controller
 
         $metadata = is_array($assessment->metadata) ? $assessment->metadata : [];
         $isAdaptive = (bool) ($metadata['adaptive'] ?? false);
+        $proficiency = $isAdaptive && $assessment->score !== null
+            ? app(LearnerProficiencyService::class)->bandForScore((float) $assessment->score)
+            : null;
 
         if ($isAdaptive) {
             // Adaptive practice: review all answered questions
@@ -538,6 +542,8 @@ class PracticeController extends Controller
                     'completed_at' => $assessment->completed_at,
                     'mastery_label' => $metadata['mastery_label'] ?? null,
                     'mastery_level' => $metadata['mastery_level'] ?? null,
+                    'proficiency_label' => $proficiency['label'] ?? null,
+                    'proficiency_level' => $proficiency['level'] ?? null,
                     'difficulty_history' => $metadata['difficulty_history'] ?? [],
                     'result_history' => $metadata['result_history'] ?? [],
                     'questions' => $reviewQuestions,
@@ -663,6 +669,8 @@ class PracticeController extends Controller
                 is_array($question->justifications) ? $question->justifications : []
             );
 
+            $proficiency = app(LearnerProficiencyService::class)->bandForScore($score);
+
             return response()->json([
                 'data' => [
                     'saved' => true,
@@ -671,6 +679,7 @@ class PracticeController extends Controller
                     'justifications' => $shuffled['justifications'],
                     'is_done' => true,
                     'mastery' => $mastery,
+                    'proficiency' => $proficiency,
                     'score' => $score,
                     'adaptive_progress' => [
                         'answered' => $totalAnswered,

@@ -74,7 +74,7 @@ Per-course exam policy: duration, passing %, question count, navigation policy. 
 Topic-scoped study material. `StudyNoteBlock` = one JSON content block (schema: CISSP block template; rendered by `components/study-notes/` BlockCard). Blocks can be quizzes (`isQuiz()`); completions + interaction tracking recorded per user (fire-and-forget API endpoint). Authored/imported via admin study-notes workspace and `StudyNotesImport`.
 
 ### LearnerProficiency
-Per-user mastery estimates powering `AdaptivePracticeService` and study-plan recommendations; maintained by `LearnerProficiencyService`, rebuildable via the `ProficiencyRebuild` artisan command.
+Per-user proficiency estimates powering study-plan recommendations; maintained by `LearnerProficiencyService`, rebuildable via the `ProficiencyRebuild` artisan command. **The learner-facing level/label (Foundational…Expert) are always score-derived and canonical in `LearnerProficiencyService::bandForScore()`** — see [CLAUDE.md](../CLAUDE.md#canonical-proficiency-bands). `AdaptivePracticeService` keeps a separate internal 1–5 difficulty tier for question selection only; it never drives the displayed proficiency label.
 
 ### User
 Auth identity (spatie roles: super-admin, admin, moderator, user), audited (`laravel-auditing` with exclusions), `ui_preferences` JSON, `is_active` flag, `google_id` for OAuth, login tracking. Access helpers: `hasAccessToProduct/Course`. Privacy: `PrivacyConsent` records + `PrivacySetting` (GDPR export/delete flows in `PrivacyController`, anonymization via `DataAnonymizationService`).

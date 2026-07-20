@@ -5,12 +5,14 @@ namespace Tests\Feature\Learn;
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
+use App\Models\Assessment;
 use App\Models\Domain;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -104,5 +106,89 @@ test('domain entries contain expected fields', function () {
         ->has('domains.0.name')
         ->has('domains.0.slug')
         ->has('domains.0.lessons')
+    );
+});
+
+test('attempts page lists every attempt for the domain newest first with summary stats', function () {
+    $product = Product::factory()->create();
+    $course = $product->course;
+    $domain = Domain::factory()->create(['course_id' => $course->id]);
+    $user = domainsEnrolledUser($product);
+
+    $baseAttempt = [
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'domain',
+        'answered_questions' => 10,
+        'correct_answers' => 0,
+        'metadata' => ['domain_id' => $domain->id, 'question_ids' => []],
+    ];
+
+    $oldest = createAssessmentAt($baseAttempt + [
+        'status' => 'completed',
+        'total_questions' => 10,
+        'score' => 60,
+        'started_at' => now()->subDays(2),
+        'completed_at' => now()->subDays(2),
+    ], now()->subDays(2));
+    $newest = createAssessmentAt($baseAttempt + [
+        'status' => 'completed',
+        'total_questions' => 10,
+        'score' => 90,
+        'started_at' => now()->subDay(),
+        'completed_at' => now()->subDay(),
+    ], now()->subDay());
+    $paused = createAssessmentAt($baseAttempt + [
+        'status' => 'paused',
+        'total_questions' => 10,
+        'score' => null,
+        'started_at' => now(),
+    ], now());
+
+    $response = $this->actingAs($user)->get(route('learn.domains.test.attempts', [$product->slug, $domain->slug]));
+
+    $response->assertOk();
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('learn/domains/Attempts')
+        ->has('attempts', 3)
+        ->where('attempts.0.id', $paused->id)
+        ->where('attempts.0.can_resume', true)
+        ->where('attempts.1.id', $newest->id)
+        ->where('attempts.2.id', $oldest->id)
+        ->where('summary.count', 2)
+        ->where('summary.bestScore', fn ($score) => (float) $score === 90.0)
+        ->where('summary.latestScore', fn ($score) => (float) $score === 90.0)
+        ->where('summary.hasPrevious', true)
+    );
+});
+
+test('domain attempts page does not leak another users assessments for the same domain', function () {
+    $product = Product::factory()->create();
+    $course = $product->course;
+    $domain = Domain::factory()->create(['course_id' => $course->id]);
+    $owner = domainsEnrolledUser($product);
+
+    $otherUser = User::factory()->create(['is_active' => true, 'email_verified_at' => now()]);
+    Assessment::create([
+        'user_id' => $otherUser->id,
+        'product_id' => $product->id,
+        'type' => 'domain',
+        'status' => 'completed',
+        'total_questions' => 10,
+        'answered_questions' => 10,
+        'correct_answers' => 10,
+        'score' => 100,
+        'started_at' => now(),
+        'completed_at' => now(),
+        'metadata' => ['domain_id' => $domain->id, 'question_ids' => []],
+    ]);
+
+    $response = $this->actingAs($owner)->get(route('learn.domains.test.attempts', [$product->slug, $domain->slug]));
+
+    $response->assertOk();
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('learn/domains/Attempts')
+        ->has('attempts', 0)
+        ->where('summary.count', 0)
     );
 });

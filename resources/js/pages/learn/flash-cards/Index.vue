@@ -1,12 +1,19 @@
 <template>
-    <div class="bg-white shadow-lg rounded-xl p-8">
+    <div class="rounded-xl bg-white p-8 shadow-lg">
         <div class="mb-6">
             <h5 class="text-2xl font-semibold">Flash Cards</h5>
         </div>
         <div v-if="showDomains" class="flex flex-wrap lg:flex-nowrap">
             <div class="w-full">
                 <div v-for="domain in course.domains" :key="domain.id" class="domain-section mb-4">
-                    <div @click="openFlashCards(domain)" @keydown.enter.prevent="openFlashCards(domain)" @keydown.space.prevent="openFlashCards(domain)" role="button" tabindex="0" class="bg-gray-200 p-4 rounded-t text-xl cursor-pointer">
+                    <div
+                        @click="openFlashCards(domain)"
+                        @keydown.enter.prevent="openFlashCards(domain)"
+                        @keydown.space.prevent="openFlashCards(domain)"
+                        role="button"
+                        tabindex="0"
+                        class="cursor-pointer rounded-t bg-gray-200 p-4 text-xl"
+                    >
                         {{ domain.name }}
                     </div>
                 </div>
@@ -14,9 +21,7 @@
         </div>
         <div v-else>
             <FlashCards :flashcards="flashcards"></FlashCards>
-            <button @click="showDomainsList" class="btn mt-4">
-                Back
-            </button>
+            <button @click="showDomainsList" class="btn mt-4">Back</button>
         </div>
     </div>
 </template>
@@ -27,7 +32,7 @@ import FlashCards from './Show.vue';
 
 export default {
     components: {
-        FlashCards
+        FlashCards,
     },
     layout: Layout,
     props: {
@@ -45,18 +50,18 @@ export default {
     data() {
         return {
             flashcards: [],
-            showDomains: true
+            showDomains: true,
         };
     },
     methods: {
         openFlashCards(domain) {
-            this.flashcards = domain.lessons.flatMap(lesson => lesson.flashcards);
+            this.flashcards = domain.lessons.flatMap((lesson) => lesson.flashcards);
             this.showDomains = false;
         },
         showDomainsList() {
             this.showDomains = true;
-        }
-    }
+        },
+    },
 };
 </script>
 

@@ -37,7 +37,7 @@ Project vocabulary: business terms, technical terms, abbreviations, internal cod
 | **CAT** | Computerized Adaptive Testing — planned engine type; currently resolved to linear_locked. |
 | **Bloom** | Bloom's-taxonomy level classifying a question's cognitive demand. |
 | **Question Pool** | Selection set assembled by `QuestionPoolService` for an attempt. |
-| **Learner Proficiency** | Per-user mastery estimate powering adaptive practice. |
+| **Learner Proficiency** | Per-user, score-derived proficiency estimate (Foundational/Emerging/Developing/Proficient/Advanced/Expert) shown to learners; see `LearnerProficiencyService::bandForScore()`. |
 | **Heartbeat (exam)** | Periodic keep-alive POST during an exam attempt. |
 
 ## Curriculum / Ontology Terms

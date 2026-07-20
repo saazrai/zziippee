@@ -549,6 +549,8 @@ test('saveAnswer calls LearnerProficiencyService::recomputeForObjective when ada
 
     expect($proficiency)->not->toBeNull();
     expect((float) $proficiency->proficiency_score)->toBe(100.0);
+    expect($proficiency->proficiency_level)->toBe(6);
+    expect($proficiency->proficiency_label)->toBe('Expert');
 });
 
 // ── IDOR protection ───────────────────────────────────────────────────────

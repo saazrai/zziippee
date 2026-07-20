@@ -99,18 +99,20 @@ const taskList = computed<string[]>(() => {
 
 <template>
     <Modal :show="show" max-width="2xl" @close="emit('close')">
-        <div v-if="agent" class="p-6 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+        <div v-if="agent" class="bg-white p-6 text-gray-900 dark:bg-gray-800 dark:text-gray-100">
             <!-- Header -->
-            <div class="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-gray-700">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-lg">
+                    <div
+                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-lg font-bold text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-400"
+                    >
                         💻
                     </div>
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                        <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white">
                             {{ agent.name }}
                             <span
-                                class="px-2.5 py-0.5 rounded-full text-xs font-medium uppercase tracking-wider"
+                                class="rounded-full px-2.5 py-0.5 text-xs font-medium tracking-wider uppercase"
                                 :class="{
                                     'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300': agent.status === 'online',
                                     'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300': agent.status === 'busy',
@@ -126,73 +128,68 @@ const taskList = computed<string[]>(() => {
                         </p>
                     </div>
                 </div>
-                <button
-                    @click="emit('close')"
-                    class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition"
-                >
-                    ✕
-                </button>
+                <button @click="emit('close')" class="text-gray-400 transition hover:text-gray-600 dark:hover:text-gray-300">✕</button>
             </div>
 
             <!-- Hardware & System Stats Grid -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
-                <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700">
-                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Platform / OS</p>
-                    <p class="text-sm font-semibold text-gray-900 dark:text-white mt-1">
+            <div class="my-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div class="rounded-xl border border-gray-100 bg-gray-50 p-3.5 dark:border-gray-700 dark:bg-gray-700/50">
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Platform / OS</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {{ agent.metadata?.platform || 'Unknown OS' }}
                     </p>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700">
-                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Hardware Chip</p>
-                    <p class="text-sm font-semibold text-gray-900 dark:text-white mt-1">
+                <div class="rounded-xl border border-gray-100 bg-gray-50 p-3.5 dark:border-gray-700 dark:bg-gray-700/50">
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Hardware Chip</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {{ hardwareChip || '—' }}
                     </p>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700">
-                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Memory (RAM)</p>
-                    <p class="text-sm font-semibold text-gray-900 dark:text-white mt-1">
+                <div class="rounded-xl border border-gray-100 bg-gray-50 p-3.5 dark:border-gray-700 dark:bg-gray-700/50">
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Memory (RAM)</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {{ hardwareRam ? `${hardwareRam} GB` : '—' }}
                     </p>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700">
-                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Disk Storage</p>
-                    <p class="text-sm font-semibold text-gray-900 dark:text-white mt-1">
+                <div class="rounded-xl border border-gray-100 bg-gray-50 p-3.5 dark:border-gray-700 dark:bg-gray-700/50">
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Disk Storage</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {{ diskTotal ? `${formatStorage(diskTotal)} Total (${formatStorage(diskUsed ?? 0)} Used)` : '—' }}
                     </p>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700">
-                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">CPU Cores</p>
-                    <p class="text-sm font-semibold text-gray-900 dark:text-white mt-1">
+                <div class="rounded-xl border border-gray-100 bg-gray-50 p-3.5 dark:border-gray-700 dark:bg-gray-700/50">
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">CPU Cores</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {{ cpuCores ? `${cpuCores} cores` : '—' }}
                     </p>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700">
-                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">GPU Cores</p>
-                    <p class="text-sm font-semibold text-gray-900 dark:text-white mt-1">
+                <div class="rounded-xl border border-gray-100 bg-gray-50 p-3.5 dark:border-gray-700 dark:bg-gray-700/50">
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">GPU Cores</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {{ gpuCores ? `${gpuCores} cores` : '—' }}
                     </p>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700">
-                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Workers</p>
-                    <p class="text-sm font-semibold text-gray-900 dark:text-white mt-1">
+                <div class="rounded-xl border border-gray-100 bg-gray-50 p-3.5 dark:border-gray-700 dark:bg-gray-700/50">
+                    <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Workers</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {{ runtimeWorkers ? `${runtimeWorkers} worker(s)` : '1 worker' }}
                     </p>
                 </div>
             </div>
 
             <!-- Software Metadata & Versions -->
-            <div class="mb-6 p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 flex flex-wrap gap-6 text-xs">
+            <div
+                class="mb-6 flex flex-wrap gap-6 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-xs dark:border-indigo-900/40 dark:bg-indigo-950/20"
+            >
                 <div>
                     <span class="text-gray-500 dark:text-gray-400">Daemon Version:</span>
-                    <span class="ml-1 font-semibold text-indigo-700 dark:text-indigo-300">
-                        v{{ agent.metadata?.agent_version || '1.0.0' }}
-                    </span>
+                    <span class="ml-1 font-semibold text-indigo-700 dark:text-indigo-300"> v{{ agent.metadata?.agent_version || '1.0.0' }} </span>
                 </div>
                 <div>
                     <span class="text-gray-500 dark:text-gray-400">Protocol Version:</span>
@@ -204,39 +201,41 @@ const taskList = computed<string[]>(() => {
 
             <!-- Supported Tasks Section -->
             <div class="mb-6">
-                <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2.5">
+                <h4 class="mb-2.5 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
                     Supported Execution Capabilities
                 </h4>
                 <div v-if="taskList.length > 0" class="flex flex-wrap gap-2">
                     <span
                         v-for="task in taskList"
                         :key="task"
-                        class="px-3 py-1 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600"
+                        class="rounded-lg border border-gray-200 bg-gray-100 px-3 py-1 text-xs font-medium text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
                     >
                         ⚡ {{ task }}
                     </span>
                 </div>
-                <p v-else class="text-sm text-gray-500 dark:text-gray-400 italic">
-                    No task capabilities reported.
-                </p>
+                <p v-else class="text-sm text-gray-500 italic dark:text-gray-400">No task capabilities reported.</p>
             </div>
 
             <!-- Toggle Raw JSON Inspection -->
-            <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+            <div class="border-t border-gray-200 pt-4 dark:border-gray-700">
                 <button
                     @click="showRawJson = !showRawJson"
-                    class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                    class="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
                 >
                     {{ showRawJson ? 'Hide' : 'View' }} Raw Capabilities & Metadata JSON
                 </button>
                 <div v-if="showRawJson" class="mt-3 space-y-3">
                     <div>
-                        <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Capabilities JSON:</p>
-                        <pre class="p-3 rounded-lg bg-gray-900 text-emerald-400 text-xs overflow-x-auto font-mono">{{ JSON.stringify(agent.capabilities, null, 2) }}</pre>
+                        <p class="mb-1 text-xs font-semibold text-gray-500 dark:text-gray-400">Capabilities JSON:</p>
+                        <pre class="overflow-x-auto rounded-lg bg-gray-900 p-3 font-mono text-xs text-emerald-400">{{
+                            JSON.stringify(agent.capabilities, null, 2)
+                        }}</pre>
                     </div>
                     <div>
-                        <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Metadata JSON:</p>
-                        <pre class="p-3 rounded-lg bg-gray-900 text-blue-400 text-xs overflow-x-auto font-mono">{{ JSON.stringify(agent.metadata || {}, null, 2) }}</pre>
+                        <p class="mb-1 text-xs font-semibold text-gray-500 dark:text-gray-400">Metadata JSON:</p>
+                        <pre class="overflow-x-auto rounded-lg bg-gray-900 p-3 font-mono text-xs text-blue-400">{{
+                            JSON.stringify(agent.metadata || {}, null, 2)
+                        }}</pre>
                     </div>
                 </div>
             </div>
@@ -245,7 +244,7 @@ const taskList = computed<string[]>(() => {
             <div class="mt-6 flex justify-end">
                 <button
                     @click="emit('close')"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition"
+                    class="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
                 >
                     Close
                 </button>

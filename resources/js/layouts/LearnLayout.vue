@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
-import { computed, onMounted } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
 import NavigationLoader from '@/components/NavigationLoader.vue';
 import { Button } from '@/components/shadcn/ui/button';
-import { Moon, Sun, ChevronLeft } from 'lucide-vue-next';
 import { useTheme } from '@/composables/useTheme';
+import { Link, usePage } from '@inertiajs/vue3';
+import { ChevronLeft, Moon, Sun } from 'lucide-vue-next';
+import { computed, onMounted } from 'vue';
+import { route } from 'ziggy-js';
 
 const { toggleTheme, initializeTheme } = useTheme();
 
@@ -15,13 +14,16 @@ onMounted(async () => {
     await initializeTheme();
 });
 const page = usePage();
-const props = withDefaults(defineProps<{
-    backUrl?: string;
-    backText?: string;
-}>(), {
-    backUrl: '',
-    backText: '',
-});
+const props = withDefaults(
+    defineProps<{
+        backUrl?: string;
+        backText?: string;
+    }>(),
+    {
+        backUrl: '',
+        backText: '',
+    },
+);
 
 const learnHomeUrl = computed(() => {
     const path = String(page.url ?? '').split('?')[0];
@@ -45,16 +47,16 @@ const resolvedBackText = computed(() => {
 </script>
 
 <template>
-    <div class="min-h-screen flex flex-col bg-[#F2F2F7] dark:bg-gray-900">
+    <div class="flex min-h-screen flex-col bg-[#F2F2F7] dark:bg-gray-900">
         <NavigationLoader />
 
         <!-- Minimal top bar -->
         <header class="shrink-0 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-            <div class="mx-auto flex h-12 max-w-8xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <div class="max-w-8xl mx-auto flex h-12 items-center justify-between px-4 sm:px-6 lg:px-8">
                 <!-- Back to dashboard -->
                 <Link
                     :href="resolvedBackUrl"
-                    class="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors"
+                    class="flex items-center gap-1 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
                 >
                     <ChevronLeft class="h-4 w-4" />
                     {{ resolvedBackText }}
@@ -74,8 +76,8 @@ const resolvedBackText = computed(() => {
         </header>
 
         <!-- Page content -->
-        <main class="flex-1 min-h-0 min-w-0 py-6 px-4 sm:px-6 lg:px-8">
-            <div class="mx-auto w-full max-w-8xl">
+        <main class="min-h-0 min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <div class="max-w-8xl mx-auto w-full">
                 <slot />
             </div>
         </main>

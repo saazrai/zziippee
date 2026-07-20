@@ -1,25 +1,19 @@
 <template>
     <!-- Question Panel - True/False Style -->
-    <div :class="[
-            'transition-all duration-300 w-full backdrop-blur-md rounded-2xl p-3 lg:p-6 border shadow-xl',
-            isThemeDark 
-                ? 'bg-gray-800 border-gray-700' 
-                : 'bg-white border-gray-200'
-         ]">
+    <div
+        :class="[
+            'w-full rounded-2xl border p-3 shadow-xl backdrop-blur-md transition-all duration-300 lg:p-6',
+            isThemeDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white',
+        ]"
+    >
         <div>
-            <div
-                class="pb-4 rounded text-lg font-medium"
-                :class="isThemeDark 
-                    ? 'text-white' 
-                    : 'text-gray-800'"
-                v-html="renderedQuestion"
-            ></div>
+            <div class="rounded pb-4 text-lg font-medium" :class="isThemeDark ? 'text-white' : 'text-gray-800'" v-html="renderedQuestion"></div>
 
-            <div class="flex gap-3 mt-6">
+            <div class="mt-6 flex gap-3">
                 <div
                     v-for="option in ['True', 'False']"
                     :key="option"
-                    class="relative flex-1 p-4 rounded-xl cursor-pointer transition-all duration-200 ease-in-out active:scale-98 hover:shadow-lg"
+                    class="relative flex-1 cursor-pointer rounded-xl p-4 transition-all duration-200 ease-in-out hover:shadow-lg active:scale-98"
                     :class="getCardClasses(option)"
                     @click="handleOptionClick(option)"
                     role="button"
@@ -27,16 +21,18 @@
                 >
                     <!-- Option Content -->
                     <div class="flex items-center justify-center gap-3">
-                        <svg v-if="option === 'True'" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg v-if="option === 'True'" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <svg v-else class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <svg v-else class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
                         </svg>
-                        <span 
-                            class="text-lg font-semibold"
-                            :class="isThemeDark ? 'text-white' : 'text-gray-900'"
-                        >
+                        <span class="text-lg font-semibold" :class="isThemeDark ? 'text-white' : 'text-gray-900'">
                             {{ option }}
                         </span>
                     </div>
@@ -58,13 +54,13 @@ export default {
                 question_id: null,
                 selected_options: [],
                 duration: 0,
-                is_correct: false
-            })
+                is_correct: false,
+            }),
         },
         isDark: {
             type: Boolean,
-            default: null
-        }
+            default: null,
+        },
     },
     data() {
         return {
@@ -73,7 +69,7 @@ export default {
     },
     computed: {
         renderedQuestion() {
-             return renderMarkdown(this.question?.content, this.isThemeDark);
+            return renderMarkdown(this.question?.content, this.isThemeDark);
         },
         isThemeDark() {
             return this.isDark === true;
@@ -82,7 +78,7 @@ export default {
     methods: {
         getCardClasses(option) {
             const isSelected = this.selectedOption === option;
-            
+
             if (this.isThemeDark) {
                 if (isSelected) {
                     return 'bg-blue-600/20 border-2 border-blue-400 shadow-xl shadow-blue-400/30 ring-1 ring-blue-300/50';
@@ -107,7 +103,7 @@ export default {
             } else {
                 return [];
             }
-        }
+        },
     },
     watch: {
         question: {
@@ -125,7 +121,7 @@ export default {
         },
         selectedOption: {
             handler(val) {
-                this.$emit("selected", this.normalizeSelected(val));
+                this.$emit('selected', this.normalizeSelected(val));
             },
         },
     },

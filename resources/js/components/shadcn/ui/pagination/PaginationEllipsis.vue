@@ -5,25 +5,22 @@ import { PaginationEllipsis } from 'radix-vue';
 import { computed } from 'vue';
 
 const props = defineProps({
-  asChild: { type: Boolean, required: false },
-  as: { type: null, required: false },
-  class: { type: null, required: false },
+    asChild: { type: Boolean, required: false },
+    as: { type: null, required: false },
+    class: { type: null, required: false },
 });
 
 const delegatedProps = computed(() => {
-  const { ...delegated } = props;
+    const { ...delegated } = props;
 
-  return delegated;
+    return delegated;
 });
 </script>
 
 <template>
-  <PaginationEllipsis
-    v-bind="delegatedProps"
-    :class="cn('w-9 h-9 flex items-center justify-center', props.class)"
-  >
-    <slot>
-      <MoreHorizontal />
-    </slot>
-  </PaginationEllipsis>
+    <PaginationEllipsis v-bind="delegatedProps" :class="cn('flex h-9 w-9 items-center justify-center', props.class)">
+        <slot>
+            <MoreHorizontal />
+        </slot>
+    </PaginationEllipsis>
 </template>

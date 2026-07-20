@@ -4,25 +4,20 @@ import { DrawerTitle } from 'vaul-vue';
 import { computed } from 'vue';
 
 const props = defineProps({
-  asChild: { type: Boolean, required: false },
-  as: { type: null, required: false },
-  class: { type: null, required: false },
+    asChild: { type: Boolean, required: false },
+    as: { type: null, required: false },
+    class: { type: null, required: false },
 });
 
 const delegatedProps = computed(() => {
-  const { ...delegated } = props;
+    const { ...delegated } = props;
 
-  return delegated;
+    return delegated;
 });
 </script>
 
 <template>
-  <DrawerTitle
-    v-bind="delegatedProps"
-    :class="
-      cn('text-lg font-semibold leading-none tracking-tight', props.class)
-    "
-  >
-    <slot />
-  </DrawerTitle>
+    <DrawerTitle v-bind="delegatedProps" :class="cn('text-lg leading-none font-semibold tracking-tight', props.class)">
+        <slot />
+    </DrawerTitle>
 </template>

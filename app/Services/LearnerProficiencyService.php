@@ -11,14 +11,16 @@ use App\Models\Product;
 class LearnerProficiencyService
 {
     /**
-     * Called after each adaptive objective session completes. Upserts the
+     * Called after each objective session completes. Upserts the
      * objective row then cascades up to domain and course scope.
+     *
+     * The displayed level/label are always derived from the assessment score via
+     * bandForScore() — never from the adaptive engine's internal difficulty tier.
      */
     public function recomputeForObjective(
         int $userId,
         int $productId,
         int $objectiveId,
-        int $masteryLevel,
         string $assessmentId,
         float $assessmentScore,
     ): void {
@@ -28,7 +30,8 @@ class LearnerProficiencyService
             ->where('scope_id', $objectiveId)
             ->first();
 
-        $bestLevel = max((int) ($existing?->best_level ?? 0), $masteryLevel);
+        $band = $this->bandForScore($assessmentScore);
+        $bestLevel = max((int) ($existing?->best_level ?? 0), $band['level']);
         $attemptsCount = (int) ($existing?->attempts_count ?? 0) + 1;
 
         LearnerProficiency::updateOrCreate(
@@ -40,8 +43,8 @@ class LearnerProficiencyService
             ],
             [
                 'proficiency_score' => $assessmentScore,
-                'proficiency_level' => $masteryLevel,
-                'proficiency_label' => $this->labelForLevel($masteryLevel),
+                'proficiency_level' => $band['level'],
+                'proficiency_label' => $band['label'],
                 'best_level' => $bestLevel,
                 'attempts_count' => $attemptsCount,
                 'coverage' => 100.0,
@@ -87,7 +90,7 @@ class LearnerProficiencyService
         $avgScore = round($rows->avg('proficiency_score'), 2);
         $assessed = $rows->count();
         $coverage = round(($assessed / $total) * 100, 2);
-        $level = $this->levelFromScore($avgScore);
+        $band = $this->bandForScore($avgScore);
 
         LearnerProficiency::updateOrCreate(
             [
@@ -98,9 +101,9 @@ class LearnerProficiencyService
             ],
             [
                 'proficiency_score' => $avgScore,
-                'proficiency_level' => $level,
-                'proficiency_label' => $this->labelForLevel($level),
-                'best_level' => $level,
+                'proficiency_level' => $band['level'],
+                'proficiency_label' => $band['label'],
+                'best_level' => $band['level'],
                 'coverage' => $coverage,
                 'source_assessment_id' => $assessmentId,
                 'last_assessed_at' => now(),
@@ -171,7 +174,7 @@ class LearnerProficiencyService
             ? round(($assessedObjectives / $totalObjectives) * 100, 2)
             : 0.0;
 
-        $level = $this->levelFromScore($courseScore);
+        $band = $this->bandForScore($courseScore);
 
         LearnerProficiency::updateOrCreate(
             [
@@ -182,9 +185,9 @@ class LearnerProficiencyService
             ],
             [
                 'proficiency_score' => $courseScore,
-                'proficiency_level' => $level,
-                'proficiency_label' => $this->labelForLevel($level),
-                'best_level' => $level,
+                'proficiency_level' => $band['level'],
+                'proficiency_label' => $band['label'],
+                'best_level' => $band['level'],
                 'coverage' => $coverage,
                 'source_assessment_id' => $assessmentId,
                 'last_assessed_at' => now(),
@@ -244,31 +247,28 @@ class LearnerProficiencyService
             ->delete();
 
         foreach ($latestByObjective as $objectiveId => $assessment) {
-            $masteryLevel = (int) ($assessment->metadata['mastery_level'] ?? 1);
             $score = (float) ($assessment->score ?? 0.0);
-            $this->recomputeForObjective($userId, $productId, (int) $objectiveId, $masteryLevel, (string) $assessment->id, $score);
+            $this->recomputeForObjective($userId, $productId, (int) $objectiveId, (string) $assessment->id, $score);
         }
     }
 
-    private function labelForLevel(int $level): string
-    {
-        return match ($level) {
-            5 => 'Expert',
-            4 => 'Advanced',
-            3 => 'Proficient',
-            2 => 'Developing',
-            default => 'Needs Foundation',
-        };
-    }
-
-    private function levelFromScore(float $score): int
+    /**
+     * Canonical proficiency band: the single source of truth for mapping a
+     * score to the level/label a learner sees, at every scope (objective,
+     * domain, course). Never duplicate these thresholds elsewhere — see
+     * CLAUDE.md#canonical-proficiency-bands.
+     *
+     * @return array{level: int, label: string}
+     */
+    public function bandForScore(float $score): array
     {
         return match (true) {
-            $score >= 90 => 5,
-            $score >= 75 => 4,
-            $score >= 60 => 3,
-            $score >= 40 => 2,
-            default => 1,
+            $score >= 90 => ['level' => 6, 'label' => 'Expert'],
+            $score >= 80 => ['level' => 5, 'label' => 'Advanced'],
+            $score >= 70 => ['level' => 4, 'label' => 'Proficient'],
+            $score >= 60 => ['level' => 3, 'label' => 'Developing'],
+            $score >= 40 => ['level' => 2, 'label' => 'Emerging'],
+            default => ['level' => 1, 'label' => 'Foundational'],
         };
     }
 }

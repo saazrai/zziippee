@@ -1,5 +1,5 @@
 <script setup>
-import { Head } from '@inertiajs/vue3'
+import { Head } from '@inertiajs/vue3';
 
 defineProps({
     course: {
@@ -10,7 +10,7 @@ defineProps({
         type: Object,
         default: null,
     },
-})
+});
 </script>
 
 <template>

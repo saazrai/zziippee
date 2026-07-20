@@ -23,28 +23,30 @@ const enableWebSockets = import.meta.env.VITE_ENABLE_WEBSOCKETS === 'true';
 const hasReverbSupport = import.meta.env.VITE_REVERB_AVAILABLE === 'true';
 
 if (enableWebSockets && (hasReverbSupport || !import.meta.env.PROD)) {
-    import('./websockets.js').then(() => {
-        console.log('✅ WebSocket connection initialized');
-    }).catch((error) => {
-        console.warn('⚠️ WebSocket initialization failed:', error.message);
-        console.log('🔄 Admin panel will work without real-time features');
-    });
+    import('./websockets.js')
+        .then(() => {
+            console.log('✅ WebSocket connection initialized');
+        })
+        .catch((error) => {
+            console.warn('⚠️ WebSocket initialization failed:', error.message);
+            console.log('🔄 Admin panel will work without real-time features');
+        });
 } else {
     console.log('🔧 WebSockets disabled - Admin panel works without real-time features');
     // Create a mock Echo object that prevents errors
     window.Echo = {
-        join: () => ({ 
-            here: () => {}, 
-            joining: () => {}, 
-            leaving: () => {}, 
+        join: () => ({
+            here: () => {},
+            joining: () => {},
+            leaving: () => {},
             error: () => {},
-            listen: () => {}
+            listen: () => {},
         }),
-        private: () => ({ 
-            listen: () => {}, 
-            error: () => {} 
+        private: () => ({
+            listen: () => {},
+            error: () => {},
         }),
         leave: () => {},
-        connector: { pusher: { connection: { bind: () => {} } } }
+        connector: { pusher: { connection: { bind: () => {} } } },
     };
 }

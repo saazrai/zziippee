@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services;
 
 use App\Models\Assessment;
+use App\Models\Concept;
 use App\Models\Course;
 use App\Models\Domain;
 use App\Models\Enrollment;
@@ -67,6 +68,8 @@ test('getDomainsList and getLatestDomainAssessments return domains and assessmen
     $objective = Objective::factory()->for($domain)->create();
     $topic = Topic::factory()->for($objective)->create();
     $lesson->topics()->attach($topic->id, ['order' => 1]);
+    $concept = Concept::factory()->create();
+    $topic->concepts()->attach($concept->id, ['order' => 1]);
 
     $product = Product::factory()->for($course)->create();
 
@@ -85,6 +88,9 @@ test('getDomainsList and getLatestDomainAssessments return domains and assessmen
     expect($domains)->toHaveCount(1)
         ->and($domains[0]['name'])->toBe('Domain 1')
         ->and($domains[0]['lessons'])->toHaveCount(1)
+        ->and($domains[0]['objectives_count'])->toBe(1)
+        ->and($domains[0]['topics_count'])->toBe(1)
+        ->and($domains[0]['concepts_count'])->toBe(1)
         ->and($domains[0])->not->toHaveKey('objectives');
 
     $domainsWithObjs = $service->getDomainsList($product, includeObjectives: true);
@@ -150,6 +156,43 @@ test('getObjectivesList and getObjectiveDetailData return objective information'
     expect($detail['bestScore'])->toBe(80.0)
         ->and($detail['completedCount'])->toBe(1)
         ->and($detail['topics'])->toBeArray();
+});
+
+test('getObjectivesList keeps a completed attempt reviewable even after a newer attempt is started', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['number' => '1.1']);
+    $product = Product::factory()->for($course)->create();
+
+    $completed = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'completed',
+        'score' => 80,
+        'total_questions' => 5,
+        'created_at' => now()->subHour(),
+        'metadata' => ['objective_id' => $objective->id],
+    ]);
+
+    $resumable = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 8,
+        'created_at' => now(),
+        'metadata' => ['objective_id' => $objective->id],
+    ]);
+
+    $service = app(CurriculumQueryService::class);
+    $list = $service->getObjectivesList($product, $user);
+
+    expect($list['latestAssessmentsWithResponses'][$objective->id]['id'])->toBe($resumable->id)
+        ->and($list['latestAssessmentsWithResponses'][$objective->id]['status'])->toBe('in_progress')
+        ->and($list['latestCompletedAssessmentsWithResponses'][$objective->id]['id'])->toBe($completed->id)
+        ->and((float) $list['latestCompletedAssessmentsWithResponses'][$objective->id]['score'])->toBe(80.0);
 });
 
 test('getProductCourseStats and getStudyIndexData return product stats and study notes listing', function () {

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
-import AdminLayout from '@/layouts/AdminLayout.vue';
 import ScanStatusModal from '@/Components/Inventory/ScanStatusModal.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Head, Link, router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { ref } from 'vue';
+import { route } from 'ziggy-js';
 
 interface CourseItem {
     id: number;
@@ -85,70 +85,70 @@ function handleScanRetry() {
     <AdminLayout>
         <div class="space-y-6">
             <!-- Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Inventory Courses</h1>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        Discovered certification courses and Google Sheets inventory progress
-                    </p>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Discovered certification courses and Google Sheets inventory progress</p>
                 </div>
             </div>
 
             <!-- Courses Table Card -->
-            <div class="admin-panel bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden p-6">
+            <div class="admin-panel overflow-hidden rounded-xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table class="w-full border-collapse text-left">
                         <thead>
-                            <tr class="border-b border-gray-200 dark:border-gray-700 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                <th class="py-3 px-4">Vendor</th>
-                                <th class="py-3 px-4">Course</th>
-                                <th class="py-3 px-4">Spreadsheet ID</th>
-                                <th class="py-3 px-4">Production Progress</th>
-                                <th class="py-3 px-4">Status</th>
-                                <th class="py-3 px-4 text-right">Actions</th>
+                            <tr class="border-b border-gray-200 text-xs font-medium tracking-wider text-gray-500 uppercase dark:border-gray-700">
+                                <th class="px-4 py-3">Vendor</th>
+                                <th class="px-4 py-3">Course</th>
+                                <th class="px-4 py-3">Spreadsheet ID</th>
+                                <th class="px-4 py-3">Production Progress</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3 text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                        <tbody class="divide-y divide-gray-100 text-sm dark:divide-gray-700">
                             <tr v-for="course in courses.data" :key="course.id" class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                                <td class="py-3 px-4 font-medium text-gray-900 dark:text-white">
+                                <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">
                                     {{ course.vendor?.name || '—' }}
                                 </td>
-                                <td class="py-3 px-4">
+                                <td class="px-4 py-3">
                                     <div class="font-semibold text-gray-900 dark:text-white">{{ course.name }}</div>
-                                    <div class="text-xs text-gray-400 font-mono">{{ course.code }}</div>
+                                    <div class="font-mono text-xs text-gray-400">{{ course.code }}</div>
                                 </td>
-                                <td class="py-3 px-4 font-mono text-xs text-gray-500 truncate max-w-xs">
+                                <td class="max-w-xs truncate px-4 py-3 font-mono text-xs text-gray-500">
                                     {{ course.spreadsheet_id }}
                                 </td>
-                                <td class="py-3 px-4">
+                                <td class="px-4 py-3">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+                                        <div class="h-2 w-24 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
                                             <div
-                                                class="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+                                                class="h-2 rounded-full bg-indigo-600 transition-all duration-300"
                                                 :style="{ width: `${course.progress}%` }"
                                             />
                                         </div>
                                         <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">{{ course.progress }}%</span>
                                     </div>
                                 </td>
-                                <td class="py-3 px-4">
-                                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
+                                <td class="px-4 py-3">
+                                    <span
+                                        class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300"
+                                    >
                                         {{ course.status }}
                                     </span>
                                 </td>
-                                <td class="py-3 px-4 text-right space-x-2">
+                                <td class="space-x-2 px-4 py-3 text-right">
                                     <Link
                                         :href="route('admin.inventory.courses.show', course.id)"
-                                        class="inline-flex items-center px-3 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 text-xs font-medium rounded-lg transition"
+                                        class="inline-flex items-center rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-800 transition hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                                     >
                                         View Detail
                                     </Link>
                                     <button
                                         @click="refreshCourse(course)"
                                         :disabled="refreshingCourseId === course.id"
-                                        class="inline-flex items-center px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition"
+                                        class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
                                     >
-                                        <span v-if="refreshingCourseId === course.id" class="animate-spin mr-1">↻</span>
+                                        <span v-if="refreshingCourseId === course.id" class="mr-1 animate-spin">↻</span>
                                         Refresh
                                     </button>
                                 </td>

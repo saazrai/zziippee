@@ -1,66 +1,49 @@
 <template>
-    <div :class="[
-            'backdrop-blur-md rounded-2xl p-3 lg:p-6 w-full border shadow-xl',
-            isThemeDark 
-                ? 'bg-gray-800 border-gray-700' 
-                : 'bg-white border-gray-200'
-         ]">
+    <div
+        :class="[
+            'w-full rounded-2xl border p-3 shadow-xl backdrop-blur-md lg:p-6',
+            isThemeDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white',
+        ]"
+    >
         <!-- Question Display -->
-        <div class="text-lg mb-6"
-             :class="isThemeDark 
-                 ? 'text-white' 
-                 : 'text-gray-800'"
-             v-html="renderedQuestion"></div>
+        <div class="mb-6 text-lg" :class="isThemeDark ? 'text-white' : 'text-gray-800'" v-html="renderedQuestion"></div>
 
         <!-- Terminal Section -->
-        <div :class="[
-                'terminal-container mb-6',
-                !isThemeDark ? 'shadow-lg' : ''
-             ]">
+        <div :class="['terminal-container mb-6', !isThemeDark ? 'shadow-lg' : '']">
             <!-- Terminal Header -->
-            <div :class="[
-                    'terminal-header rounded-t-lg p-2 flex items-center',
-                    isThemeDark 
-                        ? 'bg-gray-900' 
-                        : 'bg-gray-700'
-                 ]">
-                <div class="flex space-x-2 ml-2">
-                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            <div :class="['terminal-header flex items-center rounded-t-lg p-2', isThemeDark ? 'bg-gray-900' : 'bg-gray-700']">
+                <div class="ml-2 flex space-x-2">
+                    <div class="h-3 w-3 rounded-full bg-red-500"></div>
+                    <div class="h-3 w-3 rounded-full bg-yellow-500"></div>
+                    <div class="h-3 w-3 rounded-full bg-green-500"></div>
                 </div>
-                <div class="text-white text-sm mx-auto">Terminal</div>
+                <div class="mx-auto text-sm text-white">Terminal</div>
             </div>
 
             <!-- Terminal Body -->
-            <div :class="[
-                    'terminal-body rounded-b-lg p-4 font-mono text-sm',
-                    isThemeDark 
-                        ? 'bg-black' 
-                        : 'bg-gray-900'
-                 ]">
+            <div :class="['terminal-body rounded-b-lg p-4 font-mono text-sm', isThemeDark ? 'bg-black' : 'bg-gray-900']">
                 <!-- Command History -->
-                <div ref="terminalHistory" class="text-gray-300 mb-4 terminal-history font-mono text-sm">
+                <div ref="terminalHistory" class="terminal-history mb-4 font-mono text-sm text-gray-300">
                     <!-- Show command history during quiz -->
                     <div v-for="(entry, index) in commandHistory" :key="index" class="mb-2">
                         <div v-if="entry.command" class="flex items-start">
-                            <span class="text-green-400 mr-2">$</span>
+                            <span class="mr-2 text-green-400">$</span>
                             <span class="text-white">{{ entry.command }}</span>
                         </div>
-                        <div v-if="entry.displayResponse" 
-                             :class="[
-                                 'whitespace-pre-wrap',
-                                 entry.isError ? 'text-red-400' : 'text-gray-300'
-                             ]">{{ entry.displayResponse }}<span v-if="entry.isTyping" class="animate-pulse">█</span></div>
+                        <div v-if="entry.displayResponse" :class="['whitespace-pre-wrap', entry.isError ? 'text-red-400' : 'text-gray-300']">
+                            {{ entry.displayResponse }}<span v-if="entry.isTyping" class="animate-pulse">█</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Command Input -->
-                <div class="border-t border-gray-700 pt-3 mt-2">
+                <div class="mt-2 border-t border-gray-700 pt-3">
                     <div class="relative">
-                        <div class="w-full rounded border border-gray-500 focus-within:border-green-400 transition-colors bg-gray-800/50 overflow-hidden">
-                            <div class="flex items-center w-full bg-white dark:bg-gray-700">
-                                <span class="text-green-400 px-3 py-2 font-mono">$</span>
+                        <div
+                            class="w-full overflow-hidden rounded border border-gray-500 bg-gray-800/50 transition-colors focus-within:border-green-400"
+                        >
+                            <div class="flex w-full items-center bg-white dark:bg-gray-700">
+                                <span class="px-3 py-2 font-mono text-green-400">$</span>
                                 <input
                                     type="text"
                                     v-model="currentCommand"
@@ -68,13 +51,11 @@
                                     @keydown.up.prevent="navigateHistory('up')"
                                     @keydown.down.prevent="navigateHistory('down')"
                                     placeholder="Enter your command..."
-                                    class="flex-1 text-white focus:outline-none text-base py-2 pr-3 font-mono bg-transparent"
+                                    class="flex-1 bg-transparent py-2 pr-3 font-mono text-base text-white focus:outline-none"
                                 />
                             </div>
                         </div>
-                        <div class="text-xs text-gray-400 mt-1 px-2">
-                            Press Enter to execute • Use ↑/↓ for command history
-                        </div>
+                        <div class="mt-1 px-2 text-xs text-gray-400">Press Enter to execute • Use ↑/↓ for command history</div>
                     </div>
                 </div>
             </div>
@@ -82,11 +63,11 @@
 
         <!-- Options Section -->
         <div class="mt-6">
-            <div class="pb-2 space-y-2">
+            <div class="space-y-2 pb-2">
                 <div
                     v-for="(option, i) in options"
                     :key="i"
-                    class="relative p-4 rounded-xl transition-all duration-200 ease-in-out active:scale-98 cursor-pointer hover:shadow-lg"
+                    class="relative cursor-pointer rounded-xl p-4 transition-all duration-200 ease-in-out hover:shadow-lg active:scale-98"
                     :class="getCardClasses(option)"
                     @click="selectOption(option)"
                     role="button"
@@ -95,22 +76,25 @@
                     <!-- Option Content -->
                     <div class="flex items-start space-x-3">
                         <!-- Option Label (Desktop only) -->
-                        <span 
-                            class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold transition-colors"
-                            :class="isSelectedOption(option)
-                                ? (isThemeDark ? 'bg-blue-600 text-white' : 'bg-blue-600 text-white')
-                                : (isThemeDark ? 'bg-gray-500 text-gray-300' : 'bg-gray-100 text-gray-600')"
+                        <span
+                            class="hidden h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition-colors lg:inline-flex"
+                            :class="
+                                isSelectedOption(option)
+                                    ? isThemeDark
+                                        ? 'bg-blue-600 text-white'
+                                        : 'bg-blue-600 text-white'
+                                    : isThemeDark
+                                      ? 'bg-gray-500 text-gray-300'
+                                      : 'bg-gray-100 text-gray-600'
+                            "
                         >
                             {{ bullets[i] }}
                         </span>
-                        
+
                         <!-- Option Text -->
-                        <div 
-                            class="flex-1 text-base lg:text-lg leading-relaxed"
-                            :class="[
-                                isSelectedOption(option) ? 'font-semibold' : 'font-medium',
-                                isThemeDark ? 'text-white' : 'text-gray-900'
-                            ]"
+                        <div
+                            class="flex-1 text-base leading-relaxed lg:text-lg"
+                            :class="[isSelectedOption(option) ? 'font-semibold' : 'font-medium', isThemeDark ? 'text-white' : 'text-gray-900']"
                             v-html="renderMarkdown(option)"
                         ></div>
                     </div>
@@ -127,7 +111,7 @@ export default {
     props: {
         question: {
             type: Object,
-            required: true
+            required: true,
         },
         answer: {
             type: Object,
@@ -136,13 +120,13 @@ export default {
                 selected_options: [],
                 duration: 0,
                 is_correct: false,
-                commands: []
-            })
+                commands: [],
+            }),
         },
         isDark: {
             type: Boolean,
-            default: null
-        }
+            default: null,
+        },
     },
 
     data() {
@@ -167,7 +151,7 @@ export default {
                 // Split content to separate the question from terminal output
                 const contentParts = this.question.content.split('```');
                 const contentToProcess = contentParts.length > 0 ? contentParts[0] : this.question.content;
-                
+
                 return renderMarkdown(contentToProcess, this.isThemeDark);
             }
             return '';
@@ -195,7 +179,7 @@ export default {
             const commands = settings.commands || [];
             const errorMessages = settings.errorMessages || {};
             const clearCommand = settings.clearCommand || 'clear';
-            
+
             // Check for clear command
             if (command.toLowerCase() === clearCommand.toLowerCase()) {
                 this.commandHistory = [];
@@ -209,7 +193,7 @@ export default {
                 try {
                     const regex = new RegExp(cmd.pattern, 'i');
                     const match = command.match(regex);
-                    
+
                     if (match) {
                         // Check if there's a condition (e.g., exact domain match)
                         if (cmd.condition) {
@@ -240,13 +224,13 @@ export default {
                                 response = response.replace(`$${i}`, match[i] || '');
                             }
                         }
-                        
+
                         // Ensure response is always defined
                         if (response === undefined || response === null) {
                             response = 'Error: No response defined for this command';
                             isError = true;
                         }
-                        
+
                         isError = cmd.isError || false;
                         matched = true;
                         break;
@@ -259,7 +243,7 @@ export default {
             if (!matched) {
                 // Use default error messages from settings
                 const cmdName = command.split(' ')[0];
-                
+
                 if (errorMessages.commandNotFound) {
                     response = errorMessages.commandNotFound.replace('$COMMAND', cmdName);
                 } else {
@@ -279,7 +263,7 @@ export default {
                 response: response,
                 displayResponse: '',
                 isError: isError,
-                isTyping: true
+                isTyping: true,
             });
 
             // Clear the input
@@ -288,25 +272,25 @@ export default {
             // Simulate typing animation
             this.typeResponse(entryIndex, response);
         },
-        
+
         typeResponse(index, fullResponse) {
             // Safety check for undefined/null response
             if (fullResponse === undefined || fullResponse === null) {
                 console.warn('typeResponse called with undefined/null response, using empty string');
                 fullResponse = '';
             }
-            
+
             // Ensure response is a string
             const responseString = String(fullResponse);
-            
+
             // Split response into lines
             const lines = responseString.split('\n');
             let currentLineIndex = 0;
             let displayedText = '';
-            
+
             // Show cursor immediately
             this.commandHistory[index].displayResponse = '';
-            
+
             // Type one line at a time
             const typeNextLine = () => {
                 if (currentLineIndex < lines.length) {
@@ -317,12 +301,12 @@ export default {
                     displayedText += lines[currentLineIndex];
                     this.commandHistory[index].displayResponse = displayedText;
                     currentLineIndex++;
-                    
+
                     // Scroll to bottom
                     this.$nextTick(() => {
                         this.scrollToBottom();
                     });
-                    
+
                     // Calculate delay based on line content
                     let delay = 50; // Base delay
                     if (lines[currentLineIndex - 1].length > 50) {
@@ -331,13 +315,13 @@ export default {
                     if (lines[currentLineIndex - 1].trim() === '') {
                         delay = 20; // Shorter delay for empty lines
                     }
-                    
+
                     // Schedule next line
                     setTimeout(typeNextLine, delay);
                 } else {
                     // Typing complete
                     this.commandHistory[index].isTyping = false;
-                    
+
                     // Auto-focus back on input
                     this.$nextTick(() => {
                         const input = this.$el.querySelector('input[type="text"]');
@@ -345,7 +329,7 @@ export default {
                     });
                 }
             };
-            
+
             // Start typing after a short delay
             setTimeout(typeNextLine, 100);
         },
@@ -361,29 +345,29 @@ export default {
             // Simple response generator based on configuration
             // This allows for dynamic responses without hardcoding
             const template = generatorConfig.template || '';
-            
+
             // Replace placeholders with captured groups from regex match
             let response = template;
             for (let i = 0; i < match.length; i++) {
                 response = response.replace(new RegExp(`\\$${i}`, 'g'), match[i] || '');
             }
-            
+
             // Replace special placeholders
             const replacements = {
-                '$TIMESTAMP': new Date().toISOString(),
-                '$DATE': new Date().toUTCString(),
-                '$RANDOM_ID': Math.floor(Math.random() * 65535),
-                '$RANDOM_IP': `${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`,
-                '$RANDOM_TIME': (Math.random() * 50 + 10).toFixed(1),
-                '$RANDOM_PORT': Math.floor(Math.random() * 65535),
-                '$RANDOM_TTL': Math.floor(Math.random() * 64) + 1,
-                '$RANDOM_SIZE': Math.floor(Math.random() * 100) + 50
+                $TIMESTAMP: new Date().toISOString(),
+                $DATE: new Date().toUTCString(),
+                $RANDOM_ID: Math.floor(Math.random() * 65535),
+                $RANDOM_IP: `${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`,
+                $RANDOM_TIME: (Math.random() * 50 + 10).toFixed(1),
+                $RANDOM_PORT: Math.floor(Math.random() * 65535),
+                $RANDOM_TTL: Math.floor(Math.random() * 64) + 1,
+                $RANDOM_SIZE: Math.floor(Math.random() * 100) + 50,
             };
-            
+
             for (const [placeholder, value] of Object.entries(replacements)) {
                 response = response.replace(new RegExp(placeholder.replace('$', '\\$'), 'g'), value);
             }
-            
+
             return response;
         },
 
@@ -413,26 +397,25 @@ export default {
             return this.selectedOption === option;
         },
 
-
         renderMarkdown(text) {
             return renderMarkdown(text, this.isThemeDark);
         },
 
         getCardClasses(option) {
             if (this.isSelectedOption(option)) {
-                return this.isThemeDark 
-                    ? 'bg-blue-900/30 border-2 border-blue-500 shadow-lg shadow-blue-500/20' 
+                return this.isThemeDark
+                    ? 'bg-blue-900/30 border-2 border-blue-500 shadow-lg shadow-blue-500/20'
                     : 'bg-blue-50 border-2 border-blue-500 shadow-lg shadow-blue-500/10';
             } else {
-                return this.isThemeDark 
-                    ? 'bg-gray-700 border border-gray-500 hover:bg-gray-700/80 hover:border-gray-400' 
+                return this.isThemeDark
+                    ? 'bg-gray-700 border border-gray-500 hover:bg-gray-700/80 hover:border-gray-400'
                     : 'bg-white border border-gray-300 hover:bg-gray-50 hover:border-gray-400 shadow-sm';
             }
         },
 
         selectOption(option) {
             this.selectedOption = option;
-        }
+        },
     },
 
     watch: {
@@ -457,7 +440,7 @@ export default {
                 if (this.answer?.selected_options && Array.isArray(this.answer.selected_options) && this.answer.selected_options.length > 0) {
                     this.selectedOption = this.answer.selected_options[0];
                 }
-                
+
                 // Load saved command history (both in review mode and when navigating back)
                 // Check both legacy format (answer.commands) and new metadata format
                 if (this.answer?.metadata?.commands && Array.isArray(this.answer.metadata.commands)) {
@@ -467,15 +450,15 @@ export default {
                     // Legacy format: stored directly on answer
                     this.commandHistory = this.answer.commands;
                 }
-                
+
                 // Scroll to bottom after loading command history (only if there's history)
                 if (this.commandHistory.length > 0) {
                     this.$nextTick(() => {
                         this.scrollToBottom();
                     });
                 }
-            }
-        }
+            },
+        },
     },
     mounted() {
         // Auto-focus on terminal input when component mounts
@@ -485,13 +468,15 @@ export default {
                 input.focus();
             }
         });
-    }
+    },
 };
 </script>
 
 <style scoped>
 .terminal-container {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow:
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .terminal-body {
@@ -543,4 +528,4 @@ input::placeholder {
 .break-words {
     word-wrap: break-word;
 }
-</style> 
+</style>

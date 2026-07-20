@@ -276,6 +276,7 @@ Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->
     Route::post('practice-quiz/{objective}/quiz/{assessment}/pause', [ObjectivesController::class, 'pause'])->where('objective', '[a-z0-9\-]+')->name('learn.objectives.test.pause');
     Route::post('practice-quiz/{objective}/quiz/{assessment}/submit', [ObjectivesController::class, 'submit'])->where('objective', '[a-z0-9\-]+')->name('learn.objectives.test.submit');
     Route::get('practice-quiz/{objective}/review/{assessment}', [ObjectivesController::class, 'review'])->where('objective', '[a-z0-9\-]+')->name('learn.objectives.test.review');
+    Route::get('practice-quiz/{objective}/attempts', [ObjectivesController::class, 'attempts'])->where('objective', '[a-z0-9\-]+')->name('learn.objectives.test.attempts');
     Route::get('domains', [DomainsController::class, 'index'])->name('learn.domains.index');
     Route::get('domains/{domain}', [DomainsController::class, 'show'])->where('domain', '[a-z0-9\-]+')->name('learn.domains.test.show');
     Route::post('domains/{domain}/start', [DomainsController::class, 'start'])->where('domain', '[a-z0-9\-]+')->name('learn.domains.test.start');
@@ -284,7 +285,9 @@ Route::prefix('learn/{product}')->middleware(['auth', 'verified', 'enrolled'])->
     Route::post('domains/{domain}/quiz/{assessment}/pause', [DomainsController::class, 'pause'])->where('domain', '[a-z0-9\-]+')->name('learn.domains.test.pause');
     Route::post('domains/{domain}/quiz/{assessment}/submit', [DomainsController::class, 'submit'])->where('domain', '[a-z0-9\-]+')->name('learn.domains.test.submit');
     Route::get('domains/{domain}/review/{assessment}', [DomainsController::class, 'review'])->where('domain', '[a-z0-9\-]+')->name('learn.domains.test.review');
+    Route::get('domains/{domain}/attempts', [DomainsController::class, 'attempts'])->where('domain', '[a-z0-9\-]+')->name('learn.domains.test.attempts');
     Route::get('exams', [ExamsController::class, 'index'])->name('learn.exams.index');
+    Route::get('exams/attempts', [ExamsController::class, 'attempts'])->name('learn.exams.attempts');
     Route::post('exams/{examSetting}/start', [ExamsController::class, 'start'])->name('learn.exams.start');
     Route::get('exams/{assessment}/resume', [ExamsController::class, 'resume'])->whereUuid('assessment')->name('learn.exams.resume.get');
     Route::post('exams/{assessment}/resume', [ExamsController::class, 'resume'])->whereUuid('assessment')->name('learn.exams.resume');

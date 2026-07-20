@@ -771,9 +771,7 @@ const downloadText = (content: string, filename: string, key: string) => {
 
 const downloadPGPFile = (originalFilename: string) => {
     if (!encryptResult.value) return;
-    const data =
-        (encryptResult.value as any).encryptedData ||
-        `${MOCK_PGP_MESSAGE_BEGIN}\n[encrypted content]\n${MOCK_PGP_MESSAGE_END}`;
+    const data = (encryptResult.value as any).encryptedData || `${MOCK_PGP_MESSAGE_BEGIN}\n[encrypted content]\n${MOCK_PGP_MESSAGE_END}`;
     const blob = new Blob([data], { type: 'application/pgp-encrypted' });
     const url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement('a'), {

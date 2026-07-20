@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\Assessment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Tests\DuskTestCase;
 use Tests\TestCase;
 
@@ -56,4 +59,20 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Assessment::created_at is not mass-assignable, and forceFill() doesn't bypass
+ * BaseModel's isFillable() override (a separate, wider-blast-radius bug not fixed here —
+ * see docs/plans/2026-07-20-basemodel-isfillable-bug.md), so update the column directly.
+ * Force it afterward so attempt-history ordering can be tested deterministically.
+ */
+function createAssessmentAt(array $attributes, Carbon $createdAt): Assessment
+{
+    $assessment = Assessment::create($attributes);
+    DB::table('assessments')
+        ->where('id', $assessment->id)
+        ->update(['created_at' => $createdAt]);
+
+    return $assessment->fresh();
 }

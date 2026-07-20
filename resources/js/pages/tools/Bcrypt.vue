@@ -1,27 +1,26 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { route } from 'ziggy-js';
-import AppLayout from '@/layouts/AppLayout.vue';
 import { useFlash } from '@/composables/useFlash';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { generateBcryptHash, verifyBcryptHash } from '@/services/toolService';
+import { computed, ref } from 'vue';
 
 defineOptions({ layout: AppLayout });
 
 const { success, error } = useFlash();
 
 // ── Generate state ──────────────────────────────────────────────────
-const generateText   = ref('');
-const generateCost   = ref(12);
+const generateText = ref('');
+const generateCost = ref(12);
 const generatedHash = ref('');
 const generateLoading = ref(false);
-const generateError  = ref('');
+const generateError = ref('');
 
 // ── Verify state ────────────────────────────────────────────────────
-const verifyHash     = ref('');
-const verifyText     = ref('');
-const verifyResult   = ref<{ match: boolean; hash?: string; hash_masked?: string } | null>(null);
+const verifyHash = ref('');
+const verifyText = ref('');
+const verifyResult = ref<{ match: boolean; hash?: string; hash_masked?: string } | null>(null);
 const verifyLoading = ref(false);
-const verifyError    = ref('');
+const verifyError = ref('');
 
 // ── Cost factor ─────────────────────────────────────────────────────
 const COST_MIN = 4;
@@ -29,26 +28,28 @@ const COST_MAX = 15;
 
 const costDescription = computed(() => {
     const map: Record<number, string> = {
-         4:   'Extremely fast — development only',
-         6:   'Very fast — not recommended',
-         8:   'Fast — minimum security',
-         10: 'Moderate security',
-         11: 'Good security',
-         12: 'High security — suitable for production',
-         13: 'Very high security',
-         14: 'Maximum security — very slow',
-         15: 'Extreme security — extremely slow',
+        4: 'Extremely fast — development only',
+        6: 'Very fast — not recommended',
+        8: 'Fast — minimum security',
+        10: 'Moderate security',
+        11: 'Good security',
+        12: 'High security — suitable for production',
+        13: 'Very high security',
+        14: 'Maximum security — very slow',
+        15: 'Extreme security — extremely slow',
     };
     return map[generateCost.value] ?? `2^${generateCost.value} iterations`;
 });
 
 // Percentage for the green slider fill
-const sliderPercent = computed(() =>
-     ((generateCost.value - COST_MIN) / (COST_MAX - COST_MIN)) * 100
-);
+const sliderPercent = computed(() => ((generateCost.value - COST_MIN) / (COST_MAX - COST_MIN)) * 100);
 
-const decreaseCost = () => { if (generateCost.value > COST_MIN) generateCost.value--; };
-const increaseCost = () => { if (generateCost.value < COST_MAX) generateCost.value++; };
+const decreaseCost = () => {
+    if (generateCost.value > COST_MIN) generateCost.value--;
+};
+const increaseCost = () => {
+    if (generateCost.value < COST_MAX) generateCost.value++;
+};
 
 // ── Copy button state ───────────────────────────────────────────────
 const copied = ref(false);
@@ -58,7 +59,9 @@ const copyToClipboard = async (text: string) => {
         await navigator.clipboard.writeText(text);
         copied.value = true;
         success('Copied to clipboard!');
-        setTimeout(() => { copied.value = false; }, 2000);
+        setTimeout(() => {
+            copied.value = false;
+        }, 2000);
     } catch {
         error('Failed to copy');
     }
@@ -142,52 +145,53 @@ const maskedHash = computed(() => {
 </script>
 
 <template>
-    <div class="space-y-6 bcrypt-shell">
+    <div class="bcrypt-shell space-y-6">
         <div>
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">BCrypt Tools</h1>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Generate and verify BCrypt password hashes
-            </p>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Generate and verify BCrypt password hashes</p>
         </div>
 
         <!-- Row 1: 2-column panels -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
             <!-- Generate Hash -->
             <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Generate Hash</h2>
+                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Generate Hash</h2>
 
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
                         <input
                             v-model="generateText"
                             type="text"
                             autocomplete="off"
-                            class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            class="w-full rounded-xl border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             placeholder="Enter password to hash"
                         />
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                             Cost Factor: {{ generateCost }}
-                            <span class="text-xs text-gray-500 dark:text-gray-400 ml-2">{{ costDescription }}</span>
+                            <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{{ costDescription }}</span>
                         </label>
                         <div class="flex items-center gap-3">
                             <button
                                 type="button"
                                 @click="decreaseCost"
-                                class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition"
-                            >-</button>
-                            <div class="flex-1 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                                class="rounded-lg bg-gray-100 px-3 py-2 transition hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                            >
+                                -
+                            </button>
+                            <div class="h-2 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
                                 <div class="h-full bg-green-500 transition-all" :style="{ width: `${sliderPercent}%` }"></div>
                             </div>
                             <button
                                 type="button"
                                 @click="increaseCost"
-                                class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition"
-                            >+</button>
+                                class="rounded-lg bg-gray-100 px-3 py-2 transition hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                            >
+                                +
+                            </button>
                         </div>
                     </div>
 
@@ -195,27 +199,27 @@ const maskedHash = computed(() => {
                         type="button"
                         @click="performGenerate"
                         :disabled="generateLoading || !generateText"
-                        class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition"
+                        class="w-full rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
                     >
                         {{ generateLoading ? 'Generating...' : 'Generate Hash' }}
                     </button>
 
                     <div v-if="generatedHash" class="mt-4">
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Generated Hash</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Generated Hash</label>
                         <div class="flex gap-2">
                             <input
                                 readonly
                                 :value="generatedHash"
-                                class="flex-1 rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 text-sm font-mono"
+                                class="flex-1 rounded-xl border-gray-300 px-4 py-2 font-mono text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             />
                             <button
                                 type="button"
                                 @click="copyToClipboard(generatedHash)"
                                 :class="[
-                                    'px-4 py-2 rounded-xl font-semibold text-sm transition-all duration-200',
+                                    'rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200',
                                     copied
                                         ? 'bg-green-500 text-white'
-                                        : 'bg-gray-100 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600'
+                                        : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600',
                                 ]"
                             >
                                 {{ copied ? '✓ Copied' : 'Copy' }}
@@ -223,7 +227,10 @@ const maskedHash = computed(() => {
                         </div>
                     </div>
 
-                    <div v-if="generateError" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200">
+                    <div
+                        v-if="generateError"
+                        class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200"
+                    >
                         {{ generateError }}
                     </div>
                 </div>
@@ -231,27 +238,27 @@ const maskedHash = computed(() => {
 
             <!-- Verify Hash -->
             <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Verify Hash</h2>
+                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Verify Hash</h2>
 
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Hash</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Hash</label>
                         <input
                             v-model="verifyHash"
                             type="text"
                             autocomplete="off"
-                            class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+                            class="w-full rounded-xl border-gray-300 px-4 py-2 font-mono text-sm focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             placeholder="$2y$12$..."
                         />
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password to Verify</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Password to Verify</label>
                         <input
                             v-model="verifyText"
                             type="text"
                             autocomplete="off"
-                            class="w-full rounded-xl border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            class="w-full rounded-xl border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             placeholder="Enter password to verify"
                         />
                     </div>
@@ -260,53 +267,76 @@ const maskedHash = computed(() => {
                         type="button"
                         @click="performVerify"
                         :disabled="verifyLoading || !verifyHash || !verifyText"
-                        class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition"
+                        class="w-full rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
                     >
                         {{ verifyLoading ? 'Verifying...' : 'Verify Hash' }}
                     </button>
 
-                    <div v-if="verifyResult" class="mt-4 rounded-xl border p-4"
-                         :class="verifyResult.match
-                             ? 'border-green-300 bg-green-50 dark:border-green-700 dark:bg-green-950/30'
-                             : 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950/30'">
-                        <span :class="verifyResult.match
-                            ? 'text-green-700 dark:text-green-400 font-semibold'
-                            : 'text-red-700 dark:text-red-400 font-semibold'">
+                    <div
+                        v-if="verifyResult"
+                        class="mt-4 rounded-xl border p-4"
+                        :class="
+                            verifyResult.match
+                                ? 'border-green-300 bg-green-50 dark:border-green-700 dark:bg-green-950/30'
+                                : 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950/30'
+                        "
+                    >
+                        <span
+                            :class="
+                                verifyResult.match
+                                    ? 'font-semibold text-green-700 dark:text-green-400'
+                                    : 'font-semibold text-red-700 dark:text-red-400'
+                            "
+                        >
                             {{ verifyResult.match ? '✓ Match' : '✗ No Match' }}
                         </span>
                         <span class="ml-3 text-sm text-gray-500 dark:text-gray-400">{{ maskedHash }}</span>
                     </div>
 
-                    <div v-if="verifyError" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200">
+                    <div
+                        v-if="verifyError"
+                        class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200"
+                    >
                         {{ verifyError }}
                     </div>
                 </div>
             </div>
-
-        </div><!-- end 2-col grid -->
+        </div>
+        <!-- end 2-col grid -->
 
         <!-- Row 2: Hash Anatomy (full width) -->
         <div v-if="parsedHash" class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-4">Hash Anatomy</h3>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                <div class="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-1">
-                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Version identifier</div>
+            <h3 class="mb-4 text-base font-semibold text-gray-900 dark:text-white">Hash Anatomy</h3>
+            <div class="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
+                <div class="space-y-1 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/50">
+                    <div class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Version identifier</div>
                     <div class="font-mono text-gray-900 dark:text-white">${{ parsedHash.version }}$</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">$2y$ means the bcrypt algorithm with UTF-8 support (handles all 256 bytes).</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                        $2y$ means the bcrypt algorithm with UTF-8 support (handles all 256 bytes).
+                    </div>
                 </div>
-                <div class="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-1">
-                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Cost factor</div>
+                <div class="space-y-1 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/50">
+                    <div class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Cost factor</div>
                     <div class="font-mono text-gray-900 dark:text-white">{{ parsedHash.cost }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">The number of iterations: 2<sup>{{ parsedHash.cost }}</sup> = {{ (2 ** parsedHash.cost).toLocaleString() }} rounds. Higher = more secure but slower.</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                        The number of iterations: 2<sup>{{ parsedHash.cost }}</sup> = {{ (2 ** parsedHash.cost).toLocaleString() }} rounds. Higher =
+                        more secure but slower.
+                    </div>
                 </div>
-                <div class="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-1">
-                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Salt <span class="normal-case font-normal">(22 chars)</span></div>
-                    <div class="font-mono text-gray-900 dark:text-white break-all">{{ parsedHash.salt }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">Base64-encoded random salt. Ensures same passwords produce different hashes.</div>
+                <div class="space-y-1 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/50">
+                    <div class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
+                        Salt <span class="font-normal normal-case">(22 chars)</span>
+                    </div>
+                    <div class="font-mono break-all text-gray-900 dark:text-white">{{ parsedHash.salt }}</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                        Base64-encoded random salt. Ensures same passwords produce different hashes.
+                    </div>
                 </div>
-                <div class="rounded-xl bg-gray-50 dark:bg-gray-700/50 p-3 space-y-1">
-                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Hash <span class="normal-case font-normal">(31 chars)</span></div>
-                    <div class="font-mono text-gray-900 dark:text-white break-all">{{ parsedHash.hashPart }}</div>
+                <div class="space-y-1 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/50">
+                    <div class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
+                        Hash <span class="font-normal normal-case">(31 chars)</span>
+                    </div>
+                    <div class="font-mono break-all text-gray-900 dark:text-white">{{ parsedHash.hashPart }}</div>
                     <div class="text-xs text-gray-500 dark:text-gray-400">The actual password hash (24 bytes as 31 base64 characters).</div>
                 </div>
             </div>

@@ -86,9 +86,7 @@ export const getAuditLogs = async (params?: {
     per_page?: number;
     action?: string;
 }): Promise<{ audits: AuditLog[]; links: unknown; meta: { total: number } }> => {
-    const { data } = await axios.get<{ audits: AuditLog[]; links: unknown; meta: { total: number } }>(
-        route('admin.audits.index', params)
-    );
+    const { data } = await axios.get<{ audits: AuditLog[]; links: unknown; meta: { total: number } }>(route('admin.audits.index', params));
     return data;
 };
 

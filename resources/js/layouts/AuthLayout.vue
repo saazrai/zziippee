@@ -9,7 +9,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col items-center justify-center gap-6 bg-gray-50 dark:bg-gray-900 p-6 md:p-10">
+    <div class="flex min-h-screen flex-col items-center justify-center gap-6 bg-gray-50 p-6 md:p-10 dark:bg-gray-900">
         <div class="w-full max-w-sm">
             <div class="flex flex-col gap-8">
                 <div class="flex flex-col items-center gap-4">
@@ -21,7 +21,7 @@ defineProps<{
                     </Link>
                     <div class="space-y-2 text-center">
                         <h1 class="text-xl font-medium">{{ title }}</h1>
-                        <p class="text-center text-sm text-muted-foreground">{{ description }}</p>
+                        <p class="text-muted-foreground text-center text-sm">{{ description }}</p>
                     </div>
                 </div>
                 <slot />

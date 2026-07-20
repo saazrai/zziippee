@@ -135,6 +135,41 @@ test('exams index returns correct inertia component and props', function () {
     );
 });
 
+test('attempts page returns full history unlike the capped index list', function () {
+    $product = Product::factory()->create();
+    $user = examEnrolledUser($product);
+
+    $attemptIds = [];
+    for ($i = 0; $i < 12; $i++) {
+        $assessment = createAssessmentAt([
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'type' => 'exam',
+            'status' => 'completed',
+            'total_questions' => 10,
+            'answered_questions' => 10,
+            'correct_answers' => 7,
+            'score' => 70,
+            'started_at' => now()->subDays(12 - $i),
+            'completed_at' => now()->subDays(12 - $i),
+        ], now()->subDays(12 - $i));
+        $attemptIds[] = $assessment->id;
+    }
+
+    $indexResponse = $this->actingAs($user)->get(route('learn.exams.index', $product->slug));
+    $indexResponse->assertInertia(fn ($page) => $page->has('userExams', 10));
+
+    $attemptsResponse = $this->get(route('learn.exams.attempts', $product->slug));
+
+    $attemptsResponse->assertOk();
+    $attemptsResponse->assertInertia(fn ($page) => $page
+        ->component('learn/exams/Attempts')
+        ->has('attempts', 12)
+        ->where('attempts.0.id', end($attemptIds))
+        ->has('historicalSummary')
+    );
+});
+
 test('exam settings defaults to can take exam true', function () {
     $product = Product::factory()->create();
     $user = examEnrolledUser($product);

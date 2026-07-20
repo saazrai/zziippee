@@ -50,7 +50,7 @@ export interface Enrollment {
     pivot?: {
         enrolled_at?: string;
         status?: 'active' | 'inactive';
-     };
+    };
 }
 
 export interface Vendor {

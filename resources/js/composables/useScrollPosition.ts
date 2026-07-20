@@ -1,5 +1,5 @@
-import { onMounted } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { onMounted } from 'vue';
 
 interface ScrollPosition {
     [key: string]: number;

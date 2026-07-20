@@ -1,6 +1,6 @@
 /**
  * Route Helper Utilities
- * 
+ *
  * Provides safe route generation with fallback URLs
  * to prevent Ziggy errors for unauthenticated users
  */
@@ -45,9 +45,9 @@ export function safeRoutes(routeMap) {
 // Default route fallbacks for common routes
 export const defaultFallbacks = {
     'assessments.diagnostics.index': '/diagnostics',
-    'register': '/register',
-    'login': '/login',
-    'dashboard': '/dashboard',
+    register: '/register',
+    login: '/login',
+    dashboard: '/dashboard',
     'library.index': '/library',
     'settings.profile': '/settings/profile',
     'commerce.cart.show': '/cart',

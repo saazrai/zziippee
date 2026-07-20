@@ -38,7 +38,10 @@
                         class="absolute inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm dark:bg-gray-900/70"
                     >
                         <div class="w-full max-w-lg rounded-lg bg-white p-8 text-center shadow-xl dark:bg-gray-800">
-                            <Loader2 v-if="status === 'queued' || status === 'processing'" class="mx-auto mb-6 h-16 w-16 animate-spin text-blue-500" />
+                            <Loader2
+                                v-if="status === 'queued' || status === 'processing'"
+                                class="mx-auto mb-6 h-16 w-16 animate-spin text-blue-500"
+                            />
                             <CheckCircle v-else-if="status === 'done' && errorMessages.length === 0" class="mx-auto mb-6 h-16 w-16 text-green-500" />
                             <AlertCircle v-else-if="status === 'done'" class="mx-auto mb-6 h-16 w-16 text-yellow-500" />
 
@@ -59,10 +62,10 @@
                                                 msg.type === 'success'
                                                     ? 'text-green-600 dark:text-green-400'
                                                     : msg.type === 'warning'
-                                                        ? 'text-yellow-600 dark:text-yellow-400'
-                                                        : msg.type === 'error'
-                                                            ? 'text-red-600 dark:text-red-400'
-                                                            : 'text-gray-700 dark:text-gray-300',
+                                                      ? 'text-yellow-600 dark:text-yellow-400'
+                                                      : msg.type === 'error'
+                                                        ? 'text-red-600 dark:text-red-400'
+                                                        : 'text-gray-700 dark:text-gray-300',
                                             ]"
                                             >{{ msg.message }}</span
                                         >
@@ -76,7 +79,10 @@
                             </p>
 
                             <!-- Error Details (only on errors) -->
-                            <div v-if="status === 'done' && errorMessages.length > 0" class="mb-4 max-h-32 overflow-y-auto rounded-lg bg-red-50 p-3 text-left dark:bg-red-900/20">
+                            <div
+                                v-if="status === 'done' && errorMessages.length > 0"
+                                class="mb-4 max-h-32 overflow-y-auto rounded-lg bg-red-50 p-3 text-left dark:bg-red-900/20"
+                            >
                                 <ul class="list-inside list-disc text-xs text-red-700 dark:text-red-300">
                                     <li v-for="(err, index) in errorMessages" :key="index">{{ err }}</li>
                                 </ul>
@@ -111,7 +117,9 @@
                                         <div class="absolute inset-0 animate-pulse bg-white/20"></div>
                                     </div>
                                 </div>
-                                <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ Math.round(progressPercent) }}% · {{ progressLabel }}</p>
+                                <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    {{ Math.round(progressPercent) }}% · {{ progressLabel }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -259,19 +267,30 @@
                         <ul class="space-y-1 text-sm text-gray-600 dark:text-gray-400">
                             <li class="flex items-start">
                                 <span class="mr-2 text-gray-400">•</span>
-                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">canonical_concept</code> - External concept identifier (e.g., NIST-800-53-AC-1)</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">canonical_concept</code> - External
+                                    concept identifier (e.g., NIST-800-53-AC-1)</span
+                                >
                             </li>
                             <li class="flex items-start">
                                 <span class="mr-2 text-gray-400">•</span>
-                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">topic_code</code> - Topic code to assign concept to</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">topic_code</code> - Topic code to assign
+                                    concept to</span
+                                >
                             </li>
                             <li class="flex items-start">
                                 <span class="mr-2 text-gray-400">•</span>
-                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">code</code> - Internal concept code</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">code</code> - Internal concept code</span
+                                >
                             </li>
                             <li class="flex items-start">
                                 <span class="mr-2 text-gray-400">•</span>
-                                <span><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">is_active</code> - true/false (default true)</span>
+                                <span
+                                    ><code class="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">is_active</code> - true/false (default
+                                    true)</span
+                                >
                             </li>
                         </ul>
                     </div>
@@ -287,9 +306,9 @@ import { Button } from '@/components/shadcn/ui/button';
 import { useToast } from '@/composables/useToast';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
 import { AlertCircle, CheckCircle, ChevronLeft, Download, FileCheck, FileSpreadsheet, FileText, Loader2, Upload, X } from 'lucide-vue-next';
 import { computed, onUnmounted, ref } from 'vue';
+import { route } from 'ziggy-js';
 
 const { addToast } = useToast();
 
@@ -649,7 +668,6 @@ onUnmounted(() => {
     clearInterval(pollInterval);
     clearTimeout(idleTimer);
 });
-
 
 // Download template
 const downloadTemplate = () => {

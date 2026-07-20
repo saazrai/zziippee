@@ -1,6 +1,6 @@
 <template>
     <AdminLayout>
-        <div class="max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
+        <div class="max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
             <h1 class="text-3xl font-semibold text-gray-900 dark:text-white">Create Question Level</h1>
             <form class="mt-8 space-y-4" @submit.prevent="submit">
                 <div>
@@ -29,9 +29,7 @@
                 </div>
                 <div class="flex gap-3">
                     <Button type="submit">Save</Button>
-                    <Button type="button" variant="outline" @click="router.visit(route('admin.master.question-levels.index'))">
-                        Cancel
-                    </Button>
+                    <Button type="button" variant="outline" @click="router.visit(route('admin.master.question-levels.index'))"> Cancel </Button>
                 </div>
             </form>
         </div>
@@ -39,13 +37,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Button } from '@/components/shadcn/ui/button';
 import { Input } from '@/components/shadcn/ui/input';
 import { Label } from '@/components/shadcn/ui/label';
 import { Textarea } from '@/components/shadcn/ui/textarea';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 const form = ref({
     code: '',

@@ -1,12 +1,12 @@
 <template>
     <div class="flashcard-container">
-        <div v-if="currentIndex >= flashcards.length" class="report-container bg-white rounded-md shadow overflow-x-auto">
+        <div v-if="currentIndex >= flashcards.length" class="report-container overflow-x-auto rounded-md bg-white shadow">
             <table class="w-full whitespace-nowrap">
                 <thead>
                     <tr class="text-left font-bold">
-                        <th class="pb-4 pt-6 px-6">Question</th>
-                        <th class="pb-4 pt-6 px-6">Answer</th>
-                        <th class="pb-4 pt-6 px-6">Feedback</th>
+                        <th class="px-6 pt-6 pb-4">Question</th>
+                        <th class="px-6 pt-6 pb-4">Answer</th>
+                        <th class="px-6 pt-6 pb-4">Feedback</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -22,7 +22,16 @@
                 </tbody>
             </table>
         </div>
-        <div v-else class="flashcard" :class="{ flipped: isFlipped }" @click="flip" @keydown.enter.prevent="flip" @keydown.space.prevent="flip" role="button" tabindex="0">
+        <div
+            v-else
+            class="flashcard"
+            :class="{ flipped: isFlipped }"
+            @click="flip"
+            @keydown.enter.prevent="flip"
+            @keydown.space.prevent="flip"
+            role="button"
+            tabindex="0"
+        >
             <div class="flashcard-inner">
                 <div class="flashcard-front">
                     <div>{{ card.question }}</div>
@@ -35,7 +44,15 @@
                             <button
                                 v-for="option in feedbackOptions"
                                 :key="option"
-                                :class="['feedback-button', { selected: selectedFeedback[currentIndex] === option, 'no-button': selectedFeedback[currentIndex] === 'No' && option === 'No', 'kinda-button': selectedFeedback[currentIndex] === 'Kinda' && option === 'Kinda', 'yes-button': selectedFeedback[currentIndex] === 'Yes' && option === 'Yes' }]"
+                                :class="[
+                                    'feedback-button',
+                                    {
+                                        selected: selectedFeedback[currentIndex] === option,
+                                        'no-button': selectedFeedback[currentIndex] === 'No' && option === 'No',
+                                        'kinda-button': selectedFeedback[currentIndex] === 'Kinda' && option === 'Kinda',
+                                        'yes-button': selectedFeedback[currentIndex] === 'Yes' && option === 'Yes',
+                                    },
+                                ]"
                                 @click.stop="recordFeedback(option)"
                             >
                                 {{ option }}
@@ -54,7 +71,7 @@
 </template>
 
 <script>
-import { ref, reactive, computed } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 export default {
     props: {
@@ -110,9 +127,9 @@ export default {
             flip,
             prevCard,
             nextCard,
-            recordFeedback
+            recordFeedback,
         };
-    }
+    },
 };
 </script>
 
@@ -149,7 +166,8 @@ export default {
     transform: rotateY(180deg);
 }
 
-.flashcard-front, .flashcard-back {
+.flashcard-front,
+.flashcard-back {
     position: absolute;
     width: 100%;
     height: 100%;
@@ -277,7 +295,8 @@ table {
     border-collapse: collapse;
 }
 
-th, td {
+th,
+td {
     padding: 12px;
     border: 1px solid #dddddd;
 }

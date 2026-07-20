@@ -590,11 +590,13 @@ class ObjectivesController extends Controller
                 $totalCorrect
             );
 
+            $proficiency = app(LearnerProficiencyService::class)->bandForScore($score);
+
             return response()->json([
                 'saved' => true,
                 'is_correct' => $isCorrect,
                 'is_done' => true,
-                'mastery' => $mastery,
+                'proficiency' => $proficiency,
                 'redirect' => route('learn.objectives.test.review', [$product->slug, $objective->slug, $assessment->id]),
             ]);
         }
@@ -762,6 +764,10 @@ class ObjectivesController extends Controller
             ->all();
 
         $assessmentMeta = is_array($assessment->metadata) ? $assessment->metadata : [];
+        $isAdaptive = (bool) ($assessmentMeta['adaptive'] ?? false);
+        $proficiency = $isAdaptive && $assessment->score !== null
+            ? app(LearnerProficiencyService::class)->bandForScore((float) $assessment->score)
+            : null;
 
         return Inertia::render('learn/objectives/Review', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug, 'types' => $types],
@@ -776,12 +782,28 @@ class ObjectivesController extends Controller
                 'correct_answers' => $assessment->correct_answers,
                 'answered_questions' => $assessment->answered_questions,
                 'completed_at' => $assessment->completed_at,
-                'mastery_label' => $assessmentMeta['mastery_label'] ?? null,
-                'mastery_level' => $assessmentMeta['mastery_level'] ?? null,
+                'proficiency_label' => $proficiency['label'] ?? null,
+                'proficiency_level' => $proficiency['level'] ?? null,
                 'difficulty_history' => $assessmentMeta['difficulty_history'] ?? [],
                 'result_history' => $assessmentMeta['result_history'] ?? [],
             ],
             'questions' => $reviewQuestions,
+        ]);
+    }
+
+    public function attempts(Product $product, Objective $objective, CurriculumQueryService $curriculumQuery): Response
+    {
+        $course = $product->course()->firstOrFail();
+        $domain = $objective->domain;
+        $history = $curriculumQuery->getObjectiveAttemptHistory($product, $objective, auth()->user());
+
+        return Inertia::render('learn/objectives/Attempts', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'domain' => ['id' => $domain->id, 'number' => $domain->number, 'name' => $domain->name, 'slug' => $domain->slug],
+            'objective' => ['id' => $objective->id, 'number' => $objective->number, 'name' => $objective->name, 'slug' => $objective->slug],
+            'attempts' => $history['attempts'],
+            'summary' => $history['summary'],
         ]);
     }
 }

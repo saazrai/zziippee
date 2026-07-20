@@ -54,7 +54,10 @@ export const getPaymentGateways = async (): Promise<{ gateways: string[] }> => {
     return data;
 };
 
-export const verifyPayment = async (payload: { order_id: string; payment_data: Record<string, unknown> }): Promise<{ success: boolean; message: string }> => {
+export const verifyPayment = async (payload: {
+    order_id: string;
+    payment_data: Record<string, unknown>;
+}): Promise<{ success: boolean; message: string }> => {
     const { data } = await axios.post<{ success: boolean; message: string }>(route('api.payment.verify'), payload);
     return data;
 };

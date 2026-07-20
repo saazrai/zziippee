@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
 import { useTheme } from '@/composables/useTheme';
 import {
     AcademicCapIcon,
@@ -15,6 +12,9 @@ import {
     SparklesIcon,
     Squares2X2Icon,
 } from '@heroicons/vue/24/outline';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { route } from 'ziggy-js';
 
 interface ProductType {
     id: number;
@@ -32,13 +32,13 @@ const page = usePage();
 
 const typeIconMap: Record<string, any> = {
     'study-notes': DocumentTextIcon,
-    'lesson': BookOpenIcon,
+    lesson: BookOpenIcon,
     'practice-quiz': ClipboardDocumentListIcon,
-    'exam': BeakerIcon,
-    'flashcards': AcademicCapIcon,
-    'videos': PlayCircleIcon,
-    'resources': RectangleGroupIcon,
-    'activities': SparklesIcon,
+    exam: BeakerIcon,
+    flashcards: AcademicCapIcon,
+    videos: PlayCircleIcon,
+    resources: RectangleGroupIcon,
+    activities: SparklesIcon,
 };
 
 function iconForType(slug: string) {
@@ -78,27 +78,23 @@ function desktopItemClass(active: boolean): string[] {
     return [
         'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-all',
         active
-            ? (isDark.value
+            ? isDark.value
                 ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40'
-                : 'bg-indigo-50 text-indigo-700 border border-indigo-200')
-            : (isDark.value
-                ? 'text-gray-300 hover:bg-gray-700/60 border border-transparent'
-                : 'text-gray-700 hover:bg-gray-100 border border-transparent'),
+                : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+            : isDark.value
+              ? 'text-gray-300 hover:bg-gray-700/60 border border-transparent'
+              : 'text-gray-700 hover:bg-gray-100 border border-transparent',
     ];
 }
 
 function desktopIconClass(active: boolean): string {
-    return active
-        ? (isDark.value ? 'text-indigo-400' : 'text-indigo-500')
-        : (isDark.value ? 'text-gray-400' : 'text-gray-500');
+    return active ? (isDark.value ? 'text-indigo-400' : 'text-indigo-500') : isDark.value ? 'text-gray-400' : 'text-gray-500';
 }
 
 function mobileItemClass(active: boolean): string[] {
     return [
         'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all',
-        active
-            ? 'bg-indigo-600 text-white'
-            : (isDark.value ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700'),
+        active ? 'bg-indigo-600 text-white' : isDark.value ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700',
     ];
 }
 </script>
@@ -107,38 +103,28 @@ function mobileItemClass(active: boolean): string[] {
     <!-- Desktop: Left product navigation -->
     <aside
         :class="[
-            'hidden lg:flex flex-col w-56 shrink-0 rounded-2xl border p-3 self-start sticky top-6',
-            isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200',
+            'sticky top-6 hidden w-56 shrink-0 flex-col self-start rounded-2xl border p-3 lg:flex',
+            isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white',
         ]"
     >
         <nav class="space-y-0.5">
             <Link :href="route('dashboard')" :class="desktopItemClass(false)">
-                <Squares2X2Icon class="w-4 h-4 shrink-0" :class="desktopIconClass(false)" />
+                <Squares2X2Icon class="h-4 w-4 shrink-0" :class="desktopIconClass(false)" />
                 My Dashboard
             </Link>
             <Link :href="courseHomeUrl" :class="desktopItemClass(isCourseHome)">
-                <HomeIcon class="w-4 h-4 shrink-0" :class="desktopIconClass(isCourseHome)" />
+                <HomeIcon class="h-4 w-4 shrink-0" :class="desktopIconClass(isCourseHome)" />
                 Course Home
             </Link>
         </nav>
 
-        <p :class="['px-2 mt-4 mb-2 text-[11px] font-semibold uppercase tracking-wide', isDark ? 'text-gray-500' : 'text-gray-400']">
-            Study modes
-        </p>
+        <p :class="['mt-4 mb-2 px-2 text-[11px] font-semibold tracking-wide uppercase', isDark ? 'text-gray-500' : 'text-gray-400']">Study modes</p>
 
         <nav class="space-y-0.5">
             <template v-for="t in product.types" :key="t.id">
                 <!-- Active / navigable type -->
-                <Link
-                    v-if="t.route"
-                    :href="route(t.route, product.slug)"
-                    :class="desktopItemClass(isActiveType(t))"
-                >
-                    <component
-                        :is="iconForType(t.slug)"
-                        class="w-4 h-4 shrink-0"
-                        :class="desktopIconClass(isActiveType(t))"
-                    />
+                <Link v-if="t.route" :href="route(t.route, product.slug)" :class="desktopItemClass(isActiveType(t))">
+                    <component :is="iconForType(t.slug)" class="h-4 w-4 shrink-0" :class="desktopIconClass(isActiveType(t))" />
                     {{ t.name }}
                 </Link>
 
@@ -146,13 +132,15 @@ function mobileItemClass(active: boolean): string[] {
                 <div
                     v-else
                     :class="[
-                        'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm border border-transparent opacity-50 cursor-not-allowed select-none',
+                        'flex cursor-not-allowed items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-sm opacity-50 select-none',
                         isDark ? 'text-gray-500' : 'text-gray-400',
                     ]"
                 >
-                    <component :is="iconForType(t.slug)" class="w-4 h-4 shrink-0" />
+                    <component :is="iconForType(t.slug)" class="h-4 w-4 shrink-0" />
                     <span class="flex-1">{{ t.name }}</span>
-                    <span :class="['text-[10px] font-medium px-1.5 py-0.5 rounded', isDark ? 'bg-gray-700 text-gray-500' : 'bg-gray-100 text-gray-400']">
+                    <span
+                        :class="['rounded px-1.5 py-0.5 text-[10px] font-medium', isDark ? 'bg-gray-700 text-gray-500' : 'bg-gray-100 text-gray-400']"
+                    >
                         Soon
                     </span>
                 </div>
@@ -161,31 +149,25 @@ function mobileItemClass(active: boolean): string[] {
     </aside>
 
     <!-- Mobile: Horizontal type strip -->
-    <div
-        :class="[
-            'lg:hidden w-full rounded-xl border p-2 mb-0',
-            isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200',
-        ]"
-    >
-        <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+    <div :class="['mb-0 w-full rounded-xl border p-2 lg:hidden', isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white']">
+        <div class="scrollbar-none flex gap-2 overflow-x-auto pb-1">
             <Link :href="courseHomeUrl" :class="mobileItemClass(isCourseHome)">
-                <HomeIcon class="w-3.5 h-3.5 shrink-0" />
+                <HomeIcon class="h-3.5 w-3.5 shrink-0" />
                 Course Home
             </Link>
             <template v-for="t in product.types" :key="t.id">
-                <Link
-                    v-if="t.route"
-                    :href="route(t.route, product.slug)"
-                    :class="mobileItemClass(isActiveType(t))"
-                >
-                    <component :is="iconForType(t.slug)" class="w-3.5 h-3.5 shrink-0" />
+                <Link v-if="t.route" :href="route(t.route, product.slug)" :class="mobileItemClass(isActiveType(t))">
+                    <component :is="iconForType(t.slug)" class="h-3.5 w-3.5 shrink-0" />
                     {{ t.name }}
                 </Link>
                 <span
                     v-else
-                    :class="['flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 opacity-40 cursor-not-allowed', isDark ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500']"
+                    :class="[
+                        'flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap opacity-40',
+                        isDark ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500',
+                    ]"
                 >
-                    <component :is="iconForType(t.slug)" class="w-3.5 h-3.5 shrink-0" />
+                    <component :is="iconForType(t.slug)" class="h-3.5 w-3.5 shrink-0" />
                     {{ t.name }}
                 </span>
             </template>

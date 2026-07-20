@@ -101,7 +101,6 @@ class AdaptivePracticeService
             (int) $assessment->user_id,
             (int) $assessment->product_id,
             (int) $metadata['objective_id'],
-            (int) $mastery['level'],
             (string) $assessment->id,
             $score,
         );

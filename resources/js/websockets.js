@@ -10,10 +10,7 @@ const wsPortEnv = import.meta.env.VITE_REVERB_PORT;
 const wsScheme = import.meta.env.VITE_REVERB_SCHEME;
 
 const hostLower = String(wsHost).toLowerCase();
-const isLocalReverbHost =
-    hostLower === 'localhost'
-    || hostLower === '127.0.0.1'
-    || hostLower === '[::1]';
+const isLocalReverbHost = hostLower === 'localhost' || hostLower === '127.0.0.1' || hostLower === '[::1]';
 
 /**
  * Reverb listen port for Echo (must match REVERB_PORT / php artisan reverb:start).
@@ -39,16 +36,14 @@ const reverbPort = resolveReverbPort();
  * Local `reverb:start` speaks ws on 8080 by default, even when the app is served over https.
  * Use wss to Reverb on 8080 only when VITE_REVERB_USE_TLS=true (e.g. TLS in front of Reverb).
  */
-const forceTLS = isLocalReverbHost && reverbPort === 8080
-    ? import.meta.env.VITE_REVERB_USE_TLS === 'true'
-    : wsScheme === 'https';
+const forceTLS = isLocalReverbHost && reverbPort === 8080 ? import.meta.env.VITE_REVERB_USE_TLS === 'true' : wsScheme === 'https';
 
 console.log('🔧 WebSocket Config:', {
     host: wsHost,
     port: reverbPort,
     scheme: wsScheme,
     forceTLS,
-    isProduction
+    isProduction,
 });
 
 // Try Reverb first, fallback to Pusher if Reverb fails
@@ -107,7 +102,7 @@ const maxRetries = 3;
 window.Echo.connector.pusher.connection.bind('error', (error) => {
     console.warn('🚨 WebSocket connection error:', error);
     console.log('💡 Retrying connection...');
-    
+
     // Implement retry logic
     if (retryCount < maxRetries) {
         retryCount++;

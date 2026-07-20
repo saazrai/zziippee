@@ -23,7 +23,10 @@
                 {{ loadError }}
             </div>
 
-            <div v-else-if="isLoading" class="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+            <div
+                v-else-if="isLoading"
+                class="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+            >
                 Loading assessments…
             </div>
 
@@ -36,7 +39,7 @@
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div class="min-w-0">
                             <h2 class="font-semibold text-gray-900 dark:text-white">{{ pbq.title }}</h2>
-                            <p v-if="pbq.description" class="mt-1 text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                            <p v-if="pbq.description" class="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
                                 {{ pbq.description }}
                             </p>
                             <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">Slug: {{ pbq.slug }}</p>
@@ -53,7 +56,10 @@
                 </li>
             </ul>
 
-            <p v-else class="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+            <p
+                v-else
+                class="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+            >
                 No published PBQs are available yet.
             </p>
         </div>
@@ -61,10 +67,10 @@
 </template>
 
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { onMounted, ref } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { getPbqs, type PbqListItem } from '@/services/pbqService';
+import { Head, Link } from '@inertiajs/vue3';
+import { onMounted, ref } from 'vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 

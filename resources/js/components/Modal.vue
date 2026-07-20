@@ -79,14 +79,8 @@ const maxWidthClass = computed(() => {
 </script>
 
 <template>
-    <dialog
-        class="z-50 m-0 min-h-full min-w-full overflow-y-auto bg-transparent backdrop:bg-transparent"
-        ref="dialog"
-    >
-        <div
-            class="fixed inset-0 z-50 overflow-y-auto px-4 py-6 sm:px-0"
-            scroll-region
-        >
+    <dialog class="z-50 m-0 min-h-full min-w-full overflow-y-auto bg-transparent backdrop:bg-transparent" ref="dialog">
+        <div class="fixed inset-0 z-50 overflow-y-auto px-4 py-6 sm:px-0" scroll-region>
             <!-- Backdrop overlay -->
             <Transition
                 v-if="showOverlay"
@@ -97,11 +91,7 @@ const maxWidthClass = computed(() => {
                 leave-from-class="opacity-100"
                 leave-to-class="opacity-0"
             >
-                <div
-                    v-show="show"
-                    class="fixed inset-0 bg-black/30 backdrop-blur-sm"
-                    @click="close"
-                />
+                <div v-show="show" class="fixed inset-0 bg-black/30 backdrop-blur-sm" @click="close" />
             </Transition>
 
             <!-- Modal content -->
@@ -116,7 +106,7 @@ const maxWidthClass = computed(() => {
                 >
                     <div
                         v-show="show"
-                        class="relative w-full transform overflow-hidden rounded-2xl bg-white dark:bg-gray-800 shadow-xl transition-all"
+                        class="relative w-full transform overflow-hidden rounded-2xl bg-white shadow-xl transition-all dark:bg-gray-800"
                         :class="maxWidthClass"
                     >
                         <slot v-if="showSlot" />

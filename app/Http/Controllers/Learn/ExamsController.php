@@ -31,6 +31,21 @@ use Inertia\Response;
 
 class ExamsController extends Controller
 {
+    /**
+     * Row cap on the raw attempts list returned to the frontend, independent of how many
+     * exams a user has taken over time.
+     */
+    private const MAX_ATTEMPT_ROWS = 100;
+
+    /**
+     * How many of the most recent completed exams to pull full (eager-loaded) response
+     * data for when building the domain/topic/objective/bloom breakdown. Score-only stats
+     * (count/average/best/latest/trend) are computed from the full history separately and
+     * don't need this eager load, so this bound only affects "current strengths/weaknesses,"
+     * which is a recency-weighted signal anyway.
+     */
+    private const HISTORICAL_BREAKDOWN_LIMIT = 20;
+
     public function __construct(
         private readonly ExamPolicyResolver $policyResolver,
         private readonly ExamStatePersistenceService $statePersistence,
@@ -62,22 +77,7 @@ class ExamsController extends Controller
             'canTakeExam' => false,
             'cooldownEndsAt' => null,
         ];
-        $historicalAssessments = Assessment::query()
-            ->with(['assessmentResponses' => fn ($q) => $q
-                ->where('questionable_type', Question::class)
-                ->orderBy('id')
-                ->with([
-                    'questionable.concepts.topics.objective.domain',
-                    'questionable.topics.objective.domain',
-                ]),
-            ])
-            ->where('user_id', auth()->id())
-            ->where('product_id', $product->id)
-            ->where('type', 'exam')
-            ->where('status', 'completed')
-            ->orderBy('created_at')
-            ->get();
-        $historicalSummary = $this->buildHistoricalSummary($historicalAssessments);
+        $historicalSummary = $this->getHistoricalSummary($product);
 
         $examSettings = $exam ? [
             'id' => $exam->id,
@@ -129,6 +129,35 @@ class ExamsController extends Controller
             'examSettings' => $examSettings,
             'historicalSummary' => $historicalSummary,
             'userExams' => $userExams->map(fn ($attempt) => [
+                'id' => $attempt->id,
+                'status' => $attempt->status,
+                'score' => (float) ($attempt->score ?? 0),
+                'correct_answers' => (int) ($attempt->correct_answers ?? 0),
+                'total_questions' => (int) ($attempt->total_questions ?? 0),
+                'duration' => (int) ($attempt->duration_seconds ?? 0),
+                'created_at' => optional($attempt->created_at)->toIso8601String(),
+                'can_resume' => $this->isAttemptResumable($attempt),
+            ])->values()->all(),
+        ]);
+    }
+
+    public function attempts(Product $product): Response
+    {
+        $course = $product->course()->firstOrFail();
+        $userExams = Assessment::query()
+            ->where('user_id', auth()->id())
+            ->where('product_id', $product->id)
+            ->where('type', 'exam')
+            ->orderByDesc('created_at')
+            ->limit(self::MAX_ATTEMPT_ROWS)
+            ->get();
+        $historicalSummary = $this->getHistoricalSummary($product);
+
+        return Inertia::render('learn/exams/Attempts', [
+            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
+            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
+            'historicalSummary' => $historicalSummary,
+            'attempts' => $userExams->map(fn ($attempt) => [
                 'id' => $attempt->id,
                 'status' => $attempt->status,
                 'score' => (float) ($attempt->score ?? 0),
@@ -697,22 +726,7 @@ class ExamsController extends Controller
         )->loadMissing('concepts.topics.objective.domain', 'topics.objective.domain');
         $summaries = $this->buildPerformanceSummaries($assessment->assessmentResponses);
         $advancedAnalytics = $this->buildAdvancedAnalytics($assessment->assessmentResponses);
-        $historicalAssessments = Assessment::query()
-            ->with(['assessmentResponses' => fn ($q) => $q
-                ->where('questionable_type', Question::class)
-                ->orderBy('id')
-                ->with([
-                    'questionable.concepts.topics.objective.domain',
-                    'questionable.topics.objective.domain',
-                ]),
-            ])
-            ->where('user_id', auth()->id())
-            ->where('product_id', $product->id)
-            ->where('type', 'exam')
-            ->where('status', 'completed')
-            ->orderBy('created_at')
-            ->get();
-        $historicalSummary = $this->buildHistoricalSummary($historicalAssessments);
+        $historicalSummary = $this->getHistoricalSummary($product);
 
         $routeMap = [
             'study-notes' => 'learn.study-notes.index',
@@ -981,14 +995,58 @@ class ExamsController extends Controller
         ];
     }
 
-    private function buildHistoricalSummary(Collection $assessments): array
+    /**
+     * Builds the exam historical summary shared by index() and attempts(). Score-level
+     * stats (count/average/best/latest/improvement/trend) are computed from every completed
+     * exam via a lightweight column-only query. The domain/topic/objective/bloom breakdown
+     * needs full response data to compute, so it's bounded to the most recent
+     * HISTORICAL_BREAKDOWN_LIMIT completed exams instead of eager-loading the user's entire
+     * history — a user with hundreds of completed exams would otherwise trigger a query
+     * pulling thousands of response rows through several joined relations on every page load.
+     */
+    private function getHistoricalSummary(Product $product): array
     {
-        $attempts = $assessments->count();
+        $scoreAssessments = Assessment::query()
+            ->select(['id', 'score', 'completed_at'])
+            ->where('user_id', auth()->id())
+            ->where('product_id', $product->id)
+            ->where('type', 'exam')
+            ->where('status', 'completed')
+            ->orderBy('created_at')
+            ->get();
+
+        $breakdownAssessments = Assessment::query()
+            ->with(['assessmentResponses' => fn ($q) => $q
+                ->where('questionable_type', Question::class)
+                ->orderBy('id')
+                ->with([
+                    'questionable.concepts.topics.objective.domain',
+                    'questionable.topics.objective.domain',
+                ]),
+            ])
+            ->where('user_id', auth()->id())
+            ->where('product_id', $product->id)
+            ->where('type', 'exam')
+            ->where('status', 'completed')
+            ->orderByDesc('created_at')
+            ->limit(self::HISTORICAL_BREAKDOWN_LIMIT)
+            ->get();
+
+        return $this->buildHistoricalSummary($scoreAssessments, $breakdownAssessments);
+    }
+
+    /**
+     * @param  Collection<int, Assessment>  $scoreAssessments  Every completed exam, oldest to newest, score-only columns.
+     * @param  Collection<int, Assessment>  $breakdownAssessments  Most recent completed exams with response data eager-loaded.
+     */
+    private function buildHistoricalSummary(Collection $scoreAssessments, Collection $breakdownAssessments): array
+    {
+        $attempts = $scoreAssessments->count();
         $hasPrevious = $attempts > 1;
-        $scores = $assessments->map(fn ($assessment) => (float) ($assessment->score ?? 0))->values();
+        $scores = $scoreAssessments->map(fn ($assessment) => (float) ($assessment->score ?? 0))->values();
         $averageScore = $attempts > 0 ? round($scores->avg(), 1) : 0.0;
         $bestScore = $attempts > 0 ? round($scores->max(), 1) : 0.0;
-        $latestAssessment = $assessments->last();
+        $latestAssessment = $scoreAssessments->last();
         $latestScore = $latestAssessment ? round((float) ($latestAssessment->score ?? 0), 1) : 0.0;
         $lastThreeAverage = $scores->take(-3)->avg();
         $firstThreeAverage = $scores->take(3)->avg();
@@ -996,7 +1054,7 @@ class ExamsController extends Controller
             ? round($lastThreeAverage - $firstThreeAverage, 1)
             : 0.0;
 
-        $allResponses = $assessments
+        $allResponses = $breakdownAssessments
             ->flatMap(fn ($assessment) => $assessment->assessmentResponses)
             ->filter(fn ($response) => $response->questionable instanceof Question)
             ->values();
@@ -1023,7 +1081,7 @@ class ExamsController extends Controller
             );
         }
 
-        $trend = $assessments->map(fn ($assessment) => [
+        $trend = $scoreAssessments->map(fn ($assessment) => [
             'id' => (string) $assessment->id,
             'score' => round((float) ($assessment->score ?? 0), 1),
             'completed_at' => optional($assessment->completed_at)->toIso8601String(),

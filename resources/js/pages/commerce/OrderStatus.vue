@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import MainLayout from '@/layouts/MainLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import MainLayout from '@/layouts/MainLayout.vue';
 
 interface Props {
     order: {
@@ -22,7 +22,7 @@ const props = defineProps<Props>();
 const item = computed(() => props.order.items[0] ?? null);
 const productSlug = computed(() => item.value?.product?.slug ?? null);
 const productName = computed(() => item.value?.product_name ?? 'your course');
-const currencySymbol = computed(() => props.order.currency_code === 'INR' ? '₹' : '$');
+const currencySymbol = computed(() => (props.order.currency_code === 'INR' ? '₹' : '$'));
 const status = computed(() => props.order.status);
 
 const isPaid = computed(() => status.value === 'paid');
@@ -78,8 +78,7 @@ const iconClass = computed(() => {
     return 'text-gray-600 dark:text-gray-300';
 });
 
-const formatMoney = (amount: string | number) =>
-    Number(amount).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const formatMoney = (amount: string | number) => Number(amount).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 defineOptions({ layout: MainLayout });
 </script>
@@ -87,30 +86,27 @@ defineOptions({ layout: MainLayout });
 <template>
     <Head :title="pageTitle" />
 
-    <div class="max-w-lg mx-auto py-8">
+    <div class="mx-auto max-w-lg py-8">
         <!-- Status icon -->
-        <div class="flex flex-col items-center text-center mb-8">
-            <div :class="[
-                'w-16 h-16 rounded-full flex items-center justify-center mb-4',
-                iconWrapperClass
-            ]">
+        <div class="mb-8 flex flex-col items-center text-center">
+            <div :class="['mb-4 flex h-16 w-16 items-center justify-center rounded-full', iconWrapperClass]">
                 <span :class="['material-symbols-outlined text-3xl', iconClass, '[font-variation-settings:\'FILL\']']">{{ icon }}</span>
             </div>
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
                 {{ heading }}
             </h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-sm">
+            <p class="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">
                 {{ description }}
             </p>
         </div>
 
         <!-- Order summary -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden mb-6">
-            <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
-                <p class="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1">Enrolled in</p>
+        <div class="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+            <div class="border-b border-gray-100 px-5 py-4 dark:border-gray-700">
+                <p class="mb-1 text-xs font-semibold tracking-widest text-gray-500 uppercase dark:text-gray-400">Enrolled in</p>
                 <h2 class="font-semibold text-gray-900 dark:text-white">{{ productName }}</h2>
             </div>
-            <div class="px-5 py-4 space-y-2">
+            <div class="space-y-2 px-5 py-4">
                 <div class="flex justify-between text-sm">
                     <span class="text-gray-500 dark:text-gray-400">Order number</span>
                     <span class="font-mono text-xs text-gray-700 dark:text-gray-300">{{ props.order.order_number }}</span>
@@ -124,11 +120,15 @@ defineOptions({ layout: MainLayout });
                     <span
                         :class="[
                             'flex items-center gap-1 font-medium',
-                            isPaid ? 'text-green-600 dark:text-green-400'
-                                : isPending ? 'text-amber-600 dark:text-amber-400'
-                                    : isFailed ? 'text-red-600 dark:text-red-400'
-                                        : isRefunded ? 'text-blue-600 dark:text-blue-400'
-                                            : 'text-gray-600 dark:text-gray-300',
+                            isPaid
+                                ? 'text-green-600 dark:text-green-400'
+                                : isPending
+                                  ? 'text-amber-600 dark:text-amber-400'
+                                  : isFailed
+                                    ? 'text-red-600 dark:text-red-400'
+                                    : isRefunded
+                                      ? 'text-blue-600 dark:text-blue-400'
+                                      : 'text-gray-600 dark:text-gray-300',
                         ]"
                     >
                         <span class="material-symbols-outlined text-sm [font-variation-settings:'FILL']">{{ icon }}</span>
@@ -143,7 +143,7 @@ defineOptions({ layout: MainLayout });
             <Link
                 v-if="isPaid && productSlug"
                 :href="route('learn.product', productSlug)"
-                class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
             >
                 <span class="material-symbols-outlined text-base">play_circle</span>
                 Start Learning
@@ -151,24 +151,24 @@ defineOptions({ layout: MainLayout });
             <Link
                 v-if="isPending"
                 :href="route('order.status', { order: props.order.order_number })"
-                class="flex items-center justify-center w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-colors"
+                class="flex w-full items-center justify-center rounded-xl bg-amber-500 py-3 text-sm font-semibold text-white transition-colors hover:bg-amber-600"
             >
                 Refresh Status
             </Link>
             <Link
                 :href="route('certifications.index')"
                 :class="[
-                    'flex items-center justify-center w-full py-3 rounded-xl font-semibold text-sm transition-colors',
+                    'flex w-full items-center justify-center rounded-xl py-3 text-sm font-semibold transition-colors',
                     isPaid && productSlug
-                        ? 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300'
-                        : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                        ? 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
+                        : 'bg-indigo-600 text-white hover:bg-indigo-700',
                 ]"
             >
                 {{ isPaid ? 'Browse Certifications' : 'Back to Certifications' }}
             </Link>
         </div>
 
-        <p class="text-center text-xs text-gray-400 dark:text-gray-500 mt-6">
+        <p class="mt-6 text-center text-xs text-gray-400 dark:text-gray-500">
             <template v-if="isPaid">A confirmation and receipt have been sent to your email.</template>
             <template v-else-if="isPending">Your payment provider may still be finalizing this transaction.</template>
             <template v-else>

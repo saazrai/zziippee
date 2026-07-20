@@ -6,27 +6,23 @@ import { createSSRApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from 'ziggy-js';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-const pages = import.meta.glob<DefineComponent>([
-    './pages/**/*.vue',
-    '!./pages/**/* 2.vue',
-    '!./pages/**/* 2/**/*.vue',
-    '!./pages/**/*.disabled',
-]);
+const pages = import.meta.glob<DefineComponent>(['./pages/**/*.vue', '!./pages/**/* 2.vue', '!./pages/**/* 2/**/*.vue', '!./pages/**/*.disabled']);
 
-createServer((page) =>
-    createInertiaApp({
-        page,
-        render: renderToString,
-        title: (title) => title ? `${title} - ${appName}` : appName,
-        resolve: resolvePage,
-        setup: ({ App, props, plugin }) =>
-            createSSRApp({ render: () => h(App, props) })
-                .use(plugin)
-                .use(ZiggyVue, {
-                    ...page.props.ziggy,
-                    location: new URL(page.props.ziggy.location),
-                }),
-    }),
+createServer(
+    (page) =>
+        createInertiaApp({
+            page,
+            render: renderToString,
+            title: (title) => (title ? `${title} - ${appName}` : appName),
+            resolve: resolvePage,
+            setup: ({ App, props, plugin }) =>
+                createSSRApp({ render: () => h(App, props) })
+                    .use(plugin)
+                    .use(ZiggyVue, {
+                        ...page.props.ziggy,
+                        location: new URL(page.props.ziggy.location),
+                    }),
+        }),
     { cluster: true },
 );
 

@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import InputError from '@/components/InputError.vue';
+import InputLabel from '@/components/InputLabel.vue';
+import TextInput from '@/components/TextInput.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/shadcn/ui/button';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
-import { route } from 'ziggy-js';
 import { ref } from 'vue';
-import InputError from '@/components/InputError.vue';
-import InputLabel from '@/components/InputLabel.vue';
-import TextInput from '@/components/TextInput.vue';
+import { route } from 'ziggy-js';
 
 defineProps<{
     status?: string;
@@ -22,7 +22,7 @@ const showEmailChange = ref(false);
 
 const emailChangeForm = useForm({
     email: '',
-    password: ''
+    password: '',
 });
 
 const submit = () => {
@@ -43,9 +43,9 @@ const changeEmail = () => {
     <AuthLayout title="Verify email" description="Please verify your email address by clicking on the link we just emailed to you.">
         <Head title="Email verification" />
 
-        <div class="mb-4 text-sm text-gray-600 dark:text-gray-400 text-center">
+        <div class="mb-4 text-center text-sm text-gray-600 dark:text-gray-400">
             <p>We've sent a verification email to:</p>
-            <p class="font-semibold text-gray-900 dark:text-gray-100 mt-1">{{ user?.email }}</p>
+            <p class="mt-1 font-semibold text-gray-900 dark:text-gray-100">{{ user?.email }}</p>
         </div>
 
         <div v-if="status === 'verification-link-sent'" class="mb-4 text-center text-sm font-medium text-green-600 dark:text-green-400">
@@ -59,7 +59,7 @@ const changeEmail = () => {
         <div v-if="!showEmailChange" class="space-y-4">
             <form @submit.prevent="submit" class="text-center">
                 <Button :disabled="form.processing" variant="secondary" class="w-full">
-                    <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin mr-2" />
+                    <LoaderCircle v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
                     Resend verification email
                 </Button>
             </form>
@@ -69,21 +69,24 @@ const changeEmail = () => {
                     <span class="w-full border-t border-gray-300 dark:border-gray-600" />
                 </div>
                 <div class="relative flex justify-center text-xs uppercase">
-                    <span class="bg-white dark:bg-gray-900 px-2 text-gray-500 dark:text-gray-400">
-                        Or
-                    </span>
+                    <span class="bg-white px-2 text-gray-500 dark:bg-gray-900 dark:text-gray-400"> Or </span>
                 </div>
             </div>
 
-            <div class="text-center space-y-3">
-                <button 
+            <div class="space-y-3 text-center">
+                <button
                     @click="showEmailChange = true"
-                    class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
+                    class="text-sm text-blue-600 underline hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                 >
                     Wrong email? Change it here
                 </button>
 
-                <TextLink :href="route('logout')" method="post" as="button" class="block text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
+                <TextLink
+                    :href="route('logout')"
+                    method="post"
+                    as="button"
+                    class="block text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+                >
                     Log out
                 </TextLink>
             </div>
@@ -91,9 +94,7 @@ const changeEmail = () => {
 
         <!-- Email Change Form -->
         <div v-else class="space-y-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 text-center mb-4">
-                Change Email Address
-            </h3>
+            <h3 class="mb-4 text-center text-lg font-semibold text-gray-900 dark:text-gray-100">Change Email Address</h3>
 
             <form @submit.prevent="changeEmail" class="space-y-4">
                 <div>
@@ -123,24 +124,21 @@ const changeEmail = () => {
                         placeholder="Enter your password to confirm"
                     />
                     <InputError class="mt-2" :message="emailChangeForm.errors.password" />
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        We need your password to confirm this change
-                    </p>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">We need your password to confirm this change</p>
                 </div>
 
                 <div class="flex gap-3">
-                    <Button 
-                        type="submit" 
-                        :disabled="emailChangeForm.processing"
-                        class="flex-1"
-                    >
-                        <LoaderCircle v-if="emailChangeForm.processing" class="h-4 w-4 animate-spin mr-2" />
+                    <Button type="submit" :disabled="emailChangeForm.processing" class="flex-1">
+                        <LoaderCircle v-if="emailChangeForm.processing" class="mr-2 h-4 w-4 animate-spin" />
                         Change Email
                     </Button>
-                    <Button 
+                    <Button
                         type="button"
                         variant="outline"
-                        @click="showEmailChange = false; emailChangeForm.reset()"
+                        @click="
+                            showEmailChange = false;
+                            emailChangeForm.reset();
+                        "
                         :disabled="emailChangeForm.processing"
                         class="flex-1"
                     >

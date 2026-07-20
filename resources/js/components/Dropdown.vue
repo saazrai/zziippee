@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps({
     align: {
@@ -41,7 +41,7 @@ const dropdownEl = ref(null);
 
 defineExpose({
     triggerEl,
-    dropdownEl
+    dropdownEl,
 });
 
 // Set dropdown width to match trigger width when opened
@@ -71,11 +71,7 @@ watch(open, (isOpen) => {
         </div>
 
         <!-- Full Screen Dropdown Overlay -->
-        <div
-            v-show="open"
-            class="fixed inset-0 z-40"
-            @click="open = false"
-        ></div>
+        <div v-show="open" class="fixed inset-0 z-40" @click="open = false"></div>
 
         <Transition
             enter-active-class="transition ease-out duration-200"
@@ -93,11 +89,7 @@ watch(open, (isOpen) => {
                 @click="open = false"
                 ref="dropdownEl"
             >
-                <div
-                    class="rounded-md ring-1 ring-black ring-opacity-5"
-                    :class="contentClasses"
-                     @click.stop
-                >
+                <div class="ring-opacity-5 rounded-md ring-1 ring-black" :class="contentClasses" @click.stop>
                     <slot name="content" />
                 </div>
             </div>

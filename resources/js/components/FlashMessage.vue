@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 
 const show = ref(false);
 const message = ref('');
@@ -19,10 +19,10 @@ const shouldShowGlobalFlash = computed(() => {
         '/admin/content/questions/import',
         '/admin/questions/import', // in case the route changes
         '/admin/content/courses/import',
-        '/admin/courses/import' // in case the route changes
+        '/admin/courses/import', // in case the route changes
     ];
-    
-    return !pagesWithInlineFlash.some(path => currentRoute.includes(path));
+
+    return !pagesWithInlineFlash.some((path) => currentRoute.includes(path));
 });
 
 const startTimer = () => {
@@ -69,27 +69,31 @@ watch(
             startTimer();
         }
     },
-    { immediate: true }
+    { immediate: true },
 );
 </script>
 
 <template>
     <transition name="fade">
-        <div v-if="show" class="flash-message" :class="{
-            'bg-green-600': type === 'success',
-            'bg-red-600': type === 'error',
-            'bg-blue-600': type === 'info',
-            'bg-orange-600': type === 'warning',
-        }">
+        <div
+            v-if="show"
+            class="flash-message"
+            :class="{
+                'bg-green-600': type === 'success',
+                'bg-red-600': type === 'error',
+                'bg-blue-600': type === 'info',
+                'bg-orange-600': type === 'warning',
+            }"
+        >
             <!-- Close button -->
-            <button @click="close" class="absolute top-1 right-2 text-white text-lg font-bold focus:outline-none" aria-label="Dismiss notification">
+            <button @click="close" class="absolute top-1 right-2 text-lg font-bold text-white focus:outline-none" aria-label="Dismiss notification">
                 &times;
             </button>
 
             <!-- Icon & Message -->
             <div class="flex items-start space-x-2 pr-6">
                 <div class="mt-0.5">
-                    <img :src="`/images/icons/${type}.png`" alt="status icon" class="w-6 h-6 mr-2" />
+                    <img :src="`/images/icons/${type}.png`" alt="status icon" class="mr-2 h-6 w-6" />
                 </div>
                 <div class="flex-1">
                     <div v-if="message" class="mb-1">{{ message }}</div>
