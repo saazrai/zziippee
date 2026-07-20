@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\Question;
 use App\Services\ExamAccessService;
 use App\Services\ExamPolicyResolver;
+use App\Services\ExamScoringService;
 use App\Services\ExamSessionService;
 use App\Services\ExamStateGuardService;
 use App\Services\ExamStatePersistenceService;
@@ -809,75 +810,28 @@ class ExamController extends Controller
      *
      * @param  Collection<int, AssessmentResponse>  $responses
      */
+    /**
+     * 'topics' and 'domains' keep their existing flat-array shape (no
+     * strengths/weaknesses split) since mobile clients already parse them that
+     * way; 'objectives' and 'blooms' are new fields mobile can adopt going
+     * forward, matching the richer shape the web report already returns.
+     */
     private function buildPerformanceSummaries(Collection $responses): array
     {
-        $topicStats = [];
-        $domainStats = [];
-
-        foreach ($responses as $response) {
-            $question = $response->questionable;
-            if (! $question instanceof Question) {
-                continue;
-            }
-
-            // Topic stats
-            foreach ($question->allTopics() as $topic) {
-                $topicKey = (string) $topic->id;
-                if (! isset($topicStats[$topicKey])) {
-                    $topicStats[$topicKey] = [
-                        'id' => $topic->id,
-                        'name' => $topic->name,
-                        'total' => 0,
-                        'correct' => 0,
-                    ];
-                }
-
-                $topicStats[$topicKey]['total']++;
-                if ($response->is_correct) {
-                    $topicStats[$topicKey]['correct']++;
-                }
-            }
-
-            // Domain stats (via topic -> objective -> domain)
-            foreach ($question->allTopics() as $topic) {
-                $objective = $topic->objective;
-                if (! $objective) {
-                    continue;
-                }
-
-                $domain = $objective->domain;
-                if (! $domain) {
-                    continue;
-                }
-
-                $domainKey = (string) $domain->id;
-                if (! isset($domainStats[$domainKey])) {
-                    $domainStats[$domainKey] = [
-                        'id' => $domain->id,
-                        'name' => $domain->name,
-                        'total' => 0,
-                        'correct' => 0,
-                    ];
-                }
-
-                $domainStats[$domainKey]['total']++;
-                if ($response->is_correct) {
-                    $domainStats[$domainKey]['correct']++;
-                }
-            }
-        }
+        $breakdown = app(ExamScoringService::class)->buildPerformanceBreakdown($responses);
 
         return [
-            'topics' => array_values(array_map(function ($stat) {
-                $accuracy = $stat['total'] > 0 ? round(($stat['correct'] / $stat['total']) * 100, 1) : 0.0;
-
-                return [...$stat, 'accuracy' => $accuracy];
-            }, $topicStats)),
-            'domains' => array_values(array_map(function ($stat) {
-                $accuracy = $stat['total'] > 0 ? round(($stat['correct'] / $stat['total']) * 100, 1) : 0.0;
-
-                return [...$stat, 'accuracy' => $accuracy];
-            }, $domainStats)),
+            'topics' => $breakdown['topics']->values()->all(),
+            'domains' => $breakdown['domains']->values()->all(),
+            'objectives' => [
+                'strengths' => $breakdown['objectives']->sortByDesc('accuracy')->take(5)->values()->all(),
+                'weaknesses' => $breakdown['objectives']->sortBy('accuracy')->take(5)->values()->all(),
+            ],
+            'blooms' => [
+                'performance' => $breakdown['blooms']->sortByDesc('accuracy')->values()->all(),
+                'strengths' => $breakdown['blooms']->sortByDesc('accuracy')->take(3)->values()->all(),
+                'weaknesses' => $breakdown['blooms']->sortBy('accuracy')->take(3)->values()->all(),
+            ],
         ];
     }
 }

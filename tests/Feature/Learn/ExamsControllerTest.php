@@ -5,6 +5,8 @@ namespace Tests\Feature\Learn;
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
+use App\Models\Assessment;
+use App\Models\AssessmentResponse;
 use App\Models\Domain;
 use App\Models\ExamSetting;
 use App\Models\ExamType;
@@ -18,6 +20,7 @@ use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
 
 uses(RefreshDatabase::class);
 
@@ -366,4 +369,65 @@ test('weighted mode allocates approximate per-domain counts from total questions
     // 25 questions with 60/40 weights => 15 and 10 by largest-remainder allocation.
     expect($domainCounts['a'])->toBe(15);
     expect($domainCounts['b'])->toBe(10);
+});
+
+test('results counts a question once per domain even when it maps to multiple topics under that domain', function () {
+    $product = Product::factory()->create();
+    $user = examEnrolledUser($product);
+    $course = $product->course;
+
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    $topicA = Topic::factory()->for($objective)->create();
+    $topicB = Topic::factory()->for($objective)->create();
+
+    // Multi-topic question: attached to both topics under the same objective/domain.
+    $multiTopicQuestion = createPublishedQuestionForTopic($topicA, 'multi');
+    $multiTopicQuestion->topics()->attach($topicB->id);
+
+    $singleTopicQuestion = createPublishedQuestionForTopic($topicA, 'single');
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'exam',
+        'status' => 'completed',
+        'total_questions' => 2,
+        'answered_questions' => 2,
+        'correct_answers' => 1,
+        'score' => 50,
+        'started_at' => now(),
+        'completed_at' => now(),
+        'metadata' => ['question_ids' => [$multiTopicQuestion->id, $singleTopicQuestion->id]],
+    ]);
+
+    AssessmentResponse::create([
+        'assessment_id' => $assessment->id,
+        'questionable_type' => Question::class,
+        'questionable_id' => $multiTopicQuestion->id,
+        'selected_options' => ['A'],
+        'is_correct' => true,
+        'answered_at' => now(),
+    ]);
+    AssessmentResponse::create([
+        'assessment_id' => $assessment->id,
+        'questionable_type' => Question::class,
+        'questionable_id' => $singleTopicQuestion->id,
+        'selected_options' => ['B'],
+        'is_correct' => false,
+        'answered_at' => now(),
+    ]);
+
+    $response = $this->actingAs($user)->get(route('learn.exams.results', [$product->slug, $assessment->id]));
+
+    $response->assertOk();
+    $response->assertInertia(function (AssertableInertia $page) use ($domain) {
+        $page->component('learn/exams/Report');
+        $domains = collect($page->toArray()['props']['summary']['domains']['performance']);
+        $entry = $domains->firstWhere('id', $domain->id);
+        expect($entry)->not->toBeNull();
+        expect($entry['total'])->toBe(2);
+        expect($entry['correct'])->toBe(1);
+        expect((float) $entry['accuracy'])->toBe(50.0);
+    });
 });

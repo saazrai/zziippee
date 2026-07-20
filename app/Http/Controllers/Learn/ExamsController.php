@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\Question;
 use App\Services\ExamAccessService;
 use App\Services\ExamPolicyResolver;
+use App\Services\ExamScoringService;
 use App\Services\ExamSessionManager;
 use App\Services\ExamSessionService;
 use App\Services\ExamStateGuardService;
@@ -1239,133 +1240,24 @@ class ExamsController extends Controller
 
     private function buildPerformanceSummaries(Collection $responses): array
     {
-        $topicStats = [];
-        $objectiveStats = [];
-        $domainStats = [];
-        $bloomStats = [];
-
-        foreach ($responses as $response) {
-            $question = $response->questionable;
-            if (! $question instanceof Question) {
-                continue;
-            }
-
-            // A question's topics can share an objective/domain; count each question
-            // once per objective and once per domain so accuracy here matches
-            // buildActionPlan (topics are already unique per question via allTopics()).
-            $countedObjectives = [];
-            $countedDomains = [];
-            foreach ($question->allTopics() as $topic) {
-                $topicKey = (string) $topic->id;
-                if (! isset($topicStats[$topicKey])) {
-                    $topicStats[$topicKey] = [
-                        'id' => $topic->id,
-                        'name' => $topic->name,
-                        'total' => 0,
-                        'correct' => 0,
-                    ];
-                }
-
-                $topicStats[$topicKey]['total']++;
-                if ($response->is_correct) {
-                    $topicStats[$topicKey]['correct']++;
-                }
-
-                $objective = $topic->objective;
-                if ($objective) {
-                    $objectiveKey = (string) $objective->id;
-                    if (! isset($objectiveStats[$objectiveKey])) {
-                        $objectiveStats[$objectiveKey] = [
-                            'id' => $objective->id,
-                            'name' => $objective->name,
-                            'total' => 0,
-                            'correct' => 0,
-                        ];
-                    }
-
-                    if (! isset($countedObjectives[$objectiveKey])) {
-                        $countedObjectives[$objectiveKey] = true;
-                        $objectiveStats[$objectiveKey]['total']++;
-                        if ($response->is_correct) {
-                            $objectiveStats[$objectiveKey]['correct']++;
-                        }
-                    }
-                }
-
-                $domain = $objective?->domain;
-                if ($domain) {
-                    $domainKey = (string) $domain->id;
-                    if (! isset($domainStats[$domainKey])) {
-                        $domainStats[$domainKey] = [
-                            'id' => $domain->id,
-                            'name' => $domain->name,
-                            'total' => 0,
-                            'correct' => 0,
-                        ];
-                    }
-
-                    if (! isset($countedDomains[$domainKey])) {
-                        $countedDomains[$domainKey] = true;
-                        $domainStats[$domainKey]['total']++;
-                        if ($response->is_correct) {
-                            $domainStats[$domainKey]['correct']++;
-                        }
-                    }
-                }
-            }
-
-            $bloom = $question->bloom;
-            if ($bloom) {
-                $bloomKey = (string) $bloom->id;
-                if (! isset($bloomStats[$bloomKey])) {
-                    $bloomStats[$bloomKey] = [
-                        'id' => $bloom->id,
-                        'name' => $bloom->name,
-                        'total' => 0,
-                        'correct' => 0,
-                    ];
-                }
-                $bloomStats[$bloomKey]['total']++;
-                if ($response->is_correct) {
-                    $bloomStats[$bloomKey]['correct']++;
-                }
-            }
-        }
-
-        $normalize = function (array $stats): Collection {
-            return collect($stats)->map(function ($item) {
-                $accuracy = $item['total'] > 0
-                    ? round(($item['correct'] / $item['total']) * 100, 1)
-                    : 0.0;
-
-                return [
-                    ...$item,
-                    'accuracy' => $accuracy,
-                ];
-            });
-        };
-
-        $topics = $normalize($topicStats);
-        $objectives = $normalize($objectiveStats);
-        $domains = $normalize($domainStats);
-        $blooms = $normalize($bloomStats);
+        $breakdown = app(ExamScoringService::class)->buildPerformanceBreakdown($responses);
 
         return [
             'domains' => [
-                'performance' => $domains->sortByDesc('accuracy')->values()->all(),
+                'performance' => $breakdown['domains']->sortByDesc('accuracy')->values()->all(),
             ],
             'topics' => [
-                'strengths' => $topics->sortByDesc('accuracy')->take(5)->values()->all(),
-                'weaknesses' => $topics->sortBy('accuracy')->take(5)->values()->all(),
+                'strengths' => $breakdown['topics']->sortByDesc('accuracy')->take(5)->values()->all(),
+                'weaknesses' => $breakdown['topics']->sortBy('accuracy')->take(5)->values()->all(),
             ],
             'objectives' => [
-                'strengths' => $objectives->sortByDesc('accuracy')->take(5)->values()->all(),
-                'weaknesses' => $objectives->sortBy('accuracy')->take(5)->values()->all(),
+                'strengths' => $breakdown['objectives']->sortByDesc('accuracy')->take(5)->values()->all(),
+                'weaknesses' => $breakdown['objectives']->sortBy('accuracy')->take(5)->values()->all(),
             ],
             'blooms' => [
-                'performance' => $blooms->sortByDesc('accuracy')->values()->all(),
-                'strengths' => $blooms->sortByDesc('accuracy')->take(3)->values()->all(),
-                'weaknesses' => $blooms->sortBy('accuracy')->take(3)->values()->all(),
+                'performance' => $breakdown['blooms']->sortByDesc('accuracy')->values()->all(),
+                'strengths' => $breakdown['blooms']->sortByDesc('accuracy')->take(3)->values()->all(),
+                'weaknesses' => $breakdown['blooms']->sortBy('accuracy')->take(3)->values()->all(),
             ],
         ];
     }

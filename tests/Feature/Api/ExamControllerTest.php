@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Models\Assessment;
+use App\Models\AssessmentResponse;
 use App\Models\Domain;
 use App\Models\ExamSetting;
 use App\Models\ExamType;
@@ -755,4 +756,83 @@ test('submitAnswer extends question pool in weighted selection mode on mobile AP
     $stateData = $assessment->metadata['exam_state'] ?? [];
     expect($stateData['question_ids'] ?? [])->toHaveCount(2)
         ->and($stateData['question_ids'][1])->toBe($q2->id);
+});
+
+test('results counts a question once per domain even when it maps to multiple topics under that domain', function () {
+    $product = Product::factory()->create();
+    $user = apiExamEnrolledUser($product);
+
+    $domain = Domain::factory()->create(['course_id' => $product->course_id]);
+    $objective = Objective::factory()->create(['domain_id' => $domain->id]);
+    $topicA = Topic::factory()->create(['objective_id' => $objective->id]);
+    $topicB = Topic::factory()->create(['objective_id' => $objective->id]);
+    $type = QuestionType::factory()->create();
+
+    $multiTopicQuestion = Question::query()->create([
+        'uuid' => (string) Str::uuid(),
+        'hash' => hash('sha256', 'multi-'.Str::random(12)),
+        'type_id' => $type->id,
+        'content' => 'Multi-topic question',
+        'options' => ['A' => 'Opt A', 'B' => 'Opt B'],
+        'correct_options' => ['A'],
+        'justifications' => ['Because A'],
+        'settings' => [],
+        'status' => 'published',
+    ]);
+    $multiTopicQuestion->topics()->attach([$topicA->id, $topicB->id]);
+
+    $singleTopicQuestion = Question::query()->create([
+        'uuid' => (string) Str::uuid(),
+        'hash' => hash('sha256', 'single-'.Str::random(12)),
+        'type_id' => $type->id,
+        'content' => 'Single-topic question',
+        'options' => ['A' => 'Opt A', 'B' => 'Opt B'],
+        'correct_options' => ['A'],
+        'justifications' => ['Because A'],
+        'settings' => [],
+        'status' => 'published',
+    ]);
+    $singleTopicQuestion->topics()->attach($topicA->id);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'exam',
+        'status' => 'completed',
+        'total_questions' => 2,
+        'answered_questions' => 2,
+        'correct_answers' => 1,
+        'score' => 50,
+        'started_at' => now(),
+        'completed_at' => now(),
+        'metadata' => ['question_ids' => [$multiTopicQuestion->id, $singleTopicQuestion->id]],
+    ]);
+
+    AssessmentResponse::create([
+        'assessment_id' => $assessment->id,
+        'questionable_type' => Question::class,
+        'questionable_id' => $multiTopicQuestion->id,
+        'selected_options' => ['A'],
+        'is_correct' => true,
+        'answered_at' => now(),
+    ]);
+    AssessmentResponse::create([
+        'assessment_id' => $assessment->id,
+        'questionable_type' => Question::class,
+        'questionable_id' => $singleTopicQuestion->id,
+        'selected_options' => ['B'],
+        'is_correct' => false,
+        'answered_at' => now(),
+    ]);
+
+    $response = $this->actingAs($user)->getJson("/api/v1/learn/{$product->slug}/exams/{$assessment->id}/results");
+
+    $response->assertOk();
+    $domains = collect($response->json('data.summary.domains'));
+    $entry = $domains->firstWhere('id', $domain->id);
+
+    expect($entry)->not->toBeNull();
+    expect($entry['total'])->toBe(2);
+    expect($entry['correct'])->toBe(1);
+    expect((float) $entry['accuracy'])->toBe(50.0);
 });
