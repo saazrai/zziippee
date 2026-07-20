@@ -2,6 +2,13 @@
 import ProductTypeNav from '@/components/learn/ProductTypeNav.vue';
 import { useTheme } from '@/composables/useTheme';
 import LearnLayout from '@/layouts/LearnLayout.vue';
+import {
+    proficiencyBadgeColor as sharedProficiencyBadgeColor,
+    proficiencyBgColor as sharedProficiencyBgColor,
+    proficiencyBorderColor as sharedProficiencyBorderColor,
+    proficiencyDotColor as sharedProficiencyDotColor,
+    proficiencyLevelColor as sharedProficiencyLevelColor,
+} from '@/utils/proficiencyColors';
 import { ChartBarIcon, ChevronDownIcon, ClockIcon, ExclamationTriangleIcon, PlayIcon } from '@heroicons/vue/24/outline';
 import { CheckCircleIcon as CheckCircleSolid } from '@heroicons/vue/24/solid';
 import { Head, Link } from '@inertiajs/vue3';
@@ -98,28 +105,28 @@ function getProficiency(scopeType: string, scopeId: number): ProficiencyRecord |
 const courseProficiency = computed(() => getProficiency('course', props.course.id));
 
 // Six-band proficiency scale (1=Foundational .. 6=Expert). See
-// LearnerProficiencyService::bandForScore() — the canonical, score-derived source.
+// LearnerProficiencyService::bandForScore() (backend) and utils/proficiencyColors.ts
+// (frontend) — the canonical level/label and level/color sources, respectively.
 function proficiencyLevelColor(level: number | null): string {
-    if (!level) return isDark.value ? 'text-gray-500' : 'text-gray-400';
-    if (level >= 5) return isDark.value ? 'text-emerald-400' : 'text-emerald-600';
-    if (level >= 3) return isDark.value ? 'text-amber-400' : 'text-amber-600';
-    return isDark.value ? 'text-red-400' : 'text-red-500';
+    return sharedProficiencyLevelColor(level, isDark.value);
+}
+
+function proficiencyDotColor(level: number | null): string {
+    return sharedProficiencyDotColor(level, isDark.value);
 }
 
 function proficiencyBorderColor(level: number | null, coverage: number | null): string {
     if (coverage !== null && coverage < 50) return isDark.value ? 'border-amber-700/50' : 'border-amber-300';
-    if (!level) return isDark.value ? 'border-gray-700' : 'border-gray-200';
-    if (level >= 5) return isDark.value ? 'border-emerald-700/50' : 'border-emerald-200';
-    if (level >= 3) return isDark.value ? 'border-amber-700/50' : 'border-amber-200';
-    return isDark.value ? 'border-red-700/50' : 'border-red-200';
+    return sharedProficiencyBorderColor(level, isDark.value);
 }
 
 function proficiencyBgColor(level: number | null, coverage: number | null): string {
     if (coverage !== null && coverage < 50) return isDark.value ? 'bg-amber-900/20' : 'bg-amber-50';
-    if (!level) return isDark.value ? 'bg-gray-800' : 'bg-gray-50';
-    if (level >= 5) return isDark.value ? 'bg-emerald-900/20' : 'bg-emerald-50';
-    if (level >= 3) return isDark.value ? 'bg-amber-900/20' : 'bg-amber-50';
-    return isDark.value ? 'bg-red-900/20' : 'bg-red-50';
+    return sharedProficiencyBgColor(level, isDark.value);
+}
+
+function proficiencyBadgeColor(level: number | null): string {
+    return sharedProficiencyBadgeColor(level, isDark.value);
 }
 
 function coveredCount(total: number, coverage: number | null): number {
@@ -212,7 +219,7 @@ function coveredCount(total: number, coverage: number | null): number {
                                         :class="[
                                             'h-2.5 w-2.5 rounded-full',
                                             i <= (courseProficiency.proficiency_level ?? 0)
-                                                ? proficiencyLevelColor(courseProficiency.proficiency_level).replace('text-', 'bg-')
+                                                ? proficiencyDotColor(courseProficiency.proficiency_level)
                                                 : isDark
                                                   ? 'bg-gray-600'
                                                   : 'bg-gray-200',
@@ -293,10 +300,7 @@ function coveredCount(total: number, coverage: number | null): number {
                                                     :class="[
                                                         'h-1.5 w-1.5 rounded-full',
                                                         i <= (getProficiency('domain', domain.id)!.proficiency_level ?? 0)
-                                                            ? proficiencyLevelColor(getProficiency('domain', domain.id)!.proficiency_level).replace(
-                                                                  'text-',
-                                                                  'bg-',
-                                                              )
+                                                            ? proficiencyDotColor(getProficiency('domain', domain.id)!.proficiency_level)
                                                             : isDark
                                                               ? 'bg-gray-600'
                                                               : 'bg-gray-300',
@@ -416,17 +420,7 @@ function coveredCount(total: number, coverage: number | null): number {
                                         v-if="getProficiency('objective', obj.id)"
                                         :class="[
                                             'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold',
-                                            getProficiency('objective', obj.id)!.proficiency_level! >= 5
-                                                ? isDark
-                                                    ? 'bg-emerald-900/40 text-emerald-400'
-                                                    : 'bg-emerald-100 text-emerald-700'
-                                                : getProficiency('objective', obj.id)!.proficiency_level! >= 3
-                                                  ? isDark
-                                                      ? 'bg-amber-900/40 text-amber-400'
-                                                      : 'bg-amber-100 text-amber-700'
-                                                  : isDark
-                                                    ? 'bg-red-900/40 text-red-400'
-                                                    : 'bg-red-100 text-red-700',
+                                            proficiencyBadgeColor(getProficiency('objective', obj.id)!.proficiency_level),
                                         ]"
                                     >
                                         {{ getProficiency('objective', obj.id)!.proficiency_label }}

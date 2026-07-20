@@ -59,9 +59,10 @@
                     <!-- Proficiency Badge (adaptive assessments only, score-derived) -->
                     <div
                         v-if="assessment.proficiency_label"
-                        class="mb-6 flex items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-4 dark:border-indigo-700 dark:bg-indigo-900/30"
+                        class="mb-6 flex items-center gap-3 rounded-xl border px-5 py-4 transition-colors"
+                        :class="[proficiencyCardBorderColor, proficiencyCardBgColor]"
                     >
-                        <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-indigo-500">
+                        <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full" :class="proficiencyDotFillColor">
                             <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path
                                     stroke-linecap="round"
@@ -72,15 +73,15 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-xs font-semibold tracking-wide text-indigo-500 uppercase dark:text-indigo-400">Proficiency Result</p>
-                            <p class="text-lg font-bold text-indigo-900 dark:text-indigo-200">{{ assessment.proficiency_label }}</p>
+                            <p class="text-xs font-semibold tracking-wide uppercase" :class="proficiencyTextColor">Proficiency Result</p>
+                            <p class="text-lg font-bold" :class="isDarkMode ? 'text-white' : 'text-gray-900'">{{ assessment.proficiency_label }}</p>
                         </div>
                         <div class="ml-auto flex gap-1">
                             <span
                                 v-for="lvl in 6"
                                 :key="lvl"
                                 class="h-3 w-3 rounded-full"
-                                :class="lvl <= assessment.proficiency_level ? 'bg-indigo-500' : 'bg-indigo-200 dark:bg-indigo-800'"
+                                :class="lvl <= assessment.proficiency_level ? proficiencyDotFillColor : isDarkMode ? 'bg-gray-600' : 'bg-gray-200'"
                             ></span>
                         </div>
                     </div>
@@ -335,6 +336,7 @@
 import ProductTypeNav from '@/components/learn/ProductTypeNav.vue';
 import { useTheme } from '@/composables/useTheme';
 import LearnLayout from '@/layouts/LearnLayout.vue';
+import { proficiencyBgColor, proficiencyBorderColor, proficiencyDotColor, proficiencyLevelColor } from '@/utils/proficiencyColors';
 import { Head, Link } from '@inertiajs/vue3';
 
 export default {
@@ -366,6 +368,18 @@ export default {
         },
         passed() {
             return this.assessment.score >= 70;
+        },
+        proficiencyTextColor() {
+            return proficiencyLevelColor(this.assessment.proficiency_level, this.isDarkMode);
+        },
+        proficiencyDotFillColor() {
+            return proficiencyDotColor(this.assessment.proficiency_level, this.isDarkMode);
+        },
+        proficiencyCardBorderColor() {
+            return proficiencyBorderColor(this.assessment.proficiency_level, this.isDarkMode);
+        },
+        proficiencyCardBgColor() {
+            return proficiencyBgColor(this.assessment.proficiency_level, this.isDarkMode);
         },
         tabs() {
             return [
