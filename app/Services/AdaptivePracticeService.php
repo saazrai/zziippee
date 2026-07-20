@@ -165,7 +165,7 @@ class AdaptivePracticeService
             $mastery = $this->computeMastery($updatedMetadata);
             $totalAnswered = count($questionIds);
             $totalCorrect = count(array_filter($resultHistory));
-            $score = $totalAnswered > 0 ? round(($totalCorrect / $totalAnswered) * 100, 2) : 0.0;
+            $score = $this->scorePercentage($totalCorrect, $totalAnswered);
 
             $this->completeAdaptivePractice($assessment, $updatedMetadata, $mastery, $score, $totalAnswered, $totalCorrect);
 
@@ -252,6 +252,77 @@ class AdaptivePracticeService
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * Canonical score formula for a completed practice assessment: percent correct,
+     * rounded to 2 decimals, safe against division by zero. Shared by every place
+     * that finalizes an assessment (adaptive and linear, web and mobile) so the
+     * number feeding LearnerProficiencyService::bandForScore() is computed
+     * identically everywhere.
+     */
+    public function scorePercentage(int $correct, int $total): float
+    {
+        return $total > 0 ? round(($correct / $total) * 100, 2) : 0.0;
+    }
+
+    /**
+     * Finalize a linear (bulk-submit) practice assessment: grade every answered
+     * question against its correct_options, persist AssessmentResponse rows, then
+     * mark the assessment completed with the resulting score. Shared by every
+     * linear practice-quiz endpoint that submits a full answer batch at once (web
+     * objective, web domain) — the mobile API finalizes differently, since answers
+     * are already recorded one-by-one via saveAnswer() there, so it only tallies
+     * and scores rather than grading a batch.
+     *
+     * @param  array<int, array{question_id: int, selected_options: array<int, string>}>  $answers
+     */
+    public function finalizeLinearAssessment(Assessment $assessment, array $answers): void
+    {
+        $questionIds = $assessment->metadata['question_ids'] ?? [];
+        $questionIdSet = array_flip($questionIds);
+        $questions = Question::whereIn('id', $questionIds)->get()->keyBy('id');
+
+        foreach ($answers as $answer) {
+            $questionId = (int) $answer['question_id'];
+            if (! isset($questionIdSet[$questionId])) {
+                continue;
+            }
+            $question = $questions[$questionId] ?? null;
+            if (! $question) {
+                continue;
+            }
+
+            $selectedOptions = $answer['selected_options'];
+            $correctOptions = $question->correct_options ?? [];
+            $isCorrect = ! empty($selectedOptions)
+                && empty(array_diff($selectedOptions, $correctOptions))
+                && empty(array_diff($correctOptions, $selectedOptions));
+
+            AssessmentResponse::updateOrCreate(
+                [
+                    'assessment_id' => $assessment->id,
+                    'questionable_type' => Question::class,
+                    'questionable_id' => $questionId,
+                ],
+                [
+                    'selected_options' => $selectedOptions,
+                    'is_correct' => $isCorrect,
+                    'answered_at' => now(),
+                ]
+            );
+        }
+
+        $totalAnswered = AssessmentResponse::where('assessment_id', $assessment->id)->count();
+        $totalCorrect = AssessmentResponse::where('assessment_id', $assessment->id)->where('is_correct', true)->count();
+
+        $assessment->update([
+            'status' => 'completed',
+            'answered_questions' => $totalAnswered,
+            'correct_answers' => $totalCorrect,
+            'score' => $this->scorePercentage($totalCorrect, (int) $assessment->total_questions),
+            'completed_at' => now(),
+        ]);
     }
 
     /**

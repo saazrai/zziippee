@@ -336,7 +336,7 @@ class PracticeController extends Controller
                 $correctCount = (int) $assessment->correct_answers;
             }
             $totalQuestions = (int) ($assessment->total_questions > 0 ? $assessment->total_questions : max($answeredCount, 1));
-            $score = round(($correctCount / $totalQuestions) * 100, 2);
+            $score = app(AdaptivePracticeService::class)->scorePercentage($correctCount, $totalQuestions);
 
             $assessment->update([
                 'status' => 'completed',

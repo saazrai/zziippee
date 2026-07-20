@@ -363,53 +363,7 @@ class ObjectivesController extends Controller
             'answers.*.selected_options' => ['required', 'array'],
         ]);
 
-        $questionIds = $assessment->metadata['question_ids'] ?? [];
-        $questionIdSet = array_flip($questionIds);
-        $questions = Question::whereIn('id', $questionIds)->get()->keyBy('id');
-
-        foreach ($validated['answers'] as $answer) {
-            $questionId = (int) $answer['question_id'];
-            if (! isset($questionIdSet[$questionId])) {
-                continue;
-            }
-            $question = $questions[$questionId] ?? null;
-            if (! $question) {
-                continue;
-            }
-
-            $selectedOptions = $answer['selected_options'];
-            $correctOptions = $question->correct_options ?? [];
-            $isCorrect = ! empty($selectedOptions)
-                && empty(array_diff($selectedOptions, $correctOptions))
-                && empty(array_diff($correctOptions, $selectedOptions));
-
-            AssessmentResponse::updateOrCreate(
-                [
-                    'assessment_id' => $assessment->id,
-                    'questionable_type' => Question::class,
-                    'questionable_id' => $questionId,
-                ],
-                [
-                    'selected_options' => $selectedOptions,
-                    'is_correct' => $isCorrect,
-                    'answered_at' => now(),
-                ]
-            );
-        }
-
-        $totalAnswered = AssessmentResponse::where('assessment_id', $assessment->id)->count();
-        $totalCorrect = AssessmentResponse::where('assessment_id', $assessment->id)->where('is_correct', true)->count();
-        $score = $assessment->total_questions > 0
-            ? round(($totalCorrect / $assessment->total_questions) * 100, 2)
-            : 0;
-
-        $assessment->update([
-            'status' => 'completed',
-            'answered_questions' => $totalAnswered,
-            'correct_answers' => $totalCorrect,
-            'score' => $score,
-            'completed_at' => now(),
-        ]);
+        app(AdaptivePracticeService::class)->finalizeLinearAssessment($assessment, $validated['answers']);
 
         return redirect()->route('learn.objectives.test.review', [$product->slug, $objective->slug, $assessment->id]);
     }

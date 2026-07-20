@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ApiRegisterUserRequest;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Responses\ApiResponse;
 use App\Models\User;
 use App\Services\UserRegistrationService;
@@ -503,15 +504,10 @@ class AuthController extends Controller
     /**
      * Update the user's password (authenticated — requires current_password).
      */
-    public function updatePassword(Request $request): JsonResponse
+    public function updatePassword(UpdatePasswordRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', Rules\Password::defaults(), 'confirmed'],
-        ]);
-
         $user = $request->user();
-        $user->update(['password' => Hash::make($validated['password'])]);
+        $user->update(['password' => Hash::make($request->validated('password'))]);
 
         return ApiResponse::success(null, 'Password updated successfully.');
     }

@@ -351,3 +351,47 @@ test('review page shows the score-derived proficiency band and question review r
         ->where('questions.0.answered', true)
     );
 });
+
+test('submit grades every answer against correct_options and finalizes the assessment score', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'obj-slug-submit']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-web-submit']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $correctQuestion = Question::factory()->create(['correct_options' => ['A']]);
+    $wrongQuestion = Question::factory()->create(['correct_options' => ['B']]);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 2,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => ['objective_id' => $objective->id, 'question_ids' => [$correctQuestion->id, $wrongQuestion->id]],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->post(route('learn.objectives.test.submit', [$product->slug, $objective->slug, $assessment->id]), [
+        'answers' => [
+            ['question_id' => $correctQuestion->id, 'selected_options' => ['A']],
+            ['question_id' => $wrongQuestion->id, 'selected_options' => ['A']],
+        ],
+    ]);
+
+    $response->assertRedirect(route('learn.objectives.test.review', [$product->slug, $objective->slug, $assessment->id]));
+
+    $assessment->refresh();
+    expect($assessment->status)->toBe('completed');
+    expect($assessment->answered_questions)->toBe(2);
+    expect($assessment->correct_answers)->toBe(1);
+    expect((float) $assessment->score)->toBe(50.0);
+    expect($assessment->completed_at)->not->toBeNull();
+});

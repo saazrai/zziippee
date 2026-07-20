@@ -10,6 +10,7 @@ use App\Models\Domain;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -191,4 +192,42 @@ test('domain attempts page does not leak another users assessments for the same 
         ->has('attempts', 0)
         ->where('summary.count', 0)
     );
+});
+
+test('submit grades every answer against correct_options and finalizes the assessment score', function () {
+    $product = Product::factory()->create();
+    $course = $product->course;
+    $domain = Domain::factory()->create(['course_id' => $course->id]);
+    $user = domainsEnrolledUser($product);
+
+    $correctQuestion = Question::factory()->create(['correct_options' => ['A']]);
+    $wrongQuestion = Question::factory()->create(['correct_options' => ['B']]);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'domain',
+        'status' => 'in_progress',
+        'total_questions' => 2,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => ['domain_id' => $domain->id, 'question_ids' => [$correctQuestion->id, $wrongQuestion->id]],
+    ]);
+
+    $response = $this->actingAs($user)->post(route('learn.domains.test.submit', [$product->slug, $domain->slug, $assessment->id]), [
+        'answers' => [
+            ['question_id' => $correctQuestion->id, 'selected_options' => ['A']],
+            ['question_id' => $wrongQuestion->id, 'selected_options' => ['A']],
+        ],
+    ]);
+
+    $response->assertRedirect(route('learn.domains.test.review', [$product->slug, $domain->slug, $assessment->id]));
+
+    $assessment->refresh();
+    expect($assessment->status)->toBe('completed');
+    expect($assessment->answered_questions)->toBe(2);
+    expect($assessment->correct_answers)->toBe(1);
+    expect((float) $assessment->score)->toBe(50.0);
+    expect($assessment->completed_at)->not->toBeNull();
 });
