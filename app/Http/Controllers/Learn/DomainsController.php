@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Assessment;
 use App\Models\AssessmentResponse;
 use App\Models\Domain;
-use App\Models\Lesson;
 use App\Models\Product;
 use App\Models\Question;
 use App\Services\CurriculumQueryService;
@@ -29,77 +28,6 @@ class DomainsController extends Controller
             'domains' => $curriculumQuery->getDomainsList($product),
             'latestAssessments' => $curriculumQuery->getLatestDomainAssessments($product, auth()->user()),
         ]);
-
-        $course = $product->course()->firstOrFail();
-        $domains = Domain::where('course_id', $course->id)
-            ->orderBy('number')
-            ->orderBy('name')
-            ->get();
-
-        $lessonsByDomain = Lesson::query()
-            ->join('lesson_topic', 'lesson_topic.lesson_id', '=', 'lessons.id')
-            ->join('topics', 'topics.id', '=', 'lesson_topic.topic_id')
-            ->join('objectives', 'objectives.id', '=', 'topics.objective_id')
-            ->whereIn('objectives.domain_id', $domains->pluck('id'))
-            ->select('lessons.*', 'objectives.domain_id')
-            ->orderBy('lessons.number')
-            ->distinct()
-            ->get()
-            ->groupBy('domain_id');
-
-        $latestAssessments = Assessment::query()
-            ->where('user_id', auth()->id())
-            ->where('product_id', $product->id)
-            ->where('type', 'domain')
-            ->whereIn('status', ['in_progress', 'completed', 'paused'])
-            ->orderByDesc('created_at')
-            ->get()
-            ->groupBy(fn ($a) => $a->metadata['domain_id'] ?? null)
-            ->map(fn ($group) => $group->first())
-            ->filter(fn ($a, $domainId) => $domainId !== null);
-
-        $latestAssessmentsWithResponses = $latestAssessments->map(function ($assessment) {
-            $responses = AssessmentResponse::where('assessment_id', $assessment->id)
-                ->select(['id', 'questionable_id', 'is_correct', 'selected_options'])
-                ->get()
-                ->map(fn ($r) => ['id' => $r->id, 'questionable_id' => $r->questionable_id, 'is_correct' => $r->is_correct])
-                ->values()
-                ->all();
-
-            return [
-                'id' => $assessment->id,
-                'status' => $assessment->status,
-                'score' => $assessment->score,
-                'total_questions' => $assessment->total_questions,
-                'responses' => $responses,
-            ];
-        });
-
-        $domains = $domains->map(function ($domain) use ($lessonsByDomain) {
-            return [
-                'id' => $domain->id,
-                'number' => $domain->number,
-                'name' => $domain->name,
-                'slug' => $domain->slug,
-                'description' => $domain->description ?? null,
-                'questions_count' => $domain->resolvedQuestions()->published()->count(),
-                'lessons' => ($lessonsByDomain[$domain->id] ?? collect())->map(function ($l) {
-                    return [
-                        'id' => $l->id,
-                        'number' => $l->number,
-                        'name' => $l->name,
-                        'slug' => $l->slug,
-                    ];
-                })->values()->all(),
-            ];
-        })->values()->all();
-
-        return Inertia::render('learn/domains/Index', [
-            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
-            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
-            'domains' => $domains,
-            'latestAssessments' => $latestAssessmentsWithResponses,
-        ]);
     }
 
     public function show(Product $product, Domain $domain, CurriculumQueryService $curriculumQuery): Response
@@ -115,81 +43,6 @@ class DomainsController extends Controller
             'totalQuestions' => $detail['totalQuestions'],
             'completedAssessments' => $detail['completedCount'],
             'averageScore' => $detail['bestScore'],
-        ]);
-
-        $course = $product->course()->firstOrFail();
-
-        $assessment = Assessment::query()
-            ->where('user_id', auth()->id())
-            ->where('product_id', $product->id)
-            ->where('type', 'domain')
-            ->whereRaw("(metadata->>'domain_id')::int = ?", [$domain->id])
-            ->whereIn('status', ['in_progress', 'paused'])
-            ->latest()
-            ->first();
-
-        if (! $assessment) {
-            $assessment = Assessment::query()
-                ->where('user_id', auth()->id())
-                ->where('product_id', $product->id)
-                ->where('type', 'domain')
-                ->whereRaw("(metadata->>'domain_id')::int = ?", [$domain->id])
-                ->where('status', 'completed')
-                ->latest()
-                ->first();
-        }
-
-        $totalQuestions = $domain->resolvedQuestions()->published()->count();
-
-        $completedCount = Assessment::query()
-            ->where('user_id', auth()->id())
-            ->where('product_id', $product->id)
-            ->where('type', 'domain')
-            ->whereRaw("(metadata->>'domain_id')::int = ?", [$domain->id])
-            ->where('status', 'completed')
-            ->count();
-
-        $bestScore = Assessment::query()
-            ->where('user_id', auth()->id())
-            ->where('product_id', $product->id)
-            ->where('type', 'domain')
-            ->whereRaw("(metadata->>'domain_id')::int = ?", [$domain->id])
-            ->where('status', 'completed')
-            ->max('score') ?? 0;
-
-        $assessmentData = null;
-        if ($assessment) {
-            $responses = AssessmentResponse::where('assessment_id', $assessment->id)
-                ->select(['id', 'questionable_id', 'is_correct', 'selected_options'])
-                ->get()
-                ->map(fn ($r) => ['id' => $r->id, 'questionable_id' => $r->questionable_id, 'is_correct' => $r->is_correct])
-                ->values()
-                ->all();
-
-            $assessmentData = [
-                'id' => $assessment->id,
-                'status' => $assessment->status,
-                'score' => $assessment->score,
-                'total_questions' => $assessment->total_questions,
-                'total_duration' => $assessment->duration_seconds,
-                'responses' => $responses,
-            ];
-        }
-
-        return Inertia::render('learn/domains/Show', [
-            'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug],
-            'course' => ['id' => $course->id, 'name' => $course->name, 'code' => $course->code],
-            'domain' => [
-                'id' => $domain->id,
-                'number' => $domain->number,
-                'name' => $domain->name,
-                'slug' => $domain->slug,
-                'description' => $domain->description,
-            ],
-            'assessment' => $assessmentData,
-            'totalQuestions' => $totalQuestions,
-            'completedAssessments' => $completedCount,
-            'averageScore' => round((float) $bestScore, 1),
         ]);
     }
 

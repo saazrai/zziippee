@@ -120,32 +120,6 @@ class ExamController extends Controller
     private function buildExamAccessState(ExamSetting $exam, Collection $attempts, ?Assessment $inProgressAttempt): array
     {
         return $this->examAccess->forAttempts($exam, $attempts, $inProgressAttempt);
-
-        if (! $exam->is_available) {
-            return ['canTakeExam' => false, 'cooldownEndsAt' => null];
-        }
-
-        if ($inProgressAttempt) {
-            return ['canTakeExam' => true, 'cooldownEndsAt' => null];
-        }
-
-        $completedAttempts = $attempts->where('status', 'completed');
-        if (! $exam->has_unlimited_attempts && $completedAttempts->count() >= $exam->max_attempts) {
-            return ['canTakeExam' => false, 'cooldownEndsAt' => null];
-        }
-
-        $latestCompleted = $completedAttempts->sortByDesc('completed_at')->first();
-        if ($latestCompleted && $exam->cooldown_minutes > 0 && $latestCompleted->completed_at) {
-            $cooldownEndsAt = $latestCompleted->completed_at->copy()->addMinutes($exam->cooldown_minutes);
-            if (now()->lt($cooldownEndsAt)) {
-                return [
-                    'canTakeExam' => false,
-                    'cooldownEndsAt' => $cooldownEndsAt->toIso8601String(),
-                ];
-            }
-        }
-
-        return ['canTakeExam' => true, 'cooldownEndsAt' => null];
     }
 
     /**
