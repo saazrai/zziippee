@@ -307,6 +307,8 @@ test('review returns the score-derived proficiency band and question rows for a 
     $response->assertOk()
         ->assertJsonPath('data.proficiency_level', 6)
         ->assertJsonPath('data.proficiency_label', 'Expert')
+        ->assertJsonPath('data.proficiency_color.light.text', '#2563EB')
+        ->assertJsonPath('data.proficiency_color.dark.text', '#60A5FA')
         ->assertJsonPath('data.questions.0.id', $question->id)
         ->assertJsonPath('data.questions.0.correct_options', ['A'])
         ->assertJsonPath('data.questions.0.is_correct', true)

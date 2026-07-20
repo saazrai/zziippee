@@ -14,7 +14,9 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\User;
+use App\Services\LearnerProficiencyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
@@ -139,6 +141,34 @@ test('courseHome returns product types ordered by sort_order, excluding inactive
         ->and(array_column($types, 'slug'))->not->toContain('retired-type');
 });
 
+test('courseHome includes course-level proficiency for the current user', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-proficiency']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    // Mirrors what PracticeController::saveAnswer does on adaptive completion —
+    // recomputeForObjective cascades up to the domain and course scopes too.
+    app(LearnerProficiencyService::class)->recomputeForObjective(
+        $user->id, $product->id, $objective->id, (string) Str::uuid(), 82.0,
+    );
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}");
+
+    $response->assertStatus(200);
+
+    $proficiency = $response->json('data.proficiency');
+    expect($proficiency)->toHaveKey("course:{$course->id}")
+        ->and($proficiency["course:{$course->id}"]['proficiency_label'])->toBe('Advanced')
+        ->and((float) $proficiency["course:{$course->id}"]['proficiency_score'])->toBe(82.0);
+});
+
 // ── Domains (paid user) ───────────────────────────────────────────────────
 
 test('domains returns domain list for paid user', function () {
@@ -235,6 +265,33 @@ test('objectives returns objective list for paid user', function () {
         ->assertJsonStructure([
             'data',
         ]);
+});
+
+test('objectives includes per-objective proficiency for the current user', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['number' => '1.1']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-obj-proficiency']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    app(LearnerProficiencyService::class)->recomputeForObjective(
+        $user->id, $product->id, $objective->id, (string) Str::uuid(), 55.0,
+    );
+
+    $this->actingAs($user);
+
+    $response = $this->getJson("/api/v1/learn/{$product->slug}/objectives");
+
+    $response->assertStatus(200);
+
+    $proficiency = $response->json('data.proficiency');
+    expect($proficiency)->toHaveKey("objective:{$objective->id}")
+        ->and($proficiency["objective:{$objective->id}"]['proficiency_label'])->toBe('Emerging')
+        ->and($proficiency["objective:{$objective->id}"]['proficiency_color']['light']['text'])->toBe('#EF4444')
+        ->and($proficiency["objective:{$objective->id}"]['proficiency_color']['dark']['text'])->toBe('#F87171');
 });
 
 // ── Objective Detail (paid user) ──────────────────────────────────────────

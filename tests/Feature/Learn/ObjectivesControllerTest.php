@@ -344,6 +344,8 @@ test('review page shows the score-derived proficiency band and question review r
         ->component('learn/objectives/Review')
         ->where('assessment.proficiency_level', 6)
         ->where('assessment.proficiency_label', 'Expert')
+        ->where('assessment.proficiency_color.light.text', '#2563EB')
+        ->where('assessment.proficiency_color.dark.text', '#60A5FA')
         ->has('questions', 1)
         ->where('questions.0.id', $question->id)
         ->where('questions.0.correct_options', ['A'])

@@ -3,11 +3,11 @@ import ProductTypeNav from '@/components/learn/ProductTypeNav.vue';
 import { useTheme } from '@/composables/useTheme';
 import LearnLayout from '@/layouts/LearnLayout.vue';
 import {
-    proficiencyBadgeColor as sharedProficiencyBadgeColor,
-    proficiencyBgColor as sharedProficiencyBgColor,
-    proficiencyBorderColor as sharedProficiencyBorderColor,
-    proficiencyDotColor as sharedProficiencyDotColor,
-    proficiencyLevelColor as sharedProficiencyLevelColor,
+    proficiencyBadgeStyle,
+    proficiencyCardStyle,
+    proficiencyDotStyle,
+    proficiencyTextStyle,
+    type ProficiencyColor,
 } from '@/utils/proficiencyColors';
 import { ChartBarIcon, ChevronDownIcon, ClockIcon, ExclamationTriangleIcon, PlayIcon } from '@heroicons/vue/24/outline';
 import { CheckCircleIcon as CheckCircleSolid } from '@heroicons/vue/24/solid';
@@ -52,6 +52,7 @@ interface ProficiencyRecord {
     proficiency_score: number | null;
     proficiency_level: number | null;
     proficiency_label: string | null;
+    proficiency_color: ProficiencyColor | null;
     best_level: number | null;
     attempts_count: number;
     coverage: number | null;
@@ -104,29 +105,24 @@ function getProficiency(scopeType: string, scopeId: number): ProficiencyRecord |
 
 const courseProficiency = computed(() => getProficiency('course', props.course.id));
 
-// Six-band proficiency scale (1=Foundational .. 6=Expert). See
-// LearnerProficiencyService::bandForScore() (backend) and utils/proficiencyColors.ts
-// (frontend) — the canonical level/label and level/color sources, respectively.
-function proficiencyLevelColor(level: number | null): string {
-    return sharedProficiencyLevelColor(level, isDark.value);
+// Six-band proficiency scale (1=Foundational .. 6=Expert). Level, label, AND color
+// all come from the backend (LearnerProficiencyService::bandForScore()/colorsForLevel())
+// — the same payload mobile renders from. This file only turns that hex data into
+// Vue :style bindings; it never decides what the colors are.
+function proficiencyTextStyleFor(color: ProficiencyColor | null) {
+    return proficiencyTextStyle(color, isDark.value);
 }
 
-function proficiencyDotColor(level: number | null): string {
-    return sharedProficiencyDotColor(level, isDark.value);
+function proficiencyDotStyleFor(color: ProficiencyColor | null) {
+    return proficiencyDotStyle(color, isDark.value);
 }
 
-function proficiencyBorderColor(level: number | null, coverage: number | null): string {
-    if (coverage !== null && coverage < 50) return isDark.value ? 'border-amber-700/50' : 'border-amber-300';
-    return sharedProficiencyBorderColor(level, isDark.value);
+function proficiencyCardStyleFor(color: ProficiencyColor | null, coverage: number | null) {
+    return proficiencyCardStyle(color, isDark.value, coverage !== null && coverage < 50);
 }
 
-function proficiencyBgColor(level: number | null, coverage: number | null): string {
-    if (coverage !== null && coverage < 50) return isDark.value ? 'bg-amber-900/20' : 'bg-amber-50';
-    return sharedProficiencyBgColor(level, isDark.value);
-}
-
-function proficiencyBadgeColor(level: number | null): string {
-    return sharedProficiencyBadgeColor(level, isDark.value);
+function proficiencyBadgeStyleFor(color: ProficiencyColor | null) {
+    return proficiencyBadgeStyle(color, isDark.value);
 }
 
 function coveredCount(total: number, coverage: number | null): number {
@@ -196,11 +192,8 @@ function coveredCount(total: number, coverage: number | null): number {
                 <!-- Course proficiency banner -->
                 <div
                     v-if="courseProficiency"
-                    :class="[
-                        'rounded-2xl border p-5',
-                        proficiencyBgColor(courseProficiency.proficiency_level, courseProficiency.coverage),
-                        proficiencyBorderColor(courseProficiency.proficiency_level, courseProficiency.coverage),
-                    ]"
+                    class="rounded-2xl border p-5"
+                    :style="proficiencyCardStyleFor(courseProficiency.proficiency_color, courseProficiency.coverage)"
                 >
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div>
@@ -208,7 +201,7 @@ function coveredCount(total: number, coverage: number | null): number {
                                 Course Proficiency
                             </p>
                             <div class="flex items-center gap-2.5">
-                                <span :class="['text-lg font-bold', proficiencyLevelColor(courseProficiency.proficiency_level)]">
+                                <span class="text-lg font-bold" :style="proficiencyTextStyleFor(courseProficiency.proficiency_color)">
                                     {{ courseProficiency.proficiency_label }}
                                 </span>
                                 <!-- 6-dot level indicator -->
@@ -218,15 +211,19 @@ function coveredCount(total: number, coverage: number | null): number {
                                         :key="i"
                                         :class="[
                                             'h-2.5 w-2.5 rounded-full',
-                                            i <= (courseProficiency.proficiency_level ?? 0)
-                                                ? proficiencyDotColor(courseProficiency.proficiency_level)
-                                                : isDark
-                                                  ? 'bg-gray-600'
-                                                  : 'bg-gray-200',
+                                            i > (courseProficiency.proficiency_level ?? 0) && (isDark ? 'bg-gray-600' : 'bg-gray-200'),
                                         ]"
+                                        :style="
+                                            i <= (courseProficiency.proficiency_level ?? 0)
+                                                ? proficiencyDotStyleFor(courseProficiency.proficiency_color)
+                                                : {}
+                                        "
                                     />
                                 </div>
-                                <span :class="['text-sm font-semibold tabular-nums', proficiencyLevelColor(courseProficiency.proficiency_level)]">
+                                <span
+                                    class="text-sm font-semibold tabular-nums"
+                                    :style="proficiencyTextStyleFor(courseProficiency.proficiency_color)"
+                                >
                                     {{ courseProficiency.proficiency_score?.toFixed(1) }}%
                                 </span>
                             </div>
@@ -299,19 +296,19 @@ function coveredCount(total: number, coverage: number | null): number {
                                                     :key="i"
                                                     :class="[
                                                         'h-1.5 w-1.5 rounded-full',
-                                                        i <= (getProficiency('domain', domain.id)!.proficiency_level ?? 0)
-                                                            ? proficiencyDotColor(getProficiency('domain', domain.id)!.proficiency_level)
-                                                            : isDark
-                                                              ? 'bg-gray-600'
-                                                              : 'bg-gray-300',
+                                                        i > (getProficiency('domain', domain.id)!.proficiency_level ?? 0) &&
+                                                            (isDark ? 'bg-gray-600' : 'bg-gray-300'),
                                                     ]"
+                                                    :style="
+                                                        i <= (getProficiency('domain', domain.id)!.proficiency_level ?? 0)
+                                                            ? proficiencyDotStyleFor(getProficiency('domain', domain.id)!.proficiency_color)
+                                                            : {}
+                                                    "
                                                 />
                                             </div>
                                             <span
-                                                :class="[
-                                                    'text-xs font-semibold',
-                                                    proficiencyLevelColor(getProficiency('domain', domain.id)!.proficiency_level),
-                                                ]"
+                                                class="text-xs font-semibold"
+                                                :style="proficiencyTextStyleFor(getProficiency('domain', domain.id)!.proficiency_color)"
                                             >
                                                 {{ getProficiency('domain', domain.id)!.proficiency_label }}
                                             </span>
@@ -418,10 +415,8 @@ function coveredCount(total: number, coverage: number | null): number {
                                     <!-- Objective mastery badge -->
                                     <span
                                         v-if="getProficiency('objective', obj.id)"
-                                        :class="[
-                                            'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold',
-                                            proficiencyBadgeColor(getProficiency('objective', obj.id)!.proficiency_level),
-                                        ]"
+                                        class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold"
+                                        :style="proficiencyBadgeStyleFor(getProficiency('objective', obj.id)!.proficiency_color)"
                                     >
                                         {{ getProficiency('objective', obj.id)!.proficiency_label }}
                                     </span>

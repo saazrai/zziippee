@@ -196,6 +196,8 @@ The learner-facing proficiency label/level shown *anywhere* (Practice Quizzes in
 
 This is **score-derived only**. The adaptive practice engine (`AdaptivePracticeService`) separately tracks a 1–5 difficulty tier (`computeMastery()`) to drive question selection and stopping rules — that value is internal to the engine and must never be surfaced to a learner as a "proficiency" result. When adding a new place that shows a learner their proficiency, call `bandForScore()`, don't re-derive thresholds.
 
+**Color is canonical too, from the same service.** `LearnerProficiencyService::colorsForLevel()` returns hex values (light + dark, for text/bg/border/dot) for a level — `bandForScore()`'s return already includes it under `color`. Red/amber below the 70% exam-ready line (Foundational/Emerging/Developing), green/blue at or above it (Proficient/Advanced/Expert). This is sent to **both web and mobile** in every proficiency payload (`summaryForProduct()`, the adaptive-completion response, both `review()` endpoints) so a learner sees the same color on every platform. Never hardcode a level→color mapping in a frontend (Vue, mobile native, or otherwise) — read `proficiency_color` off the API/Inertia response.
+
 ## Feature Workflow
 
 Full lifecycle: [docs/FEATURE_DEVELOPMENT.md](docs/FEATURE_DEVELOPMENT.md). Condensed loop:

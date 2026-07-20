@@ -211,6 +211,7 @@ class LearnerProficiencyService
                 'proficiency_score' => $row->proficiency_score,
                 'proficiency_level' => $row->proficiency_level,
                 'proficiency_label' => $row->proficiency_label,
+                'proficiency_color' => $this->colorsForLevel($row->proficiency_level),
                 'best_level' => $row->best_level,
                 'attempts_count' => $row->attempts_count,
                 'coverage' => $row->coverage,
@@ -271,21 +272,73 @@ class LearnerProficiencyService
 
     /**
      * Canonical proficiency band: the single source of truth for mapping a
-     * score to the level/label a learner sees, at every scope (objective,
-     * domain, course). Never duplicate these thresholds elsewhere — see
-     * CLAUDE.md#canonical-proficiency-bands.
+     * score to the level/label/color a learner sees, at every scope (objective,
+     * domain, course) and on every platform (web, mobile API). Never duplicate
+     * these thresholds or colors elsewhere — see CLAUDE.md#canonical-proficiency-bands.
      *
-     * @return array{level: int, label: string}
+     * @return array{level: int, label: string, color: array{light: array<string, string>, dark: array<string, string>}}
      */
     public function bandForScore(float $score): array
     {
-        return match (true) {
+        $band = match (true) {
             $score >= 90 => ['level' => 6, 'label' => 'Expert'],
             $score >= 80 => ['level' => 5, 'label' => 'Advanced'],
             $score >= 70 => ['level' => 4, 'label' => 'Proficient'],
             $score >= 60 => ['level' => 3, 'label' => 'Developing'],
             $score >= 40 => ['level' => 2, 'label' => 'Emerging'],
             default => ['level' => 1, 'label' => 'Foundational'],
+        };
+
+        $band['color'] = $this->colorsForLevel($band['level']);
+
+        return $band;
+    }
+
+    /**
+     * Canonical proficiency color: hex values (light + dark) for a given level,
+     * the single source both web and mobile render from — never hand-roll this
+     * mapping client-side. Split red/amber below the 70% exam-ready line
+     * (Foundational/Emerging/Developing) and green/blue at or above it
+     * (Proficient/Advanced/Expert) — Proficient shares a hue with the rest of
+     * the "ready" zone rather than with Developing, and Expert gets its own
+     * blue since clearing the bar by 20+ points is mastery, not just "more
+     * ready." Validated CVD-safe as four hue anchors (red/amber/emerald/blue);
+     * shade within red and emerald distinguishes the two levels sharing that
+     * hue without competing for hue-space. See CLAUDE.md#canonical-proficiency-bands.
+     *
+     * @return array{light: array<string, string>, dark: array<string, string>}
+     */
+    public function colorsForLevel(?int $level): array
+    {
+        return match ($level) {
+            1 => [
+                'light' => ['text' => '#B91C1C', 'bg' => '#FEF2F2', 'border' => '#FECACA', 'dot' => '#B91C1C'],
+                'dark' => ['text' => '#FCA5A5', 'bg' => '#450A0A', 'border' => '#991B1B', 'dot' => '#FCA5A5'],
+            ],
+            2 => [
+                'light' => ['text' => '#EF4444', 'bg' => '#FEF2F2', 'border' => '#FECACA', 'dot' => '#EF4444'],
+                'dark' => ['text' => '#F87171', 'bg' => '#450A0A', 'border' => '#991B1B', 'dot' => '#F87171'],
+            ],
+            3 => [
+                'light' => ['text' => '#D97706', 'bg' => '#FFFBEB', 'border' => '#FDE68A', 'dot' => '#D97706'],
+                'dark' => ['text' => '#FBBF24', 'bg' => '#451A03', 'border' => '#92400E', 'dot' => '#FBBF24'],
+            ],
+            4 => [
+                'light' => ['text' => '#10B981', 'bg' => '#ECFDF5', 'border' => '#A7F3D0', 'dot' => '#10B981'],
+                'dark' => ['text' => '#6EE7B7', 'bg' => '#022C22', 'border' => '#065F46', 'dot' => '#6EE7B7'],
+            ],
+            5 => [
+                'light' => ['text' => '#047857', 'bg' => '#ECFDF5', 'border' => '#A7F3D0', 'dot' => '#047857'],
+                'dark' => ['text' => '#34D399', 'bg' => '#022C22', 'border' => '#065F46', 'dot' => '#34D399'],
+            ],
+            6 => [
+                'light' => ['text' => '#2563EB', 'bg' => '#EFF6FF', 'border' => '#BFDBFE', 'dot' => '#2563EB'],
+                'dark' => ['text' => '#60A5FA', 'bg' => '#172554', 'border' => '#1E40AF', 'dot' => '#60A5FA'],
+            ],
+            default => [
+                'light' => ['text' => '#9CA3AF', 'bg' => '#F9FAFB', 'border' => '#E5E7EB', 'dot' => '#9CA3AF'],
+                'dark' => ['text' => '#6B7280', 'bg' => '#1F2937', 'border' => '#374151', 'dot' => '#6B7280'],
+            ],
         };
     }
 }

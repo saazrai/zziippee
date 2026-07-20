@@ -509,6 +509,7 @@ class PracticeController extends Controller
                     'mastery_level' => $metadata['mastery_level'] ?? null,
                     'proficiency_label' => $proficiency['label'] ?? null,
                     'proficiency_level' => $proficiency['level'] ?? null,
+                    'proficiency_color' => $proficiency['color'] ?? null,
                     'difficulty_history' => $metadata['difficulty_history'] ?? [],
                     'result_history' => $metadata['result_history'] ?? [],
                     'questions' => $reviewQuestions,

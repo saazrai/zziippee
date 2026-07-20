@@ -125,7 +125,7 @@ class AdaptivePracticeService
      *     adaptive_progress: array<string, int>,
      *     score: ?float,
      *     mastery: ?array{level: int, label: string},
-     *     proficiency: ?array{level: int, label: string},
+     *     proficiency: ?array{level: int, label: string, color: array<string, mixed>},
      * }
      */
     public function recordAnswer(

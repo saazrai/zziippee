@@ -424,6 +424,7 @@ class ObjectivesController extends Controller
                 'completed_at' => $assessment->completed_at,
                 'proficiency_label' => $proficiency['label'] ?? null,
                 'proficiency_level' => $proficiency['level'] ?? null,
+                'proficiency_color' => $proficiency['color'] ?? null,
                 'difficulty_history' => $assessmentMeta['difficulty_history'] ?? [],
                 'result_history' => $assessmentMeta['result_history'] ?? [],
             ],
