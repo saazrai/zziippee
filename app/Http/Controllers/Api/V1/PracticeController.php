@@ -417,7 +417,7 @@ class PracticeController extends Controller
             // Adaptive practice flow
             abort_unless((int) ($metadata['current_question_id'] ?? 0) === $questionId, 422);
 
-            return $this->processAdaptiveAnswer($assessment, $metadata, $questionId, (int) ($question->difficulty_id ?? 3), $isCorrect);
+            return $this->processAdaptiveAnswer($assessment, $metadata, $question, $isCorrect);
         }
 
         // Linear practice flow
@@ -604,11 +604,13 @@ class PracticeController extends Controller
     private function processAdaptiveAnswer(
         Assessment $assessment,
         array $metadata,
-        int $questionId,
-        int $questionDifficulty,
+        Question $question,
         bool $isCorrect
     ): JsonResponse {
         $adaptiveService = app(AdaptivePracticeService::class);
+
+        $questionId = $question->id;
+        $questionDifficulty = (int) ($question->difficulty_id ?? 3);
 
         $questionIds = array_values($metadata['question_ids'] ?? []);
         $questionIds[] = $questionId;
@@ -653,13 +655,29 @@ class PracticeController extends Controller
                 $totalCorrect
             );
 
+            // Reveal for the just-answered (final) question, same as the non-done branch
+            // below — the learner still needs to see it before leaving the quiz runner.
+            $shuffled = OptionShuffler::shuffle(
+                $question->id,
+                is_array($question->options) ? $question->options : [],
+                is_array($question->justifications) ? $question->justifications : []
+            );
+
             return response()->json([
                 'data' => [
                     'saved' => true,
                     'is_correct' => $isCorrect,
+                    'correct_options' => $question->correct_options ?? [],
+                    'justifications' => $shuffled['justifications'],
                     'is_done' => true,
                     'mastery' => $mastery,
                     'score' => $score,
+                    'adaptive_progress' => [
+                        'answered' => $totalAnswered,
+                        'estimatedTotal' => (int) ($updatedMetadata['max_questions'] ?? 10),
+                        'currentDifficulty' => $questionDifficulty,
+                        'minQuestions' => (int) ($updatedMetadata['min_questions'] ?? 5),
+                    ],
                 ],
             ]);
         }
@@ -670,10 +688,21 @@ class PracticeController extends Controller
 
         $assessment->update(['metadata' => $updatedMetadata]);
 
+        // Reveal is for the question just answered, not the next (unanswered)
+        // one — formatAdaptiveQuestion() deliberately withholds the answer key
+        // for $nextQuestion so it isn't leaked before the learner sees it.
+        $shuffled = OptionShuffler::shuffle(
+            $question->id,
+            is_array($question->options) ? $question->options : [],
+            is_array($question->justifications) ? $question->justifications : []
+        );
+
         return response()->json([
             'data' => [
                 'saved' => true,
                 'is_correct' => $isCorrect,
+                'correct_options' => $question->correct_options ?? [],
+                'justifications' => $shuffled['justifications'],
                 'is_done' => false,
                 'next_question' => $this->formatAdaptiveQuestion($nextQuestion),
                 'adaptive_progress' => [

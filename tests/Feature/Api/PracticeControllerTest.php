@@ -383,6 +383,118 @@ test('saveAnswer does not leak correct_options or justifications on next_questio
     }
 });
 
+test('saveAnswer reveals correct_options and justifications for the just-answered question', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-reveal-1']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $currentQuestion = Question::factory()->create([
+        'options' => ['A', 'B'],
+        'correct_options' => ['A'],
+        'justifications' => ['A' => 'Because A is right.', 'B' => 'B is wrong because...'],
+    ]);
+    $currentQuestion->objectives()->attach($objective);
+
+    // A second question in the same objective so AdaptivePracticeService has
+    // something to advance to instead of finishing the session immediately.
+    $nextQuestionSource = Question::factory()->create(['correct_options' => ['C']]);
+    $nextQuestionSource->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 10,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'current_question_id' => $currentQuestion->id,
+            'question_ids' => [],
+            'current_difficulty' => (int) ($currentQuestion->difficulty_id ?? 3),
+            'difficulty_history' => [],
+            'result_history' => [],
+            'max_questions' => 10,
+            'min_questions' => 5,
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}/answer", [
+        'question_id' => $currentQuestion->id,
+        'selected_options' => ['A'],
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonPath('data.is_done', false)
+        ->assertJsonPath('data.correct_options', ['A'])
+        ->assertJsonCount(2, 'data.justifications');
+});
+
+test('saveAnswer reveals correct_options and justifications for the final question too', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create();
+    $product = Product::factory()->for($course)->create(['slug' => 'test-product-reveal-final']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $difficulty = DifficultyLevel::factory()->create(['difficulty_score' => 3]);
+    $currentQuestion = Question::factory()->create([
+        'options' => ['A', 'B'],
+        'correct_options' => ['A'],
+        'justifications' => ['A' => 'Because A is right.', 'B' => 'B is wrong because...'],
+        'difficulty_id' => $difficulty->id,
+    ]);
+    $currentQuestion->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 1,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'current_question_id' => $currentQuestion->id,
+            'question_ids' => [],
+            'current_difficulty' => 3,
+            'difficulty_history' => [],
+            'result_history' => [],
+            'max_questions' => 1,
+            'min_questions' => 1,
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson("/api/v1/learn/{$product->slug}/assessments/{$assessment->id}/answer", [
+        'question_id' => $currentQuestion->id,
+        'selected_options' => ['A'],
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonPath('data.is_done', true)
+        ->assertJsonPath('data.correct_options', ['A'])
+        ->assertJsonCount(2, 'data.justifications')
+        ->assertJsonPath('data.adaptive_progress.answered', 1);
+});
+
 test('saveAnswer calls LearnerProficiencyService::recomputeForObjective when adaptive assessment completes', function () {
     $user = User::factory()->create();
     $course = Course::factory()->create();
