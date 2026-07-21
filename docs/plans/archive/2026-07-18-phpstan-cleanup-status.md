@@ -1,8 +1,50 @@
 # PHPStan Cleanup Status
 
 **Date started**: 2026-07-18
-**Status**: In progress — `app/` roughly half clean, `tests/` not started
+**Date completed**: 2026-07-21
+**Status**: Done — 0 errors project-wide (`app/` + `tests/`), verified clean in a fresh full-project run
 **Priority**: Medium (CI gate now works; this is paying down the backlog it was supposed to prevent)
+
+## Completion note (2026-07-21)
+
+Finished the remaining backlog: `app/Services` (114 errors), `app/Models` (68),
+`tests/Feature` + `tests/Unit` (80), `app/Traits`/`Listeners`/`Mail`/`Jobs` (37), and the
+remaining `app/Imports` files. `./vendor/bin/phpstan analyse` now reports `[OK] No errors`.
+
+Two additional root causes surfaced and were fixed, beyond the original scope:
+
+1. Larastan's `parseModelCastsMethod` option (needed to read Laravel 11's `casts(): array`
+   method style, which several models here use) defaults to `false` and wasn't enabled in
+   `phpstan.neon`. Without it, Larastan can't resolve those models' attribute types at all,
+   which cascaded into a batch of otherwise-inexplicable type errors on unrelated code that
+   merely *read* those attributes. Now `parseModelCastsMethod: true` in `phpstan.neon`.
+2. `.husky/pre-commit` had a stale Husky v8 bootstrap line that silently `exit 0`'d the
+   entire hook on every commit — so even before the CI YAML bug (below), nothing was
+   enforcing Pint/PHPStan locally either. Fixed alongside a missing `"prepare": "husky"`
+   script in `package.json` (without which a fresh clone never gets the hook wired up at
+   all, since `core.hooksPath` is a local git config, not something `git clone` transfers).
+   Pint + PHPStan now run automatically on staged PHP files pre-commit. Full details:
+   `docs/TROUBLESHOOTING.md` §Composer / PHP.
+
+Verified via the full `Unit`+`Feature` Pest suite: identical pass/fail counts before and
+after every batch of fixes (874 passed / 332 pre-existing, unrelated failures both before
+and after — confirmed via `git stash` comparison), so none of this cleanup changed runtime
+behavior except where a genuine bug was found and fixed on purpose (see below).
+
+Real bugs found and fixed in this final push (same "opportunistic, not the original ask"
+category as the list below):
+- `SendRefundNotificationEmail`: `Mail::raw()` called with 3 positional args instead of a
+  recipient/subject callback — would throw at runtime, not just a type nit.
+- `Order`/`Enrollment`/`Payment::getStatusEnum()`: called `EnumClass::from()` on an
+  already-enum-cast attribute — guaranteed `TypeError` if ever invoked.
+- 8 test files imported `CheckUserActive`/`VerifyCsrfToken` from the wrong namespace, so
+  `withoutMiddleware()` was silently never disabling them in those tests.
+- `CourseImportService::import()`: an early-return array was missing 3 keys from its
+  declared return shape.
+- `StripePaymentService`: float-cents arithmetic on a `decimal:2`-cast field; now rounded
+  before casting to int, avoiding floating-point drift in the amount sent to Stripe.
+
+This doc can move to `docs/plans/archive/` — fully delivered, nothing left to track.
 
 ---
 
