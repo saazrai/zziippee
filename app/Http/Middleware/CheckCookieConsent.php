@@ -16,7 +16,7 @@ class CheckCookieConsent
      *
      * For blocking access until privacy consent is given, use CheckPrivacyConsent.
      */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): mixed
     {
         // Store consent status in response headers for frontend access
         if (Auth::check()) {

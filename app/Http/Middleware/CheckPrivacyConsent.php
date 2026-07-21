@@ -13,7 +13,7 @@ class CheckPrivacyConsent
      *
      * Blocks access until user has accepted the Privacy Policy and Terms of Service.
      */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): mixed
     {
         // Skip for unauthenticated users
         if (! Auth::check()) {

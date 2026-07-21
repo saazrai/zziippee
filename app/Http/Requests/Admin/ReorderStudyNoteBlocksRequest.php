@@ -31,6 +31,9 @@ class ReorderStudyNoteBlocksRequest extends FormRequest
         return false;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [

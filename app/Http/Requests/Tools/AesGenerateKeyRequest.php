@@ -16,6 +16,8 @@ class AesGenerateKeyRequest extends FormRequest
 
     /**
      * Get the validation rules for key generation.
+     *
+     * @return array<string, mixed>
      */
     public function rules(): array
     {

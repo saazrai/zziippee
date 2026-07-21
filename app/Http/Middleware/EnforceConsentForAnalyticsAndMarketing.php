@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 
 class EnforceConsentForAnalyticsAndMarketing
 {
-    public function handle(Request $request, Closure $next, $type)
+    public function handle(Request $request, Closure $next, string $type): mixed
     {
         $user = Auth::user();
         if (! $user) {

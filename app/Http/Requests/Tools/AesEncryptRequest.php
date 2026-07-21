@@ -18,6 +18,8 @@ class AesEncryptRequest extends FormRequest
 
     /**
      * Get the validation rules for encryption.
+     *
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
