@@ -60,6 +60,8 @@ class ApiResponse
 
     /**
      * Error response.
+     *
+     * @param array<string, mixed>|array<int, string>|null $errors
      */
     public static function error(string $message, ?array $errors = null, int $statusCode = 400): JsonResponse
     {
@@ -99,6 +101,8 @@ class ApiResponse
 
     /**
      * Validation error response.
+     *
+     * @param array<string, mixed>|array<int, string> $errors
      */
     public static function validationErrors(array $errors, string $message = 'Validation failed'): JsonResponse
     {
@@ -138,6 +142,8 @@ class ApiResponse
      * Conflict response. Extra fields (e.g. state_version) are merged at the
      * top level so callers that need a flat {message, state_version} body
      * (docs/08-exam-spec.md §8.6) don't have to dig into a nested `errors` key.
+     *
+     * @param array<string, mixed> $extra
      */
     public static function conflict(string $message, array $extra = []): JsonResponse
     {

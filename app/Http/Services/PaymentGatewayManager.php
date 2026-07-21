@@ -9,8 +9,14 @@ use Exception;
 
 class PaymentGatewayManager
 {
+    /**
+     * @var array<string, string>
+     */
     protected array $gatewayClasses = [];
 
+    /**
+     * @var array<string, \App\Contracts\PaymentGatewayInterface>
+     */
     protected array $gateways = [];
 
     public function __construct()
@@ -55,6 +61,9 @@ class PaymentGatewayManager
         }
     }
 
+    /**
+     * @param array<string, mixed> $paymentDetails
+     */
     public function verifyPayment(string $gateway, array $paymentDetails): bool
     {
         $gatewayInstance = $this->getGateway($gateway);
@@ -62,6 +71,9 @@ class PaymentGatewayManager
         return $gatewayInstance->verifyPayment($paymentDetails);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function createOrder(Order $order, string $gateway = 'razorpay'): array
     {
         $gatewayInstance = $this->getGateway($gateway);
@@ -87,6 +99,9 @@ class PaymentGatewayManager
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function refund(Order $order, ?float $amount = null): array
     {
         $gateway = $order->payment_method;
@@ -95,6 +110,9 @@ class PaymentGatewayManager
         return $gatewayInstance->refund($order, $amount);
     }
 
+    /**
+     * @return array<int, string>
+     */
     public function getAvailableGateways(): array
     {
         return PaymentGatewaySetting::where('is_enabled', true)

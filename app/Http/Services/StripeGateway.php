@@ -13,6 +13,9 @@ use Stripe\StripeClient;
 
 class StripeGateway implements PaymentGatewayInterface
 {
+    /**
+     * @var \Stripe\StripeClient
+     */
     protected $stripe;
 
     protected PaymentGatewaySetting $settings;
@@ -41,9 +44,9 @@ class StripeGateway implements PaymentGatewayInterface
                 'amount' => (int) ($order->total_amount * 100),
                 'currency' => strtolower($order->currency_code),
                 'metadata' => [
-                    'order_id' => $order->id,
-                    'user_id' => $order->user_id,
-                    'order_number' => $order->order_number,
+                    'order_id' => (string) $order->id,
+                    'user_id' => (string) $order->user_id,
+                    'order_number' => (string) $order->order_number,
                 ],
             ]);
 
@@ -185,6 +188,9 @@ class StripeGateway implements PaymentGatewayInterface
 
     /**
      * Sanitize payment response data to remove sensitive PII before logging/storage.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
      */
     private function sanitizePaymentResponse(array $data): array
     {

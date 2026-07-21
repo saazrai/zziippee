@@ -13,6 +13,9 @@ use Razorpay\Api\Api;
 
 class RazorpayGateway implements PaymentGatewayInterface
 {
+    /**
+     * @var \Razorpay\Api\Api
+     */
     protected $api;
 
     protected PaymentGatewaySetting $settings;
@@ -194,6 +197,9 @@ class RazorpayGateway implements PaymentGatewayInterface
 
     /**
      * Sanitize payment response data to remove sensitive PII before logging/storage.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
      */
     private function sanitizePaymentResponse(array $data): array
     {

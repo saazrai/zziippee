@@ -18,8 +18,8 @@ parameters:
           - '#Call to an undefined method Mockery\(ExpectationInterface|HigherOrderMessage\)::once\(\)#'
           # Log facade static methods (fake, assertLogged) are Laravel test helpers
           - '#Call to an undefined static method Illuminate\\Support\\Facades\\Log::(fake|assertLogged)\(\)#'
-          # Razorpay SDK methods PHPStan cannot resolve (real SDK methods)
-          - '#Call to an undefined method Razorpay\\Api\\Api::(order|payment)\(\)#'
+          # Razorpay SDK properties PHPStan cannot resolve (real SDK properties)
+          - '#Access to an undefined property Razorpay\\Api\\Api::\$(order|payment|utility|refund)#'
           # HasRoles trait method PHPStan cannot resolve
           - '#Call to an undefined method Illuminate\\Database\\Eloquent\\Model::revokePermissionTo\(\)#'
           - '#Expectation.*::or#'
