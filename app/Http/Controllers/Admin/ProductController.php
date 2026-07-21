@@ -50,8 +50,8 @@ class ProductController extends Controller
 
         $products->getCollection()->transform(function ($product) use ($salesData) {
             $data = $salesData->get($product->id);
-            $product->sales_count = $data ? (int) $data->sales_count : 0;
-            $product->revenue = $data ? number_format((float) $data->revenue, 2) : '0.00';
+            $product->setAttribute('sales_count', $data ? (int) $data->sales_count : 0);
+            $product->setAttribute('revenue', $data ? number_format((float) $data->revenue, 2) : '0.00');
 
             return $product;
         });
@@ -106,7 +106,7 @@ class ProductController extends Controller
             foreach ($validated['prices'] as $priceData) {
                 $key = $priceData['currency_code'].':'.$priceData['plan'].':'.($priceData['duration'] ?? 'null');
                 if (isset($planDurationCurrency[$key])) {
-                    throw new ValidationException("Duplicate {$priceData['plan']} plan with {$priceData['duration']} months duration for currency {$priceData['currency_code']}.");
+                    throw ValidationException::withMessages(['prices' => "Duplicate {$priceData['plan']} plan with {$priceData['duration']} months duration for currency {$priceData['currency_code']}."]);
                 }
                 $planDurationCurrency[$key] = true;
             }
@@ -211,7 +211,7 @@ class ProductController extends Controller
             foreach ($validated['prices'] as $priceData) {
                 $key = $priceData['currency_code'].':'.$priceData['plan'].':'.($priceData['duration'] ?? 'null');
                 if (isset($planDurationCurrency[$key])) {
-                    throw new ValidationException("Duplicate {$priceData['plan']} plan with {$priceData['duration']} months duration for currency {$priceData['currency_code']}.");
+                    throw ValidationException::withMessages(['prices' => "Duplicate {$priceData['plan']} plan with {$priceData['duration']} months duration for currency {$priceData['currency_code']}."]);
                 }
                 $planDurationCurrency[$key] = true;
             }
@@ -229,7 +229,9 @@ class ProductController extends Controller
         ]);
 
         // Sync prices: upsert provided, delete removed
-        $submittedIds = collect($validated['prices'] ?? [])->pluck('id')->filter()->all();
+        /** @var array<int, array<string, mixed>> $pricesData */
+        $pricesData = $validated['prices'] ?? [];
+        $submittedIds = collect($pricesData)->pluck('id')->filter()->all();
         $product->prices()->whereNotIn('id', $submittedIds)->delete();
 
         foreach ($validated['prices'] ?? [] as $priceData) {
@@ -253,8 +255,10 @@ class ProductController extends Controller
             ->pluck('sort_order', 'product_type_id')
             ->all();
 
-        $syncData = collect($validated['product_type_ids'] ?? [])
-            ->mapWithKeys(fn ($id) => [$id => ['sort_order' => $existingSortOrders[$id] ?? 1]])
+        /** @var array<int, int> $typeIds */
+        $typeIds = $validated['product_type_ids'] ?? [];
+        $syncData = collect($typeIds)
+            ->mapWithKeys(fn (int $id): array => [$id => ['sort_order' => $existingSortOrders[$id] ?? 1]])
             ->all();
 
         $product->productTypes()->sync($syncData);

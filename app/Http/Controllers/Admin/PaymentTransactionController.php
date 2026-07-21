@@ -175,7 +175,7 @@ class PaymentTransactionController extends Controller
 
         foreach ($transactions as $transaction) {
             $user = $transaction->order?->user;
-            $csv .= "{$transaction->id},{$transaction->order_id},{$transaction->order?->order_number},{$user?->name},{$user?->email},{$transaction->payment_gateway},{$transaction->amount},{$transaction->currency_code},{$transaction->status},{$transaction->created_at}\n";
+            $csv .= "{$transaction->id},{$transaction->order_id},{$transaction->order?->order_number},{$user?->name},{$user?->email},{$transaction->payment_gateway},{$transaction->amount},{$transaction->currency_code},{$transaction->status->value},{$transaction->created_at}\n";
         }
 
         return response($csv, 200)
