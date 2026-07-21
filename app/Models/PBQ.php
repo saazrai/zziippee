@@ -150,6 +150,14 @@ class PBQ extends BaseModel
         return $query->where('status', 'archived');
     }
 
+    /**
+       * @param  Builder<static>   $query
+     * @return Builder<static>
+     */
+    public function scopePublished(Builder $query): Builder
+     {
+       return $query->where('status', 'active');
+     }
     // ── Actions ──────────────────────────────────────────────────────────────
 
     public function publish(): void

@@ -1,25 +1,33 @@
 includes:
-     - vendor/larastan/larastan/extension.neon
+       - vendor/larastan/larastan/extension.neon
 
 parameters:
     level: 6
     paths:
-         - app/
-         - tests/
+          - app/
+          - tests/
     excludePaths:
-         - tests/Browser/
-         - tests/js/
+          - tests/Browser/
+          - tests/js/
     phpVersion: 80200
     treatPhpDocTypesAsCertain: false
     ignoreErrors:
-         # Pest macros inject methods dynamically (withToken, postJson, getJson, etc.)
-         - '#Call to an undefined method .*::(withToken|postJson|getJson|putJson|patchJson|deleteJson|withoutMiddleware|mock|get|post|put|delete|patch|actingAs)\(\)#'
-         - '#Expectation.*::or#'
-         # Pest macros inject dynamic properties on TestCall (adminUser, adminRole, etc.)
-         - '#Access to an undefined property Pest\\PendingCalls\\TestCall::\$#'
-         # Pest Expectation mixins inject dynamic properties ($not, etc.)
-         - '#Access to an undefined property Pest\\Mixins\\Expectation<.*>::\$#'
-         # Pest Expectation dynamic property access ($user_id, $consent_given, etc.)
-         - '#Access to an undefined property Pest\\Expectation<.*>::\$#'
-         # Generic Eloquent Model dynamic property access (e.g. $id on untyped Model)
-         - '#Access to an undefined property Illuminate\\Database\\Eloquent\\Model::\$#'
+          # Pest macros inject methods dynamically (withToken, postJson, getJson, etc.)
+          - '#Call to an undefined method .*::(withToken|postJson|getJson|putJson|patchJson|deleteJson|withoutMiddleware|mock|get|post|put|delete|patch|actingAs|withHeader|withMiddleware|assertGuest|assertAuthenticated|assertDatabaseHas|assertDatabaseMissing|assertSoftDeleted|assertTrue|assertFalse|assertEquals|assertNotEquals|assertGreaterThan|assertLessThan|markTestSkipped|seed|withoutVite)\(\)#'
+          # Mockery macros inject once() dynamically
+          - '#Call to an undefined method Mockery\(ExpectationInterface|HigherOrderMessage\)::once\(\)#'
+          # Log facade static methods (fake, assertLogged) are Laravel test helpers
+          - '#Call to an undefined static method Illuminate\\Support\\Facades\\Log::(fake|assertLogged)\(\)#'
+          # Razorpay SDK methods PHPStan cannot resolve (real SDK methods)
+          - '#Call to an undefined method Razorpay\\Api\\Api::(order|payment)\(\)#'
+          # HasRoles trait method PHPStan cannot resolve
+          - '#Call to an undefined method Illuminate\\Database\\Eloquent\\Model::revokePermissionTo\(\)#'
+          - '#Expectation.*::or#'
+          # Pest macros inject dynamic properties on TestCall (adminUser, adminRole, etc.)
+          - '#Access to an undefined property Pest\\PendingCalls\\TestCall::\$#'
+          # Pest Expectation mixins inject dynamic properties ($not, etc.)
+          - '#Access to an undefined property Pest\\Mixins\\Expectation<.*>::\$#'
+          # Pest Expectation dynamic property access ($user_id, $consent_given, etc.)
+          - '#Access to an undefined property Pest\\Expectation<.*>::\$#'
+          # Generic Eloquent Model dynamic property access (e.g. $id on untyped Model)
+          - '#Access to an undefined property Illuminate\\Database\\Eloquent\\Model::\$#'

@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin\Catalog;
 use App\Http\Controllers\Controller;
 use App\Models\Vendor;
 use App\Services\FileUploadService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Response;
 
 class VendorController extends Controller
 {
@@ -20,7 +22,7 @@ class VendorController extends Controller
     /**
      * Display a listing of vendors.
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $vendors = Vendor::query()
             ->orderBy('sort_order')
@@ -35,7 +37,7 @@ class VendorController extends Controller
     /**
      * Show the form for creating a new vendor.
      */
-    public function create()
+    public function create(): Response
     {
         return inertia('admin/catalog/vendors/Create');
     }
@@ -43,7 +45,7 @@ class VendorController extends Controller
     /**
      * Store a newly created vendor in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -69,7 +71,7 @@ class VendorController extends Controller
     /**
      * Display the specified vendor.
      */
-    public function show(Vendor $vendor)
+    public function show(Vendor $vendor): Response
     {
         return inertia('admin/catalog/vendors/Show', [
             'vendor' => $vendor->load('courses'),
@@ -79,7 +81,7 @@ class VendorController extends Controller
     /**
      * Show the form for editing the specified vendor.
      */
-    public function edit(Vendor $vendor)
+    public function edit(Vendor $vendor): Response
     {
         return inertia('admin/catalog/vendors/Edit', [
             'vendor' => $vendor,
@@ -89,7 +91,7 @@ class VendorController extends Controller
     /**
      * Update the specified vendor in storage.
      */
-    public function update(Request $request, Vendor $vendor)
+    public function update(Request $request, Vendor $vendor): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -115,7 +117,7 @@ class VendorController extends Controller
     /**
      * Remove the specified vendor from storage.
      */
-    public function destroy(Vendor $vendor)
+    public function destroy(Vendor $vendor): RedirectResponse
     {
         $vendor->delete();
 
@@ -126,7 +128,7 @@ class VendorController extends Controller
     /**
      * Remove the vendor logo.
      */
-    public function removeLogo(Vendor $vendor)
+    public function removeLogo(Vendor $vendor): RedirectResponse
     {
         if ($vendor->logo_url) {
             // Use FileUploadService to delete by URL

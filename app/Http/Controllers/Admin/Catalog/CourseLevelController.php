@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CourseLevel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -88,10 +89,10 @@ class CourseLevelController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $courseLevel->fill(collect($validated)->only([
+        $courseLevel->fill(Arr::only($validated, [
             'name', 'code', 'description', 'min_experience', 'skill_level',
             'max_bloom_level', 'sort_order',
-        ])->all());
+        ]));
 
         if ($request->exists('job_roles')) {
             $courseLevel->job_roles = $request->input('job_roles', []);
