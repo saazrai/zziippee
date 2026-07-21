@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
+use App\Http\Middleware\CheckUserActive;
 use App\Models\PBQ;
 use App\Models\PBQAttempt;
 use App\Models\User;
@@ -194,7 +195,7 @@ test('admin can sort PBQ results by score', function () {
         ->getJson(route('admin.pbq-results.index', ['sort' => 'score_desc']));
 
     $response->assertStatus(200);
-    $scores = collect($response->json('results'))->pluck('score')->toArray();
+    $scores = collect((array) $response->json('results'))->pluck('score')->toArray();
     expect($scores)->toEqual([90, 75, 50]);
 });
 
@@ -255,7 +256,7 @@ test('user results summary includes best score per PBQ', function () {
 
     $response->assertStatus(200);
 
-    $pbq1Result = collect($response->json('results'))->firstWhere('pbq_id', $pbq1->id);
+    $pbq1Result = collect((array) $response->json('results'))->firstWhere('pbq_id', $pbq1->id);
     expect($pbq1Result['best_score'])->toEqual(85);
 });
 

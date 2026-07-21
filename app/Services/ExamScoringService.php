@@ -83,6 +83,7 @@ class ExamScoringService
      * each a Collection of ['id', 'name', 'total', 'correct', 'accuracy'] rows.
      *
      * @param  Collection<int, AssessmentResponse>  $responses
+     * @return array<string, mixed>
      */
     public function buildPerformanceBreakdown(Collection $responses): array
     {

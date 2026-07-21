@@ -84,6 +84,8 @@ class ImportQuestionsJob implements ShouldQueue
 
     /**
      * Log a progress update (broadcasting is disabled).
+     *
+     * @param  array<string, mixed>  $context
      */
     protected function logRunUpdate(string $status, string $message, array $context = []): void
     {
@@ -101,6 +103,7 @@ class ImportQuestionsJob implements ShouldQueue
         }
     }
 
+    /** @param  array<string, mixed>  $snapshot */
     private function persistProgress(array $snapshot): void
     {
         $run = QuestionImportRun::find($this->importId);
@@ -190,10 +193,5 @@ class ImportQuestionsJob implements ShouldQueue
 
         $run->refresh();
         $this->logRunUpdate('failed', $run->message ?? 'Import failed.', ['import_id' => $run->id]);
-    }
-
-    private function normalizeProgress(int $progress): int
-    {
-        return max(0, min(100, $progress));
     }
 }

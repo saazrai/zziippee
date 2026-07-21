@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\CourseLevelFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CourseLevel extends BaseModel
 {
+    /** @use HasFactory<CourseLevelFactory> */
     use HasFactory;
 
     /**

@@ -16,6 +16,7 @@ class CommerceService
         private readonly PaymentVerificationService $payments,
     ) {}
 
+    /** @return LengthAwarePaginator<int, Order> */
     public function ordersFor(User $user): LengthAwarePaginator
     {
         return $user->orders()
@@ -46,7 +47,7 @@ class CommerceService
         return $order->load(['items', 'payment', 'user']);
     }
 
-    /** @return array<int, mixed> */
+    /** @return array{enabled: array<string>, default: string|null} */
     public function enabledGateways(): array
     {
         return $this->orders->getEnabledGateways();

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Assessment;
 use App\Models\AssessmentResponse;
 use App\Models\Domain;
+use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Objective;
 use App\Models\Product;
@@ -24,6 +25,8 @@ class CurriculumQueryService
 
     /**
      * Get active enrollments for the given user with formatted course and product information.
+     *
+     * @return Collection<int, mixed>
      */
     public function getActiveEnrollments(User $user): Collection
     {
@@ -32,23 +35,33 @@ class CurriculumQueryService
             ->with(['course:id,name,code', 'product:id,name,slug'])
             ->orderByDesc('created_at')
             ->get()
-            ->map(fn ($enrollment) => [
-                'id' => $enrollment->id,
-                'course' => [
-                    'name' => $enrollment->course?->name,
-                    'code' => $enrollment->course?->code,
-                ],
-                'product' => $enrollment->product ? [
-                    'name' => $enrollment->product->name,
-                    'slug' => $enrollment->product->slug,
-                ] : null,
-                'enrolled_at' => optional($enrollment->purchased_at ?? $enrollment->created_at)->toIso8601String(),
-            ])
+            ->map(fn (Enrollment $enrollment) => $this->formatEnrollment($enrollment))
             ->values();
     }
 
     /**
+     * @return array{id: int, course: array{name: string|null, code: string|null}, product: array{name: string, slug: string}|null, enrolled_at: string|null}
+     */
+    private function formatEnrollment(Enrollment $enrollment): array
+    {
+        return [
+            'id' => (int) $enrollment->id,
+            'course' => [
+                'name' => $enrollment->course ? (string) $enrollment->course->name : null,
+                'code' => $enrollment->course ? (string) $enrollment->course->code : null,
+            ],
+            'product' => $enrollment->product ? [
+                'name' => (string) $enrollment->product->name,
+                'slug' => (string) $enrollment->product->slug,
+            ] : null,
+            'enrolled_at' => ($enrollment->purchased_at ?? $enrollment->created_at)?->toIso8601String(),
+        ];
+    }
+
+    /**
      * Get dashboard data including enrollments, stats, and recent results.
+     *
+     * @return array<string, mixed>
      */
     public function getDashboardData(User $user, bool $withUrls = false): array
     {
@@ -87,7 +100,7 @@ class CurriculumQueryService
             $item = [
                 'id' => $assessment->id,
                 'type' => $assessment->type,
-                'label' => $assessment->type === 'exam' ? 'Practice Exam' : ($objective?->name ?? 'Practice Quiz'),
+                'label' => $assessment->type === 'exam' ? 'Practice Exam' : ($objective->name ?? 'Practice Quiz'),
                 'product' => $assessment->product?->name,
                 'score' => (int) round($assessment->score ?? 0),
                 'correct' => $assessment->correct_answers,
@@ -124,6 +137,8 @@ class CurriculumQueryService
 
     /**
      * Get list of domains for a product course along with lessons and question counts.
+     *
+     * @return array<int, array<string, mixed>>
      */
     public function getDomainsList(Product $product, bool $includeObjectives = false): array
     {
@@ -207,6 +222,8 @@ class CurriculumQueryService
 
     /**
      * Get latest domain assessments for a user on a product.
+     *
+     * @return array<int, array<string, mixed>>
      */
     public function getLatestDomainAssessments(Product $product, User $user, bool $includeSelectedOptions = false): array
     {
@@ -217,9 +234,9 @@ class CurriculumQueryService
             ->whereIn('status', ['in_progress', 'completed', 'paused'])
             ->orderByDesc('created_at')
             ->get()
-            ->groupBy(fn ($a) => $a->metadata['domain_id'] ?? null)
+            ->groupBy(fn (Assessment $a): string => isset($a->metadata['domain_id']) ? (string) $a->metadata['domain_id'] : '')
             ->map(fn ($group) => $group->first())
-            ->filter(fn ($a, $domainId) => $domainId !== null);
+            ->filter(fn ($a, $domainId) => $domainId !== '');
 
         return $latestAssessments->map(function ($assessment) use ($includeSelectedOptions) {
             $selects = ['id', 'questionable_id', 'is_correct'];
@@ -252,6 +269,8 @@ class CurriculumQueryService
 
     /**
      * Get domain detail assessment history, total questions, completed count, and best score.
+     *
+     * @return array<string, mixed>
      */
     public function getDomainDetailData(Product $product, Domain $domain, User $user, bool $includeSelectedOptions = false): array
     {
@@ -333,6 +352,8 @@ class CurriculumQueryService
 
     /**
      * Get objectives list structured by domain along with latest assessments.
+     *
+     * @return array<string, mixed>
      */
     public function getObjectivesList(Product $product, User $user): array
     {
@@ -359,8 +380,8 @@ class CurriculumQueryService
             ->whereIn('status', ['in_progress', 'completed', 'paused'])
             ->orderByDesc('created_at')
             ->get()
-            ->groupBy(fn ($a) => $a->metadata['objective_id'] ?? null)
-            ->filter(fn ($group, $objectiveId) => $objectiveId !== null);
+            ->groupBy(fn (Assessment $a): string => isset($a->metadata['objective_id']) ? (string) $a->metadata['objective_id'] : '')
+            ->filter(fn ($group, $objectiveId) => $objectiveId !== '');
 
         // Most recent attempt overall — drives the Continue/Start affordance.
         $latestAssessments = $assessmentsByObjective->map(fn ($group) => $group->first());
@@ -426,6 +447,8 @@ class CurriculumQueryService
 
     /**
      * Get objective detail data including assessment history, mastery counts, and topics.
+     *
+     * @return array<string, mixed>
      */
     public function getObjectiveDetailData(Product $product, Objective $objective, User $user): array
     {
@@ -620,6 +643,8 @@ class CurriculumQueryService
 
     /**
      * Get aggregate statistics and counts for a product course.
+     *
+     * @return array<string, int>
      */
     public function getProductCourseStats(Product $product): array
     {
@@ -655,6 +680,8 @@ class CurriculumQueryService
 
     /**
      * Get product types formatted for navigation.
+     *
+     * @return array<int, array<string, mixed>>
      */
     public function getProductTypes(Product $product, bool $withRoutes = false): array
     {
@@ -692,6 +719,8 @@ class CurriculumQueryService
 
     /**
      * Get study notes index data grouped by topic slug.
+     *
+     * @return array<string, mixed>
      */
     public function getStudyIndexData(Product $product): array
     {

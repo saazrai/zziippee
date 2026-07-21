@@ -6,6 +6,7 @@ use App\Events\EnrollmentCreatedEvent;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\ProductPrice;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -67,13 +68,13 @@ class EnrollmentService
         DB::transaction(function () use ($order) {
             // Revoke by product_id + product_price_id pair
             // This prevents revoking all products for a course when only one is refunded
-            $courseProductPairs = $order->items->map(function ($item) {
+            $courseProductPairs = $order->items->map(function (OrderItem $item) {
                 return [
                     'course_id' => $item->product->course_id,
                     'product_id' => $item->product_id,
                     'product_price_id' => $item->product_price_id,
                 ];
-            })->filter(fn ($p) => $p['course_id'] && $p['product_id']);
+            })->filter(fn (array $p) => $p['course_id'] && $p['product_id']);
 
             foreach ($courseProductPairs as $pair) {
                 Enrollment::where('user_id', $order->user_id)

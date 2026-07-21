@@ -31,8 +31,8 @@ class LearnerProficiencyService
             ->first();
 
         $band = $this->bandForScore($assessmentScore);
-        $bestLevel = max((int) ($existing?->best_level ?? 0), $band['level']);
-        $attemptsCount = (int) ($existing?->attempts_count ?? 0) + 1;
+        $bestLevel = max((int) ($existing->best_level ?? 0), $band['level']);
+        $attemptsCount = (int) ($existing->attempts_count ?? 0) + 1;
 
         LearnerProficiency::updateOrCreate(
             [

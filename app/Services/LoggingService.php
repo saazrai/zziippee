@@ -14,6 +14,8 @@ class LoggingService
 {
     /**
      * Log an informational message with structured context.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function info(string $message, array $context = []): void
     {
@@ -22,6 +24,8 @@ class LoggingService
 
     /**
      * Log a warning message with structured context.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function warning(string $message, array $context = []): void
     {
@@ -30,6 +34,8 @@ class LoggingService
 
     /**
      * Log an error message with structured context.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function error(string $message, array $context = []): void
     {
@@ -38,6 +44,8 @@ class LoggingService
 
     /**
      * Log an emergency message with structured context.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function emergency(string $message, array $context = []): void
     {
@@ -46,6 +54,8 @@ class LoggingService
 
     /**
      * Log a debug message with structured context.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function debug(string $message, array $context = []): void
     {
@@ -54,6 +64,8 @@ class LoggingService
 
     /**
      * Log a critical error with structured context.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function critical(string $message, array $context = []): void
     {
@@ -62,6 +74,8 @@ class LoggingService
 
     /**
      * Log a payment-related event with payment-specific context.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function payment(string $message, array $context = []): void
     {
@@ -70,6 +84,8 @@ class LoggingService
 
     /**
      * Log a security-related event with security-specific context.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function security(string $message, array $context = []): void
     {
@@ -78,6 +94,9 @@ class LoggingService
 
     /**
      * Enrich context with common fields for traceability.
+     *
+     * @param  array<string, mixed>  $context
+     * @return array<string, mixed>
      */
     private static function enrichContext(array $context): array
     {
@@ -107,6 +126,8 @@ class LoggingService
 
     /**
      * Log an authentication event.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function auth(string $message, array $context = []): void
     {
@@ -115,6 +136,8 @@ class LoggingService
 
     /**
      * Log a permission/authorization event.
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function permission(string $message, array $context = []): void
     {
@@ -123,6 +146,8 @@ class LoggingService
 
     /**
      * Log a data mutation event (create/update/delete).
+     *
+     * @param  array<string, mixed>  $context
      */
     public static function mutation(string $action, string $model, array $context = []): void
     {

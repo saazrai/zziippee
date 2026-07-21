@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PaymentStatus;
+use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,7 @@ use OwenIt\Auditing\Contracts\Auditable;
 
 class Payment extends Model implements Auditable
 {
+    /** @use HasFactory<PaymentFactory> */
     use AuditableTrait, HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -39,6 +41,7 @@ class Payment extends Model implements Auditable
         'status' => PaymentStatus::class,
     ];
 
+    /** @var array<int, string> */
     protected array $auditExclude = ['response_data'];
 
     /**
@@ -74,6 +77,6 @@ class Payment extends Model implements Auditable
      */
     public function getStatusEnum(): PaymentStatus
     {
-        return PaymentStatus::from($this->status);
+        return $this->status;
     }
 }

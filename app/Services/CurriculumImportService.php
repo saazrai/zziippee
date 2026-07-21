@@ -15,6 +15,15 @@ class CurriculumImportService
 
     /**
      * @param  callable(array<string,mixed>):void  $progress
+     * @return array{
+     *     domains: array{created:int,updated:int,processed:int},
+     *     objectives: array{created:int,updated:int,processed:int},
+     *     lessons: array{created:int,updated:int,processed:int},
+     *     topics: array{created:int,updated:int},
+     *     concepts: array{created:int,updated:int,processed:int,unmatched:int,unmatchedDetails:array<int,string>},
+     *     supporting_tasks: array{created:int,updated:int,processed:int},
+     *     deleted: array{domains:int,objectives:int,lessons:int,topics:int},
+     * }
      */
     public function import(string $absolutePath, Course $course, bool $deleteMissing, callable $progress): array
     {
@@ -595,6 +604,7 @@ class CurriculumImportService
     /**
      * @param  array<int,array<string,mixed>>  $rows
      * @param  callable(array<string,mixed>):void  $progress
+     * @param  array<string,int>  $topicLookup
      * @return array{created:int,updated:int,processed:int,unmatched:int,unmatchedDetails:array<int,string>}
      */
     private function importConceptsSheet(Course $course, array $rows, callable $progress, array $topicLookup = []): array
@@ -793,12 +803,10 @@ class CurriculumImportService
         }
 
         foreach ($importedConceptIdsByTopic as $tId => $cIds) {
-            if (! empty($cIds)) {
-                DB::table('topic_concept')
-                    ->where('topic_id', $tId)
-                    ->whereNotIn('concept_id', array_unique($cIds))
-                    ->delete();
-            }
+            DB::table('topic_concept')
+                ->where('topic_id', $tId)
+                ->whereNotIn('concept_id', array_unique($cIds))
+                ->delete();
         }
 
         return ['created' => $created, 'updated' => $updated, 'processed' => $processed, 'unmatched' => $unmatched, 'unmatchedDetails' => $unmatchedDetails];
@@ -863,7 +871,14 @@ class CurriculumImportService
         return ['created' => $created, 'updated' => $updated, 'processed' => $processed];
     }
 
-    /** @param array<int,int> $importedDomainIds @param array<int,array<int,string>> $objectiveCodeMap @param array<int,array<int,string>> $lessonCodeMap @param array<int,array<int,int>> $topicIdMap @param array{objectives:bool,lessons:bool,topics:bool} $availableSheets */
+    /**
+     * @param  array<int,int>  $importedDomainIds
+     * @param  array<int,array<int,string>>  $objectiveCodeMap
+     * @param  array<int,array<int,string>>  $lessonCodeMap
+     * @param  array<int,array<int,int>>  $topicIdMap
+     * @param  array{objectives:bool,lessons:bool,topics:bool}  $availableSheets
+     * @return array{domains:int,objectives:int,lessons:int,topics:int}
+     */
     private function deleteMissingCurriculumRecords(Course $course, array $importedDomainIds, array $objectiveCodeMap, array $lessonCodeMap, array $topicIdMap, array $availableSheets): array
     {
         $deletedObjectives = $deletedLessons = $deletedTopics = 0;
@@ -923,7 +938,10 @@ class CurriculumImportService
         return ['domains' => $deletedDomains, 'objectives' => $deletedObjectives, 'lessons' => $deletedLessons, 'topics' => $deletedTopics];
     }
 
-    /** @param array<int,array<string,mixed>> $rows */
+    /**
+     * @param  array<int,array<string,mixed>>  $rows
+     * @return array<string,string>
+     */
     private function headerMap(array $rows): array
     {
         $headerTokens = [
@@ -997,7 +1015,11 @@ class CurriculumImportService
         return $fallbackOrder;
     }
 
-    /** @param array<string,mixed> $row @param array<string,string> $headerMap @param array<int,string> $keys */
+    /**
+     * @param  array<string,mixed>  $row
+     * @param  array<string,string>  $headerMap
+     * @param  array<int,string>  $keys
+     */
     private function pickCell(array $row, array $headerMap, array $keys, string $fallbackCol): mixed
     {
         foreach ($keys as $key) {

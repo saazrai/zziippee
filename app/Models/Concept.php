@@ -27,6 +27,7 @@ class Concept extends BaseModel
         'is_active' => 'boolean',
     ];
 
+    /** @return Attribute<mixed, string> */
     protected function name(): Attribute
     {
         return Attribute::make(

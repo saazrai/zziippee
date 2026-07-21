@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\StudyNoteFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class StudyNote extends Model
 {
+    /** @use HasFactory<StudyNoteFactory> */
     use HasFactory, SoftDeletes;
 
     protected $table = 'study_notes';

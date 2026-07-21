@@ -2,7 +2,9 @@
 
 namespace App\Mail;
 
+use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
@@ -14,16 +16,16 @@ class EnrollmentConfirmation extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $enrollment;
+    public Enrollment $enrollment;
 
-    public $course;
+    public Course $course;
 
-    public $user;
+    public User $user;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(Enrollment $enrollment, $course, $user)
+    public function __construct(Enrollment $enrollment, Course $course, User $user)
     {
         $this->enrollment = $enrollment;
         $this->course = $course;

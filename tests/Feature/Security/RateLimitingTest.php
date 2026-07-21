@@ -37,7 +37,7 @@ test('question-import rate limiter is registered', function () {
 // PBQ submit endpoint has throttle middleware
 
 test('pbq submit route applies pbq-submit throttle middleware', function () {
-    $route = collect(app('router')->getRoutes())->first(
+    $route = collect(app('router')->getRoutes()->getRoutes())->first(
         fn ($r) => $r->getName() === 'api.pbqs.submit'
     );
 

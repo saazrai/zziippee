@@ -282,7 +282,7 @@ test('system logs page loads', function () {
     );
 });
 
-function createTestLogFile($testLogFile)
+function createTestLogFile(string $testLogFile): void
 {
     $logContent = [
         '[2025-01-01 10:00:00] local.INFO: Application started',

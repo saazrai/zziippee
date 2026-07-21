@@ -31,26 +31,37 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
     public int $processedRows = 0;
 
+    /** @var array<int, array{row_number: int, message: string}> */
     private array $pendingErrors = [];
 
+    /** @var array<string, int> */
     private array $topicIdByCode = [];
 
+    /** @var array<string, int> */
     private array $topicIdByCourseAndNumber = [];
 
+    /** @var array<string, int> */
     private array $typeIdByCode = [];
 
+    /** @var array<string, int> */
     private array $bloomIdByCode = [];
 
+    /** @var array<string, int> */
     private array $usageIdByName = [];
 
+    /** @var array<string, array<int, int>> */
     private array $lessonTopicIdsByCode = [];
 
+    /** @var array<string, array<int, int>> */
     private array $lessonTopicIdsByCourseAndCode = [];
 
+    /** @var array<string, bool> */
     private array $ambiguousLessonCodes = [];
 
+    /** @var array<string, int> */
     private array $conceptIdByHierarchy = [];
 
+    /** @var array<string, int> */
     private array $objectiveIdByCode = [];
 
     private bool $supportsLessonTopicLookup = false;
@@ -314,6 +325,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                             'concept' => $question->concepts()->syncWithoutDetaching($preparedRow['questionable_ids']),
                             'topic' => $question->topics()->syncWithoutDetaching($preparedRow['questionable_ids']),
                             'objective' => $question->objectives()->syncWithoutDetaching($preparedRow['questionable_ids']),
+                            default => null,
                         };
                         $wasUpdated = true;
                     }
@@ -367,6 +379,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
                         'concept' => $question->concepts()->sync($preparedRow['questionable_ids']),
                         'topic' => $question->topics()->sync($preparedRow['questionable_ids']),
                         'objective' => $question->objectives()->sync($preparedRow['questionable_ids']),
+                        default => null,
                     };
                 }
                 if (! empty($preparedRow['usage_ids'])) {
@@ -394,6 +407,8 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
 
     /**
      * Decode an XLS cell value: JSON array string → PHP array, fallback to newline-split.
+     *
+     * @return array<int, mixed>
      */
     private static function decodeField(mixed $value): array
     {
@@ -521,6 +536,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         ];
     }
 
+    /** @return array<int, string> */
     public function getErrors(): array
     {
         return array_column($this->pendingErrors, 'message');
@@ -543,6 +559,25 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         );
     }
 
+    /**
+     * @return array{
+     *     uuid: string|null,
+     *     hash: string,
+     *     content: string,
+     *     type_id: int,
+     *     difficulty_id: int,
+     *     bloom_id: int|null,
+     *     options: array<int, mixed>,
+     *     correct_options: array<int, mixed>,
+     *     justifications: array<int, mixed>,
+     *     settings: array<array-key, mixed>,
+     *     status: string,
+     *     is_exam: bool,
+     *     questionable_level: 'concept'|'topic'|'objective'|null,
+     *     questionable_ids: array<int, int>,
+     *     usage_ids: array<int, int>,
+     * }|null
+     */
     private function prepareRowData(mixed $row, int $rowIndex): ?array
     {
         $content = trim((string) ($row['content'] ?? ''));
@@ -618,6 +653,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         ];
     }
 
+    /** @return array{level: 'concept'|'topic'|'objective'|null, ids: array<int, int>} */
     private function resolveQuestionable(mixed $row, int $rowIndex): array
     {
         $conceptNumber = self::cleanScalar($row['concept_number'] ?? '');
@@ -673,6 +709,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         return ['level' => null, 'ids' => []];
     }
 
+    /** @return array<int, int> */
     private function resolveTopicIds(mixed $row, int $rowIndex): array
     {
         $resolvedTopicIds = [];
@@ -747,6 +784,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         return $resolvedTopicIds;
     }
 
+    /** @return array<int, int> */
     private function resolveUsageIds(mixed $row, int $rowIndex): array
     {
         $rawUsage = $row['usage'] ?? $row['usages'] ?? null;
@@ -788,6 +826,7 @@ class QuestionsImport implements ToCollection, WithChunkReading, WithHeadingRow
         return $resolvedUsageIds;
     }
 
+    /** @return array<array-key, mixed> */
     private function decodeSettings(mixed $value): array
     {
         if (is_array($value)) {

@@ -150,7 +150,11 @@ class CourseOutlineService
         });
     }
 
-    /** Load active domains for the course, ordered by number then name. */
+    /**
+     * Load active domains for the course, ordered by number then name.
+     *
+     * @return Collection<int, \stdClass>
+     */
     private function loadDomains(Course $course): Collection
     {
         return DB::table('domains')
@@ -161,7 +165,12 @@ class CourseOutlineService
             ->get(['id', 'name', 'number', 'slug']);
     }
 
-    /** Load active lessons for the course, grouped by domain number. */
+    /**
+     * Load active lessons for the course, grouped by domain number.
+     *
+     * @param  Collection<int, \stdClass>  $domains
+     * @return Collection<int|string, Collection<int, \stdClass>>
+     */
     private function loadLessons(Course $course, Collection $domains): Collection
     {
         $lessons = DB::table('lessons')
@@ -171,18 +180,24 @@ class CourseOutlineService
             ->orderBy('name')
             ->get(['id', 'name', 'code', 'number', 'slug', 'description']);
 
-        return $lessons->groupBy(function ($lesson) use ($domains) {
+        return $lessons->groupBy(function (\stdClass $lesson) use ($domains) {
             foreach ($domains as $domain) {
                 if ((int) $lesson->number <= (int) $domain->number) {
-                    return $domain->id;
+                    return (int) $domain->id;
                 }
             }
 
-            return $domains->last()?->id;
+            return (int) $domains->last()?->id;
         });
     }
 
-    /** Load active topics for the lessons, keyed by lesson_id. */
+    /**
+     * Load active topics for the lessons, keyed by lesson_id.
+     *
+     * @param  Collection<int, \stdClass>  $domains
+     * @param  Collection<int|string, Collection<int, \stdClass>>  $lessonsByDomain
+     * @return Collection<int|string, Collection<int, \stdClass>>
+     */
     private function loadTopics(Collection $domains, Collection $lessonsByDomain): Collection
     {
         $lessonIds = $lessonsByDomain->flatten()->pluck('id')->unique()->values()->all();
@@ -211,9 +226,9 @@ class CourseOutlineService
     /**
      * Load the latest study note per topic.
      *
-     * @param  Collection  $topicsByLesson  Topic collection keyed by lesson_id
+     * @param  Collection<int|string, Collection<int, \stdClass>>  $topicsByLesson  Topic collection keyed by lesson_id
      * @param  bool  $activeOnly  Only include active study notes
-     * @return Collection Latest note per topic, keyed by topic_id
+     * @return Collection<int|string, \stdClass> Latest note per topic, keyed by topic_id
      */
     private function loadStudyNotes(Collection $topicsByLesson, bool $activeOnly): Collection
     {
@@ -237,7 +252,15 @@ class CourseOutlineService
             ->keyBy('topic_id');
     }
 
-    /** Assemble the final nested array: domains > lessons > topics > study_notes. */
+    /**
+     * Assemble the final nested array: domains > lessons > topics > study_notes.
+     *
+     * @param  Collection<int, \stdClass>  $domains
+     * @param  Collection<int|string, Collection<int, \stdClass>>  $lessonsByDomain
+     * @param  Collection<int|string, Collection<int, \stdClass>>  $topicsByLesson
+     * @param  Collection<int|string, \stdClass>  $notesByTopic
+     * @return array<int, array<string, mixed>>
+     */
     private function buildDomains(Collection $domains, Collection $lessonsByDomain, Collection $topicsByLesson, Collection $notesByTopic): array
     {
         return $domains->map(function ($domain) use ($lessonsByDomain, $topicsByLesson, $notesByTopic) {
@@ -318,14 +341,14 @@ class CourseOutlineService
                 ->keyBy('topic_id');
 
             $topicsByLesson = $topics->groupBy('lesson_id');
-            $lessonsByDomain = $lessons->groupBy(function ($lesson) use ($domains) {
+            $lessonsByDomain = $lessons->groupBy(function (\stdClass $lesson) use ($domains) {
                 foreach ($domains as $domain) {
                     if ((int) $lesson->number <= (int) $domain->number) {
-                        return $domain->id;
+                        return (int) $domain->id;
                     }
                 }
 
-                return $domains->last()?->id;
+                return (int) $domains->last()?->id;
             });
 
             return $domains->map(function ($domain) use ($lessonsByDomain, $topicsByLesson, $latestNotesByTopic) {

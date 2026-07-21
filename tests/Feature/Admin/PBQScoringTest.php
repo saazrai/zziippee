@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
+use App\Http\Middleware\CheckUserActive;
 use App\Models\PBQ;
 use App\Models\PBQAttempt;
 use App\Models\User;
@@ -272,7 +273,7 @@ test('PBQAttempt handles skipped answers when min_answers is set', function () {
     expect($result['correct'])->toEqual(1);
     expect($result['details'])->toHaveCount(2);
 
-    $skippedComponent = collect($result['details'])->firstWhere('component_id', 'comp_2');
+    $skippedComponent = collect((array) $result['details'])->firstWhere('component_id', 'comp_2');
     expect($skippedComponent['is_skipped'])->toBeTrue();
 });
 

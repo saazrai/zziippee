@@ -6,14 +6,14 @@ use App\Models\CourseScan;
 
 test('course scan model casts level to enum', function () {
     $model = new CourseScan;
-    $model->level = 'inventory';
+    $model->setAttribute('level', 'inventory');
     expect($model->level)->toBeInstanceOf(ScanLevel::class);
     expect($model->level)->toBe(ScanLevel::Inventory);
 });
 
 test('course scan model casts status to enum', function () {
     $model = new CourseScan;
-    $model->status = 'running';
+    $model->setAttribute('status', 'running');
     expect($model->status)->toBeInstanceOf(ScanStatus::class);
     expect($model->status)->toBe(ScanStatus::Running);
 });

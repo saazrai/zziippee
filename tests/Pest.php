@@ -56,7 +56,7 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function something(): void
 {
     // ..
 }
@@ -66,6 +66,8 @@ function something()
  * BaseModel's isFillable() override (a separate, wider-blast-radius bug not fixed here —
  * see docs/plans/2026-07-20-basemodel-isfillable-bug.md), so update the column directly.
  * Force it afterward so attempt-history ordering can be tested deterministically.
+ *
+ * @param  array<string, mixed>  $attributes
  */
 function createAssessmentAt(array $attributes, Carbon $createdAt): Assessment
 {

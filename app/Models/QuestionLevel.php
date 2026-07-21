@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\QuestionLevelFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class QuestionLevel extends BaseModel
 {
+    /** @use HasFactory<QuestionLevelFactory> */
     use HasFactory;
 
     /**

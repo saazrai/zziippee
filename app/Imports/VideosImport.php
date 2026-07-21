@@ -9,11 +9,11 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class VideosImport implements ToModel, WithHeadingRow
 {
-    public $createdCount = 0;
+    public int $createdCount = 0;
 
-    public $updatedCount = 0;
+    public int $updatedCount = 0;
 
-    public function model(array $row)
+    public function model(array $row): ?Video
     {
         $course = Course::where('code', $row['course_code'])->first();
         $domain = $course ? $course->domains()->where('name', $row['domain'])->first() : null;

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\DifficultyLevelFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DifficultyLevel extends BaseModel
 {
+    /** @use HasFactory<DifficultyLevelFactory> */
     use HasFactory;
 
     /**

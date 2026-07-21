@@ -22,7 +22,7 @@ class AgentRegistry
      * agent's token (e.g. it reconnects after losing its credentials) must go
      * through rotateToken() after proving ownership of the current token.
      *
-     * @param  array<string, mixed>  $capabilities
+     * @param  array<int, string>  $capabilities
      * @param  array<string, mixed>  $metadata
      * @return array{agent: Agent, token: string}
      */
@@ -80,7 +80,7 @@ class AgentRegistry
      * requester actually owns this agent (e.g. presented its current token)
      * before calling this — it does not check ownership itself.
      *
-     * @param  array<string, mixed>  $capabilities
+     * @param  array<int, string>  $capabilities
      * @param  array<string, mixed>  $metadata
      * @return array{agent: Agent, token: string}
      */
@@ -105,7 +105,7 @@ class AgentRegistry
     /**
      * Record a heartbeat from an agent.
      *
-     * @param  array<string, mixed>|null  $capabilities
+     * @param  array<int, string>|null  $capabilities
      * @param  array<string, mixed>|null  $metadata
      */
     public function heartbeat(Agent $agent, ?AgentStatus $status = null, ?array $capabilities = null, ?array $metadata = null): Agent
@@ -210,7 +210,7 @@ class AgentRegistry
      * same code can never both succeed — the loser sees enrollment_code_hash
      * already null and gets a clean null back, never a duplicate token.
      *
-     * @param  array<string, mixed>  $capabilities
+     * @param  array<int, string>  $capabilities
      * @param  array<string, mixed>  $metadata
      * @return array{agent: Agent, token: string}|null
      */

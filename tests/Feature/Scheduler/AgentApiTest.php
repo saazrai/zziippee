@@ -10,9 +10,15 @@ use App\Models\InventoryCourse;
 use App\Models\Worksheet;
 use App\Services\Scheduler\AgentRegistry;
 use App\Services\Scheduler\TaskQueue;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 
+/**
+ * @param  array<int, string>  $capabilities
+ * @param  array<string, mixed>  $extra
+ * @return TestResponse<JsonResponse>
+ */
 function registerAgent(string $name, array $capabilities = [], array $extra = []): TestResponse
 {
     $registry = app(AgentRegistry::class);

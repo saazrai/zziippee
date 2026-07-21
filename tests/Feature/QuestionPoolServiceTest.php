@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+/** @return array{course: Course, domain: Domain, objective: Objective, topic: Topic, concept: Concept} */
 function setupCurriculum(): array
 {
     $course = Course::factory()->create();

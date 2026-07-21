@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -46,6 +47,7 @@ class AssessmentResponse extends BaseModel
         return $this->belongsTo(Assessment::class);
     }
 
+    /** @return MorphTo<Model, $this> */
     public function questionable(): MorphTo
     {
         return $this->morphTo();

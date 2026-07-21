@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\QueriesDifficultyLevels;
+use Database\Factories\StudyNoteBlockFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class StudyNoteBlock extends Model
 {
+    /** @use HasFactory<StudyNoteBlockFactory> */
     use HasFactory, QueriesDifficultyLevels;
 
     protected $fillable = [
@@ -62,7 +64,7 @@ class StudyNoteBlock extends Model
      *
      * @param  array<string, mixed>|string|null  $value  Content to encode
      */
-    public function setContentAttribute($value)
+    public function setContentAttribute($value): void
     {
         if (is_array($value) && isset($value['settings'])) {
             if (is_string($value['settings'])) {
@@ -89,6 +91,7 @@ class StudyNoteBlock extends Model
         return $this->hasMany(StudyNoteBlockCompletion::class);
     }
 
+    /** @return HasOne<StudyNoteBlockCompletion, $this> */
     public function completionForUser(int $userId): HasOne
     {
         return $this->hasOne(StudyNoteBlockCompletion::class)->where('user_id', $userId);

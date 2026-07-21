@@ -41,6 +41,7 @@ function examEnrolledUser(Product $product): User
     return $user;
 }
 
+/** @param  array<string, mixed>  $configuration */
 function createExamType(array $configuration = []): ExamType
 {
     return ExamType::query()->create([
@@ -52,6 +53,7 @@ function createExamType(array $configuration = []): ExamType
     ]);
 }
 
+/** @param  array<string, mixed>  $examTypeConfiguration */
 function createExamSettingForProduct(Product $product, int $questionCount = 100, array $examTypeConfiguration = []): ExamSetting
 {
     return ExamSetting::query()->create([
@@ -423,7 +425,7 @@ test('results counts a question once per domain even when it maps to multiple to
     $response->assertOk();
     $response->assertInertia(function (AssertableInertia $page) use ($domain) {
         $page->component('learn/exams/Report');
-        $domains = collect($page->toArray()['props']['summary']['domains']['performance']);
+        $domains = collect((array) $page->toArray()['props']['summary']['domains']['performance']);
         $entry = $domains->firstWhere('id', $domain->id);
         expect($entry)->not->toBeNull();
         expect($entry['total'])->toBe(2);

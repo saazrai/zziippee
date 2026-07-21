@@ -19,6 +19,7 @@ class ProcessPaymentWebhookJob implements ShouldQueue
 
     public int $backoff = 10;
 
+    /** @param  array<string, mixed>  $payload */
     public function __construct(
         private readonly string $gateway,
         private readonly array $payload,

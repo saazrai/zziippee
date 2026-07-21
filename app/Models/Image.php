@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Storage;
@@ -15,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class Image extends BaseModel
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -41,6 +44,8 @@ class Image extends BaseModel
 
     /**
      * Get the owning imageable model
+     *
+     * @return MorphTo<Model, $this>
      */
     public function imageable(): MorphTo
     {

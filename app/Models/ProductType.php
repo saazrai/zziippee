@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\ProductTypeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class ProductType extends BaseModel
 {
+    /** @use HasFactory<ProductTypeFactory> */
     use HasFactory;
 
     /**

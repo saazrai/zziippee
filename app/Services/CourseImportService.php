@@ -45,7 +45,15 @@ class CourseImportService
         $spreadsheet->disconnectWorksheets();
 
         if (count($rows) < 2) {
-            return ['created' => 0, 'updated' => 0, 'total' => 0, 'errors' => []];
+            return [
+                'created' => 0,
+                'updated' => 0,
+                'total' => 0,
+                'errors' => [],
+                'exam_settings_created' => 0,
+                'exam_settings_updated' => 0,
+                'types_synced' => 0,
+            ];
         }
 
         $rawHeaders = array_shift($rows);

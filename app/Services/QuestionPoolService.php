@@ -17,6 +17,8 @@ class QuestionPoolService
      * Topic → objective → domain
      * Objective → domain
      * Domain (direct)
+     *
+     * @return Collection<int, Question>
      */
     public function forDomain(int $domainId): Collection
     {
@@ -46,6 +48,8 @@ class QuestionPoolService
 
     /**
      * All published questions belonging to an objective, via any questionable mapping level.
+     *
+     * @return Collection<int, Question>
      */
     public function forObjective(int $objectiveId): Collection
     {

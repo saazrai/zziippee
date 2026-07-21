@@ -17,6 +17,10 @@ use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
+/**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
 function importRow(array $overrides = []): array
 {
     return array_merge([
@@ -36,6 +40,7 @@ function importRow(array $overrides = []): array
     ], $overrides);
 }
 
+/** @return array{course: Course, domain: Domain, questionType: QuestionType, difficulty: DifficultyLevel, bloom: Bloom, lesson: Lesson} */
 function seedImportRelations(): array
 {
     $course = Course::factory()->create(['code' => 'CISSP-2026']);

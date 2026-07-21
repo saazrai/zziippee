@@ -15,6 +15,10 @@ trait QueriesDifficultyLevels
     /**
      * Filter records where difficulty_levels JSONB array contains ANY of the given levels.
      * Uses bound parameters to prevent SQL injection.
+     *
+     * @param  Builder<static>  $query
+     * @param  string|array<int, string>  $levels
+     * @return Builder<static>
      */
     public function scopeForDifficultyLevel(Builder $query, string|array $levels): Builder
     {
@@ -37,6 +41,10 @@ trait QueriesDifficultyLevels
 
     /**
      * Filter records where difficulty_levels JSONB array contains ALL of the given levels.
+     *
+     * @param  Builder<static>  $query
+     * @param  array<int, string>  $levels
+     * @return Builder<static>
      */
     public function scopeForAllDifficultyLevels(Builder $query, array $levels): Builder
     {

@@ -41,7 +41,7 @@ class Course extends BaseModel
         'is_active' => 'boolean',
     ];
 
-    /** @var array<int, string> */
+    /** @var list<string> */
     protected $appends = ['exam_duration_minutes', 'passing_score', 'total_questions'];
 
     public function getExamDurationMinutesAttribute(): ?int

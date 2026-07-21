@@ -18,6 +18,7 @@ class FileUploadService
         return $path;
     }
 
+    /** @param  array<string, mixed>  $options */
     public function uploadImage(UploadedFile $file, string $disk = 'public', string $directory = 'images', array $options = []): string
     {
         $allowedTypes = $options['allowed_types'] ?? ['jpg', 'jpeg', 'png', 'gif', 'webp'];
@@ -91,6 +92,7 @@ class FileUploadService
         return $destPath.'/'.basename($sourcePath);
     }
 
+    /** @return array<string, mixed> */
     public function getMetadata(string $path, string $disk = 'public'): array
     {
         return [

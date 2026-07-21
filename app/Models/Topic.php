@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Traits\HasQuestions;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class Topic extends BaseModel
 {
@@ -51,7 +51,8 @@ class Topic extends BaseModel
         return $this->belongsTo(Objective::class);
     }
 
-    public function domain(): Relation
+    /** @return HasOneThrough<Domain, Objective, $this> */
+    public function domain(): HasOneThrough
     {
         return $this->hasOneThrough(Domain::class, Objective::class, 'id', 'id', 'objective_id', 'domain_id');
     }

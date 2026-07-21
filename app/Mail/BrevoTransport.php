@@ -11,13 +11,14 @@ use GuzzleHttp\Client;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
+use Symfony\Component\Mime\Message;
 use Symfony\Component\Mime\MessageConverter;
 
 class BrevoTransport extends AbstractTransport
 {
-    protected $api;
+    protected TransactionalEmailsApi $api;
 
-    protected $apiKey;
+    protected string $apiKey;
 
     public function __construct(string $apiKey)
     {
@@ -31,7 +32,11 @@ class BrevoTransport extends AbstractTransport
 
     protected function doSend(SentMessage $message): void
     {
-        $email = MessageConverter::toEmail($message->getOriginalMessage());
+        $originalMessage = $message->getOriginalMessage();
+        if (! $originalMessage instanceof Message) {
+            throw new TransportException('Unable to send email via Brevo API: expected a structured Message instance.');
+        }
+        $email = MessageConverter::toEmail($originalMessage);
 
         $sendSmtpEmail = new SendSmtpEmail;
 

@@ -12,6 +12,10 @@ class PBQComponentService
      * Finds the component by ID in the PBQ's components array, updates its
      * position and optional size, persists the result, and returns the updated
      * component — or null if no matching component was found.
+     *
+     * @param  array<string, mixed>  $position
+     * @param  array<string, mixed>|null  $size
+     * @return array<string, mixed>|null
      */
     public function updateComponentPosition(PBQ $pbq, string $componentId, array $position, ?array $size = null): ?array
     {

@@ -9,6 +9,8 @@ class RazorpayPaymentService
 {
     /**
      * Create an order for the given order
+     *
+     * @return array{id: string}
      */
     public function createOrder(Order $order): array
     {
@@ -23,7 +25,7 @@ class RazorpayPaymentService
             ],
         ];
 
-        $razorpayOrder = $razorpay->order()->create($orderData);
+        $razorpayOrder = $razorpay->order->create($orderData);
 
         return [
             'id' => $razorpayOrder->id,
@@ -32,6 +34,8 @@ class RazorpayPaymentService
 
     /**
      * Verify payment signature
+     *
+     * @param  array{razorpay_order_id: string, razorpay_payment_id: string, razorpay_signature: string}  $paymentDetails
      */
     public function verifyPayment(array $paymentDetails): bool
     {
@@ -43,6 +47,6 @@ class RazorpayPaymentService
             'razorpay_signature' => $paymentDetails['razorpay_signature'],
         ];
 
-        return $razorpay->payment()->fetch($paymentDetails['razorpay_payment_id'])->verifySignature($attributes['razorpay_signature']);
+        return $razorpay->payment->fetch($paymentDetails['razorpay_payment_id'])->verifySignature($attributes['razorpay_signature']);
     }
 }

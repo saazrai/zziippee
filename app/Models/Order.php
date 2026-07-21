@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OrderStatus;
 use Carbon\Carbon;
+use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,7 @@ use OwenIt\Auditing\Contracts\Auditable;
  */
 class Order extends Model implements Auditable
 {
+    /** @use HasFactory<OrderFactory> */
     use AuditableTrait, HasFactory, SoftDeletes;
 
     public const STATUS_PENDING = 'pending';
@@ -121,6 +123,6 @@ class Order extends Model implements Auditable
      */
     public function getStatusEnum(): OrderStatus
     {
-        return OrderStatus::from($this->status);
+        return $this->status;
     }
 }

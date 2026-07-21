@@ -145,7 +145,7 @@ class Enrollment extends BaseModel implements Auditable
      */
     public function getStatusEnum(): EnrollmentStatus
     {
-        return EnrollmentStatus::from($this->status);
+        return $this->status;
     }
 
     /**

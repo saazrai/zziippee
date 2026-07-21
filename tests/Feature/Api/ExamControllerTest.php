@@ -33,6 +33,7 @@ function apiExamEnrolledUser(Product $product): User
     return $user;
 }
 
+/** @param  array<string, mixed>  $configuration */
 function createExamType(array $configuration = []): ExamType
 {
     return ExamType::query()->create([
@@ -44,6 +45,7 @@ function createExamType(array $configuration = []): ExamType
     ]);
 }
 
+/** @param  array<string, mixed>  $overrides */
 function createExamSetting(Product $product, array $overrides = []): ExamSetting
 {
     $examType = createExamType();
@@ -828,7 +830,7 @@ test('results counts a question once per domain even when it maps to multiple to
     $response = $this->actingAs($user)->getJson("/api/v1/learn/{$product->slug}/exams/{$assessment->id}/results");
 
     $response->assertOk();
-    $domains = collect($response->json('data.summary.domains'));
+    $domains = collect((array) $response->json('data.summary.domains'));
     $entry = $domains->firstWhere('id', $domain->id);
 
     expect($entry)->not->toBeNull();

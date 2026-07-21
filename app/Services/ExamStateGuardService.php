@@ -13,6 +13,7 @@ class ExamStateGuardService
      * Atomically increment the state version for optimistic concurrency control.
      *
      * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
      */
     public function bumpStateVersion(array $state): array
     {
@@ -37,6 +38,7 @@ class ExamStateGuardService
      * Register an idempotency key, trimming the history to the last 50 entries.
      *
      * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
      */
     public function registerIdempotencyKey(array $state, string $key): array
     {

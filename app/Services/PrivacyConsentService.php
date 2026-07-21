@@ -8,6 +8,8 @@ class PrivacyConsentService
 {
     /**
      * Get the user's full consent status for the cookie banner.
+     *
+     * @return array{consent_given: bool, consent_date: mixed, categories: array{strictly_necessary: bool, functional: bool, analytics: bool, marketing: bool}}
      */
     public function getConsentStatus(User $user): array
     {

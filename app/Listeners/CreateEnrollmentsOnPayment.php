@@ -13,12 +13,12 @@ class CreateEnrollmentsOnPayment implements ShouldQueue
     /**
      * Number of times to retry on failure.
      */
-    public $tries = 3;
+    public int $tries = 3;
 
     /**
      * Number of seconds to wait before retrying.
      */
-    public $backoff = 60;
+    public int $backoff = 60;
 
     public function handle(PaymentConfirmedEvent $event): void
     {

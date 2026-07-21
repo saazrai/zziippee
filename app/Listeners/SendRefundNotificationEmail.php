@@ -11,12 +11,12 @@ class SendRefundNotificationEmail implements ShouldQueue
     /**
      * Number of times to retry on failure.
      */
-    public $tries = 3;
+    public int $tries = 3;
 
     /**
      * Number of seconds to wait before retrying.
      */
-    public $backoff = 30;
+    public int $backoff = 30;
 
     /**
      * Handle the event.
@@ -30,8 +30,10 @@ class SendRefundNotificationEmail implements ShouldQueue
 
         // Send refund confirmation email
         Mail::raw("Hello {$user->name},\n\nYour refund has been processed successfully.\n\nRefund amount: {$currency} ".number_format($amount, 2)."\nOrder number: {$order->order_number}\nProcessed at: ".now()->format('M d, Y g:i A')."\n\nPlease allow 5-7 business days for the refund to appear in your account.\n\nThank you for your patience!",
-            $user->email,
-            'Refund Confirmation - '.config('app.name')
+            function ($message) use ($user) {
+                $message->to($user->email)
+                    ->subject('Refund Confirmation - '.config('app.name'));
+            }
         );
     }
 }

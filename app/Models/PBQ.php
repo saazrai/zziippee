@@ -21,10 +21,10 @@ use Illuminate\Support\Str;
  * @property string $instructions User instructions (HTML allowed)
  * @property string $background_image Path to background diagram image
  * @property string|null $scenario Scenario text shown to the user (markdown)
- * @property array $components Component definitions (includes drag_item and drag_target entries)
- * @property array|null $modals Canvas hotspot overlays that open modal dialogs
- * @property array $scoring Scoring configuration
- * @property array|null $metadata Additional metadata (tags, difficulty, option_groups, etc.)
+ * @property array<int, array<string, mixed>> $components Component definitions (includes drag_item and drag_target entries)
+ * @property array<int, array<string, mixed>>|null $modals Canvas hotspot overlays that open modal dialogs
+ * @property array<string, mixed> $scoring Scoring configuration
+ * @property array<string, mixed>|null $metadata Additional metadata (tags, difficulty, option_groups, etc.)
  * @property string $status draft | active | archived
  * @property string $description
  * @property Carbon|null $created_at
@@ -34,7 +34,7 @@ use Illuminate\Support\Str;
  * @property-read Carbon|null $published_at
  * @property-read Carbon|null $archived_at
  * @property-read string $slug
- * @property-read array $constraints
+ * @property-read array<string, mixed> $constraints
  */
 class PBQ extends BaseModel
 {
@@ -151,13 +151,13 @@ class PBQ extends BaseModel
     }
 
     /**
-       * @param  Builder<static>   $query
+     * @param  Builder<static>  $query
      * @return Builder<static>
      */
     public function scopePublished(Builder $query): Builder
-     {
-       return $query->where('status', 'active');
-     }
+    {
+        return $query->where('status', 'active');
+    }
     // ── Actions ──────────────────────────────────────────────────────────────
 
     public function publish(): void
@@ -181,11 +181,13 @@ class PBQ extends BaseModel
 
     // ── Accessors ─────────────────────────────────────────────────────────────
 
+    /** @return array<int, array<string, mixed>> */
     public function getOrderedComponentsAttribute(): array
     {
         return $this->components ?? [];
     }
 
+    /** @return array<string, mixed> */
     public function getScoringConfigAttribute(): array
     {
         return $this->scoring ?? [];

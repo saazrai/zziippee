@@ -20,13 +20,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $mode practice | exam | review | preview
  * @property int $current_step Current step index
  * @property int|null $time_remaining Seconds remaining (exam countdown)
- * @property array $answers User answers keyed by component ID
- * @property array|null $result Full scoring result
+ * @property array<string, mixed> $answers User answers keyed by component ID
+ * @property array<string, mixed>|null $result Full scoring result
  * @property float|null $score Final score percentage
  * @property int|null $total Total possible points
  * @property int|null $correct Number correct
  * @property int|null $incorrect Number incorrect
- * @property array|null $component_details Per-component scoring details
+ * @property array<string, mixed>|null $component_details Per-component scoring details
  * @property Carbon|null $started_at
  * @property Carbon|null $submitted_at
  * @property Carbon|null $graded_at
@@ -187,6 +187,9 @@ class PBQAttempt extends BaseModel
     /**
      * Calculate score from the stored answers against the given PBQ config.
      * Returns a structured result array with per-component breakdown.
+     *
+     * @param  array<string, mixed>  $pbqConfig
+     * @return array<string, mixed>
      */
     public function calculateScore(array $pbqConfig): array
     {
@@ -207,7 +210,7 @@ class PBQAttempt extends BaseModel
 
         foreach ($components as $component) {
             $componentId = $component['id'];
-            $correctAnswers = $component['correct_answers'] ?? [];
+            $correctAnswers = (array) ($component['correct_answers'] ?? []);
             $pointsPerSlot = $scoring['per_component_correct'] ?? 1;
 
             $componentAnswers = $answers[$componentId] ?? [];
@@ -326,6 +329,8 @@ class PBQAttempt extends BaseModel
 
     /**
      * Persist a scoring result onto the attempt record.
+     *
+     * @param  array<string, mixed>  $result
      */
     public function saveResult(array $result): void
     {

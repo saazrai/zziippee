@@ -8,10 +8,13 @@ use Illuminate\Support\Facades\Log;
 
 class DataAnonymizationService
 {
+    /** @var array<string, string> */
     protected array $anonymizationStrategies;
 
+    /** @var array<string, string> */
     protected array $replacementValues;
 
+    /** @var array<int, string> */
     protected array $excludeFields;
 
     public function __construct()
@@ -21,6 +24,7 @@ class DataAnonymizationService
         $this->excludeFields = config('privacy.anonymization.exclude_fields', []);
     }
 
+    /** @param  array<int, string>  $preserveFields */
     public function anonymizeUser(User $user, array $preserveFields = []): void
     {
         Log::info('Starting anonymization', ['user_id' => $user->id]);
@@ -31,6 +35,7 @@ class DataAnonymizationService
         Log::info('Completed anonymization', ['user_id' => $user->id]);
     }
 
+    /** @param  array<int, string>  $preserveFields */
     protected function anonymizeUserFields(User $user, array $preserveFields): void
     {
         $updates = [];
@@ -67,7 +72,7 @@ class DataAnonymizationService
     protected function anonymizePrivacyConsents(User $user): void
     {
         $user->privacyConsents()->update([
-            'ip_address' => $this->anonymizeIpAddress($user->privacyConsents()->first()?->ip_address ?? ''),
+            'ip_address' => $this->anonymizeIpAddress($user->privacyConsents()->first()->ip_address ?? ''),
             'user_agent' => 'Anonymized User Agent',
         ]);
     }
@@ -115,6 +120,7 @@ class DataAnonymizationService
         return '0.0.0.0';
     }
 
+    /** @return array{can_anonymize: bool, blockers: array<int, string>} */
     public function canAnonymizeUser(User $user): array
     {
         $blockers = [];
@@ -148,6 +154,7 @@ class DataAnonymizationService
         return false;
     }
 
+    /** @return array<string, mixed> */
     public function generateAnonymizationReport(User $user): array
     {
         return [

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\QuestionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +16,10 @@ use OwenIt\Auditing\Contracts\Auditable;
 class Question extends BaseModel implements Auditable
 {
     use Auditing;
+
+    /** @use HasFactory<QuestionFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     /**
@@ -184,18 +188,22 @@ class Question extends BaseModel implements Auditable
     /**
      * All topics via direct mappings plus topics reached through concept mappings.
      * Requires concepts and concepts.topics to be eager-loaded for performance.
+     *
+     * @return Collection<int, Topic>
      */
     public function allTopics(): Collection
     {
         $direct = $this->topics ?? collect();
         $viaConcepts = ($this->concepts ?? collect())
-            ->flatMap(fn ($concept) => $concept->topics ?? collect());
+            ->flatMap(fn (Concept $concept) => $concept->topics ?? collect());
 
         return $direct->merge($viaConcepts)->unique('id')->values();
     }
 
     /**
      * All courses this question belongs to, resolved via questionables hierarchy.
+     *
+     * @return Collection<int, Course>
      */
     public function getCoursesAttribute(): Collection
     {

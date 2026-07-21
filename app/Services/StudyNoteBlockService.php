@@ -10,6 +10,7 @@ class StudyNoteBlockService
 {
     public function __construct() {}
 
+    /** @param  array<string, mixed>  $payload */
     public function store(StudyNote $studyNote, array $payload): StudyNoteBlock
     {
         return DB::transaction(function () use ($studyNote, $payload) {
@@ -31,6 +32,7 @@ class StudyNoteBlockService
         });
     }
 
+    /** @param  array<string, mixed>  $payload */
     public function update(StudyNoteBlock $block, array $payload): StudyNoteBlock
     {
         $block->update($payload);
@@ -43,6 +45,7 @@ class StudyNoteBlockService
         $block->delete();
     }
 
+    /** @param  array<int, int>  $orderedIds */
     public function reorder(StudyNote $studyNote, array $orderedIds): void
     {
         DB::transaction(function () use ($studyNote, $orderedIds) {

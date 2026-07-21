@@ -103,7 +103,7 @@ test('active scope filters by status column when available', function () {
     $activeModels = $model::active()->get();
 
     expect($activeModels)->toHaveCount(1);
-    expect($activeModels->first()->id)->toBe($activeModel->id);
+    expect((int) $activeModels->first()->id)->toBe((int) $activeModel->id);
 });
 
 test('ordered scope orders by sort_order if available', function () {
@@ -138,8 +138,8 @@ test('ordered scope falls back to created_at desc when no order column', functio
 
     $orderedModels = $model::ordered()->get();
 
-    expect($orderedModels->first()->id)->toBe($secondModel->id);
-    expect($orderedModels->last()->id)->toBe($firstModel->id);
+    expect((int) $orderedModels->first()->id)->toBe((int) $secondModel->id);
+    expect((int) $orderedModels->last()->id)->toBe((int) $firstModel->id);
 });
 
 test('to array removes sensitive fields automatically', function () {

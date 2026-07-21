@@ -129,6 +129,8 @@ class GoogleSheetsService
 
     /**
      * Check if a given sheet tab is a question/MCQ tab.
+     *
+     * @param  array<int, mixed>  $headerRow
      */
     public static function isQuestionTab(string $tabName, array $headerRow = []): bool
     {

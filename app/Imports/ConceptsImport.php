@@ -11,14 +11,15 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class ConceptsImport implements ToModel, WithBatchInserts, WithChunkReading, WithHeadingRow
 {
-    public $createdCount = 0;
+    public int $createdCount = 0;
 
-    public $updatedCount = 0;
+    public int $updatedCount = 0;
 
-    public $errorCount = 0;
+    public int $errorCount = 0;
 
-    public $processedRows = 0;
+    public int $processedRows = 0;
 
+    /** @var callable|null */
     protected $progressCallback = null;
 
     public function __construct(?callable $progressCallback = null)

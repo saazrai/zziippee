@@ -40,7 +40,7 @@ class LogFileManagerService
      *
      * Returns up to 100 entries, newest first.
      *
-     * @return array<int, array{timestamp: string, environment: string, level: string, message: string, context: array, raw: string}>
+     * @return array<int, array{timestamp: string, environment: string, level: string, message: string, context: array<array-key, mixed>, raw: string}>
      */
     public function getLogEntries(string $logPath, string $filename, ?string $date = null, ?string $dateFrom = null, ?string $dateTo = null): array
     {
@@ -100,7 +100,7 @@ class LogFileManagerService
     /**
      * Parse a single Laravel-format log line into a structured entry.
      *
-     * @return array{timestamp: string, environment: string, level: string, message: string, context: array, raw: string}
+     * @return array{timestamp: string, environment: string, level: string, message: string, context: array<array-key, mixed>, raw: string}
      */
     public function parseLogLine(string $line): array
     {
@@ -112,11 +112,7 @@ class LogFileManagerService
 
             if (preg_match('/^(.+?) (\{.+\})$/', $message, $contextMatches)) {
                 $message = $contextMatches[1];
-                try {
-                    $context = json_decode($contextMatches[2], true) ?? [];
-                } catch (\Exception $e) {
-                    // Keep original message if JSON parsing fails
-                }
+                $context = json_decode($contextMatches[2], true) ?? [];
             }
 
             return [

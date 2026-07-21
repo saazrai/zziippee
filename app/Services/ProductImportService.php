@@ -94,7 +94,13 @@ class ProductImportService
         ];
     }
 
-    /** @return array{int, int, list, array<string,Product>} */
+    /**
+     * @param  array<int, array<int, mixed>>  $rows
+     * @param  Collection<string, Course>  $courses
+     * @param  callable(array{processed:int,total:int,message:string}):void  $progress
+     * @param  list<array{row_number:int|null,message:string}>  $errors
+     * @return array{int, int, list<array{row_number:int|null,message:string}>, array<string,Product>}
+     */
     private function importProducts(
         array $rows,
         Collection $courses,
@@ -189,7 +195,13 @@ class ProductImportService
         return [$created, $updated, $errors, $productsByName];
     }
 
-    /** @return array{int, int, list} */
+    /**
+     * @param  array<int, array<int, mixed>>  $rows
+     * @param  array<string, Product>  $productsByName
+     * @param  callable(array{processed:int,total:int,message:string}):void  $progress
+     * @param  list<array{row_number:int|null,message:string}>  $errors
+     * @return array{int, int, list<array{row_number:int|null,message:string}>}
+     */
     private function importPrices(
         array $rows,
         array $productsByName,
@@ -289,7 +301,13 @@ class ProductImportService
         return [$priceCreated, $priceUpdated, $errors];
     }
 
-    /** @return array{int, list} */
+    /**
+     * @param  array<int, array<int, mixed>>  $rows
+     * @param  array<string, Product>  $productsByName
+     * @param  callable(array{processed:int,total:int,message:string}):void  $progress
+     * @param  list<array{row_number:int|null,message:string}>  $errors
+     * @return array{int, list<array{row_number:int|null,message:string}>}
+     */
     private function importTypes(
         array $rows,
         array $productsByName,

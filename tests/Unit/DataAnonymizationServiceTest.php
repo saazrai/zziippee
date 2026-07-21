@@ -19,7 +19,7 @@ beforeEach(function () {
 });
 
 test('service can be instantiated', function () {
-    expect($this->service)->toBeInstanceOf(DataAnonymizationService::class);
+    expect(new DataAnonymizationService)->toBeInstanceOf(DataAnonymizationService::class);
 });
 
 test('anonymize user updates basic user fields', function () {

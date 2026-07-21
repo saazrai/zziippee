@@ -111,6 +111,10 @@ class ExamQuestionSelectionService
             ->all();
     }
 
+    /**
+     * @param  array<int, array{id:int, weight:int}>  $weightedDomains
+     * @param  array<int, int>  $excludedQuestionIds
+     */
     public function selectNextWeightedQuestionId(int $courseId, array $weightedDomains, array $excludedQuestionIds, bool $examOnly = false): ?int
     {
         if (empty($weightedDomains)) {
@@ -128,6 +132,7 @@ class ExamQuestionSelectionService
         return $this->pool->randomIdForCourse($courseId, $excludedQuestionIds, $examOnly);
     }
 
+    /** @param  array<int, array{id:int, weight:int}>  $weightedDomains */
     private function pickDomainByWeight(array $weightedDomains): ?int
     {
         $totalWeight = 0;

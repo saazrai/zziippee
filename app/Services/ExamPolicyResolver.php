@@ -10,6 +10,8 @@ class ExamPolicyResolver
 {
     /**
      * Resolve effective learner-facing exam policy.
+     *
+     * @return array{allow_skip: bool, allow_backtrack: bool, allow_mark_for_review: bool, allow_review_before_submit: bool, allow_review_after_submit: bool, adaptive_mode: bool, navigation_mode: string}
      */
     public function resolve(ExamSetting $setting): array
     {
@@ -50,6 +52,7 @@ class ExamPolicyResolver
      * Merge persisted state policy with latest setting policy.
      *
      * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
      */
     public function resolveFromState(array $state, ?ExamSetting $setting): array
     {

@@ -57,6 +57,10 @@ class LearnerProficiency extends BaseModel
         return $this->belongsTo(Assessment::class, 'source_assessment_id');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
     public function scopeForUser(Builder $query, int $userId, int $productId): Builder
     {
         return $query->where('user_id', $userId)->where('product_id', $productId);

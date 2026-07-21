@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasQuestions;
+use Database\Factories\ObjectiveFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Objective extends BaseModel
 {
+    /** @use HasFactory<ObjectiveFactory> */
     use HasFactory, HasQuestions;
 
     protected $table = 'objectives';

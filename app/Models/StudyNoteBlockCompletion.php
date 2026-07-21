@@ -45,6 +45,7 @@ class StudyNoteBlockCompletion extends Model
         return $this->belongsTo(StudyNoteBlock::class);
     }
 
+    /** @param  array<string, mixed>  $data */
     public function markCompleted(array $data = []): void
     {
         $this->update([
@@ -69,6 +70,7 @@ class StudyNoteBlockCompletion extends Model
         ]);
     }
 
+    /** @return array<int, int> */
     public static function getCompletedBlockIds(int $userId, string $studyNoteId): array
     {
         return static::join('study_note_blocks', 'study_note_block_completions.study_note_block_id', '=', 'study_note_blocks.id')

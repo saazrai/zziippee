@@ -17,8 +17,8 @@ use OwenIt\Auditing\Contracts\Auditable;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
- * @property-read int $login_count
- * @property-read Carbon|null $last_login_at
+ * @property int $login_count
+ * @property Carbon|null $last_login_at
  */
 class User extends Authenticatable implements Auditable, MustVerifyEmail
 {
@@ -74,6 +74,8 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
 
     /**
      * Audit configuration
+     *
+     * @var array<int, string>
      */
     protected $auditExclude = [
         'password',
@@ -81,7 +83,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
         'email_verified_at',
     ];
 
-    protected $auditStrict = true;
+    protected bool $auditStrict = true;
 
     /**
      * Find a user by email address
@@ -143,15 +145,15 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
             ->withTimestamps();
     }
 
-     /**
-      * User course enrollments (alias for admin controller).
-      *
-      * @return HasMany<Enrollment, $this>
-      */
+    /**
+     * User course enrollments (alias for admin controller).
+     *
+     * @return HasMany<Enrollment, $this>
+     */
     public function courseEnrollments(): HasMany
-     {
+    {
         return $this->hasMany(Enrollment::class);
-     }
+    }
 
     public function hasAccessToProduct(Product $product): bool
     {
@@ -180,6 +182,8 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
 
     /**
      * Get user's consent status for cookie banner
+     *
+     * @return array{consent_given: bool, consent_date: mixed, categories: array{strictly_necessary: bool, functional: bool, analytics: bool, marketing: bool}}
      */
     public function getConsentStatus(): array
     {

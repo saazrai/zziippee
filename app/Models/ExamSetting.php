@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ExamSetting extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory, SoftDeletes;
 
     protected $table = 'exam_settings';
@@ -58,7 +60,7 @@ class ExamSetting extends Model
     /**
      * Get a human-readable duration.
      */
-    public function getDurationForHumansAttribute()
+    public function getDurationForHumansAttribute(): string
     {
         $hours = floor($this->duration_minutes / 60);
         $minutes = $this->duration_minutes % 60;
@@ -75,7 +77,7 @@ class ExamSetting extends Model
     /**
      * Check if attempts are unlimited.
      */
-    public function getHasUnlimitedAttemptsAttribute()
+    public function getHasUnlimitedAttemptsAttribute(): bool
     {
         return $this->max_attempts === 0;
     }

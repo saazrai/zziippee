@@ -183,7 +183,7 @@ test('product types are ordered by name', function () {
         ->getJson(route('admin.master.product-types.index'));
 
     $response->assertStatus(200);
-    $names = $response->json('data.*.name');
+    $names = (array) $response->json('data.*.name');
     expect($names)->toEqual(collect($names)->sort()->values()->all());
 });
 

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Database\Factories\BloomFactory;
 use Database\Factories\ConceptFactory;
 use Database\Factories\CourseFactory;
 use Database\Factories\CourseLevelFactory;
@@ -15,7 +14,6 @@ use Database\Factories\InventoryVendorFactory;
 use Database\Factories\PBQFactory;
 use Database\Factories\QuestionTypeFactory;
 use Database\Factories\TopicFactory;
-use Database\Factories\UserFactory;
 use Database\Factories\VendorFactory;
 use Database\Factories\WorksheetFactory;
 use Database\Factories\WorksheetStatisticFactory;
@@ -32,20 +30,21 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BaseModel extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     /**
      * The attributes that aren't mass assignable.
      * By default, we protect all attributes unless explicitly allowed via $fillable
      *
-     * @var array<string>|bool
+     * @var array<string>
      */
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
     /**
      * The attributes that should be hidden for serialization.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $hidden = [
         'password',
@@ -77,15 +76,13 @@ class BaseModel extends Model
     /**
      * Get a new factory instance for the model.
      *
-     * @return Factory
+     * @return QuestionTypeFactory|DifficultyLevelFactory|ConceptFactory|CourseFactory|CourseLevelFactory|DomainFactory|EnrollmentFactory|PBQFactory|TopicFactory|VendorFactory|InventoryVendorFactory|InventoryCourseFactory|CourseScanFactory|WorksheetFactory|WorksheetStatisticFactory|null
      */
     protected static function newFactory()
     {
         return match (static::class) {
-            User::class => new UserFactory,
             QuestionType::class => new QuestionTypeFactory,
             DifficultyLevel::class => new DifficultyLevelFactory,
-            Bloom::class => new BloomFactory,
             Concept::class => new ConceptFactory,
             Course::class => new CourseFactory,
             CourseLevel::class => new CourseLevelFactory,
@@ -166,7 +163,7 @@ class BaseModel extends Model
      * Convert the model instance to an array.
      * Hide sensitive fields automatically
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function toArray()
     {
@@ -207,6 +204,7 @@ class BaseModel extends Model
      * Helper method to safely update model attributes
      * This method validates that only fillable attributes are updated
      *
+     * @param  array<string, mixed>  $attributes
      * @return bool
      */
     public function safeUpdate(array $attributes)

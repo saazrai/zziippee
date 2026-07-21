@@ -59,7 +59,7 @@ abstract class DuskTestCase extends BaseTestCase
             '--incognito',
         ];
 
-        $headlessValue = $_ENV['DUSK_HEADLESS'] ?? $_SERVER['DUSK_HEADLESS'] ?? env('DUSK_HEADLESS', 'true');
+        $headlessValue = $_ENV['DUSK_HEADLESS'] ?? $_SERVER['DUSK_HEADLESS'] ?? (getenv('DUSK_HEADLESS') ?: 'true');
         $isHeadless = filter_var($headlessValue, FILTER_VALIDATE_BOOL);
 
         if ($isHeadless) {
@@ -75,7 +75,7 @@ abstract class DuskTestCase extends BaseTestCase
         }
 
         return RemoteWebDriver::create(
-            $_ENV['DUSK_DRIVER_URL'] ?? env('DUSK_DRIVER_URL', 'http://localhost:9515'),
+            $_ENV['DUSK_DRIVER_URL'] ?? (getenv('DUSK_DRIVER_URL') ?: 'http://localhost:9515'),
             DesiredCapabilities::chrome()->setCapability(
                 ChromeOptions::CAPABILITY, $options
             )
@@ -97,7 +97,7 @@ abstract class DuskTestCase extends BaseTestCase
      */
     protected static function runningInSail(): bool
     {
-        return env('DUSK_RUNNING_IN_SAIL', false);
+        return filter_var(getenv('DUSK_RUNNING_IN_SAIL') ?: false, FILTER_VALIDATE_BOOL);
     }
 
     /**
@@ -110,11 +110,11 @@ abstract class DuskTestCase extends BaseTestCase
         config()->set('database.default', 'pgsql');
         config()->set('database.connections.pgsql', [
             'driver' => 'pgsql',
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '5432'),
-            'database' => env('DB_DATABASE', 'zziippee_test'),
-            'username' => env('DB_USERNAME', 'saaz'),
-            'password' => env('DB_PASSWORD', 'Password'),
+            'host' => getenv('DB_HOST') ?: '127.0.0.1',
+            'port' => getenv('DB_PORT') ?: '5432',
+            'database' => getenv('DB_DATABASE') ?: 'zziippee_test',
+            'username' => getenv('DB_USERNAME') ?: 'saaz',
+            'password' => getenv('DB_PASSWORD') ?: 'Password',
             'charset' => 'utf8',
             'prefix' => '',
             'prefix_indexes' => true,
@@ -126,6 +126,6 @@ abstract class DuskTestCase extends BaseTestCase
      */
     public function baseUrl(): string
     {
-        return env('APP_URL', 'http://127.0.0.1:8000');
+        return getenv('APP_URL') ?: 'http://127.0.0.1:8000';
     }
 }

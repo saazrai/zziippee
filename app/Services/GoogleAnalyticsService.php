@@ -23,6 +23,8 @@ class GoogleAnalyticsService
 
     /**
      * Get the Google Analytics stream configuration.
+     *
+     * @return array<string, mixed>
      */
     public static function getStreamConfig(): array
     {
@@ -65,6 +67,8 @@ class GoogleAnalyticsService
 
     /**
      * Get JavaScript code for custom event tracking.
+     *
+     * @param  array<string, mixed>  $parameters
      */
     public static function trackEvent(string $eventName, array $parameters = []): string
     {
