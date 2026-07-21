@@ -60,6 +60,7 @@
                             :showLabels="true"
                             :isReview="phase === 'reviewing'"
                             class="rounded-lg border border-gray-300 bg-white px-4 py-2 shadow-sm dark:border-slate-600 dark:bg-slate-800"
+                            @question-tick="handleQuestionTick"
                         />
                     </div>
                 </div>
@@ -511,6 +512,7 @@ import Type6 from '@/components/quiz-types/Type6.vue';
 import Type6Review from '@/components/quiz-types/Type6Review.vue';
 import Type7 from '@/components/quiz-types/Type7.vue';
 import Type7Review from '@/components/quiz-types/Type7Review.vue';
+import { useInactivityAutoPause } from '@/composables/useInactivityAutoPause';
 import { useTheme } from '@/composables/useTheme';
 import { Head, Link, router } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -651,6 +653,20 @@ export default {
             return { ...this.currentQuestion, ...revealed };
         },
     },
+    created() {
+        this.inactivityAutoPause = useInactivityAutoPause({
+            thresholdSeconds: 300,
+            dialogCopy: {
+                title: 'Paused due to Inactivity',
+                message: 'You were inactive for too long. The quiz will be paused.',
+                pauseLabel: 'Pause Quiz Now',
+                continueLabel: 'Continue',
+            },
+            onWarn: () => this.$refs.timer?.pause(),
+            onContinue: () => this.$refs.timer?.resume(),
+            onPause: () => this.confirmPause(),
+        });
+    },
     methods: {
         difficultyLabel(id) {
             return DIFFICULTY_LABELS[id] ?? 'Medium';
@@ -743,6 +759,7 @@ export default {
             this.phase = 'answering';
             this.saveError = null;
             this.$refs.timer?.resetQuestionTimer();
+            this.inactivityAutoPause.resetForNewQuestion();
         },
         goToResults() {
             if (this.adaptiveRedirectUrl) {
@@ -756,6 +773,7 @@ export default {
             this.phase = this.submittedIdsMap[nextQuestion.id] ? 'reviewing' : 'answering';
             this.saveError = null;
             this.$refs.timer?.resetQuestionTimer();
+            this.inactivityAutoPause.resetForNewQuestion();
         },
         navigateBack() {
             if (this.currentIndex === 0) return;
@@ -763,6 +781,7 @@ export default {
             this.phase = 'reviewing';
             this.saveError = null;
             this.$refs.timer?.resetQuestionTimer();
+            this.inactivityAutoPause.resetForNewQuestion();
         },
         navigateTo(idx) {
             if (!this.submittedIdsMap[this.questions[idx].id]) return;
@@ -771,9 +790,13 @@ export default {
             this.saveError = null;
             this.showPaletteDrawer = false;
             this.$refs.timer?.resetQuestionTimer();
+            this.inactivityAutoPause.resetForNewQuestion();
         },
         pauseTest() {
             this.showPauseConfirm = true;
+        },
+        handleQuestionTick(questionSeconds) {
+            this.inactivityAutoPause.handleQuestionTick(questionSeconds);
         },
         async confirmPause() {
             const elapsed = this.$refs.timer?.totalTimer ?? 0;
