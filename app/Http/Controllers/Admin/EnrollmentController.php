@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Response;
 
 /**
  * EnrollmentController
@@ -34,7 +35,7 @@ class EnrollmentController extends InertiaController
      * - Search by user name/email, course name/code, or product name
      * - Filter by status, course, user, and date range
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $this->authorize('viewAny', Enrollment::class);
 
@@ -102,7 +103,7 @@ class EnrollmentController extends InertiaController
      * Shows enrollment details including associated user, course, product,
      * order information, and enrollment history.
      */
-    public function show(Enrollment $enrollment)
+    public function show(Enrollment $enrollment): Response
     {
         $this->authorize('view', $enrollment);
 
@@ -228,6 +229,8 @@ class EnrollmentController extends InertiaController
      *
      * Returns counts for total, active, completed, revoked, expired enrollments
      * plus count of enrollments expiring within the next 7 days.
+     *
+     * @return array<string, int>
      */
     private function getEnrollmentStatistics(): array
     {

@@ -116,6 +116,9 @@ class DashboardController extends Controller
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildExamStats(): array
     {
         $completedAttempts = Assessment::query()
@@ -140,6 +143,9 @@ class DashboardController extends Controller
         ];
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     private function buildExamDomainWeaknesses(): array
     {
         $responses = AssessmentResponse::query()

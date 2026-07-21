@@ -14,6 +14,8 @@ abstract class InertiaController extends BaseController
 
     /**
      * Share common data with all Inertia views.
+     *
+     * @return array<string, mixed>
      */
     protected function shareCommonData(): array
     {
@@ -50,6 +52,8 @@ abstract class InertiaController extends BaseController
 
     /**
      * Render Inertia page with common data.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function inertia(string $page, array $data = []): Response
     {

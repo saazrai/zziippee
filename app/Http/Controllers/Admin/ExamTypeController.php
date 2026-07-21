@@ -160,6 +160,9 @@ class ExamTypeController extends Controller
         return back()->with('success', 'Exam type status updated successfully.');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function normalizeConfiguration(mixed $configuration): array
     {
         if ($configuration === null || $configuration === '') {
@@ -186,6 +189,9 @@ class ExamTypeController extends Controller
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>  $configuration
+     */
     private function validateConfigurationKeys(array $configuration): void
     {
         $allowedKeys = [

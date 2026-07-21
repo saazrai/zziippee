@@ -63,7 +63,7 @@ class AgentsController extends Controller
                 'type' => $task->type->value,
                 'status' => $task->status->value,
                 'priority' => $task->priority,
-                'agent_name' => $task->agent?->name ?? 'Unknown Agent',
+                'agent_name' => $task->agent->name ?? 'Unknown Agent',
                 'agent' => $task->agent ? [
                     'id' => $task->agent->id,
                     'name' => $task->agent->name,
