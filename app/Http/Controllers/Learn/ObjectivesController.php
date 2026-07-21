@@ -327,10 +327,21 @@ class ObjectivesController extends Controller
     ): JsonResponse {
         $result = app(AdaptivePracticeService::class)->recordAnswer($assessment, $metadata, $question, $isCorrect, $objective);
 
+        // Reveal is always for the question just answered, never the next
+        // (unanswered) one — formatAdaptiveQuestion() deliberately withholds
+        // the answer key for next_question so it isn't leaked beforehand.
+        $shuffled = OptionShuffler::shuffle(
+            $question->id,
+            is_array($question->options) ? $question->options : [],
+            is_array($question->justifications) ? $question->justifications : []
+        );
+
         if ($result['is_done']) {
             return response()->json([
                 'saved' => true,
                 'is_correct' => $isCorrect,
+                'correct_options' => $question->correct_options ?? [],
+                'justifications' => $shuffled['justifications'],
                 'is_done' => true,
                 'proficiency' => $result['proficiency'],
                 'redirect' => route('learn.objectives.test.review', [$product->slug, $objective->slug, $assessment->id]),
@@ -340,6 +351,8 @@ class ObjectivesController extends Controller
         return response()->json([
             'saved' => true,
             'is_correct' => $isCorrect,
+            'correct_options' => $question->correct_options ?? [],
+            'justifications' => $shuffled['justifications'],
             'is_done' => false,
             'next_question' => $this->formatAdaptiveQuestion($result['next_question']),
             'adaptive_progress' => $result['adaptive_progress'],

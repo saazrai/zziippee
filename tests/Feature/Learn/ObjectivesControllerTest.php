@@ -134,6 +134,119 @@ test('saveAnswer for adaptive assessment does not leak correct_options or justif
         ->assertJsonMissingPath('next_question.justifications');
 });
 
+test('saveAnswer reveals correct_options and justifications for the just-answered adaptive question', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'obj-slug-3']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-web-reveal-1']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $difficulty = DifficultyLevel::factory()->create(['difficulty_score' => 3]);
+    $currentQuestion = Question::factory()->create([
+        'options' => ['A', 'B'],
+        'correct_options' => ['A'],
+        'justifications' => ['A' => 'Because A is right.', 'B' => 'B is wrong because...'],
+        'difficulty_id' => $difficulty->id,
+    ]);
+    $currentQuestion->objectives()->attach($objective);
+
+    // A second question in the same objective so AdaptivePracticeService has
+    // something to advance to instead of finishing the session immediately.
+    $nextQuestionSource = Question::factory()->create(['correct_options' => ['C']]);
+    $nextQuestionSource->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 10,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'current_question_id' => $currentQuestion->id,
+            'question_ids' => [],
+            'current_difficulty' => 3,
+            'difficulty_history' => [],
+            'result_history' => [],
+            'max_questions' => 10,
+            'min_questions' => 5,
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson(route('learn.objectives.test.answer', [$product->slug, $objective->slug, $assessment->id]), [
+        'question_id' => $currentQuestion->id,
+        'selected_options' => ['A'],
+    ]);
+
+    $response->assertOk()
+        ->assertJsonPath('is_done', false)
+        ->assertJsonPath('correct_options', ['A'])
+        ->assertJsonCount(2, 'justifications');
+});
+
+test('saveAnswer reveals correct_options and justifications for the final adaptive question too', function () {
+    $user = User::factory()->create();
+    $course = Course::factory()->create();
+    $domain = Domain::factory()->for($course)->create();
+    $objective = Objective::factory()->for($domain)->create(['slug' => 'obj-slug-4']);
+    $product = Product::factory()->for($course)->create(['slug' => 'test-web-reveal-final']);
+
+    $order = Order::factory()->paid()->create(['user_id' => $user->id]);
+    OrderItem::factory()->for($product)->for($order)->create();
+
+    $difficulty = DifficultyLevel::factory()->create(['difficulty_score' => 3]);
+    $currentQuestion = Question::factory()->create([
+        'options' => ['A', 'B'],
+        'correct_options' => ['A'],
+        'justifications' => ['A' => 'Because A is right.', 'B' => 'B is wrong because...'],
+        'difficulty_id' => $difficulty->id,
+    ]);
+    $currentQuestion->objectives()->attach($objective);
+
+    $assessment = Assessment::create([
+        'user_id' => $user->id,
+        'product_id' => $product->id,
+        'type' => 'objective',
+        'status' => 'in_progress',
+        'total_questions' => 1,
+        'answered_questions' => 0,
+        'correct_answers' => 0,
+        'started_at' => now(),
+        'metadata' => [
+            'objective_id' => $objective->id,
+            'adaptive' => true,
+            'current_question_id' => $currentQuestion->id,
+            'question_ids' => [],
+            'current_difficulty' => 3,
+            'difficulty_history' => [],
+            'result_history' => [],
+            'max_questions' => 1,
+            'min_questions' => 1,
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->postJson(route('learn.objectives.test.answer', [$product->slug, $objective->slug, $assessment->id]), [
+        'question_id' => $currentQuestion->id,
+        'selected_options' => ['A'],
+    ]);
+
+    $response->assertOk()
+        ->assertJsonPath('is_done', true)
+        ->assertJsonPath('correct_options', ['A'])
+        ->assertJsonCount(2, 'justifications');
+});
+
 test('attempts page lists every attempt for the objective newest first with summary stats', function () {
     $user = User::factory()->create();
     $course = Course::factory()->create();
