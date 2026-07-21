@@ -1,5 +1,4 @@
 #!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
 
 # Run linting
 npm run lint
@@ -17,5 +16,24 @@ fi
 
 # Clean up build files
 rm -rf public/build
+
+# PHP checks — only when PHP files are actually staged, scoped to those files for speed.
+# This exists because the equivalent CI gate (.github/workflows/phpstan.yml) silently never
+# ran for ~3 months (malformed YAML — see docs/TROUBLESHOOTING.md §Composer / PHP), during
+# which ~3000 PHPStan errors accumulated with nothing catching them locally either.
+STAGED_PHP=$(git diff --cached --name-only --diff-filter=ACMR -- '*.php')
+if [ -n "$STAGED_PHP" ]; then
+    echo "🔍 Checking PHP formatting (Pint)..."
+    if ! echo "$STAGED_PHP" | xargs ./vendor/bin/pint --test; then
+        echo "❌ Pint formatting check failed - run 'php artisan pint' to fix"
+        exit 1
+    fi
+
+    echo "🔍 Running PHPStan on staged PHP files..."
+    if ! echo "$STAGED_PHP" | xargs ./vendor/bin/phpstan analyse --memory-limit=1G; then
+        echo "❌ PHPStan found errors in staged files - fix them before committing"
+        exit 1
+    fi
+fi
 
 echo "✅ All validations passed!"

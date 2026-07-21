@@ -2,7 +2,7 @@
 
 *Version 1.1 · Last updated 2026-07-18*
 
-Canonical standards for all code in this repository. Supersedes `CODING-STANDARDS.md` (kept as a pointer). Enforced by tooling where possible: Pint (`pint.json`, laravel preset), PHPStan level 6 (`phpstan.neon`), ESLint + Prettier (+ tailwind & organize-imports plugins), `npm run lint:naming`.
+Canonical standards for all code in this repository. Supersedes `CODING-STANDARDS.md` (kept as a pointer). Enforced by tooling where possible: Pint (`pint.json`, laravel preset), PHPStan level 6 (`phpstan.neon`), ESLint + Prettier (+ tailwind & organize-imports plugins), `npm run lint:naming`. Pint + PHPStan run on staged PHP files via `.husky/pre-commit` (in addition to `.github/workflows/phpstan.yml`/`lint.yml` in CI) — a belt-and-suspenders setup after both gates were separately found silently non-functional for months (see `docs/TROUBLESHOOTING.md` §Composer / PHP). If you ever suspect a gate isn't actually running (no output, instant pass on code you know is broken), verify it directly — `git hook run pre-commit` for the local hook — rather than trusting a green check.
 
 Related: [CLAUDE.md](../CLAUDE.md) (condensed rules) · [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md) · [TESTING_GUIDE.md](TESTING_GUIDE.md)
 
