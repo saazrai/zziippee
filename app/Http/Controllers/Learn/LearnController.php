@@ -83,6 +83,8 @@ class LearnController extends Controller
 
     /**
      * Domains -> lessons -> topics -> study notes (metadata) for learner navigation.
+     *
+     * @return array<string, mixed>
      */
     protected function courseOutlineForProduct(Product $product): array
     {
@@ -184,6 +186,9 @@ class LearnController extends Controller
 
     /**
      * Map product type slugs to their route names
+     */
+    /**
+     * @return array<string, string|null>
      */
     private function productTypeRouteMap(): array
     {

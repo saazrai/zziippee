@@ -329,8 +329,8 @@ class CourseController extends Controller
                 'level' => 'Beginner',
                 'topic' => [
                     'id' => $topic?->id,
-                    'name' => $topic?->name ?? $note->title,
-                    'code' => $topic?->code ?? $note->slug,
+                    'name' => $topic->name ?? $note->title,
+                    'code' => $topic->code ?? $note->slug,
                     'domain' => $topic?->domain ? ['id' => $topic->domain->id, 'name' => $topic->domain->name] : null,
                 ],
                 'user_progress' => null,
@@ -467,7 +467,7 @@ class CourseController extends Controller
             'lesson' => [
                 'id' => $lesson->id,
                 'name' => $lesson->name,
-                'topics' => $lesson->topics->map(fn ($topic) => ['id' => $topic->id, 'name' => $topic->name])->values(),
+                'topics' => $lesson->topics->map(fn ($topic) => ['id' => $topic->id, 'name' => $topic->name])->values()->all(),
             ],
             'total_cards' => 0,
             'mastered' => 0,

@@ -210,7 +210,7 @@ class ExamsController extends Controller
 
     public function resume(
         Product $product,
-        $assessment,
+        string $assessment,
         ExamSessionManager $sessionManager,
         ExamEngineFactory $engineFactory
     ): RedirectResponse {
@@ -316,7 +316,7 @@ class ExamsController extends Controller
                 'selectedOptions' => $answer['selected_options'] ?? [],
                 'duration' => 0,
                 'questionNumber' => $index + 1,
-                'progress' => (($assessmentAttempt?->total_questions ?? 0) > 0)
+                'progress' => (($assessmentAttempt->total_questions ?? 0) > 0)
                     ? ($index / $assessmentAttempt->total_questions) * 100
                     : 0,
                 'timestamp' => now()->toIso8601String(),
@@ -330,11 +330,11 @@ class ExamsController extends Controller
             'assessment' => ['id' => (string) $assessmentAttempt->id],
             'response' => ['id' => $currentIndex + 1],
             'question' => $question,
-            'progress' => (($assessmentAttempt?->total_questions ?? 0) > 0)
+            'progress' => (($assessmentAttempt->total_questions ?? 0) > 0)
                 ? ($currentIndex / $assessmentAttempt->total_questions) * 100
                 : 0,
             'currentQuestionNumber' => $currentIndex + 1,
-            'totalQuestions' => (int) ($assessmentAttempt?->total_questions ?? count($state['question_ids'])),
+            'totalQuestions' => (int) ($assessmentAttempt->total_questions ?? count($state['question_ids'])),
             'answeredCount' => count($state['answers'] ?? []),
             'initialTimeElapsed' => (int) ($state['total_elapsed'] ?? 0),
             'stateVersion' => (int) ($state['state_version'] ?? 0),
@@ -418,7 +418,7 @@ class ExamsController extends Controller
         $selectedOptions = $validated['selected_options'] ?? [];
         $isEmptySelection = is_array($selectedOptions)
             ? count(array_filter($selectedOptions, fn ($value) => $value !== null && $value !== '')) === 0
-            : ($selectedOptions === null || $selectedOptions === '');
+            : (string) $selectedOptions === '';
 
         $currentIndex = (int) ($state['current_index'] ?? 0);
         $currentQuestionId = $state['question_ids'][$currentIndex] ?? null;
@@ -505,8 +505,8 @@ class ExamsController extends Controller
                     'response' => ['id' => $lastIndex + 1],
                     'progress' => 100,
                     'currentQuestionNumber' => $lastIndex + 1,
-                    'totalQuestions' => (int) ($assessmentAttempt?->total_questions ?? count($state['question_ids'])),
-                    'answeredCount' => (int) ($assessmentAttempt?->answered_questions ?? count($state['answers'])),
+                    'totalQuestions' => (int) ($assessmentAttempt->total_questions ?? count($state['question_ids'])),
+                    'answeredCount' => (int) ($assessmentAttempt->answered_questions ?? count($state['answers'])),
                     'state_version' => (int) ($state['state_version'] ?? 0),
                 ]);
             }
@@ -527,12 +527,12 @@ class ExamsController extends Controller
             'completed' => false,
             'question' => $nextQuestion,
             'response' => ['id' => $state['current_index'] + 1],
-            'progress' => (($assessmentAttempt?->total_questions ?? 0) > 0)
+            'progress' => (($assessmentAttempt->total_questions ?? 0) > 0)
                 ? ($state['current_index'] / $assessmentAttempt->total_questions) * 100
                 : 0,
             'currentQuestionNumber' => $state['current_index'] + 1,
-            'totalQuestions' => (int) ($assessmentAttempt?->total_questions ?? count($state['question_ids'])),
-            'answeredCount' => (int) ($assessmentAttempt?->answered_questions ?? count($state['answers'])),
+            'totalQuestions' => (int) ($assessmentAttempt->total_questions ?? count($state['question_ids'])),
+            'answeredCount' => (int) ($assessmentAttempt->answered_questions ?? count($state['answers'])),
             'state_version' => (int) ($state['state_version'] ?? 0),
         ]);
     }
@@ -758,7 +758,7 @@ class ExamsController extends Controller
         return Inertia::render('learn/exams/Report', [
             'product' => ['id' => $product->id, 'name' => $product->name, 'slug' => $product->slug, 'types' => $types],
             'can_review' => (bool) ($policy['allow_review_after_submit'] ?? false),
-            'passing_percentage' => (float) ($assessment->examSetting?->passing_percentage ?? 70.0),
+            'passing_percentage' => (float) ($assessment->examSetting->passing_percentage ?? 70.0),
             'exam_type_name' => $assessment->examSetting?->examType?->name,
             'assessment' => [
                 'id' => $assessment->id,
@@ -782,6 +782,9 @@ class ExamsController extends Controller
      * Group missed questions by domain -> objective so the report can link
      * each gap straight to its practice quiz. A question may map to several
      * topics; it is counted once per objective (and once per domain).
+     *
+     * @param  Collection<int, AssessmentResponse>  $responses
+     * @return array<int, array<string, mixed>>
      */
     private function buildActionPlan(Collection $responses): array
     {
@@ -944,6 +947,9 @@ class ExamsController extends Controller
         ]);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     private function loadQuestion(int $questionId): ?array
     {
         $question = Cache::remember("exam:question:{$questionId}", 1800, function () use ($questionId) {
@@ -975,26 +981,7 @@ class ExamsController extends Controller
         ];
     }
 
-    private function fallbackQuestion(): array
-    {
-        return [
-            'id' => 0,
-            'content' => 'Question bank is empty for this course. Select the option below to complete this sample exam run.',
-            'type_id' => 1,
-            'type' => ['id' => 1, 'name' => 'Single Choice'],
-            'difficulty' => ['id' => 0, 'name' => 'N/A'],
-            'bloom' => ['id' => 0, 'name' => 'N/A'],
-            'topics' => [],
-            'options' => [
-                'A' => 'Acknowledge',
-                'B' => 'Skip',
-                'C' => 'Retry',
-                'D' => 'Cancel',
-            ],
-            'correct_options' => ['A'],
-            'expected_selection_count' => 1,
-        ];
-    }
+    /**
 
     /**
      * Builds the exam historical summary shared by index() and attempts(). Score-level
@@ -1004,6 +991,8 @@ class ExamsController extends Controller
      * HISTORICAL_BREAKDOWN_LIMIT completed exams instead of eager-loading the user's entire
      * history — a user with hundreds of completed exams would otherwise trigger a query
      * pulling thousands of response rows through several joined relations on every page load.
+     *
+     * @return array<string, mixed>
      */
     private function getHistoricalSummary(Product $product): array
     {
@@ -1039,6 +1028,7 @@ class ExamsController extends Controller
     /**
      * @param  Collection<int, Assessment>  $scoreAssessments  Every completed exam, oldest to newest, score-only columns.
      * @param  Collection<int, Assessment>  $breakdownAssessments  Most recent completed exams with response data eager-loaded.
+     * @return array<string, mixed>
      */
     private function buildHistoricalSummary(Collection $scoreAssessments, Collection $breakdownAssessments): array
     {
@@ -1060,7 +1050,9 @@ class ExamsController extends Controller
             ->filter(fn ($response) => $response->questionable instanceof Question)
             ->values();
         $overall = $this->buildPerformanceSummaries($allResponses);
-        $domainsPerformance = collect($overall['domains']['performance'] ?? [])->values();
+        /** @var array<string, mixed> $domainsData */
+        $domainsData = $overall['domains']['performance'] ?? [];
+        $domainsPerformance = collect($domainsData)->values();
         $domainStrengths = $domainsPerformance->take(3)->values()->all();
         $domainWeaknesses = $domainsPerformance->sortBy('accuracy')->take(3)->values()->all();
 
@@ -1074,7 +1066,9 @@ class ExamsController extends Controller
                 $weakness['total'] ?? 0
             );
         }
-        foreach (collect($overall['objectives']['weaknesses'] ?? [])->take(2) as $objectiveWeakness) {
+        /** @var array<int, mixed> $weaknesses */
+        $weaknesses = $overall['objectives']['weaknesses'] ?? [];
+        foreach (collect($weaknesses)->take(2) as $objectiveWeakness) {
             $recommendations[] = sprintf(
                 'Target objective %s with focused revision; current accuracy is %s%%.',
                 $objectiveWeakness['name'] ?? 'objective',
@@ -1118,13 +1112,16 @@ class ExamsController extends Controller
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $state
+     */
     private function resolveDurationLimitSeconds(array $state, ?Assessment $assessment): int
     {
         if ($assessment && (int) ($assessment->max_duration_seconds ?? 0) > 0) {
             return (int) $assessment->max_duration_seconds;
         }
 
-        return ((int) (ExamSetting::query()->find($state['exam_setting_id'])?->duration_minutes ?? 60)) * 60;
+        return ((int) (ExamSetting::query()->find($state['exam_setting_id'])->duration_minutes ?? 60)) * 60;
     }
 
     private function isAssessmentExpired(?Assessment $assessment, int $sessionElapsedSeconds, int $durationLimitSeconds): bool
@@ -1147,6 +1144,9 @@ class ExamsController extends Controller
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function resolvePolicyFromAssessment(Assessment $assessment): array
     {
         $metadata = is_array($assessment->metadata) ? $assessment->metadata : [];
@@ -1155,6 +1155,10 @@ class ExamsController extends Controller
         return $this->policyResolver->resolveFromState($state, $assessment->examSetting);
     }
 
+    /**
+     * @param  Collection<int, Assessment>  $attempts
+     * @return array<string, mixed>
+     */
     private function buildExamAccessState(ExamSetting $exam, Collection $attempts, ?Assessment $inProgressAttempt): array
     {
         return $this->examAccess->forAttempts($exam, $attempts, $inProgressAttempt);
@@ -1165,79 +1169,11 @@ class ExamsController extends Controller
         return $attempt->status === 'in_progress';
     }
 
-    private function rebuildExamStateFromAttempt(Product $product, Assessment $attempt): ?array
-    {
-        $course = $product->course()->first();
-        if (! $course) {
-            return null;
-        }
 
-        $responses = AssessmentResponse::query()
-            ->where('assessment_id', $attempt->id)
-            ->where('questionable_type', Question::class)
-            ->orderBy('id')
-            ->get();
-
-        $answeredQuestionIds = $responses
-            ->pluck('questionable_id')
-            ->filter(fn ($id) => (int) $id > 0)
-            ->map(fn ($id) => (int) $id)
-            ->values()
-            ->all();
-
-        $totalQuestions = max(1, (int) ($attempt->total_questions ?? 1));
-        $remainingCount = max(0, $totalQuestions - count($answeredQuestionIds));
-        $remainingQuestionIds = [];
-
-        if ($remainingCount > 0) {
-            $query = Question::query()
-                ->where('status', 'published')
-                ->where(function ($q) use ($course) {
-                    $q->whereHas('concepts.topics.objective.domain', fn ($q) => $q->where('course_id', $course->id))
-                        ->orWhereHas('topics.objective.domain', fn ($q) => $q->where('course_id', $course->id))
-                        ->orWhereHas('objectives.domain', fn ($q) => $q->where('course_id', $course->id))
-                        ->orWhereHas('domains', fn ($q) => $q->where('course_id', $course->id));
-                });
-            if (! empty($answeredQuestionIds)) {
-                $query->whereNotIn('id', $answeredQuestionIds);
-            }
-            $remainingQuestionIds = $query->inRandomOrder()->limit($remainingCount)->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
-        }
-
-        $questionIds = array_values(array_merge($answeredQuestionIds, $remainingQuestionIds));
-        $mockQuestion = null;
-        if (count($questionIds) === 0) {
-            $questionIds = [0];
-            $mockQuestion = $this->fallbackQuestion();
-        }
-        $examSetting = $attempt->exam_setting_id
-            ? ExamSetting::query()->with('examType')->find((int) $attempt->exam_setting_id)
-            : null;
-        $policy = $examSetting ? $this->policyResolver->resolve($examSetting) : [];
-
-        $answers = $responses->map(fn (AssessmentResponse $response) => [
-            'question_id' => (int) $response->questionable_id,
-            'selected_options' => $response->selected_options ?? [],
-            'is_correct' => (bool) $response->is_correct,
-        ])->values()->all();
-
-        return [
-            'assessment_id' => (string) $attempt->id,
-            'exam_setting_id' => (int) ($attempt->exam_setting_id ?? 0),
-            'policy' => $policy,
-            'question_ids' => $questionIds,
-            'target_question_count' => max($totalQuestions, count($questionIds)),
-            'use_weighted_selection' => false,
-            'weighted_domains' => [],
-            'mock_question' => $mockQuestion,
-            'current_index' => min(count($answers), count($questionIds)),
-            'answers' => $answers,
-            'total_elapsed' => (int) ($attempt->duration_seconds ?? 0),
-            'state_version' => (int) ($attempt->state_version ?? 0),
-            'idempotency_keys' => [],
-        ];
-    }
-
+    /**
+     * @param  Collection<int, AssessmentResponse>  $responses
+     * @return array<string, mixed>
+     */
     private function buildPerformanceSummaries(Collection $responses): array
     {
         $breakdown = app(ExamScoringService::class)->buildPerformanceBreakdown($responses);
@@ -1262,6 +1198,10 @@ class ExamsController extends Controller
         ];
     }
 
+    /**
+     * @param  Collection<int, AssessmentResponse>  $responses
+     * @return array<string, mixed>
+     */
     private function buildAdvancedAnalytics(Collection $responses): array
     {
         $questionResponses = $responses

@@ -93,9 +93,12 @@ class StudyNoteController extends Controller
         $course = $product->course()->firstOrFail();
         $courseOutline = $this->outline->forCourse($course);
 
+        /** @var array<int, array<string, mixed>> $domains */
+        $domains = $courseOutline['domains'];
+
         $topic = Topic::query()
             ->where('slug', $topicSlug)
-            ->whereIn('domain_id', collect($courseOutline['domains'])->pluck('id'))
+            ->whereIn('domain_id', collect($domains)->pluck('id'))
             ->with('domain')
             ->firstOrFail();
 

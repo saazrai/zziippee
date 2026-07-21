@@ -76,10 +76,10 @@ class ExamController extends Controller
         $policy = $this->buildExamAccessState($exam, $userExams, $inProgressAttempt);
 
         $examTypeData = [
-            'id' => $exam->examType?->id ?? null,
-            'name' => $exam->examType?->name ?? null,
-            'code' => $exam->examType?->code ?? null,
-            'description' => $exam->examType?->description ?? null,
+            'id' => $exam->examType->id ?? null,
+            'name' => $exam->examType->name ?? null,
+            'code' => $exam->examType->code ?? null,
+            'description' => $exam->examType->description ?? null,
         ];
 
         return ApiResponse::success([
@@ -117,6 +117,9 @@ class ExamController extends Controller
 
     /**
      * Build exam access state based on attempts and cooldowns.
+     *
+     * @param  Collection<int, Assessment>  $attempts
+     * @return array<string, mixed>
      */
     private function buildExamAccessState(ExamSetting $exam, Collection $attempts, ?Assessment $inProgressAttempt): array
     {
@@ -227,6 +230,8 @@ class ExamController extends Controller
 
     /**
      * Load exam state from Assessment metadata.
+     *
+     * @return array<string, mixed>|null
      */
     private function loadAssessmentState(Assessment $assessment): ?array
     {
@@ -250,6 +255,8 @@ class ExamController extends Controller
 
     /**
      * Load a question with cached options.
+     *
+     * @return array<string, mixed>|null
      */
     private function loadQuestion(int $questionId): ?array
     {
@@ -735,7 +742,7 @@ class ExamController extends Controller
                 'answered_questions' => (int) ($assessment->answered_questions ?? 0),
                 'duration_seconds' => (int) ($assessment->duration_seconds ?? 0),
             ],
-            'passing_percentage' => (float) ($assessment->examSetting?->passing_percentage ?? 70.0),
+            'passing_percentage' => (float) ($assessment->examSetting->passing_percentage ?? 70.0),
             'can_review' => true, // TODO: check policy.allow_review_after_submit
             'summary' => $summaries,
         ]);
@@ -808,13 +815,13 @@ class ExamController extends Controller
     /**
      * Build performance summaries from assessment responses.
      *
-     * @param  Collection<int, AssessmentResponse>  $responses
-     */
-    /**
      * 'topics' and 'domains' keep their existing flat-array shape (no
      * strengths/weaknesses split) since mobile clients already parse them that
      * way; 'objectives' and 'blooms' are new fields mobile can adopt going
      * forward, matching the richer shape the web report already returns.
+     *
+     * @param  Collection<int, AssessmentResponse>  $responses
+     * @return array<string, mixed>
      */
     private function buildPerformanceSummaries(Collection $responses): array
     {

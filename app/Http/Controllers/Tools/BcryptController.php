@@ -95,6 +95,8 @@ class BcryptController extends Controller
 
     /**
      * Parse BCrypt hash into its component parts
+     *
+     * @return array<string, mixed>
      */
     private function parseHashStructure(string $hash): array
     {
@@ -119,7 +121,7 @@ class BcryptController extends Controller
             'full_hash' => $hash,
             'explanation' => [
                 'algorithm' => 'The $2y$ prefix identifies this as a BCrypt hash',
-                'cost' => 'The '.$parts[2].' indicates 2^'.$parts[2].' = '.pow(2, $parts[2]).' hashing iterations',
+                'cost' => 'The '.$parts[2].' indicates 2^'.$parts[2].' = '.pow(2, (int) $parts[2]).' hashing iterations',
                 'salt' => 'The '.strlen($parts[3]).'-character salt ensures unique hashes even for identical passwords',
                 'hash' => 'The remaining portion is the actual password hash combined with the salt',
             ],

@@ -90,6 +90,10 @@ class SyncController extends Controller
         ]);
     }
 
+    /**
+     * @param  array<int, string>  $tabNames
+     * @return array<string, mixed>
+     */
     private function inspectSheet(GoogleSheetsService $googleSheets, string $sheetName, array $tabNames): array
     {
         try {

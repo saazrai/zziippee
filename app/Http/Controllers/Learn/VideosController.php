@@ -26,6 +26,9 @@ class VideosController extends Controller
     /**
      * Domains → lessons → topics for learner navigation.
      */
+    /**
+     * @return array<string, mixed>
+     */
     protected function courseOutlineForProduct(Product $product): array
     {
         $course = $product->course()->firstOrFail();

@@ -111,8 +111,8 @@ class AgentController extends Controller
         if ($task) {
             $task->loadMissing('worksheet.course');
             $taskData = $task->toArray();
-            $taskData['course'] = $task->worksheet?->course?->name ?? 'Course';
-            $taskData['worksheet'] = $task->worksheet?->title ?? 'Worksheet';
+            $taskData['course'] = $task->worksheet->course->name ?? 'Course';
+            $taskData['worksheet'] = $task->worksheet->title ?? 'Worksheet';
         }
 
         return response()->json([

@@ -340,6 +340,9 @@ class LibraryController extends Controller
         ]);
     }
 
+    /**
+     * @return array<string, string|null>
+     */
     private function productTypeRouteMap(): array
     {
         return [
@@ -358,6 +361,8 @@ class LibraryController extends Controller
      * Domains → lessons → topics → study notes (metadata) for learner navigation.
      *
      * Matches the catalog model: {@see Lesson::topics()}, {@see Topic}'s topic_id on study_notes.
+     *
+     * @return array<string, mixed>
      */
     protected function courseOutlineForProduct(Product $product): array
     {

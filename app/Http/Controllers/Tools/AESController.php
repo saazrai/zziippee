@@ -138,7 +138,7 @@ class AESController extends Controller
             $iv = '';
         } else {
             $ivInput = $validated['iv'] ?? '';
-            if ($ivInput === null || $ivInput === '') {
+            if ($ivInput === '') {
                 return response()->json([
                     'success' => false,
                     'message' => 'An IV is required for '.$mode.' mode.',
@@ -282,7 +282,7 @@ class AESController extends Controller
             $iv = '';
         } else {
             $ivInput = $validated['iv'] ?? '';
-            if ($ivInput === null || $ivInput === '') {
+            if ($ivInput === '') {
                 return response()->json([
                     'success' => false,
                     'message' => 'An IV is required for '.$mode.' mode.',

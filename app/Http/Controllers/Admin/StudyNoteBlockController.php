@@ -47,7 +47,9 @@ class StudyNoteBlockController extends Controller
 
     public function reorder(ReorderStudyNoteBlocksRequest $request, StudyNote $studyNote): JsonResponse
     {
-        $orderedIds = collect($request->validated('blocks'))->sortBy('sort_order')->pluck('id')->values()->all();
+        /** @var array<int, array<string, mixed>> $blocks */
+        $blocks = $request->validated('blocks');
+        $orderedIds = collect($blocks)->sortBy('sort_order')->pluck('id')->values()->all();
         $this->blockService->reorder($studyNote, $orderedIds);
 
         return response()->json(['success' => true]);

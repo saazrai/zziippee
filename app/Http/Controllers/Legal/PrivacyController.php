@@ -192,6 +192,8 @@ class PrivacyController extends Controller
 
     /**
      * Get cookie types for the policy.
+     *
+     * @return array<int, array<string, mixed>>
      */
     private function getCookieTypes(): array
     {
@@ -227,6 +229,8 @@ class PrivacyController extends Controller
 
     /**
      * Get data categories for privacy settings.
+     *
+     * @return array<int, array<string, mixed>>
      */
     private function getDataCategories(): array
     {

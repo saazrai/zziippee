@@ -139,7 +139,7 @@ class StatsController extends Controller
             ->where('type', 'domain')
             ->whereIn('status', ['in_progress', 'completed'])
             ->get()
-            ->groupBy(fn ($a) => $a->metadata['domain_id'] ?? null)
+            ->groupBy(fn ($a): ?int => isset($a->metadata['domain_id']) ? (int) $a->metadata['domain_id'] : null)
             ->filter(fn ($a, $domainId) => $domainId !== null);
 
         $domainProgress = [];

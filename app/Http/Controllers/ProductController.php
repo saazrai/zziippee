@@ -46,6 +46,9 @@ class ProductController extends Controller
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildListingPayload(): array
     {
         $products = Product::with([

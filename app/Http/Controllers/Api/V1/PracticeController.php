@@ -253,7 +253,6 @@ class PracticeController extends Controller
 
         // Find first unanswered question
         $savedResponses = AssessmentResponse::where('assessment_id', $assessment->id)
-            ->get(['questionable_id'])
             ->pluck('questionable_id')
             ->all();
 
@@ -388,7 +387,7 @@ class PracticeController extends Controller
             : null;
 
         $question = Question::find($questionId);
-        abort_unless($question, 404);
+        abort_unless((bool) $question, 404);
 
         $correctOptions = $question->correct_options ?? [];
         $isCorrect = ! empty($selectedOptions)

@@ -100,7 +100,7 @@ class QuestionImportController
             if ($request->filled('course_id')) {
                 $course = Course::find($request->input('course_id'));
             }
-            if (! $course && ! empty($spreadsheetName)) {
+            if (! $course && $spreadsheetName !== 'Questions') {
                 $course = Course::where('code', trim((string) $spreadsheetName))->first();
             }
 
@@ -461,6 +461,9 @@ class QuestionImportController
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildImportData(QuestionImportRun $run): array
     {
         return [

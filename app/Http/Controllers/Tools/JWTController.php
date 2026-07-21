@@ -93,7 +93,7 @@ class JWTController extends Controller
                     'header_alg' => $alg,
                     'payload' => $payload,
                     'key_used' => $keyUsed,
-                    'steps' => $this->generateTokenSteps($alg, $payload, $token, strlen($keyUsed)),
+                    'steps' => $this->generateTokenSteps($alg, $payload, $token, $keyUsed),
                 ],
             ]);
         } catch (\Exception $e) {
@@ -649,6 +649,9 @@ class JWTController extends Controller
 
     /**
      * Generate step data for token generation
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<int, array<string, mixed>>
      */
     private function generateTokenSteps(string $alg, array $payload, string $token, string $keyUsed): array
     {
@@ -672,9 +675,7 @@ class JWTController extends Controller
             [
                 'number' => 3,
                 'title' => 'Compute Signature',
-                'description' => $alg === 'HS256'
-                    ? 'Using HMAC-SHA256 with the shared secret, compute the signature of header.payload.'
-                    : 'Using RSA-SHA256 with the private key, sign the header.payload string.',
+                'description' => $alg === 'HS256' ? "The signature is calculated using HMAC SHA256 with the provided secret key (length: " . strlen($keyUsed) . ")." : "The signature is calculated using RS256 with the provided private key (length: " . strlen($keyUsed) . ").",
                 'input' => 'Message: '.$this->base64UrlEncode(json_encode($header)).'.'.$this->base64UrlEncode(json_encode($payload)).' | Key: '.$keyUsed,
                 'output' => explode('.', $token)[2],
             ],

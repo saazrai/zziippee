@@ -189,7 +189,9 @@ class ObjectivesController extends Controller
             ->get()
             ->keyBy('id');
 
-        $orderedQuestions = collect($questionIds)
+        /** @var array<int, int|string> $questionIdsArray */
+        $questionIdsArray = $questionIds;
+        $orderedQuestions = collect($questionIdsArray)
             ->map(fn ($id) => $questions[$id] ?? null)
             ->filter()
             ->map(function ($q) use ($answeredQuestionIds, $savedResponses) {
@@ -211,7 +213,7 @@ class ObjectivesController extends Controller
                 if ($isAnswered) {
                     $data['correct_options'] = $q->correct_options ?? [];
                     $data['justifications'] = $shuffled['justifications'];
-                    $data['is_correct'] = (bool) ($savedResponses->get($q->id)?->is_correct ?? false);
+                    $data['is_correct'] = (bool) ($savedResponses->get($q->id)->is_correct ?? false);
                 }
 
                 return $data;
@@ -268,7 +270,7 @@ class ObjectivesController extends Controller
             : null;
 
         $question = Question::find($questionId);
-        abort_unless($question, 404);
+        abort_unless((bool) $question, 404);
 
         $correctOptions = $question->correct_options ?? [];
         $isCorrect = ! empty($selectedOptions)

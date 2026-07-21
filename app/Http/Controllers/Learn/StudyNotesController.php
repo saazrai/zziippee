@@ -122,75 +122,8 @@ class StudyNotesController extends Controller
 
         return response()->json($this->interactions->track(request()->user(), $product, $block, $data));
 
-        // Silently skip orphaned blocks or blocks not belonging to this product's course
-        $courseId = $block->studyNote?->topic?->domain?->course_id;
-        if (! $block->studyNote || (int) $courseId !== (int) $product->course_id) {
-            return response()->json(['status' => 'ok']);
-        }
 
-        $user = request()->user();
-        $data = request()->validate([
-            'action' => ['required', 'in:view,answer'],
-            'completion_time' => ['nullable', 'numeric'],
-            'selected_options' => ['nullable', 'array'],
-            'selected_options.*' => ['string'],
-            'question_type' => ['nullable', 'integer'],
-        ]);
-
-        if ($data['action'] === 'answer') {
-            $completion = StudyNoteBlockCompletion::getOrCreateForUser($user->id, $block->id);
-
-            // Correctness must never be taken from the client — only server-side validation.
-            $isCorrect = $this->validateQuizAnswer($block, $data['selected_options'] ?? []);
-
-            // Do not use array_filter without callback — it would drop is_correct=false.
-            $completion->markCompleted([
-                'is_completed' => true,
-                'is_correct' => $isCorrect,
-                'selected_answer' => $data['selected_options'] ?? null,
-                'completion_time' => $data['completion_time'] ?? null,
-            ]);
-
-            return response()->json([
-                'status' => 'ok',
-                'is_correct' => $isCorrect,
-            ]);
-        }
-
-        $completion = StudyNoteBlockCompletion::getOrCreateForUser($user->id, $block->id);
-        $completion->update([
-            'is_completed' => true,
-            'completed_at' => now(),
-            'completion_time' => $data['completion_time'] ?? $completion->completion_time,
-        ]);
-
-        return response()->json(['status' => 'ok']);
     }
 
-    /**
-     * Validate quiz answer against the block's content.
-     *
-     * @param  array<int|string, mixed>  $selected
-     */
-    protected function validateQuizAnswer(StudyNoteBlock $block, array $selected): bool
-    {
-        if ($block->type !== 'quiz' || ! is_array($block->content ?? null)) {
-            return false;
-        }
 
-        $questions = $block->content['questions'] ?? [];
-        if (empty($questions)) {
-            return false;
-        }
-
-        // Check against the first question's correct_options
-        $firstQuestion = $questions[0];
-        $correct = $firstQuestion['correct_options'] ?? [];
-        if (empty($correct)) {
-            return false;
-        }
-
-        return collect($selected)->every(fn ($s) => in_array($s, $correct))
-            && count($selected) === count($correct);
-    }
 }

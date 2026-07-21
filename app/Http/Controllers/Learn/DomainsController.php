@@ -113,7 +113,9 @@ class DomainsController extends Controller
             ->get()
             ->keyBy('id');
 
-        $orderedQuestions = collect($questionIds)
+        /** @var array<int, int|string> $questionIdsArray */
+        $questionIdsArray = $questionIds;
+        $orderedQuestions = collect($questionIdsArray)
             ->map(fn ($id) => $questions[$id] ?? null)
             ->filter()
             ->map(function ($q) use ($answeredQuestionIds) {
@@ -186,7 +188,7 @@ class DomainsController extends Controller
         abort_unless(in_array($questionId, $questionIds), 422);
 
         $question = Question::find($questionId);
-        abort_unless($question, 404);
+        abort_unless((bool) $question, 404);
 
         $selectedOptions = $validated['selected_options'];
         $correctOptions = $question->correct_options ?? [];
@@ -254,7 +256,9 @@ class DomainsController extends Controller
             ->get()
             ->keyBy('questionable_id');
 
-        $reviewQuestions = collect($questionIds)
+        /** @var array<int, int|string> $questionIdsArray */
+        $questionIdsArray = $questionIds;
+        $reviewQuestions = collect($questionIdsArray)
             ->map(fn ($id) => $questions[$id] ?? null)
             ->filter()
             ->map(function ($q) use ($responses) {

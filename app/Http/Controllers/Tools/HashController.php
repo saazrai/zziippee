@@ -25,6 +25,8 @@ class HashController extends Controller
 
     /**
      * Supported hash algorithms
+     *
+     * @var array<string, array<string, mixed>>
      */
     private array $supportedAlgorithms = [
         'md5' => [
@@ -71,6 +73,8 @@ class HashController extends Controller
 
     /**
      * Available algorithms list
+     *
+     * @return array<string, array<string, mixed>>
      */
     public function getAvailableAlgorithms(): array
     {

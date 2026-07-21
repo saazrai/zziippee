@@ -70,6 +70,8 @@ class AssessmentController extends Controller
 
     /**
      * Calculate improvement rate based on assessment history.
+     *
+     * @param  Collection<int, \App\Models\Assessment>  $assessments
      */
     private function calculateImprovementRate(Collection $assessments): float
     {

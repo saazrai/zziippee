@@ -37,6 +37,8 @@ abstract class ApiController extends BaseController
 
     /**
      * Return an error response.
+     *
+     * @param  array<string, mixed>|null  $errors
      */
     protected function errorResponse(string $message, ?array $errors = null, int $statusCode = 400): JsonResponse
     {
@@ -69,6 +71,8 @@ abstract class ApiController extends BaseController
 
     /**
      * Return a validation error response.
+     *
+     * @param  array<string, mixed>  $errors
      */
     protected function validationErrors(array $errors, string $message = 'Validation failed'): JsonResponse
     {
