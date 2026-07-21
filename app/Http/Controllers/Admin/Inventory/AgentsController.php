@@ -78,7 +78,7 @@ class AgentsController extends Controller
                 'started_at' => $task->started_at,
                 'completed_at' => $task->completed_at,
                 'created_at' => $task->created_at,
-                'worksheet_title' => $task->worksheet?->title ?? 'Worksheet',
+                'worksheet_title' => $task->worksheet->title ?? 'Worksheet',
                 'worksheet' => $task->worksheet ? [
                     'id' => $task->worksheet->id,
                     'title' => $task->worksheet->title,

@@ -156,10 +156,10 @@ class CourseController extends Controller
             ->get()
             ->map(fn (AgentTask $t) => [
                 'id' => $t->id,
-                'worksheet_title' => $t->worksheet?->title ?? 'Unknown Worksheet',
+                'worksheet_title' => $t->worksheet->title ?? 'Unknown Worksheet',
                 'type' => $t->type->value,
                 'status' => $t->status->value,
-                'agent_name' => $t->agent?->name ?? 'Pending Assignment',
+                'agent_name' => $t->agent->name ?? 'Pending Assignment',
                 'attempt_count' => $t->attempt_count,
                 'max_attempts' => $t->max_attempts,
                 'events' => $t->result_summary['events'] ?? [],

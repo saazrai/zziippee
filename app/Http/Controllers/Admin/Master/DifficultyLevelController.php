@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DifficultyLevel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -92,9 +92,9 @@ class DifficultyLevelController extends Controller
     public function update(Request $request, DifficultyLevel $difficultyLevel): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:255', Str::is('unique:difficulty_levels,name,'.$difficultyLevel->id)],
+            'name' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('difficulty_levels', 'name')->ignore($difficultyLevel->id)],
             'description' => ['nullable', 'string'],
-            'difficulty_score' => ['sometimes', 'required', 'integer', 'min:1', 'max:5', Str::is('unique:difficulty_levels,difficulty_score,'.$difficultyLevel->id)],
+            'difficulty_score' => ['sometimes', 'required', 'integer', 'min:1', 'max:5', Rule::unique('difficulty_levels', 'difficulty_score')->ignore($difficultyLevel->id)],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
@@ -110,7 +110,7 @@ class DifficultyLevelController extends Controller
      */
     public function destroy(DifficultyLevel $difficultyLevel): RedirectResponse
     {
-        if ($difficultyLevel->pbqs()->any()) {
+        if ($difficultyLevel->pbqs()->exists()) {
             return back()
                 ->with('error', 'Cannot delete difficulty level that has associated questions.');
         }

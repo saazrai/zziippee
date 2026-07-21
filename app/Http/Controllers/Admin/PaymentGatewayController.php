@@ -46,10 +46,10 @@ class PaymentGatewayController extends Controller
             $row = $settings->get($name);
             $gateways[$name] = [
                 'gateway' => $name,
-                'is_enabled' => $row?->is_enabled ?? false,
-                'is_default' => $row?->is_default ?? false,
-                'mode' => $row?->mode ?? 'sandbox',
-                'credentials' => $row?->credentials ?? [],
+                'is_enabled' => $row->is_enabled ?? false,
+                'is_default' => $row->is_default ?? false,
+                'mode' => $row->mode ?? 'sandbox',
+                'credentials' => $row->credentials ?? [],
             ];
         }
 
@@ -86,7 +86,9 @@ class PaymentGatewayController extends Controller
         ]);
 
         // Ensure only one gateway is marked as default
-        $hasDefault = collect($validated['gateways'])->contains(fn ($g) => $g['is_default'] && $g['is_enabled']);
+        /** @var array<string, array{is_default: bool, is_enabled: bool, mode: string, credentials: array<string, string|null>}> $gateways */
+        $gateways = $validated['gateways'];
+        $hasDefault = count(array_filter($gateways, fn (array $g): bool => $g['is_default'] && $g['is_enabled'])) > 0;
 
         foreach ($validated['gateways'] as $name => $data) {
             $existing = PaymentGatewaySetting::firstOrNew(['gateway' => $name]);
