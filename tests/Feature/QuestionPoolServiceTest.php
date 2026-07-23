@@ -27,7 +27,7 @@ function setupCurriculum(): array
 it('returns questions mapped directly to a domain', function () {
     ['domain' => $domain] = setupCurriculum();
     $q = Question::factory()->create(['status' => 'published']);
-    $domain->questions()->attach($q->id, ['sort_order' => 0, 'priority' => 0, 'is_core' => false]);
+    $domain->questions()->attach($q->id);
 
     $pool = app(QuestionPoolService::class)->forDomain($domain->id);
 
@@ -37,7 +37,7 @@ it('returns questions mapped directly to a domain', function () {
 it('returns questions mapped via concept for a domain pool', function () {
     ['domain' => $domain, 'concept' => $concept] = setupCurriculum();
     $q = Question::factory()->create(['status' => 'published']);
-    $concept->questions()->attach($q->id, ['sort_order' => 0, 'priority' => 0, 'is_core' => true]);
+    $concept->questions()->attach($q->id);
 
     $pool = app(QuestionPoolService::class)->forDomain($domain->id);
 
@@ -47,7 +47,7 @@ it('returns questions mapped via concept for a domain pool', function () {
 it('returns questions mapped via objective for an objective pool', function () {
     ['objective' => $objective] = setupCurriculum();
     $q = Question::factory()->create(['status' => 'published']);
-    $objective->questions()->attach($q->id, ['sort_order' => 0, 'priority' => 0, 'is_core' => false]);
+    $objective->questions()->attach($q->id);
 
     $pool = app(QuestionPoolService::class)->forObjective($objective->id);
 
@@ -57,8 +57,8 @@ it('returns questions mapped via objective for an objective pool', function () {
 it('deduplicates questions mapped at multiple levels', function () {
     ['domain' => $domain, 'concept' => $concept] = setupCurriculum();
     $q = Question::factory()->create(['status' => 'published']);
-    $concept->questions()->attach($q->id, ['sort_order' => 0, 'priority' => 0, 'is_core' => true]);
-    $domain->questions()->attach($q->id, ['sort_order' => 0, 'priority' => 0, 'is_core' => false]);
+    $concept->questions()->attach($q->id);
+    $domain->questions()->attach($q->id);
 
     $pool = app(QuestionPoolService::class)->forDomain($domain->id);
 
@@ -68,7 +68,7 @@ it('deduplicates questions mapped at multiple levels', function () {
 it('excludes unpublished questions', function () {
     ['domain' => $domain] = setupCurriculum();
     $draft = Question::factory()->create(['status' => 'draft']);
-    $domain->questions()->attach($draft->id, ['sort_order' => 0, 'priority' => 0, 'is_core' => false]);
+    $domain->questions()->attach($draft->id);
 
     $pool = app(QuestionPoolService::class)->forDomain($domain->id);
 
