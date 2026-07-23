@@ -26,7 +26,7 @@ class PracticeController extends Controller
 
         $adaptiveService = app(AdaptivePracticeService::class);
         $bounds = $adaptiveService->computeBounds($objective);
-        $firstQuestion = $adaptiveService->firstQuestion($objective);
+        $firstQuestion = $adaptiveService->firstQuestion($objective, (int) $request->user()->id);
 
         if ($firstQuestion === null) {
             return response()->json([

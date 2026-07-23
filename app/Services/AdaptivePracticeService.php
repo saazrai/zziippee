@@ -12,7 +12,10 @@ use App\Models\Topic;
 
 class AdaptivePracticeService
 {
-    public function __construct(private readonly QuestionPoolService $pool) {}
+    public function __construct(
+        private readonly QuestionPoolService $pool,
+        private readonly ConceptMasteryService $conceptMastery,
+    ) {}
 
     /**
      * Compute max/min question bounds based on objective breadth (topics + concepts).
@@ -37,9 +40,9 @@ class AdaptivePracticeService
     /**
      * Pick the first adaptive question, starting at medium difficulty (3).
      */
-    public function firstQuestion(Objective $objective): ?Question
+    public function firstQuestion(Objective $objective, int $userId): ?Question
     {
-        return $this->questionAtDifficulty($objective->id, 3, []);
+        return $this->questionAtDifficulty($objective->id, 3, [], $userId);
     }
 
     /**
@@ -155,7 +158,7 @@ class AdaptivePracticeService
 
         if (! $isDone) {
             $objective ??= Objective::findOrFail($metadata['objective_id']);
-            $nextQuestion = $this->nextQuestion($objective, $updatedMetadata, $isCorrect);
+            $nextQuestion = $this->nextQuestion($objective, $updatedMetadata, $isCorrect, (int) $assessment->user_id);
             if ($nextQuestion === null) {
                 $isDone = true;
             }
@@ -330,7 +333,7 @@ class AdaptivePracticeService
      *
      * @param  array<string, mixed>  $adaptiveState
      */
-    public function nextQuestion(Objective $objective, array $adaptiveState, bool $lastCorrect): ?Question
+    public function nextQuestion(Objective $objective, array $adaptiveState, bool $lastCorrect, int $userId): ?Question
     {
         $currentDifficulty = (int) ($adaptiveState['current_difficulty'] ?? 3);
         $nextDifficulty = $lastCorrect
@@ -342,7 +345,7 @@ class AdaptivePracticeService
             fn ($id) => is_int($id) && $id > 0
         ));
 
-        return $this->questionAtDifficulty($objective->id, $nextDifficulty, $excludeIds);
+        return $this->questionAtDifficulty($objective->id, $nextDifficulty, $excludeIds, $userId);
     }
 
     /**
@@ -483,13 +486,19 @@ class AdaptivePracticeService
 
     /**
      * Find a question at the target difficulty, cascading to adjacent levels if needed.
+     * Candidates at each level are weighted toward concepts the learner is weaker at
+     * (see docs/plans/2026-07-24-concept-weakness-adaptive-selection-design.md), not
+     * picked uniformly.
      *
      * @param  int[]  $excludeIds
      */
-    private function questionAtDifficulty(int $objectiveId, int $targetDifficulty, array $excludeIds): ?Question
+    private function questionAtDifficulty(int $objectiveId, int $targetDifficulty, array $excludeIds, int $userId): ?Question
     {
+        $weakness = $this->conceptMastery->weaknessScoresForUser($userId, $objectiveId);
+        $defaultWeight = $this->conceptMastery->conceptWeakness([]);
+
         foreach ($this->cascadeOrder($targetDifficulty) as $difficulty) {
-            $id = $this->pool->randomIdForObjectiveAtDifficulty($objectiveId, $difficulty, $excludeIds);
+            $id = $this->pool->weightedIdForObjectiveAtDifficulty($objectiveId, $difficulty, $excludeIds, $weakness, $defaultWeight);
             if ($id !== null) {
                 return Question::with(['type:id,name'])->find($id);
             }

@@ -80,7 +80,7 @@ class ObjectivesController extends Controller
     {
         $adaptiveService = app(AdaptivePracticeService::class);
         $bounds = $adaptiveService->computeBounds($objective);
-        $firstQuestion = $adaptiveService->firstQuestion($objective);
+        $firstQuestion = $adaptiveService->firstQuestion($objective, (int) auth()->id());
 
         if ($firstQuestion === null) {
             return redirect()->route('learn.objectives.test.show', [$product->slug, $objective->slug])
