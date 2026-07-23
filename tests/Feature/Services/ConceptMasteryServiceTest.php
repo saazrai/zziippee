@@ -12,9 +12,11 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Services\ConceptMasteryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
 
+/** @return array{objective: Objective, topic: Topic, conceptA: Concept, conceptB: Concept} */
 function setupObjectiveWithTwoConcepts(): array
 {
     $course = Course::factory()->create();
@@ -28,7 +30,7 @@ function setupObjectiveWithTwoConcepts(): array
     return compact('objective', 'topic', 'conceptA', 'conceptB');
 }
 
-function recordSessionResponse(User $user, Product $product, Objective $objective, Question $question, bool $isCorrect, $answeredAt): void
+function recordSessionResponse(User $user, Product $product, Objective $objective, Question $question, bool $isCorrect, Carbon $answeredAt): void
 {
     $assessment = Assessment::create([
         'user_id' => $user->id,
