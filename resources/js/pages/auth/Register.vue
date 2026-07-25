@@ -358,36 +358,8 @@ const goBackToStep = (targetStep) => {
                         />
                         <InputError class="mt-2" :message="registrationForm.errors.password" />
 
-                        <!-- Password Requirements -->
-                        <div class="mt-3 rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-700">
-                            <p class="mb-2 font-semibold text-gray-700 dark:text-gray-200">Password Requirements:</p>
-                            <ul class="space-y-1 text-gray-600 dark:text-gray-300">
-                                <li class="flex items-start">
-                                    <span class="mr-2 text-gray-400 dark:text-gray-500">•</span>
-                                    <span>At least 12 characters long</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <span class="mr-2 text-gray-400 dark:text-gray-500">•</span>
-                                    <span>Must include at least 3 of the following:</span>
-                                </li>
-                                <li class="ml-4 flex items-start">
-                                    <span class="mr-2 text-gray-400 dark:text-gray-500">◦</span>
-                                    <span>Uppercase letter (A-Z)</span>
-                                </li>
-                                <li class="ml-4 flex items-start">
-                                    <span class="mr-2 text-gray-400 dark:text-gray-500">◦</span>
-                                    <span>Lowercase letter (a-z)</span>
-                                </li>
-                                <li class="ml-4 flex items-start">
-                                    <span class="mr-2 text-gray-400 dark:text-gray-500">◦</span>
-                                    <span>Number (0-9)</span>
-                                </li>
-                                <li class="ml-4 flex items-start">
-                                    <span class="mr-2 text-gray-400 dark:text-gray-500">◦</span>
-                                    <span>Special character (!@#$%^&*)</span>
-                                </li>
-                            </ul>
-                        </div>
+                        <!-- Password Minimum Hint -->
+                        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Minimum 12 characters required</p>
                     </div>
 
                     <div class="mb-6">

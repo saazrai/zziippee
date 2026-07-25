@@ -355,7 +355,7 @@ const securityTips = [
 
                                 <Button
                                     type="submit"
-                                    :disabled="form.processing || passwordStrength.score < 3 || !passwordsMatch"
+                                    :disabled="form.processing || form.password.length < 12 || !passwordsMatch"
                                     class="w-full rounded-xl bg-brand-600 px-6 py-2.5 font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-brand-500 dark:hover:bg-brand-600"
                                 >
                                     <span v-if="form.processing" class="flex items-center">

@@ -29,15 +29,10 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Configure password validation rules to match frontend requirements:
-        // - At least 12 characters long
-        // - Must include at least 3 of: uppercase, lowercase, numbers, special characters
+        // ASVS 5.0 V6.2.5: passwords of any composition must be permitted —
+        // no rules limiting character types. Only length + breach-checking enforced.
         Password::defaults(function () {
             return Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
                 ->uncompromised();
         });
     }
