@@ -1,5 +1,5 @@
 <template>
-    <div :class="['transition-colors duration-300', isAuthed ? '' : 'min-h-screen bg-gray-50 dark:bg-gray-950']">
+    <div :class="['transition-colors duration-300', isAuthed ? '' : 'min-h-screen bg-gray-100 dark:bg-gray-950']">
         <Head>
             <title>Certifications — zziippee</title>
             <meta name="description" content="Browse certification prep products. Flexible plans and full course access." />
