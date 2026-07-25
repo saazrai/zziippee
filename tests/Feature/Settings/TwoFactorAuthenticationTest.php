@@ -87,6 +87,43 @@ test('confirming with an invalid code fails and does not enable MFA', function (
     expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
 });
 
+test('confirm is rate limited after 5 attempts in a window', function () {
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
+    givePrivacyConsentTo($user);
+    startMfaEnrollmentFor($user);
+
+    // Exhaust the 5-per-minute limit with incorrect codes.
+    for ($i = 0; $i < 5; $i++) {
+        $response = $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => '000000']);
+        $response->assertStatus(302);
+    }
+
+    // 6th attempt should be rate limited.
+    $response = $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => '000000']);
+    $response->assertStatus(429);
+});
+
+test('enable rejects a request when two-factor is already confirmed', function () {
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
+    givePrivacyConsentTo($user);
+    startMfaEnrollmentFor($user);
+    $user->refresh();
+    $validCode = (new Google2FA)->getCurrentOtp($user->two_factor_secret);
+    $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => $validCode]);
+    $user->refresh();
+    $originalSecret = $user->two_factor_secret;
+    $originalConfirmedAt = $user->two_factor_confirmed_at;
+
+    expect($user->hasTwoFactorEnabled())->toBeTrue();
+
+    $response = $this->actingAs($user)->postJson(route('settings.two-factor.enable'), ['current_password' => MFA_TEST_PASSWORD]);
+
+    $response->assertStatus(422);
+    $user->refresh();
+    expect($user->two_factor_secret)->toBe($originalSecret);
+    expect($user->two_factor_confirmed_at)->toEqual($originalConfirmedAt);
+});
+
 test('user can disable MFA with their current password', function () {
     $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
     givePrivacyConsentTo($user);

@@ -27,12 +27,22 @@ class TwoFactorAuthenticationController extends Controller
 
     /**
      * Start enrollment: generate (or regenerate, if unconfirmed) a secret and return its QR code.
+     *
+     * Rejects with a 422 if two-factor is already confirmed for this user — re-keying must go
+     * through disable() then enable() rather than silently overwriting a live enrollment.
      */
     public function enable(Request $request): JsonResponse
     {
         $request->validate(['current_password' => ['required', 'current_password']]);
 
         $user = $request->user();
+
+        if ($user->hasTwoFactorEnabled()) {
+            throw ValidationException::withMessages([
+                'two_factor' => 'Two-factor authentication is already enabled. Disable it first to set up a new authenticator.',
+            ]);
+        }
+
         $secret = $this->twoFactor->generateSecret();
         $user->update(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => null]);
 
