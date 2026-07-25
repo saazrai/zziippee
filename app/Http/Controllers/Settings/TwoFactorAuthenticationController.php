@@ -30,6 +30,8 @@ class TwoFactorAuthenticationController extends Controller
      */
     public function enable(Request $request): JsonResponse
     {
+        $request->validate(['current_password' => ['required', 'current_password']]);
+
         $user = $request->user();
         $secret = $this->twoFactor->generateSecret();
         $user->update(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => null]);

@@ -14,22 +14,55 @@ function givePrivacyConsentTo(User $user): void
     PrivacyConsent::factory()->given()->create(['user_id' => $user->id]);
 }
 
-test('user can start MFA enrollment and receive a QR code', function () {
-    $user = User::factory()->create();
+const MFA_TEST_PASSWORD = 'correct-password-123456';
+
+/**
+ * Convenience wrapper: enable() now requires current_password (ASVS 7.5.1), so every
+ * test that needs an enrolled-but-unconfirmed user should create it with a known
+ * password and go through this helper rather than repeating the boilerplate.
+ */
+function startMfaEnrollmentFor(User $user): void
+{
+    test()->actingAs($user)->post(route('settings.two-factor.enable'), ['current_password' => MFA_TEST_PASSWORD]);
+}
+
+test('starting MFA enrollment requires the current password', function () {
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
     givePrivacyConsentTo($user);
 
     $response = $this->actingAs($user)->post(route('settings.two-factor.enable'));
 
+    $response->assertSessionHasErrors('current_password');
+    expect($user->fresh()->two_factor_secret)->toBeNull();
+});
+
+test('starting MFA enrollment fails with an incorrect current password', function () {
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
+    givePrivacyConsentTo($user);
+
+    $response = $this->actingAs($user)->post(route('settings.two-factor.enable'), ['current_password' => 'wrong-password']);
+
+    $response->assertSessionHasErrors('current_password');
+    expect($user->fresh()->two_factor_secret)->toBeNull();
+});
+
+test('user can start MFA enrollment and receive a QR code', function () {
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
+    givePrivacyConsentTo($user);
+
+    $response = $this->actingAs($user)->post(route('settings.two-factor.enable'), ['current_password' => MFA_TEST_PASSWORD]);
+
     $response->assertOk();
+    $response->assertJsonStructure(['svg', 'secret']);
     $user->refresh();
     expect($user->two_factor_secret)->not->toBeNull();
     expect($user->hasTwoFactorEnabled())->toBeFalse(); // not confirmed yet
 });
 
 test('user can confirm MFA enrollment with a valid code and receives recovery codes', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
     givePrivacyConsentTo($user);
-    $this->actingAs($user)->post(route('settings.two-factor.enable'));
+    startMfaEnrollmentFor($user);
     $user->refresh();
 
     $validCode = (new Google2FA)->getCurrentOtp($user->two_factor_secret);
@@ -44,9 +77,9 @@ test('user can confirm MFA enrollment with a valid code and receives recovery co
 });
 
 test('confirming with an invalid code fails and does not enable MFA', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
     givePrivacyConsentTo($user);
-    $this->actingAs($user)->post(route('settings.two-factor.enable'));
+    startMfaEnrollmentFor($user);
 
     $response = $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => '000000']);
 
@@ -55,15 +88,15 @@ test('confirming with an invalid code fails and does not enable MFA', function (
 });
 
 test('user can disable MFA with their current password', function () {
-    $user = User::factory()->create(['password' => bcrypt('correct-password-123456')]);
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
     givePrivacyConsentTo($user);
-    $this->actingAs($user)->post(route('settings.two-factor.enable'));
+    startMfaEnrollmentFor($user);
     $user->refresh();
     $validCode = (new Google2FA)->getCurrentOtp($user->two_factor_secret);
     $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => $validCode]);
 
     $response = $this->actingAs($user->fresh())
-        ->delete(route('settings.two-factor.disable'), ['current_password' => 'correct-password-123456']);
+        ->delete(route('settings.two-factor.disable'), ['current_password' => MFA_TEST_PASSWORD]);
 
     $response->assertRedirect();
     expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
@@ -71,9 +104,9 @@ test('user can disable MFA with their current password', function () {
 });
 
 test('disabling MFA fails with an incorrect current password', function () {
-    $user = User::factory()->create(['password' => bcrypt('correct-password-123456')]);
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
     givePrivacyConsentTo($user);
-    $this->actingAs($user)->post(route('settings.two-factor.enable'));
+    startMfaEnrollmentFor($user);
     $user->refresh();
     $validCode = (new Google2FA)->getCurrentOtp($user->two_factor_secret);
     $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => $validCode]);

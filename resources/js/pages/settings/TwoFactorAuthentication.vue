@@ -19,6 +19,9 @@ const qrSvg = ref<string | null>(null);
 const secret = ref<string | null>(null);
 const enabled = ref(props.enabled);
 const enrollError = ref<string | null>(null);
+const enrollPassword = ref('');
+const enrollPasswordError = ref<string | null>(null);
+const enrolling = ref(false);
 
 const page = usePage();
 const recoveryCodes = computed<string[] | null>(() => (page.props.flash as any)?.recovery_codes ?? null);
@@ -28,13 +31,24 @@ const disableForm = useForm({ current_password: '' });
 
 async function startEnrollment() {
     enrollError.value = null;
+    enrollPasswordError.value = null;
+    enrolling.value = true;
 
     try {
-        const response = await axios.post(route('settings.two-factor.enable'));
+        const response = await axios.post(route('settings.two-factor.enable'), {
+            current_password: enrollPassword.value,
+        });
         qrSvg.value = response.data.svg;
         secret.value = response.data.secret;
-    } catch {
-        enrollError.value = 'Unable to start two-factor enrollment. Please try again.';
+        enrollPassword.value = '';
+    } catch (error: any) {
+        if (error.response?.status === 422) {
+            enrollPasswordError.value = error.response.data?.errors?.current_password?.[0] ?? 'The provided password was incorrect.';
+        } else {
+            enrollError.value = 'Unable to start two-factor enrollment. Please try again.';
+        }
+    } finally {
+        enrolling.value = false;
     }
 }
 
@@ -93,7 +107,20 @@ function disableTwoFactor() {
                     </div>
 
                     <div v-else class="space-y-4">
-                        <Button v-if="!qrSvg" @click="startEnrollment">Enable two-factor authentication</Button>
+                        <form v-if="!qrSvg" @submit.prevent="startEnrollment" class="space-y-3">
+                            <Label for="enroll_current_password" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Enter your current password to begin
+                            </Label>
+                            <Input
+                                id="enroll_current_password"
+                                v-model="enrollPassword"
+                                type="password"
+                                autocomplete="current-password"
+                                class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                            />
+                            <InputError class="text-sm" :message="enrollPasswordError ?? undefined" />
+                            <Button type="submit" :disabled="enrolling">Enable two-factor authentication</Button>
+                        </form>
                         <InputError class="text-sm" :message="enrollError ?? undefined" />
 
                         <div v-if="qrSvg" class="space-y-4">
