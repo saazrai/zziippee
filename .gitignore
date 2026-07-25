@@ -40,3 +40,6 @@ yarn-error.log
 /.superpowers/
 /memory/
 
+
+# Local git worktrees (superpowers:using-git-worktrees)
+.worktrees/
