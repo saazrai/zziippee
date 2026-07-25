@@ -20,6 +20,9 @@ return new class extends Migration
             $table->string('avatar')->nullable(); // OAuth: User avatar URL
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password')->nullable(); // Nullable for OAuth users
+            $table->text('two_factor_secret')->nullable(); // TOTP secret, encrypted at rest (see User::casts())
+            $table->text('two_factor_recovery_codes')->nullable(); // JSON array of recovery codes, encrypted at rest
+            $table->timestamp('two_factor_confirmed_at')->nullable(); // Set once enrollment is confirmed; null = MFA not enabled
             $table->json('ui_preferences')->nullable(); // Added 2025-07-17: User interface preferences
             $table->rememberToken();
             $table->boolean('is_active')->default(true);

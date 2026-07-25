@@ -43,6 +43,9 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
         'last_login_at',
         'login_count',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_confirmed_at',
     ];
 
     /**
@@ -53,6 +56,8 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     /**
@@ -69,6 +74,9 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
             'login_count' => 'integer',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -153,6 +161,14 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     public function courseEnrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
+    }
+
+    /**
+     * Whether the user has confirmed MFA enrollment (ASVS 5.0 V6.3.3).
+     */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
     }
 
     public function hasAccessToProduct(Product $product): bool
