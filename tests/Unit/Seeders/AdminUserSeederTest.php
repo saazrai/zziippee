@@ -3,9 +3,10 @@
 use App\Models\User;
 use Database\Seeders\AdminUserSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 test('seeded admin password is not the literal default and is not guessable', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
