@@ -9,46 +9,57 @@ use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 /**
- * End-to-end tests for storefront enrollment flow.
- * Replaces stale AssessmentFlowTest.php.
+ * End-to-end tests for the unified catalog storefront + enrollment flow.
  */
 class StorefrontEnrollmentTest extends DuskTestCase
 {
     /**
-     * Test unauthenticated user is redirected to login when visiting certifications.
+     * The catalog is public — guests can browse it without logging in.
      */
-    public function test_unauthenticated_user_redirected_to_login(): void
+    public function test_unauthenticated_user_can_view_catalog(): void
+    {
+        $this->browse(function (Browser $browser) {
+            $browser->visit('/catalog')
+                ->assertPathIs('/catalog')
+                ->assertSee('Certification Prep Catalog');
+        });
+    }
+
+    /**
+     * Legacy /certifications URL redirects to the unified catalog.
+     */
+    public function test_legacy_certifications_redirects_to_catalog(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/certifications')
-                ->assertPathIs('/login');
+                ->assertPathIs('/catalog');
         });
     }
 
     /**
-     * Test authenticated non-enrolled user sees "View & Enroll" button.
+     * A non-enrolled member sees the "View Details" catalog CTA.
      */
-    public function test_non_enrolled_user_sees_view_enroll_button(): void
+    public function test_non_enrolled_user_sees_view_details_button(): void
     {
         $user = User::factory()->create(['is_active' => true]);
-        $product = Product::factory()->create(['is_active' => true]);
+        Product::factory()->create(['is_active' => true]);
 
         $this->browse(function (Browser $browser) use ($user) {
             $browser->loginAs($user)
-                ->visit('/certifications')
-                ->assertPathIs('/certifications')
-                ->assertSee('View & Enroll');
+                ->visit('/catalog')
+                ->assertPathIs('/catalog')
+                ->assertSee('View Details');
         });
     }
 
     /**
-     * Test authenticated enrolled user sees "Start Learning" button.
+     * An enrolled member sees the "Start Learning" catalog CTA.
      */
     public function test_enrolled_user_sees_start_learning_button(): void
     {
         $user = User::factory()->create(['is_active' => true]);
         $product = Product::factory()->create(['is_active' => true]);
-        $enrollment = Enrollment::factory()->create([
+        Enrollment::factory()->create([
             'user_id' => $user->id,
             'course_id' => $product->course_id,
             'status' => 'active',
@@ -56,37 +67,37 @@ class StorefrontEnrollmentTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user) {
             $browser->loginAs($user)
-                ->visit('/certifications')
-                ->assertPathIs('/certifications')
+                ->visit('/catalog')
+                ->assertPathIs('/catalog')
                 ->assertSee('Start Learning');
         });
     }
 
     /**
-     * Test clicking "View & Enroll" navigates to product detail page.
+     * Clicking "View Details" navigates to the product detail page.
      */
-    public function test_view_enroll_navigates_to_product_detail(): void
+    public function test_view_details_navigates_to_product_detail(): void
     {
         $user = User::factory()->create(['is_active' => true]);
         $product = Product::factory()->create(['is_active' => true]);
 
         $this->browse(function (Browser $browser) use ($user, $product) {
             $browser->loginAs($user)
-                ->visit('/certifications')
-                ->clickLink('View & Enroll')
-                ->assertPathStartsWith('/certifications/')
+                ->visit('/catalog')
+                ->clickLink('View Details')
+                ->assertPathStartsWith('/catalog/')
                 ->assertSee($product->name);
         });
     }
 
     /**
-     * Test clicking "Start Learning" navigates to certifications.show (product page).
+     * Clicking "Start Learning" takes an enrolled member into the learn hub.
      */
-    public function test_start_learning_navigates_to_product_page(): void
+    public function test_start_learning_navigates_to_learn_hub(): void
     {
         $user = User::factory()->create(['is_active' => true]);
         $product = Product::factory()->create(['is_active' => true]);
-        $enrollment = Enrollment::factory()->create([
+        Enrollment::factory()->create([
             'user_id' => $user->id,
             'course_id' => $product->course_id,
             'status' => 'active',
@@ -94,9 +105,9 @@ class StorefrontEnrollmentTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user, $product) {
             $browser->loginAs($user)
-                ->visit('/certifications')
+                ->visit('/catalog')
                 ->clickLink('Start Learning')
-                ->assertPathIs(route('certifications.show', $product->slug));
+                ->assertPathIs(route('learn.product', $product->slug));
         });
     }
 
@@ -107,7 +118,7 @@ class StorefrontEnrollmentTest extends DuskTestCase
     {
         $user = User::factory()->create(['is_active' => true]);
         $product = Product::factory()->create(['is_active' => true]);
-        $enrollment = Enrollment::factory()->create([
+        Enrollment::factory()->create([
             'user_id' => $user->id,
             'course_id' => $product->course_id,
             'status' => 'active',
