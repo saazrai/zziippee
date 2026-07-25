@@ -7,9 +7,11 @@ use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\User;
 use App\Services\CountryDetectionService;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -255,7 +257,8 @@ test('login creates token and returns user data for valid credentials', function
         ->and($accessToken->name)->toBe('Mobile App');
 });
 
-// ── Forgot Password (T1-4, Option B: token-in-JSON) ────────────────────────
+// ── Forgot Password (ASVS 6.4.3: token delivered by email, never in the API response) ──
+// See tests/Feature/Api/V1/PasswordResetTest.php for the full round-trip coverage.
 
 test('forgotPassword returns 422 when email is missing', function () {
     $response = $this->postJson('/api/v1/auth/forgot-password');
@@ -264,73 +267,71 @@ test('forgotPassword returns 422 when email is missing', function () {
         ->assertJsonValidationErrors('email');
 });
 
-test('forgotPassword returns token for valid email and stores it in cache', function () {
+test('forgotPassword sends a reset email and never returns the token for a valid email', function () {
+    Notification::fake();
+
     $user = User::factory()->create();
 
     $response = $this->postJson('/api/v1/auth/forgot-password', [
         'email' => $user->email,
     ]);
 
-    $response->assertStatus(201)
-        ->assertJsonStructure([
-            'success',
-            'data' => ['reset_token', 'expires_in'],
-            'message',
-            'timestamp',
-        ]);
+    $response->assertOk()
+        ->assertJsonStructure(['success', 'data', 'message', 'timestamp']);
 
-    // Token should be a non-empty string.
-    expect($response->json('data.reset_token'))->not->toBeEmpty();
+    $response->assertJsonMissing(['reset_token']);
+    $response->assertJsonMissingPath('data.reset_token');
 
-    // The raw token should be stored in cache for resetPassword to verify.
-    $cached = Cache::get("password_reset_token_{$user->id}");
-    expect($cached)->not->toBeNull()
-        ->and($cached['email'])->toBe($user->email);
+    Notification::assertSentTo($user, ResetPassword::class);
 });
 
 test('forgotPassword returns generic message for non-existent email', function () {
+    Notification::fake();
+
     $response = $this->postJson('/api/v1/auth/forgot-password', [
         'email' => 'nobody@nowhere.invalid',
     ]);
 
     // Should not reveal whether the email exists. Returns success with a neutral message.
-    $status = $response->status();
-    expect(in_array($status, [200, 201]))->toBeTrue();
+    $response->assertOk();
+    $response->assertJsonMissing(['reset_token']);
 });
 
-test('resetPassword succeeds with valid token and new password', function () {
+test('resetPassword succeeds with the token delivered by email', function () {
+    Notification::fake();
+
     $user = User::factory()->create(['password' => bcrypt('old-password')]);
 
-    // Generate a reset token.
-    Cache::put("password_reset_token_{$user->id}", [
-        'raw' => 'test-reset-token-value-12345',
+    $this->postJson('/api/v1/auth/forgot-password', [
         'email' => $user->email,
-    ], now()->addHour());
+    ])->assertOk();
 
-    $response = $this->postJson('/api/v1/auth/reset-password', [
-        'reset_token' => 'test-reset-token-value-12345',
-        'email' => $user->email,
-        'password' => 'NewS3cur3P@ssw0rd!',
-        'password_confirmation' => 'NewS3cur3P@ssw0rd!',
-    ]);
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $response = $this->postJson('/api/v1/auth/reset-password', [
+            'reset_token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'NewS3cur3P@ssw0rd!',
+            'password_confirmation' => 'NewS3cur3P@ssw0rd!',
+        ]);
 
-    $response->assertStatus(200)
-        ->assertJsonStructure(['success', 'data', 'message', 'timestamp']);
+        $response->assertStatus(200)
+            ->assertJsonStructure(['success', 'data', 'message', 'timestamp']);
+
+        return true;
+    });
 
     // Password should be updated.
     expect($user->fresh()->password)->not->toBe(Hash::make('old-password'));
-
-    // Cached token should be cleared.
-    expect(Cache::has("password_reset_token_{$user->id}"))->toBeFalse();
 });
 
 test('resetPassword rejects invalid token', function () {
+    Notification::fake();
+
     $user = User::factory()->create();
 
-    Cache::put("password_reset_token_{$user->id}", [
-        'raw' => 'correct-token-value',
+    $this->postJson('/api/v1/auth/forgot-password', [
         'email' => $user->email,
-    ], now()->addHour());
+    ])->assertOk();
 
     $response = $this->postJson('/api/v1/auth/reset-password', [
         'reset_token' => 'wrong-token-value',

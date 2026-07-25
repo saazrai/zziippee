@@ -12,6 +12,7 @@ use App\Services\UserRegistrationService;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use GuzzleHttp\Client;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -303,8 +304,12 @@ class AuthController extends Controller
     }
 
     /**
-     * Request a password reset link. Returns the raw token in JSON (Option B).
-     * The mobile app uses this token directly — no email is sent.
+     * Request a password reset link. Always delivers the token via email —
+     * never in the API response — and always responds identically regardless
+     * of whether the email exists, so submitting a known/guessed email alone
+     * proves nothing about account existence or the reset token (ASVS 5.0
+     * V6.4.3: the reset process must require proof of mailbox ownership, not
+     * just knowledge of the email address).
      */
     public function forgotPassword(Request $request): JsonResponse
     {
@@ -312,30 +317,14 @@ class AuthController extends Controller
             'email' => 'required|email',
         ]);
 
-        // Generate an unhashed reset token for the user.
-        $user = User::where('email', $request->email)->first();
+        Password::sendResetLink($request->only('email'));
 
-        if (! $user) {
-            return ApiResponse::success(null, 'If that email exists, a password reset link has been sent.');
-        }
-
-        $token = Password::createToken($user);
-
-        // Store the raw token in cache so we can verify it on reset.
-        Cache::put(
-            "password_reset_token_{$user->getAuthIdentifier()}",
-            ['raw' => $token, 'email' => $user->email],
-            now()->addHour(),
-        );
-
-        return ApiResponse::created([
-            'reset_token' => $token,
-            'expires_in' => 3600,
-        ]);
+        return ApiResponse::success(null, 'If that email exists, a password reset link has been sent.');
     }
 
     /**
-     * Reset the user's password using a token received from forgotPassword.
+     * Reset the user's password using a token delivered by email from forgotPassword.
+     * Uses the same Password broker as the web NewPasswordController.
      */
     public function resetPassword(Request $request): JsonResponse
     {
@@ -345,32 +334,30 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Look up the stored raw token.
-        $user = User::where('email', $validated['email'])->first();
+        $status = Password::reset(
+            [
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+                'password_confirmation' => $request->input('password_confirmation'),
+                'token' => $validated['reset_token'],
+            ],
+            function ($user) use ($validated) {
+                $user->forceFill([
+                    'password' => Hash::make($validated['password']),
+                    'remember_token' => Str::random(60),
+                ])->save();
 
-        if (! $user) {
-            throw ValidationException::withMessages([
-                'reset_token' => ['The password reset link is invalid or has expired.'],
-            ]);
+                event(new PasswordReset($user));
+            }
+        );
+
+        if ($status === Password::PasswordReset) {
+            return ApiResponse::success(null, 'Password has been reset successfully.');
         }
 
-        $stored = Cache::get("password_reset_token_{$user->getAuthIdentifier()}");
-
-        if (! $stored || ! Hash::check($validated['reset_token'], Hash::make($stored['raw']))) {
-            throw ValidationException::withMessages([
-                'reset_token' => ['The password reset link is invalid or has expired.'],
-            ]);
-        }
-
-        // Update the password.
-        $user->forceFill([
-            'password' => Hash::make($validated['password']),
-            'remember_token' => Str::random(60),
-        ])->save();
-
-        Cache::forget("password_reset_token_{$user->getAuthIdentifier()}");
-
-        return ApiResponse::success(null, 'Password has been reset successfully.');
+        throw ValidationException::withMessages([
+            'reset_token' => [__($status)],
+        ]);
     }
 
     /**
