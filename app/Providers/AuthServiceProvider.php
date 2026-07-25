@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Policies\CoursePolicy;
 use App\Policies\EnrollmentPolicy;
 use App\Policies\PaymentPolicy;
+use App\Rules\NotContextSpecificWord;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -33,7 +34,8 @@ class AuthServiceProvider extends ServiceProvider
         // no rules limiting character types. Only length + breach-checking enforced.
         Password::defaults(function () {
             return Password::min(12)
-                ->uncompromised();
+                ->uncompromised()
+                ->rules([new NotContextSpecificWord]);
         });
     }
 }

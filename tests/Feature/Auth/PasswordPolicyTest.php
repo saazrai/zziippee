@@ -60,3 +60,11 @@ test('password policy still rejects breached passwords', function () {
 
     expect($validator->fails())->toBeTrue();
 });
+
+test('password policy rejects the documented context-specific word list', function () {
+    $validator = Validator::make(['password' => 'zziippee-super-secret'], [
+        'password' => ['required', Password::defaults()],
+    ]);
+
+    expect($validator->fails())->toBeTrue();
+});
