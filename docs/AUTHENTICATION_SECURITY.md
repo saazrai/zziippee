@@ -1,6 +1,6 @@
 # Authentication Security Design
 
-*Last updated 2026-07-25 — closes ASVS 5.0 V6.1.1, V6.1.2, V6.2.11, V6.3.1*
+*Last updated 2026-07-26 — closes ASVS 5.0 V6.1.1, V6.1.2, V6.2.11, V6.3.1, V6.3.3*
 
 ## Rate limiting & anti-automation (ASVS V6.1.1, V6.3.1)
 
@@ -26,3 +26,15 @@ Passwords may not contain (case-insensitively) any of the following, enforced by
 - `password` (universally weak)
 
 To add a word: append it to `App\Rules\NotContextSpecificWord::BANNED_WORDS` and add a corresponding test case to `tests/Unit/Rules/NotContextSpecificWordTest.php`. This is the single source of truth — do not duplicate this list elsewhere.
+
+## Multi-factor authentication rollout (ASVS V6.3.3)
+
+MFA (TOTP via `pragmarx/google2fa`, `App\Services\TwoFactorAuthenticationService`) is **opt-in for regular users, mandatory for accounts with the `access admin panel` permission**:
+
+| Population | MFA requirement | Enforced by |
+|---|---|---|
+| Regular (non-admin) users | Opt-in — enroll any time from Account Settings | `App\Http\Controllers\Settings\TwoFactorAuthenticationController`, `resources/js/pages/settings/TwoFactorAuthentication.vue` |
+| Any user authenticating who *has* enrolled | Challenge step required at login before the session is promoted | `App\Http\Controllers\Auth\TwoFactorChallengeController`, gated on session-only `login.2fa.user_id` |
+| Admin-panel users (`access admin panel` permission) | **Mandatory** — blocked from `/admin/*` until enrolled | `App\Http\Middleware\AdminAccess` (checks `User::hasTwoFactorEnabled()`; redirects to `settings.two-factor` with a flash message if not enabled) |
+
+**Rationale for the split, not requiring MFA universally:** admin-panel accounts hold the highest blast radius in this system — catalog, question banks, orders/payments, refunds, and other users' PII — so they are the accounts where credential compromise does the most damage and where mandating a second factor is proportionate. Forcing MFA on every learner account at this stage would add friction to the paid-course purchase and study flow for a population whose accounts, if compromised, expose only that single learner's own data. This is the ASVS V6.3.3 "documented combination of single-factor and multi-factor mechanisms, based on a documented risk-based rationale" allowance: single-factor (password, or password + OAuth) remains acceptable for regular users; MFA is mandatory wherever the `access admin panel` permission is held. The rollout can be tightened to mandatory-for-everyone later without further design changes — the enrollment/challenge machinery already exists for any user.

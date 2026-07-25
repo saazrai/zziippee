@@ -79,6 +79,17 @@ class AdminAccess
             return redirect()->route('login')->with('error', 'Your account has been deactivated.');
         }
 
+        // ASVS 5.0 V6.3.3: MFA is mandatory for admin-panel access (opt-in for everyone else —
+        // see docs/AUTHENTICATION_SECURITY.md for the rationale).
+        if (! auth()->user()->hasTwoFactorEnabled()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Two-factor authentication is required for admin access.'], 403);
+            }
+
+            return redirect()->route('settings.two-factor')
+                ->with('error', 'Two-factor authentication is required to access the admin panel. Please enable it below.');
+        }
+
         return $next($request);
     }
 }

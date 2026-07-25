@@ -16,8 +16,9 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         try {
-            // To access this account after seeding, use "Forgot Password" at /forgot-password
-            // with this email address — there is no known password for this account by design.
+            // To access this account after seeding: use "Forgot Password" at /forgot-password,
+            // then enable MFA at /settings/two-factor (required for admin-panel access).
+            // There is no known password for this account by design.
             $superAdmin = User::firstOrCreate(
                 ['email' => 'saaz.rai@gmail.com'], // Search criteria
                 [
