@@ -76,7 +76,7 @@ const navActiveClass = 'border border-gray-200 bg-gray-100 font-medium text-gray
             </Link>
 
             <Link
-                :href="route('certifications.index')"
+                :href="route('catalog.index')"
                 preserve-scroll
                 :class="[
                     'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',

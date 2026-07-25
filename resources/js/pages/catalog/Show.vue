@@ -8,13 +8,13 @@
         <!-- Hero -->
         <section class="relative overflow-hidden border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
             <div
-                class="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/20"
+                class="dark:from-brand-950/30 pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-50 to-purple-50 dark:to-purple-950/20"
             ></div>
             <div class="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
                 <!-- Back link -->
                 <Link
                     :href="route('catalog.index')"
-                    class="group mb-8 inline-flex items-center gap-1.5 text-sm text-gray-500 transition-colors hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400"
+                    class="group mb-8 inline-flex items-center gap-1.5 text-sm text-gray-500 transition-colors hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400"
                 >
                     <svg class="h-4 w-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -25,14 +25,14 @@
                 <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
                     <!-- Course icon -->
                     <div
-                        class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/20"
+                        class="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-500 to-purple-600 shadow-lg shadow-brand-500/20"
                     >
                         <span class="text-sm font-extrabold tracking-wide text-white">{{ product.course?.code }}</span>
                     </div>
 
                     <div class="min-w-0 flex-1">
                         <div class="mb-2 flex-wrap items-center gap-2">
-                            <span class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+                            <span class="text-sm font-semibold text-brand-600 dark:text-brand-400">
                                 {{ product.course?.vendor?.name }}
                             </span>
                             <span
@@ -120,9 +120,9 @@
                 <!-- Left: details -->
                 <div class="space-y-8 lg:col-span-2">
                     <!-- Product description (if any) -->
-                    <div v-if="product.description" class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+                    <div v-if="product.description" class="rounded-3xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
                         <h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
-                            <span class="h-5 w-1 rounded-full bg-indigo-500"></span>
+                            <span class="h-5 w-1 rounded-full bg-brand-500"></span>
                             Overview
                         </h2>
                         <div class="text-sm leading-relaxed whitespace-pre-wrap text-gray-600 dark:text-gray-400">{{ product.description }}</div>
@@ -131,7 +131,7 @@
                     <!-- About this certification -->
                     <div
                         v-if="product.course?.description"
-                        class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"
+                        class="rounded-3xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"
                     >
                         <h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
                             <span class="h-5 w-1 rounded-full bg-purple-500"></span>
@@ -142,7 +142,7 @@
 
                     <!-- Domain overview (dynamic from DB) -->
                     <template v-if="product.course?.domains?.length">
-                        <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+                        <div class="rounded-3xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
                             <h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
                                 <span class="h-5 w-1 rounded-full bg-emerald-500"></span>
                                 Domain Overview
@@ -156,13 +156,13 @@
                                     <div class="mb-2 flex items-center justify-between">
                                         <h3 class="text-sm font-semibold text-gray-900 dark:text-white">{{ domain.name }}</h3>
                                         <span
-                                            class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
+                                            class="dark:bg-brand-950/30 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-600 dark:text-brand-400"
                                             >{{ domain.weight }}%</span
                                         >
                                     </div>
                                     <div class="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                                         <div
-                                            class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                                            class="h-full rounded-full bg-gradient-to-r from-brand-500 to-purple-500"
                                             :style="{ width: `${domain.weight}%` }"
                                         ></div>
                                     </div>
@@ -172,7 +172,7 @@
                     </template>
 
                     <!-- What's included (built from DB domains, not hardcoded) -->
-                    <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+                    <div class="rounded-3xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
                         <h2 class="mb-5 flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
                             <span class="h-5 w-1 rounded-full bg-emerald-500"></span>
                             What's included
@@ -197,8 +197,8 @@
                 <div class="lg:col-span-1">
                     <div class="sticky top-28 space-y-4">
                         <!-- Pricing card -->
-                        <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                            <div class="h-1 bg-gradient-to-r from-indigo-500 to-purple-500"></div>
+                        <div class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                            <div class="h-1 bg-gradient-to-r from-brand-500 to-purple-500"></div>
                             <div class="p-6">
                                 <h2 class="mb-4 text-base font-bold text-gray-900 dark:text-white">Choose your plan</h2>
 
@@ -209,12 +209,12 @@
                                         class="relative rounded-xl border p-4 transition-colors"
                                         :class="
                                             price.plan === 'lifetime'
-                                                ? 'border-indigo-300 bg-indigo-50/50 dark:border-indigo-700 dark:bg-indigo-950/30'
+                                                ? 'dark:bg-brand-950/30 border-brand-300 bg-brand-50/50 dark:border-brand-700'
                                                 : 'border-gray-200 bg-gray-50/50 dark:border-gray-700 dark:bg-gray-800/30'
                                         "
                                     >
                                         <div v-if="price.plan === 'lifetime'" class="absolute -top-2.5 left-4">
-                                            <span class="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-bold text-white">Best value</span>
+                                            <span class="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">Best value</span>
                                         </div>
                                         <div class="flex items-center justify-between">
                                             <div>
@@ -254,7 +254,7 @@
                                     <template v-if="isEnrolled">
                                         <Link
                                             :href="route('learn.product', product.slug)"
-                                            class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-indigo-700 hover:shadow-md active:scale-[0.99]"
+                                            class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-brand-700 hover:shadow-md active:scale-[0.99]"
                                         >
                                             Start Learning
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -263,7 +263,7 @@
                                         </Link>
                                         <Link
                                             :href="route('library.index')"
-                                            class="flex w-full items-center justify-center rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:border-indigo-300 hover:text-indigo-700 dark:border-gray-700 dark:text-gray-300 dark:hover:border-indigo-700 dark:hover:text-indigo-400"
+                                            class="flex w-full items-center justify-center rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-gray-700 dark:text-gray-300 dark:hover:border-brand-700 dark:hover:text-brand-400"
                                         >
                                             Go to Library
                                         </Link>
@@ -271,7 +271,7 @@
                                     <template v-else>
                                         <Link
                                             :href="route('catalog.show', product.slug) + '#pricing'"
-                                            class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-indigo-700 hover:shadow-md active:scale-[0.99]"
+                                            class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-brand-700 hover:shadow-md active:scale-[0.99]"
                                         >
                                             View & Enroll
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -280,7 +280,7 @@
                                         </Link>
                                         <Link
                                             :href="route('library.index')"
-                                            class="flex w-full items-center justify-center rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:border-indigo-300 hover:text-indigo-700 dark:border-gray-700 dark:text-gray-300 dark:hover:border-indigo-700 dark:hover:text-indigo-400"
+                                            class="flex w-full items-center justify-center rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-gray-700 dark:text-gray-300 dark:hover:border-brand-700 dark:hover:text-brand-400"
                                         >
                                             Go to Library
                                         </Link>

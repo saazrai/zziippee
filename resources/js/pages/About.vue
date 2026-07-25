@@ -185,10 +185,10 @@
                     Discover how SecureStart™ can provide the insights you need for strategic growth.
                 </p>
                 <Link
-                    :href="safeRoute('pbq.demo', '/pbq')"
+                    :href="safeRoute('catalog.index', '/catalog')"
                     class="inline-flex transform items-center rounded-full bg-white px-8 py-4 text-lg font-semibold text-gray-900 shadow-xl transition-all duration-200 hover:scale-105 hover:bg-gray-100"
                 >
-                    Take Free PBQ Assessment
+                    Explore Certifications
                     <svg class="ml-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>

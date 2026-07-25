@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MainLayout from '@/layouts/MainLayout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
@@ -35,7 +35,7 @@ const props = defineProps<{
     userEnrollment?: { id: number; status: string; purchased_at: string | null } | null;
 }>();
 
-defineOptions({ layout: MainLayout });
+defineOptions({ layout: AppLayout });
 
 const planOrder: Record<string, number> = { monthly: 0, annual: 1, lifetime: 2 };
 
@@ -91,7 +91,7 @@ const checkoutUrl = computed(() => {
 
     <!-- Breadcrumb -->
     <div class="mb-5 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-        <Link :href="route('certifications.index')" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Certifications</Link>
+        <Link :href="route('catalog.index')" class="transition-colors hover:text-brand-600 dark:hover:text-brand-400">Catalog</Link>
         <svg class="h-3 w-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
         </svg>
@@ -102,16 +102,16 @@ const checkoutUrl = computed(() => {
         <!-- Left: Course details -->
         <div class="space-y-5 lg:col-span-8">
             <!-- Header card -->
-            <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
+            <div class="rounded-3xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-start gap-4">
                     <div
-                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-md"
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-500 to-purple-600 shadow-md"
                     >
                         <span class="text-sm font-bold tracking-wide text-white">{{ product.course?.code }}</span>
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="mb-1 flex flex-wrap items-center gap-2">
-                            <span class="text-xs font-semibold tracking-wide text-indigo-600 uppercase dark:text-indigo-400">
+                            <span class="text-xs font-semibold tracking-wide text-brand-600 uppercase dark:text-brand-400">
                                 {{ product.course?.vendor?.name }}
                             </span>
                             <span
@@ -164,7 +164,7 @@ const checkoutUrl = computed(() => {
             <!-- About -->
             <div
                 v-if="product.course?.description || product.description"
-                class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800"
+                class="rounded-3xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800"
             >
                 <h2 class="mb-3 text-base font-semibold text-gray-900 dark:text-white">About this Certification</h2>
                 <p class="text-sm leading-relaxed whitespace-pre-wrap text-gray-500 dark:text-gray-400">
@@ -173,7 +173,7 @@ const checkoutUrl = computed(() => {
             </div>
 
             <!-- What's included -->
-            <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
+            <div class="rounded-3xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="mb-4 text-base font-semibold text-gray-900 dark:text-white">What's Included</h2>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div
@@ -188,8 +188,8 @@ const checkoutUrl = computed(() => {
                         :key="feature"
                         class="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300"
                     >
-                        <div class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-500/15">
-                            <svg class="h-3 w-3 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                        <div class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 dark:bg-brand-500/15">
+                            <svg class="h-3 w-3 text-brand-600 dark:text-brand-400" fill="currentColor" viewBox="0 0 20 20">
                                 <path
                                     fill-rule="evenodd"
                                     d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -207,7 +207,7 @@ const checkoutUrl = computed(() => {
         <div class="lg:col-span-4">
             <div class="sticky top-20">
                 <!-- Enrolled state -->
-                <div v-if="isEnrolled" class="overflow-hidden rounded-2xl border border-green-200 bg-white dark:border-green-800 dark:bg-gray-800">
+                <div v-if="isEnrolled" class="overflow-hidden rounded-3xl border border-green-200 bg-white dark:border-green-800 dark:bg-gray-800">
                     <div class="bg-gradient-to-r from-green-500 to-emerald-500 p-5 text-white">
                         <div class="flex items-center gap-3">
                             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20">
@@ -228,14 +228,14 @@ const checkoutUrl = computed(() => {
                     <div class="p-5">
                         <Link
                             :href="route('library.index')"
-                            class="block w-full rounded-xl bg-indigo-600 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+                            class="block w-full rounded-xl bg-brand-600 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-brand-700"
                             >Go to Library</Link
                         >
                     </div>
                 </div>
 
                 <!-- Pricing card -->
-                <div v-else class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                <div v-else class="overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
                     <!-- Plan selector -->
                     <div v-if="prices.length > 1" class="border-b border-gray-100 p-4 dark:border-gray-700">
                         <p class="mb-2.5 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">Choose a plan</p>
@@ -258,7 +258,7 @@ const checkoutUrl = computed(() => {
                                 :class="[
                                     'relative flex flex-col items-center rounded-xl border px-2 py-2.5 text-center text-xs font-medium transition-all',
                                     selectedPriceId === price.id
-                                        ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300'
+                                        ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
                                         : 'border-gray-200 text-gray-500 hover:border-gray-300 dark:border-gray-600 dark:text-gray-400 dark:hover:border-gray-500',
                                 ]"
                             >
@@ -303,7 +303,7 @@ const checkoutUrl = computed(() => {
                             <!-- All plans route through checkout (free and paid) -->
                             <Link
                                 :href="checkoutUrl"
-                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
                             >
                                 {{ isFree ? 'Continue to Checkout' : 'Proceed to Checkout' }}
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -327,26 +327,26 @@ const checkoutUrl = computed(() => {
                         <!-- Trust items -->
                         <div class="space-y-2 border-t border-gray-100 pt-1 dark:border-gray-700">
                             <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                <svg class="h-3.5 w-3.5 shrink-0 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="h-3.5 w-3.5 shrink-0 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
                                 Full course access
                             </div>
                             <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                <svg class="h-3.5 w-3.5 shrink-0 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="h-3.5 w-3.5 shrink-0 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
                                 Practice questions & mock exams
                             </div>
                             <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                <svg class="h-3.5 w-3.5 shrink-0 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="h-3.5 w-3.5 shrink-0 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
                                 <span v-if="selectedPrice?.plan === 'lifetime'">Lifetime access</span>
                                 <span v-else>Cancel anytime</span>
                             </div>
                             <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                <svg class="h-3.5 w-3.5 shrink-0 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="h-3.5 w-3.5 shrink-0 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
                                 Access on all devices

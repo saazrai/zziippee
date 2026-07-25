@@ -166,15 +166,15 @@ defineOptions({ layout: MainLayout });
                 <div
                     v-for="domain in course.domains"
                     :key="domain.id"
-                    class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
+                    class="overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
                 >
                     <button
                         @click="expandedDomain = expandedDomain === domain.id ? null : domain.id"
                         class="flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/50"
                     >
                         <div class="flex items-center gap-3">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-500/10">
-                                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 dark:bg-brand-500/10">
+                                <span class="text-xs font-bold text-brand-600 dark:text-brand-400">
                                     {{ String(domain.number).padStart(2, '0') }}
                                 </span>
                             </div>
@@ -235,10 +235,10 @@ defineOptions({ layout: MainLayout });
         <!-- Sidebar -->
         <div class="lg:col-span-4">
             <aside class="sticky top-20">
-                <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                <div class="overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
                     <div class="relative h-36">
                         <img v-if="course.logo_path" class="h-full w-full object-cover" :alt="course.name" :src="course.logo_path" />
-                        <div v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-600 to-purple-600">
+                        <div v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-600 to-purple-600">
                             <span class="material-symbols-outlined text-5xl text-white/50">security</span>
                         </div>
                         <div v-if="hasDiscount" class="absolute top-2 right-2 rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">
@@ -268,7 +268,7 @@ defineOptions({ layout: MainLayout });
                                 :class="[
                                     'relative flex flex-col items-center rounded-lg border px-1.5 py-2 text-center text-xs transition-all',
                                     selectedPriceId === price.id
-                                        ? 'border-indigo-500 bg-indigo-50 font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-white'
+                                        ? 'border-brand-500 bg-brand-50 font-bold text-brand-700 dark:bg-brand-500/15 dark:text-white'
                                         : 'border-gray-200 text-gray-500 hover:border-gray-300 dark:border-gray-600 dark:text-gray-400 dark:hover:border-gray-500',
                                 ]"
                             >
@@ -300,7 +300,7 @@ defineOptions({ layout: MainLayout });
                         <div v-if="!isEnrolled" class="space-y-2">
                             <Link
                                 :href="checkoutUrl"
-                                class="block w-full rounded-xl bg-indigo-600 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+                                class="block w-full rounded-xl bg-brand-600 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-brand-700"
                             >
                                 Enroll Now
                             </Link>
@@ -319,11 +319,11 @@ defineOptions({ layout: MainLayout });
                         <!-- Course includes -->
                         <div class="space-y-2 border-t border-gray-100 pt-3 dark:border-gray-700">
                             <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                <span class="material-symbols-outlined text-base text-indigo-500">menu_book</span>
+                                <span class="material-symbols-outlined text-base text-brand-500">menu_book</span>
                                 {{ totalLessonCount }} topics across {{ course.domains?.length ?? 0 }} domains
                             </div>
                             <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                <span class="material-symbols-outlined text-base text-indigo-500">devices</span>
+                                <span class="material-symbols-outlined text-base text-brand-500">devices</span>
                                 All devices
                             </div>
                         </div>

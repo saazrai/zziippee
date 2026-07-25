@@ -1,78 +1,73 @@
 <template>
-    <div class="min-h-screen bg-gray-50 transition-colors duration-300 dark:bg-gray-950">
+    <div class="min-h-screen bg-white transition-colors duration-300 dark:bg-gray-950">
         <Head>
             <title>Certifications — zziippee</title>
             <meta name="description" content="Browse certification prep products. Flexible plans and full course access." />
         </Head>
 
         <!-- Hero -->
-        <section class="px-4 pt-10 pb-6 sm:px-6 lg:px-8">
-            <div class="mx-auto max-w-7xl text-center">
+        <section class="px-6 pt-16 pb-8 sm:pt-24">
+            <div class="mx-auto max-w-3xl text-center">
                 <div
-                    class="mb-5 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300"
+                    class="mb-6 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white/60 px-3.5 py-1.5 text-xs font-medium text-gray-600 dark:border-gray-800 dark:bg-gray-900/60 dark:text-gray-300"
                 >
-                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500"></span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-brand-500"></span>
                     {{ products.total ?? products.data.length }} certifications available
                 </div>
-                <h1 class="mb-4 text-4xl font-extrabold tracking-tight text-gray-900 md:text-5xl dark:text-white">Certification Prep Catalog</h1>
-                <p class="mx-auto max-w-2xl text-lg leading-relaxed text-gray-500 dark:text-gray-400">
+                <h1 class="text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl dark:text-white">Certification Prep Catalog</h1>
+                <p class="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-gray-500 dark:text-gray-400">
                     Choose your certification path. Flexible monthly or lifetime access with everything you need to pass.
                 </p>
             </div>
         </section>
 
         <!-- Vendor filter pills -->
-        <section v-if="vendors.length" class="px-4 pb-6 sm:px-6 lg:px-8">
-            <div class="mx-auto flex max-w-7xl flex-wrap justify-center gap-2">
-                <button
-                    @click="selectedVendorId = null"
+        <section v-if="vendors.length" class="px-6 pb-8">
+            <div class="mx-auto flex max-w-5xl flex-wrap justify-center gap-2">
+                <Link
+                    :href="route('catalog.index')"
+                    :preserve-scroll="true"
                     :class="[
-                        'rounded-full border px-4 py-1.5 text-sm font-medium transition-all',
+                        'inline-flex min-h-11 items-center rounded-full border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-offset-gray-950',
                         selectedVendorId === null
-                            ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
-                            : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-400 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-indigo-600 dark:hover:text-indigo-400',
+                            ? 'border-brand-600 bg-brand-600 text-white'
+                            : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-gray-700 dark:hover:text-white',
                     ]"
                 >
                     All
-                </button>
-                <button
+                </Link>
+                <Link
                     v-for="vendor in vendors"
                     :key="vendor.id"
-                    @click="selectedVendorId = vendor.id"
+                    :href="route('catalog.index', { vendor: vendor.id })"
+                    :preserve-scroll="true"
                     :class="[
-                        'rounded-full border px-4 py-1.5 text-sm font-medium transition-all',
+                        'inline-flex min-h-11 items-center rounded-full border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-offset-gray-950',
                         selectedVendorId === vendor.id
-                            ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
-                            : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-400 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-indigo-600 dark:hover:text-indigo-400',
+                            ? 'border-brand-600 bg-brand-600 text-white'
+                            : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:border-gray-700 dark:hover:text-white',
                     ]"
                 >
                     {{ vendor.name }}
-                </button>
+                </Link>
             </div>
         </section>
 
         <!-- Product grid -->
-        <section class="px-4 pb-20 sm:px-6 lg:px-8">
-            <div class="mx-auto max-w-7xl">
-                <div v-if="filteredProducts.length" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <section class="px-6 pb-24">
+            <div class="mx-auto max-w-6xl">
+                <div v-if="products.data.length" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <div
-                        v-for="product in filteredProducts"
+                        v-for="product in products.data"
                         :key="product.id"
-                        class="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:border-indigo-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-indigo-700 dark:hover:shadow-indigo-950/30"
+                        class="group flex flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white transition-all duration-200 hover:border-gray-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700"
                     >
-                        <!-- Top accent bar -->
-                        <div
-                            class="h-1 bg-gradient-to-r from-indigo-500 to-purple-500 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                        ></div>
-
                         <!-- Header -->
                         <div class="p-6 pb-4">
                             <div class="mb-4 flex items-start justify-between gap-3">
                                 <div class="flex items-center gap-3">
-                                    <div
-                                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-sm"
-                                    >
-                                        <span class="text-xs font-bold tracking-wide text-white">{{ product.course?.code }}</span>
+                                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-900 dark:bg-white">
+                                        <span class="text-xs font-bold tracking-wide text-white dark:text-gray-900">{{ product.course?.code }}</span>
                                     </div>
                                     <div>
                                         <p class="text-xs font-medium tracking-wide text-gray-400 uppercase dark:text-gray-500">
@@ -82,20 +77,20 @@
                                 </div>
                                 <span
                                     v-if="product.status === 'coming_soon'"
-                                    class="shrink-0 rounded-full border border-amber-100 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
+                                    class="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                                     >Soon</span
                                 >
                                 <span
                                     v-else-if="product.status === 'closed'"
-                                    class="shrink-0 rounded-full border border-red-100 bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600 dark:border-red-900 dark:bg-red-900/20 dark:text-red-400"
+                                    class="shrink-0 rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 dark:bg-red-900/20 dark:text-red-400"
                                     >Closed</span
                                 >
                             </div>
 
-                            <h2 class="mb-2 line-clamp-2 text-base leading-snug font-bold text-gray-900 dark:text-white">
+                            <h2 class="line-clamp-2 text-base leading-snug font-semibold text-gray-900 dark:text-white">
                                 {{ product.name }}
                             </h2>
-                            <p v-if="product.short_description" class="line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+                            <p v-if="product.short_description" class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
                                 {{ product.short_description }}
                             </p>
                         </div>
@@ -116,10 +111,14 @@
                                         {{ price.plan }}
                                     </span>
                                     <div class="flex items-center gap-1.5">
-                                        <span v-if="price.discount_percent > 0" class="text-xs text-gray-400 line-through"> ${{ price.price }} </span>
+                                        <span v-if="price.discount_percent > 0" class="text-xs text-gray-400 line-through dark:text-gray-500">
+                                            ${{ price.price }}
+                                        </span>
                                         <span class="font-semibold text-gray-900 dark:text-white">
                                             ${{ price.final_price
-                                            }}<span v-if="price.plan === 'monthly'" class="text-xs font-normal text-gray-400">/mo</span>
+                                            }}<span v-if="price.plan === 'monthly'" class="text-xs font-normal text-gray-400 dark:text-gray-500"
+                                                >/mo</span
+                                            >
                                         </span>
                                         <span
                                             v-if="price.discount_percent > 0"
@@ -134,7 +133,7 @@
 
                             <div
                                 v-if="product.course?.exam_duration_minutes"
-                                class="mt-3 flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-600"
+                                class="mt-3 flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500"
                             >
                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
@@ -151,16 +150,22 @@
                         <!-- CTA -->
                         <div class="p-6 pt-4">
                             <Link
-                                :href="route('catalog.show', product.slug)"
-                                class="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-all duration-200"
+                                :href="
+                                    product.status === 'available' && product.user_enrollment
+                                        ? route('learn.product', product.slug)
+                                        : route('catalog.show', product.slug)
+                                "
+                                class="flex w-full items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-offset-gray-900"
                                 :class="
-                                    product.status === 'available'
-                                        ? 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 hover:shadow-md active:scale-[0.98]'
-                                        : 'pointer-events-none cursor-default bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-600'
+                                    product.status !== 'available'
+                                        ? 'pointer-events-none cursor-default border-transparent bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500'
+                                        : product.user_enrollment
+                                          ? 'border-brand-600 bg-brand-600 text-white hover:bg-brand-700'
+                                          : 'border-brand-600 text-brand-600 hover:bg-brand-600 hover:text-white dark:text-brand-400 dark:hover:text-white'
                                 "
                             >
                                 <template v-if="product.status === 'available'">
-                                    View Details
+                                    {{ product.user_enrollment ? 'Start Learning' : 'View Details' }}
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                     </svg>
@@ -174,7 +179,7 @@
 
                 <!-- Empty state -->
                 <div v-else class="py-24 text-center">
-                    <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100 dark:bg-gray-800">
+                    <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-gray-100 dark:bg-gray-800">
                         <svg class="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path
                                 stroke-linecap="round"
@@ -186,34 +191,44 @@
                     </div>
                     <h3 class="mb-1 font-semibold text-gray-700 dark:text-gray-300">No certifications found</h3>
                     <p class="text-sm text-gray-400 dark:text-gray-500">
-                        {{ selectedVendorId ? 'Try a different vendor or ' : '' }}Check back soon for new courses.
+                        {{ selectedVendorId ? 'Try a different vendor, or check back soon for new courses.' : 'Check back soon for new courses.' }}
                     </p>
-                    <button
+                    <Link
                         v-if="selectedVendorId"
-                        @click="selectedVendorId = null"
-                        class="mt-4 text-sm text-indigo-600 hover:underline dark:text-indigo-400"
+                        :href="route('catalog.index')"
+                        :preserve-scroll="true"
+                        class="mt-4 inline-block text-sm font-medium text-brand-600 hover:underline focus-visible:underline focus-visible:outline-none dark:text-brand-400"
                     >
                         Clear filter
-                    </button>
+                    </Link>
                 </div>
 
                 <!-- Pagination -->
                 <div v-if="products.last_page > 1" class="mt-12 flex flex-wrap justify-center gap-1.5">
                     <Link
-                        v-for="link in products.links"
-                        :key="link.label"
+                        v-for="(link, i) in products.links"
+                        :key="i"
                         :href="link.url || '#'"
+                        :preserve-scroll="true"
                         :class="[
-                            'rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
+                            'inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-offset-gray-950',
                             link.active
-                                ? 'bg-indigo-600 text-white shadow-sm'
+                                ? 'bg-brand-600 text-white'
                                 : link.url
-                                  ? 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'
+                                  ? 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'
                                   : 'cursor-not-allowed border border-gray-100 text-gray-300 dark:border-gray-800 dark:text-gray-700',
                         ]"
-                        v-html="link.label"
-                        :preserve-scroll="true"
-                    />
+                        :aria-label="i === 0 ? 'Previous page' : i === products.links.length - 1 ? 'Next page' : `Page ${link.label}`"
+                        :aria-current="link.active ? 'page' : undefined"
+                    >
+                        <svg v-if="i === 0" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <svg v-else-if="i === products.links.length - 1" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                        <span v-else>{{ link.label }}</span>
+                    </Link>
                 </div>
             </div>
         </section>
@@ -223,7 +238,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { route } from 'ziggy-js';
 
 interface PriceRow {
     id: number;
@@ -245,9 +260,10 @@ interface ProductRow {
         vendor?: { id?: number; name?: string };
     };
     active_prices?: PriceRow[];
+    user_enrollment?: { id: number; status: string } | null;
 }
 
-const props = defineProps<{
+defineProps<{
     products: {
         data: ProductRow[];
         links: { url: string | null; label: string; active: boolean }[];
@@ -256,11 +272,10 @@ const props = defineProps<{
         total?: number;
     };
     vendors: { id: number; name: string; code: string; logo_url?: string | null }[];
+    selectedVendorId: number | null;
 }>();
 
 defineOptions({ layout: AppLayout });
-
-const selectedVendorId = ref<number | null>(null);
 
 const planOrder: Record<string, number> = { monthly: 0, annual: 1, lifetime: 2 };
 
@@ -268,11 +283,4 @@ function getSortedPrices(product: ProductRow): PriceRow[] {
     if (!product.active_prices?.length) return [];
     return [...product.active_prices].sort((a, b) => (planOrder[a.plan] ?? 9) - (planOrder[b.plan] ?? 9));
 }
-
-const filteredProducts = computed(() => {
-    if (selectedVendorId.value === null) return props.products.data;
-    const vendor = props.vendors.find((v) => v.id === selectedVendorId.value);
-    if (!vendor) return props.products.data;
-    return props.products.data.filter((p) => p.course?.vendor?.name === vendor.name);
-});
 </script>

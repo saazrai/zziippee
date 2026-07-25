@@ -23,7 +23,7 @@ const themes = [
             text: 'text-gray-900',
             textSecondary: 'text-gray-600',
             border: 'border-gray-200',
-            accent: 'bg-blue-600',
+            accent: 'bg-brand-600',
         },
     },
     {
@@ -37,7 +37,7 @@ const themes = [
             text: 'text-white',
             textSecondary: 'text-gray-300',
             border: 'border-gray-700',
-            accent: 'bg-blue-500',
+            accent: 'bg-brand-500',
         },
     },
 ];
@@ -103,16 +103,16 @@ onMounted(() => {
                             v-for="theme in themes"
                             :key="theme.value"
                             :class="[
-                                'group relative cursor-pointer rounded-2xl transition-shadow',
+                                'group relative cursor-pointer rounded-3xl transition-shadow',
                                 currentTheme === theme.value
-                                    ? 'ring-2 ring-blue-400 ring-offset-2 ring-offset-gray-100 dark:ring-offset-gray-900'
+                                    ? 'ring-2 ring-brand-400 ring-offset-2 ring-offset-gray-100 dark:ring-offset-gray-900'
                                     : '',
                             ]"
                             @click="handleThemeChange(theme.value)"
                         >
                             <!-- Theme Preview Card -->
                             <div
-                                class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow group-hover:border-gray-300 group-hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:group-hover:border-gray-600"
+                                class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition-shadow group-hover:border-gray-300 group-hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:group-hover:border-gray-600"
                             >
                                 <!-- Preview Window -->
                                 <div class="p-6">
@@ -158,7 +158,7 @@ onMounted(() => {
                                 <!-- Selection Indicator -->
                                 <div
                                     v-if="currentTheme === theme.value"
-                                    class="absolute top-4 right-4 flex h-6 w-6 items-center justify-center rounded-full bg-blue-500 shadow-md"
+                                    class="absolute top-4 right-4 flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 shadow-md"
                                 >
                                     <Check class="h-4 w-4 text-white" />
                                 </div>
@@ -166,9 +166,9 @@ onMounted(() => {
                                 <!-- Loading Overlay -->
                                 <div
                                     v-if="isChanging && currentTheme === theme.value"
-                                    class="absolute inset-0 flex items-center justify-center rounded-2xl bg-gray-900/40 backdrop-blur-sm"
+                                    class="absolute inset-0 flex items-center justify-center rounded-3xl bg-gray-900/40 backdrop-blur-sm"
                                 >
-                                    <div class="h-6 w-6 animate-spin rounded-full border-2 border-blue-400 border-t-transparent"></div>
+                                    <div class="h-6 w-6 animate-spin rounded-full border-2 border-brand-400 border-t-transparent"></div>
                                 </div>
 
                                 <!-- Theme Info -->
@@ -178,7 +178,7 @@ onMounted(() => {
                                             :class="[
                                                 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700',
                                                 currentTheme === theme.value
-                                                    ? 'text-blue-600 dark:text-blue-400'
+                                                    ? 'text-brand-600 dark:text-brand-400'
                                                     : 'text-gray-600 dark:text-gray-300',
                                             ]"
                                         >
@@ -189,7 +189,7 @@ onMounted(() => {
                                                 :class="[
                                                     'font-semibold',
                                                     currentTheme === theme.value
-                                                        ? 'text-blue-700 dark:text-blue-300'
+                                                        ? 'text-brand-700 dark:text-blue-300'
                                                         : 'text-gray-900 dark:text-white',
                                                 ]"
                                             >
@@ -206,10 +206,10 @@ onMounted(() => {
                     </div>
 
                     <!-- Current Selection Display -->
-                    <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="mt-6 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                         <div class="flex items-center gap-3">
                             <div
-                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-100 text-blue-600 dark:bg-gray-700 dark:text-blue-300"
+                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-100 text-brand-600 dark:bg-gray-700 dark:text-blue-300"
                             >
                                 <component :is="themes.find((t) => t.value === currentTheme)?.icon" class="h-6 w-6" />
                             </div>
@@ -230,7 +230,7 @@ onMounted(() => {
                     <h2 class="mb-2 text-xl font-semibold text-gray-900 dark:text-white">System integration</h2>
                     <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">Theme preferences are synchronized across the application.</p>
 
-                    <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <!-- Auto-sync -->
                             <div

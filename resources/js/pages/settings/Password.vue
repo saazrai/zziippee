@@ -116,7 +116,7 @@ const securityTips = [
                 <div>
                     <form
                         @submit.prevent="updatePassword"
-                        class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                        class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800"
                     >
                         <div class="space-y-6 p-6 sm:p-8">
                             <!-- Current Password -->
@@ -128,7 +128,7 @@ const securityTips = [
                                         ref="currentPasswordInput"
                                         v-model="form.current_password"
                                         :type="showCurrentPassword ? 'text' : 'password'"
-                                        class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 pr-12 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
+                                        class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 pr-12 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
                                         autocomplete="current-password"
                                         placeholder="Enter your current password"
                                     />
@@ -173,7 +173,7 @@ const securityTips = [
                                         ref="passwordInput"
                                         v-model="form.password"
                                         :type="showNewPassword ? 'text' : 'password'"
-                                        class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 pr-12 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
+                                        class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 pr-12 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
                                         autocomplete="new-password"
                                         placeholder="Enter your new password"
                                     />
@@ -239,7 +239,7 @@ const securityTips = [
                                                     : passwordStrength.color === 'amber'
                                                       ? 'bg-amber-500'
                                                       : passwordStrength.color === 'blue'
-                                                        ? 'bg-blue-500'
+                                                        ? 'bg-brand-500'
                                                         : passwordStrength.color === 'green'
                                                           ? 'bg-green-500'
                                                           : 'bg-gray-400',
@@ -268,7 +268,7 @@ const securityTips = [
                                         id="password_confirmation"
                                         v-model="form.password_confirmation"
                                         :type="showConfirmPassword ? 'text' : 'password'"
-                                        class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 pr-12 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
+                                        class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 pr-12 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
                                         autocomplete="new-password"
                                         placeholder="Confirm your new password"
                                     />
@@ -356,7 +356,7 @@ const securityTips = [
                                 <Button
                                     type="submit"
                                     :disabled="form.processing || passwordStrength.score < 3 || !passwordsMatch"
-                                    class="w-full rounded-xl bg-blue-600 px-6 py-2.5 font-medium text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-blue-500 dark:hover:bg-blue-600"
+                                    class="w-full rounded-xl bg-brand-600 px-6 py-2.5 font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-brand-500 dark:hover:bg-brand-600"
                                 >
                                     <span v-if="form.processing" class="flex items-center">
                                         <svg class="mr-2 -ml-1 h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -381,7 +381,7 @@ const securityTips = [
                     <h2 class="mb-2 text-xl font-semibold text-gray-900 dark:text-white">Security Best Practices</h2>
                     <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">Follow these guidelines to keep your account secure.</p>
 
-                    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
                         <div class="p-6 sm:p-8">
                             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div

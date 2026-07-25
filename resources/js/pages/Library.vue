@@ -90,7 +90,7 @@ const formatDate = (dateString: string): string => {
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Start by picking a course to continue where you left off.</p>
                 </div>
                 <Link
-                    :href="route('certifications.index')"
+                    :href="route('catalog.index')"
                     class="inline-flex shrink-0 items-center rounded-lg border border-gray-200 px-3.5 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
                 >
                     Browse certifications
@@ -100,8 +100,8 @@ const formatDate = (dateString: string): string => {
             <div v-if="enrollments.length === 0" class="p-8 text-center">
                 <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">You have not enrolled in a course yet.</p>
                 <Link
-                    :href="route('certifications.index')"
-                    class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                    :href="route('catalog.index')"
+                    class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
                 >
                     Browse certifications
                 </Link>
@@ -120,7 +120,7 @@ const formatDate = (dateString: string): string => {
                         >
                             <img :src="enrollment.course.logo_path" :alt="enrollment.course.name" class="h-full w-full object-cover" />
                         </div>
-                        <div v-else class="h-14 w-20 flex-shrink-0 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600" />
+                        <div v-else class="h-14 w-20 flex-shrink-0 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600" />
 
                         <div class="min-w-0">
                             <p class="mb-1 text-xs text-gray-500 dark:text-gray-400">Course</p>
@@ -139,7 +139,7 @@ const formatDate = (dateString: string): string => {
                         </span>
                         <Link
                             :href="enrollment.product ? route('learn.product', enrollment.product.slug) : route('courses.progress', enrollment.id)"
-                            class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                            class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
                         >
                             Continue
                         </Link>

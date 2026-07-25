@@ -74,7 +74,7 @@ const iconClass = computed(() => {
     if (isPaid.value) return 'text-green-600 dark:text-green-400';
     if (isPending.value) return 'text-amber-600 dark:text-amber-400';
     if (isFailed.value) return 'text-red-600 dark:text-red-400';
-    if (isRefunded.value) return 'text-blue-600 dark:text-blue-400';
+    if (isRefunded.value) return 'text-brand-600 dark:text-brand-400';
     return 'text-gray-600 dark:text-gray-300';
 });
 
@@ -101,7 +101,7 @@ defineOptions({ layout: MainLayout });
         </div>
 
         <!-- Order summary -->
-        <div class="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+        <div class="mb-6 overflow-hidden rounded-3xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
             <div class="border-b border-gray-100 px-5 py-4 dark:border-gray-700">
                 <p class="mb-1 text-xs font-semibold tracking-widest text-gray-500 uppercase dark:text-gray-400">Enrolled in</p>
                 <h2 class="font-semibold text-gray-900 dark:text-white">{{ productName }}</h2>
@@ -127,7 +127,7 @@ defineOptions({ layout: MainLayout });
                                   : isFailed
                                     ? 'text-red-600 dark:text-red-400'
                                     : isRefunded
-                                      ? 'text-blue-600 dark:text-blue-400'
+                                      ? 'text-brand-600 dark:text-brand-400'
                                       : 'text-gray-600 dark:text-gray-300',
                         ]"
                     >
@@ -143,7 +143,7 @@ defineOptions({ layout: MainLayout });
             <Link
                 v-if="isPaid && productSlug"
                 :href="route('learn.product', productSlug)"
-                class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
             >
                 <span class="material-symbols-outlined text-base">play_circle</span>
                 Start Learning
@@ -156,12 +156,12 @@ defineOptions({ layout: MainLayout });
                 Refresh Status
             </Link>
             <Link
-                :href="route('certifications.index')"
+                :href="route('catalog.index')"
                 :class="[
                     'flex w-full items-center justify-center rounded-xl py-3 text-sm font-semibold transition-colors',
                     isPaid && productSlug
                         ? 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
-                        : 'bg-indigo-600 text-white hover:bg-indigo-700',
+                        : 'bg-brand-600 text-white hover:bg-brand-700',
                 ]"
             >
                 {{ isPaid ? 'Browse Certifications' : 'Back to Certifications' }}

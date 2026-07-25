@@ -41,8 +41,8 @@ defineOptions({ layout: Layout });
 <template>
     <Head title="Log in" />
     <div class="flex min-h-screen items-center justify-center px-4">
-        <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg dark:bg-gray-800">
-            <h2 class="text-center text-2xl font-bold text-blue-900 dark:text-blue-100">Welcome Back!</h2>
+        <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-lg dark:bg-gray-800">
+            <h2 class="text-center text-2xl font-bold text-gray-900 dark:text-white">Welcome Back!</h2>
             <p class="mb-6 text-center text-sm text-gray-500 dark:text-gray-400">Log in to continue your journey.</p>
 
             <!-- Google Login Button -->
@@ -123,7 +123,7 @@ defineOptions({ layout: Layout });
 
                 <button
                     type="submit"
-                    class="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
+                    class="inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors duration-200 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-brand-500 dark:hover:bg-brand-600"
                     :class="{ 'opacity-50': form.processing }"
                     :disabled="form.processing"
                 >

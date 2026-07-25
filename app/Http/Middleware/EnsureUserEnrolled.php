@@ -37,7 +37,7 @@ class EnsureUserEnrolled
             }
 
             if ($product instanceof Product) {
-                return redirect()->route('certifications.show', $product)->with('error', 'You need to purchase this product to access its content.');
+                return redirect()->route('catalog.show', $product)->with('error', 'You need to purchase this product to access its content.');
             }
 
             return redirect()->route('courses.show', $course)->with('error', 'You need to purchase this course to access its content.');

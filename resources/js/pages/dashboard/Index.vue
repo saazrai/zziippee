@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import MainLayout from '@/layouts/MainLayout.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ArrowRight, BookOpen, GraduationCap, LayoutList, Plus, Settings, Shield, Trophy } from 'lucide-vue-next';
+import { ArrowRight, BookOpen, GraduationCap, Plus, Settings, Shield, Trophy } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 interface Enrollment {
@@ -76,7 +76,7 @@ function scoreBadgeClass(score: number): string {
             <div
                 v-for="stat in statCards"
                 :key="stat.label"
-                class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                class="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800"
             >
                 <p class="text-xs text-gray-500 dark:text-gray-400">{{ stat.label }}</p>
                 <p class="mt-1.5 text-2xl font-bold text-gray-900 tabular-nums dark:text-white">{{ stat.value }}</p>
@@ -85,14 +85,14 @@ function scoreBadgeClass(score: number): string {
 
         <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
             <!-- Continue learning -->
-            <section class="rounded-2xl border border-gray-200 bg-white shadow-sm xl:col-span-2 dark:border-gray-700 dark:bg-gray-800">
+            <section class="rounded-3xl border border-gray-200 bg-white shadow-sm xl:col-span-2 dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                     <div>
                         <h2 class="text-base font-semibold text-gray-900 dark:text-white">Continue learning</h2>
                         <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Your active enrollments</p>
                     </div>
                     <Link
-                        :href="route('certifications.index')"
+                        :href="route('catalog.index')"
                         class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
                     >
                         <Plus class="h-3.5 w-3.5" />
@@ -106,8 +106,8 @@ function scoreBadgeClass(score: number): string {
                     <p class="text-sm font-medium text-gray-700 dark:text-gray-300">You're not enrolled in any course yet</p>
                     <p class="mt-1 mb-4 text-xs text-gray-500 dark:text-gray-400">Browse certifications to start preparing for your exam.</p>
                     <Link
-                        :href="route('certifications.index')"
-                        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                        :href="route('catalog.index')"
+                        class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
                     >
                         Browse certifications
                         <ArrowRight class="h-4 w-4" />
@@ -117,7 +117,7 @@ function scoreBadgeClass(score: number): string {
                 <ul v-else class="divide-y divide-gray-200 dark:divide-gray-700">
                     <li v-for="enrollment in enrollments" :key="enrollment.id" class="flex items-center gap-4 px-6 py-4">
                         <div
-                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-[11px] font-bold tracking-wide text-white"
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-900 text-[11px] font-bold tracking-wide text-white dark:bg-white dark:text-gray-900"
                         >
                             {{ enrollment.course.code || '—' }}
                         </div>
@@ -130,7 +130,7 @@ function scoreBadgeClass(score: number): string {
                         <Link
                             v-if="enrollment.product"
                             :href="route('learn.product', enrollment.product.slug)"
-                            class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-700"
+                            class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
                         >
                             Continue
                             <ArrowRight class="h-3.5 w-3.5" />
@@ -140,7 +140,7 @@ function scoreBadgeClass(score: number): string {
             </section>
 
             <!-- Recent results -->
-            <section class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <section class="rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                     <h2 class="text-base font-semibold text-gray-900 dark:text-white">Recent results</h2>
                     <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Latest practice quizzes & exams</p>
@@ -166,7 +166,7 @@ function scoreBadgeClass(score: number): string {
                             <div class="min-w-0 flex-1">
                                 <p
                                     class="truncate text-sm font-medium text-gray-800 dark:text-gray-200"
-                                    :class="result.url ? 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400' : ''"
+                                    :class="result.url ? 'group-hover:text-brand-600 dark:group-hover:text-brand-400' : ''"
                                 >
                                     {{ result.label }}
                                 </p>
@@ -178,7 +178,7 @@ function scoreBadgeClass(score: number): string {
                             </div>
                             <ArrowRight
                                 v-if="result.url"
-                                class="h-4 w-4 shrink-0 text-gray-300 transition-colors group-hover:text-indigo-500 dark:text-gray-600"
+                                class="h-4 w-4 shrink-0 text-gray-300 transition-colors group-hover:text-brand-500 dark:text-gray-600"
                             />
                         </component>
                     </li>
@@ -191,15 +191,15 @@ function scoreBadgeClass(score: number): string {
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Link
                 :href="route('library.index')"
-                class="group flex items-start gap-3.5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-indigo-600"
+                class="group flex items-start gap-3.5 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-brand-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-brand-600"
             >
                 <div
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300"
                 >
                     <BookOpen class="h-5 w-5" />
                 </div>
                 <div class="min-w-0">
-                    <p class="text-sm font-semibold text-gray-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                    <p class="text-sm font-semibold text-gray-900 group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
                         My library
                     </p>
                     <p class="mt-0.5 text-xs text-gray-600 dark:text-gray-400">All your enrolled courses in one place.</p>
@@ -207,8 +207,8 @@ function scoreBadgeClass(score: number): string {
             </Link>
 
             <Link
-                :href="route('certifications.index')"
-                class="group flex items-start gap-3.5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-indigo-600"
+                :href="route('catalog.index')"
+                class="group flex items-start gap-3.5 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-brand-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-brand-600"
             >
                 <div
                     class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
@@ -216,7 +216,7 @@ function scoreBadgeClass(score: number): string {
                     <GraduationCap class="h-5 w-5" />
                 </div>
                 <div class="min-w-0">
-                    <p class="text-sm font-semibold text-gray-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                    <p class="text-sm font-semibold text-gray-900 group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
                         Certifications
                     </p>
                     <p class="mt-0.5 text-xs text-gray-600 dark:text-gray-400">Browse products and enroll in new certifications.</p>
@@ -224,25 +224,8 @@ function scoreBadgeClass(score: number): string {
             </Link>
 
             <Link
-                :href="route('assessments.pbqs.index')"
-                class="group flex items-start gap-3.5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-indigo-600"
-            >
-                <div
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
-                >
-                    <LayoutList class="h-5 w-5" />
-                </div>
-                <div class="min-w-0">
-                    <p class="text-sm font-semibold text-gray-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-                        PBQ assessments
-                    </p>
-                    <p class="mt-0.5 text-xs text-gray-600 dark:text-gray-400">Practice performance-based questions.</p>
-                </div>
-            </Link>
-
-            <Link
                 :href="route('settings.profile')"
-                class="group flex items-start gap-3.5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-indigo-600"
+                class="group flex items-start gap-3.5 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-brand-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-brand-600"
             >
                 <div
                     class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
@@ -250,7 +233,7 @@ function scoreBadgeClass(score: number): string {
                     <Settings class="h-5 w-5" />
                 </div>
                 <div class="min-w-0">
-                    <p class="text-sm font-semibold text-gray-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                    <p class="text-sm font-semibold text-gray-900 group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
                         Profile & settings
                     </p>
                     <p class="mt-0.5 text-xs text-gray-600 dark:text-gray-400">Update your account and preferences.</p>
@@ -261,11 +244,11 @@ function scoreBadgeClass(score: number): string {
         <!-- Admin shortcut -->
         <div
             v-if="$page.props.auth?.roles && ($page.props.auth.roles.includes('admin') || $page.props.auth.roles.includes('super-admin'))"
-            class="mt-8 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800"
+            class="mt-8 rounded-3xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800"
         >
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-start gap-3">
-                    <Shield class="mt-0.5 h-6 w-6 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                    <Shield class="mt-0.5 h-6 w-6 shrink-0 text-brand-600 dark:text-brand-400" />
                     <div>
                         <p class="font-semibold text-gray-900 dark:text-white">Admin</p>
                         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage catalog, users, and orders from the admin panel.</p>

@@ -110,32 +110,32 @@ const goBackToStep = (targetStep) => {
     <Head title="Register" />
 
     <div class="flex min-h-screen items-center justify-center px-4">
-        <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg dark:bg-gray-800">
+        <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-lg dark:bg-gray-800">
             <!-- Step Indicator -->
             <div class="mb-6 flex justify-center">
                 <div class="flex items-center space-x-4">
                     <div
                         :class="[
                             'flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium',
-                            step >= 1 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300',
+                            step >= 1 ? 'bg-brand-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300',
                         ]"
                     >
                         1
                     </div>
-                    <div :class="['h-1 w-8', step >= 2 ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-600']"></div>
+                    <div :class="['h-1 w-8', step >= 2 ? 'bg-brand-600' : 'bg-gray-200 dark:bg-gray-600']"></div>
                     <div
                         :class="[
                             'flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium',
-                            step >= 2 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300',
+                            step >= 2 ? 'bg-brand-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300',
                         ]"
                     >
                         2
                     </div>
-                    <div :class="['h-1 w-8', step >= 3 ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-600']"></div>
+                    <div :class="['h-1 w-8', step >= 3 ? 'bg-brand-600' : 'bg-gray-200 dark:bg-gray-600']"></div>
                     <div
                         :class="[
                             'flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium',
-                            step >= 3 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300',
+                            step >= 3 ? 'bg-brand-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300',
                         ]"
                     >
                         3
@@ -145,7 +145,7 @@ const goBackToStep = (targetStep) => {
 
             <!-- Step 1: Email + Consent -->
             <div v-if="step === 1">
-                <h2 class="text-center text-2xl font-bold text-blue-900 dark:text-blue-100">Create an Account</h2>
+                <h2 class="text-center text-2xl font-bold text-gray-900 dark:text-white">Create an Account</h2>
                 <p class="mb-6 text-center text-sm text-gray-500 dark:text-gray-400">Enter your email to get started</p>
 
                 <!-- Google Registration Button -->
@@ -218,7 +218,7 @@ const goBackToStep = (targetStep) => {
 
                     <button
                         type="submit"
-                        class="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
+                        class="inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors duration-200 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-brand-500 dark:hover:bg-brand-600"
                         :class="{ 'opacity-50': emailForm.processing }"
                         :disabled="emailForm.processing"
                     >
@@ -243,7 +243,7 @@ const goBackToStep = (targetStep) => {
 
             <!-- Step 2: Email Verification -->
             <div v-else-if="step === 2">
-                <h2 class="text-center text-2xl font-bold text-blue-900 dark:text-blue-100">Verify Your Email</h2>
+                <h2 class="text-center text-2xl font-bold text-gray-900 dark:text-white">Verify Your Email</h2>
                 <p class="mb-6 text-center text-sm text-gray-500 dark:text-gray-400">
                     We've sent a 4-digit verification code to <strong>{{ emailForm.email }}</strong>
                 </p>
@@ -266,7 +266,7 @@ const goBackToStep = (targetStep) => {
 
                     <button
                         type="submit"
-                        class="mb-4 inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
+                        class="mb-4 inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors duration-200 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-brand-500 dark:hover:bg-brand-600"
                         :class="{ 'opacity-50': verificationForm.processing }"
                         :disabled="verificationForm.processing"
                     >
@@ -307,7 +307,7 @@ const goBackToStep = (targetStep) => {
 
             <!-- Step 3: Complete Registration -->
             <div v-else>
-                <h2 class="text-center text-2xl font-bold text-blue-900 dark:text-blue-100">Complete Your Account</h2>
+                <h2 class="text-center text-2xl font-bold text-gray-900 dark:text-white">Complete Your Account</h2>
                 <p class="mb-6 text-center text-sm text-gray-500 dark:text-gray-400">Almost done! Create your password to finish setup</p>
 
                 <form @submit.prevent="completeRegistration">
@@ -405,7 +405,7 @@ const goBackToStep = (targetStep) => {
 
                     <button
                         type="submit"
-                        class="mb-4 inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
+                        class="mb-4 inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors duration-200 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-brand-500 dark:hover:bg-brand-600"
                         :class="{ 'opacity-50': registrationForm.processing }"
                         :disabled="registrationForm.processing"
                     >

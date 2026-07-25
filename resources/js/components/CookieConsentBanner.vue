@@ -1,28 +1,31 @@
 <template>
     <div
         v-if="showBanner"
-        class="fixed right-4 bottom-4 left-4 z-50 rounded-2xl border border-gray-200 bg-white p-6 shadow-xl md:right-4 md:left-auto md:max-w-md dark:border-gray-700 dark:bg-gray-800"
+        class="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-950/95"
     >
-        <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">🍪 We Use Cookies</h3>
-        <p class="mb-4 text-sm text-gray-600 dark:text-gray-300">
-            We use cookies to enhance your experience, analyze site traffic, and provide personalized content. Choose your preferences below.
-        </p>
-        <div class="flex flex-col gap-2">
-            <button @click="acceptAllCookies" class="rounded bg-blue-600 px-4 py-2 text-sm text-white transition-colors hover:bg-blue-700">
-                Accept All Cookies
-            </button>
-            <div class="flex gap-2">
+        <div class="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+                We use cookies to enhance your experience, analyze site traffic, and provide personalized content.
+                <Link :href="route('cookies')" class="font-medium text-brand-600 hover:underline dark:text-brand-400">Learn more</Link>
+            </p>
+            <div class="flex shrink-0 items-center gap-2">
+                <button
+                    @click="rejectAllCookies"
+                    class="inline-flex min-h-10 items-center rounded-full px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                >
+                    Only Essential
+                </button>
                 <button
                     @click="openCustomizeModal"
-                    class="flex-1 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                    class="inline-flex min-h-10 items-center rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                 >
                     Customize
                 </button>
                 <button
-                    @click="rejectAllCookies"
-                    class="flex-1 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                    @click="acceptAllCookies"
+                    class="inline-flex min-h-10 items-center rounded-full bg-brand-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
                 >
-                    Only Essential
+                    Accept All
                 </button>
             </div>
         </div>
@@ -126,7 +129,7 @@
                 <div class="mt-6 flex gap-3 border-t border-gray-200 pt-6 dark:border-gray-700">
                     <button
                         @click="saveCustomPreferences"
-                        class="flex-1 rounded-lg bg-blue-600 px-6 py-2 text-white transition-colors hover:bg-blue-700"
+                        class="flex-1 rounded-lg bg-brand-600 px-6 py-2 text-white transition-colors hover:bg-brand-700"
                     >
                         Save Preferences
                     </button>
@@ -143,7 +146,9 @@
 </template>
 
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { onMounted, ref, watch } from 'vue';
+import { route } from 'ziggy-js';
 
 // Props
 const props = defineProps({

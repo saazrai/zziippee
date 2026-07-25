@@ -18,7 +18,6 @@ use App\Http\Controllers\Learn\StudyNotesController;
 use App\Http\Controllers\Learn\StudyPlanController;
 use App\Http\Controllers\Learn\VideosController;
 use App\Http\Controllers\Legal\PrivacyController;
-use App\Http\Controllers\ProductController;
 use App\Http\Controllers\Tools\AESController;
 use App\Http\Controllers\Tools\BcryptController;
 use App\Http\Controllers\Tools\DigitalSignatureController;
@@ -174,19 +173,20 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
-// PUBLIC — product catalog (no auth required)
+// PUBLIC — product catalog (no auth required). Unified storefront for guests + members.
 Route::get('/catalog', [CatalogController::class, 'index'])
     ->name('catalog.index');
 Route::get('/catalog/{product}', [CatalogController::class, 'show'])
     ->name('catalog.show');
 
+// Legacy storefront URLs → unified catalog (named 301 redirects for old bookmarks/links).
+Route::get('/certifications', fn () => redirect()->route('catalog.index', request()->query(), 301))
+    ->name('certifications.index');
+Route::get('/certifications/{product}', fn (Product $product) => redirect()->route('catalog.show', $product, 301))
+    ->name('certifications.show');
+
 // AUTHENTICATED — certifications storefront + checkout + order API
 Route::middleware(['auth', 'verified'])->group(function () {
-
-    Route::get('/certifications', [ProductController::class, 'index'])
-        ->name('certifications.index');
-    Route::get('/certifications/{product}', [ProductController::class, 'show'])
-        ->name('certifications.show');
 
     Route::get('/checkout/{product}', [CheckoutController::class, 'show'])
         ->name('checkout.product');

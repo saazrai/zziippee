@@ -13,8 +13,8 @@
                     :class="[
                         'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all',
                         selectedVendorId === null
-                            ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
-                            : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-400 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-indigo-600 dark:hover:text-indigo-300',
+                            ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+                            : 'border-gray-200 bg-white text-gray-600 hover:border-brand-400 hover:text-brand-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-brand-600 dark:hover:text-brand-300',
                     ]"
                 >
                     All
@@ -26,8 +26,8 @@
                     :class="[
                         'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all',
                         selectedVendorId === vendor.id
-                            ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
-                            : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-400 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-indigo-600 dark:hover:text-indigo-300',
+                            ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+                            : 'border-gray-200 bg-white text-gray-600 hover:border-brand-400 hover:text-brand-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-brand-600 dark:hover:text-brand-300',
                     ]"
                 >
                     {{ vendor.name }}
@@ -39,11 +39,11 @@
                 <div
                     v-for="product in filteredProducts"
                     :key="product.id"
-                    class="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-200 hover:border-indigo-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-indigo-600 dark:hover:shadow-indigo-950/20"
+                    class="group dark:hover:shadow-brand-950/20 flex flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white transition-all duration-200 hover:border-brand-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-brand-600"
                 >
                     <!-- Top accent -->
                     <div
-                        class="h-0.5 bg-gradient-to-r from-indigo-500 to-purple-500 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                        class="h-0.5 bg-gradient-to-r from-brand-500 to-purple-500 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                     ></div>
 
                     <div class="flex flex-1 flex-col p-5">
@@ -51,7 +51,7 @@
                         <div class="mb-3 flex items-start justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
                                 <div
-                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-sm"
+                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 shadow-sm"
                                 >
                                     <span class="text-xs font-bold tracking-wide text-white">{{ product.course?.code }}</span>
                                 </div>
@@ -137,7 +137,7 @@
                                     ? 'pointer-events-none cursor-default bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'
                                     : product.user_enrollment
                                       ? 'bg-green-600 text-white shadow-sm hover:bg-green-700 active:scale-[0.98]'
-                                      : 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 active:scale-[0.98]'
+                                      : 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:scale-[0.98]'
                             "
                         >
                             <template v-if="product.status === 'available'">
@@ -156,7 +156,7 @@
 
             <!-- Empty state -->
             <div v-else class="py-20 text-center">
-                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 dark:bg-gray-800">
+                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-gray-100 dark:bg-gray-800">
                     <svg class="h-7 w-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                             stroke-linecap="round"
@@ -173,7 +173,7 @@
                 <button
                     v-if="selectedVendorId"
                     @click="selectedVendorId = null"
-                    class="mt-3 text-sm text-indigo-600 hover:underline dark:text-indigo-400"
+                    class="mt-3 text-sm text-brand-600 hover:underline dark:text-brand-400"
                 >
                     Clear filter
                 </button>
@@ -188,7 +188,7 @@
                     :class="[
                         'rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
                         link.active
-                            ? 'bg-indigo-600 text-white shadow-sm'
+                            ? 'bg-brand-600 text-white shadow-sm'
                             : link.url
                               ? 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
                               : 'cursor-not-allowed border border-gray-100 text-gray-300 dark:border-gray-800 dark:text-gray-700',

@@ -51,7 +51,7 @@ const submit = () => {
                 <div>
                     <form
                         @submit.prevent="submit"
-                        class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                        class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800"
                     >
                         <div class="space-y-6 p-6 sm:p-8">
                             <!-- Name Field -->
@@ -59,7 +59,7 @@ const submit = () => {
                                 <Label for="name" class="text-sm font-medium text-gray-700 dark:text-gray-300"> Full Name </Label>
                                 <Input
                                     id="name"
-                                    class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
+                                    class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
                                     v-model="form.name"
                                     required
                                     autocomplete="name"
@@ -74,7 +74,7 @@ const submit = () => {
                                 <Input
                                     id="email"
                                     type="email"
-                                    class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
+                                    class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
                                     v-model="form.email"
                                     required
                                     autocomplete="username"
@@ -89,7 +89,7 @@ const submit = () => {
                                 <Select v-model="form.country_code">
                                     <SelectTrigger
                                         id="country_code"
-                                        class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
+                                        class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 transition-all duration-200 placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
                                     >
                                         <SelectValue placeholder="Select a country" />
                                     </SelectTrigger>
@@ -165,7 +165,7 @@ const submit = () => {
                                 <Button
                                     type="submit"
                                     :disabled="form.processing"
-                                    class="w-full rounded-xl bg-blue-600 px-6 py-2.5 font-medium text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-blue-500 dark:hover:bg-blue-600"
+                                    class="w-full rounded-xl bg-brand-600 px-6 py-2.5 font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-brand-500 dark:hover:bg-brand-600"
                                 >
                                     <span v-if="form.processing" class="flex items-center">
                                         <svg class="mr-2 -ml-1 h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -190,7 +190,7 @@ const submit = () => {
                     <h2 class="mb-2 text-xl font-semibold text-red-600 dark:text-red-400">Danger Zone</h2>
                     <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">Irreversible and destructive actions.</p>
 
-                    <div class="overflow-hidden rounded-2xl border border-red-500/40 bg-red-950/40">
+                    <div class="overflow-hidden rounded-3xl border border-red-500/40 bg-red-950/40">
                         <div class="p-6 sm:p-8">
                             <div class="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
                                 <div class="flex-1">

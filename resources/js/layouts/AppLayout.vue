@@ -13,6 +13,10 @@ const isDashboardActive = computed(() => route().current('dashboard'));
 const isLearnHubActive = computed(() => route().current('library.index') || (page.url?.startsWith('/library/') ?? false));
 const showMobileMenu = ref(false);
 const isMobile = ref(false);
+const showTools = ref(false);
+
+// Full-bleed marketing pages render edge-to-edge (no max-width / gutter container).
+const isFullBleed = computed(() => route().current('home') || route().current('catalog.index') || route().current('catalog.show'));
 
 // Theme management
 const { toggleTheme, initializeTheme } = useTheme();
@@ -122,16 +126,25 @@ watchEffect(() => {
         document.body.style.overflow = '';
     }
 });
+
+// Close any open menus when navigating between pages.
+watch(
+    () => page.url,
+    () => {
+        showMobileMenu.value = false;
+        showTools.value = false;
+    },
+);
 </script>
 
 <template>
     <div :class="['min-h-screen transition-colors duration-300', isDark ? 'bg-gray-900' : 'bg-gray-200']">
         <!-- Navbar -->
-        <nav class="z-navbar fixed top-4 z-9999 w-full lg:top-6">
+        <nav class="fixed top-4 z-9999 w-full lg:top-6">
             <div class="container box-border max-w-[1672px]! px-6! md:px-9!">
                 <div
                     :class="[
-                        'relative flex h-(--navbar-height) w-full items-center justify-between rounded-lg border px-2 py-1.5 shadow-md transition-all duration-300 motion-reduce:transition-none lg:grid lg:grid-cols-[1fr_auto_1fr] lg:rounded-2xl lg:py-1.75 lg:pr-1.75',
+                        'relative flex w-full items-center justify-between rounded-lg border px-2 py-1.5 shadow-md transition-all duration-300 motion-reduce:transition-none lg:grid lg:grid-cols-[1fr_auto_1fr] lg:rounded-2xl lg:py-1.75 lg:pr-1.75',
                         isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white',
                     ]"
                 >
@@ -156,16 +169,20 @@ watchEffect(() => {
                             <Link
                                 :href="route('catalog.index')"
                                 :class="[
-                                    'transition-colors duration-200 hover:text-indigo-500',
-                                    route().current('catalog*') ? (isDark ? 'text-indigo-400' : 'text-indigo-600') : '',
+                                    'transition-colors duration-200 hover:text-brand-500',
+                                    route().current('catalog*') ? (isDark ? 'text-brand-400' : 'text-brand-600') : '',
                                 ]"
                             >
-                                Catalog
+                                Browse Catalog
                             </Link>
                         </li>
                         <li class="group relative">
                             <button
-                                class="flex items-center gap-1 transition-colors duration-200 hover:text-indigo-500"
+                                type="button"
+                                @click="showTools = !showTools"
+                                :aria-expanded="showTools"
+                                aria-haspopup="true"
+                                class="flex items-center gap-1 transition-colors duration-200 hover:text-brand-500"
                                 :class="
                                     route().current('tools.aes*') ||
                                     route().current('tools.rsa*') ||
@@ -178,8 +195,8 @@ watchEffect(() => {
                                     route().current('tools.rainbow*') ||
                                     route().current('tools.hmac*')
                                         ? isDark
-                                            ? 'text-indigo-400'
-                                            : 'text-indigo-600'
+                                            ? 'text-brand-400'
+                                            : 'text-brand-600'
                                         : ''
                                 "
                             >
@@ -190,7 +207,7 @@ watchEffect(() => {
                             </button>
                             <div
                                 class="absolute top-full left-0 z-50 hidden w-64 rounded-lg border py-1 shadow-xl group-focus-within:block group-hover:block"
-                                :class="isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'"
+                                :class="[isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white', showTools ? '!block' : '']"
                             >
                                 <div
                                     class="border-b px-4 py-2 text-xs font-semibold tracking-wider uppercase"
@@ -204,8 +221,8 @@ watchEffect(() => {
                                     :class="
                                         route().current('tools.aes*')
                                             ? isDark
-                                                ? 'bg-indigo-900/30 text-indigo-400'
-                                                : 'bg-indigo-50 text-indigo-600'
+                                                ? 'bg-brand-900/30 text-brand-400'
+                                                : 'bg-brand-50 text-brand-600'
                                             : isDark
                                               ? 'text-gray-300 hover:bg-gray-700'
                                               : 'text-gray-700 hover:bg-gray-50'
@@ -227,8 +244,8 @@ watchEffect(() => {
                                     :class="
                                         route().current('tools.rsa*')
                                             ? isDark
-                                                ? 'bg-indigo-900/30 text-indigo-400'
-                                                : 'bg-indigo-50 text-indigo-600'
+                                                ? 'bg-brand-900/30 text-brand-400'
+                                                : 'bg-brand-50 text-brand-600'
                                             : isDark
                                               ? 'text-gray-300 hover:bg-gray-700'
                                               : 'text-gray-700 hover:bg-gray-50'
@@ -250,8 +267,8 @@ watchEffect(() => {
                                     :class="
                                         route().current('tools.ds*')
                                             ? isDark
-                                                ? 'bg-indigo-900/30 text-indigo-400'
-                                                : 'bg-indigo-50 text-indigo-600'
+                                                ? 'bg-brand-900/30 text-brand-400'
+                                                : 'bg-brand-50 text-brand-600'
                                             : isDark
                                               ? 'text-gray-300 hover:bg-gray-700'
                                               : 'text-gray-700 hover:bg-gray-50'
@@ -291,8 +308,8 @@ watchEffect(() => {
                                     :class="
                                         route().current('tools.bcrypt*')
                                             ? isDark
-                                                ? 'bg-indigo-900/30 text-indigo-400'
-                                                : 'bg-indigo-50 text-indigo-600'
+                                                ? 'bg-brand-900/30 text-brand-400'
+                                                : 'bg-brand-50 text-brand-600'
                                             : isDark
                                               ? 'text-gray-300 hover:bg-gray-700'
                                               : 'text-gray-700 hover:bg-gray-50'
@@ -355,8 +372,8 @@ watchEffect(() => {
                                     :class="
                                         route().current('tools.jwt*')
                                             ? isDark
-                                                ? 'bg-indigo-900/30 text-indigo-400'
-                                                : 'bg-indigo-50 text-indigo-600'
+                                                ? 'bg-brand-900/30 text-brand-400'
+                                                : 'bg-brand-50 text-brand-600'
                                             : isDark
                                               ? 'text-gray-300 hover:bg-gray-700'
                                               : 'text-gray-700 hover:bg-gray-50'
@@ -384,8 +401,8 @@ watchEffect(() => {
                                     :class="
                                         route().current('tools.hmac*')
                                             ? isDark
-                                                ? 'bg-indigo-900/30 text-indigo-400'
-                                                : 'bg-indigo-50 text-indigo-600'
+                                                ? 'bg-brand-900/30 text-brand-400'
+                                                : 'bg-brand-50 text-brand-600'
                                             : isDark
                                               ? 'text-gray-300 hover:bg-gray-700'
                                               : 'text-gray-700 hover:bg-gray-50'
@@ -431,8 +448,8 @@ watchEffect(() => {
                             <Link
                                 :href="route('dashboard')"
                                 :class="[
-                                    'transition-colors duration-200 hover:text-indigo-500',
-                                    isDashboardActive ? (isDark ? 'text-indigo-400' : 'text-indigo-600') : '',
+                                    'transition-colors duration-200 hover:text-brand-500',
+                                    isDashboardActive ? (isDark ? 'text-brand-400' : 'text-brand-600') : '',
                                 ]"
                             >
                                 Dashboard
@@ -442,26 +459,11 @@ watchEffect(() => {
                             <Link
                                 :href="route('library.index')"
                                 :class="[
-                                    'transition-colors duration-200 hover:text-indigo-500',
-                                    isLearnHubActive ? (isDark ? 'text-indigo-400' : 'text-indigo-600') : '',
+                                    'transition-colors duration-200 hover:text-brand-500',
+                                    isLearnHubActive ? (isDark ? 'text-brand-400' : 'text-brand-600') : '',
                                 ]"
                             >
                                 Learn
-                            </Link>
-                        </li>
-                        <li v-if="user">
-                            <Link
-                                :href="route('certifications.index')"
-                                :class="[
-                                    'transition-colors duration-200 hover:text-indigo-500',
-                                    route().current('certifications*') || route().current('courses*')
-                                        ? isDark
-                                            ? 'text-indigo-400'
-                                            : 'text-indigo-600'
-                                        : '',
-                                ]"
-                            >
-                                Certifications
                             </Link>
                         </li>
                     </ul>
@@ -499,7 +501,7 @@ watchEffect(() => {
                                     <button
                                         type="button"
                                         :class="[
-                                            'inline-flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2',
+                                            'inline-flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2',
                                             isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-white hover:border hover:bg-gray-100',
                                         ]"
                                     >
@@ -607,35 +609,28 @@ watchEffect(() => {
                             <Link
                                 :href="route('login')"
                                 :class="[
-                                    'mr-2 inline-block rounded-lg border-2 px-6 py-2 font-semibold transition focus:ring-2 focus:ring-offset-2 focus:outline-none',
-                                    isDark
-                                        ? 'border-gray-600 bg-gray-700 text-gray-100 hover:bg-gray-600 hover:text-white focus:ring-gray-500'
-                                        : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-600 hover:text-white focus:ring-gray-400',
+                                    'mr-1 inline-block rounded-full px-5 py-2 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none',
+                                    isDark ? 'text-gray-200 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-100',
                                 ]"
                             >
                                 Sign In
                             </Link>
                             <Link
                                 :href="route('register')"
-                                :class="[
-                                    'inline-block rounded-lg border-2 px-6 py-2 font-semibold transition focus:ring-2 focus:ring-offset-2 focus:outline-none',
-                                    isDark
-                                        ? 'border-gray-600 bg-gray-800 text-gray-100 hover:bg-gray-700 hover:text-white focus:ring-gray-500'
-                                        : 'border-gray-300 bg-black text-gray-100 hover:border-gray-600 hover:bg-gray-100 hover:text-gray-600 focus:ring-gray-400',
-                                ]"
+                                class="inline-block rounded-full bg-brand-600 px-5 py-2 font-medium text-white transition-colors hover:bg-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none"
                             >
                                 Sign Up
                             </Link>
                         </template>
                     </div>
                     <!-- Mobile right-side icons -->
-                    <div v-if="isMobile" class="ml-auto flex items-center gap-2">
+                    <div class="ml-auto flex items-center gap-2 lg:hidden">
                         <!-- Theme Toggle Button (visible on mobile) -->
                         <button
                             type="button"
                             @click="directThemeToggle($event)"
                             :class="[
-                                'flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2',
+                                'flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2',
                                 isDark ? 'bg-gray-700 text-yellow-400 hover:bg-gray-600' : 'bg-white text-gray-900 hover:border hover:bg-gray-100',
                             ]"
                             :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
@@ -656,37 +651,13 @@ watchEffect(() => {
                         <button
                             @click="toggleMobileMenu"
                             :class="[
-                                'flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 lg:hidden',
+                                'flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 lg:hidden',
                                 isDark ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-white text-gray-700 hover:border hover:bg-gray-100',
                             ]"
                             aria-label="Open menu"
                         >
                             <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
-                        </button>
-                        <button
-                            v-if="user"
-                            @click="toggleMobileMenu"
-                            :class="[
-                                'flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 lg:hidden',
-                                isDark ? 'bg-gray-700 hover:bg-gray-600' : 'bg-white hover:border hover:bg-gray-100',
-                            ]"
-                            aria-label="Open user menu"
-                        >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke-width="1.5"
-                                stroke="currentColor"
-                                :class="['h-8 w-8', isDark ? 'text-gray-300' : 'text-gray-700']"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M15.75 9A3.75 3.75 0 1 1 8.25 9a3.75 3.75 0 0 1 7.5 0ZM4.5 19.5a7.5 7.5 0 0 1 15 0v.75a.75.75 0 0 1-.75.75h-13.5a.75.75 0 0 1-.75-.75v-.75Z"
-                                />
                             </svg>
                         </button>
                     </div>
@@ -696,9 +667,9 @@ watchEffect(() => {
 
         <!-- Mobile scrollable menu -->
         <div
-            v-if="showMobileMenu && isMobile"
+            v-if="showMobileMenu"
             :class="[
-                'fixed top-24 left-0 z-9999 max-h-[calc(100vh-6rem)] w-full overflow-y-auto px-4 py-2 shadow-lg',
+                'fixed top-24 left-0 z-9999 max-h-[calc(100dvh-6rem)] w-full overflow-y-auto px-4 py-2 shadow-lg lg:hidden',
                 isDark ? 'border-b border-gray-700 bg-gray-800' : 'border-b border-gray-200 bg-white',
             ]"
         >
@@ -782,10 +753,8 @@ watchEffect(() => {
                 <Link
                     :href="route('login')"
                     :class="[
-                        'mb-2 block w-full rounded-lg border-2 px-6 py-2 text-center font-semibold transition focus:ring-2 focus:ring-offset-2 focus:outline-none',
-                        isDark
-                            ? 'border-gray-600 bg-gray-700 text-gray-100 hover:bg-gray-600 hover:text-white focus:ring-gray-500'
-                            : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-600 hover:text-white focus:ring-gray-400',
+                        'mb-2 block w-full rounded-full border px-6 py-2.5 text-center font-medium transition-colors',
+                        isDark ? 'border-gray-700 text-gray-100 hover:bg-gray-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50',
                     ]"
                     @click="showMobileMenu = false"
                     >Sign In</Link
@@ -889,12 +858,7 @@ watchEffect(() => {
                 </div>
                 <Link
                     :href="route('register')"
-                    :class="[
-                        'block w-full rounded-lg border-2 px-6 py-2 text-center font-semibold transition focus:ring-2 focus:ring-offset-2 focus:outline-none',
-                        isDark
-                            ? 'border-gray-600 bg-gray-800 text-gray-100 hover:bg-gray-700 hover:text-white focus:ring-gray-500'
-                            : 'border-gray-300 bg-white text-gray-700 hover:border-gray-600 hover:bg-gray-100 hover:text-gray-600 focus:ring-gray-400',
-                    ]"
+                    class="block w-full rounded-full bg-brand-600 px-6 py-2.5 text-center font-medium text-white transition-colors hover:bg-brand-700"
                     @click="showMobileMenu = false"
                     >Sign Up</Link
                 >
@@ -902,11 +866,11 @@ watchEffect(() => {
         </div>
 
         <!-- Main Content -->
-        <div class="min-h-[calc(100vh-6rem)] pt-24">
-            <div class="mx-auto flex w-full max-w-[1672px] px-6 md:px-9">
+        <div class="min-h-[calc(100dvh-6rem)] pt-24">
+            <div :class="['mx-auto flex w-full', isFullBleed ? 'max-w-none px-0' : 'max-w-[1672px] px-6 md:px-9']">
                 <!-- Main Content (no sidebar in V1 Enhanced) -->
                 <div class="flex-1 overflow-y-auto">
-                    <main class="py-4 pb-24">
+                    <main :class="isFullBleed ? '' : 'py-4 pb-24'">
                         <slot />
                     </main>
                 </div>
