@@ -30,6 +30,8 @@ beforeEach(function () {
     $this->adminUser = User::factory()->create([
         'email' => 'admin@example.com',
         'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
     ]);
     $this->adminUser->assignRole('admin');
 
@@ -194,7 +196,11 @@ test('system logs respect permission requirements', function () {
     $limitedRole = Role::create(['name' => 'limited']);
     $limitedRole->givePermissionTo('access admin panel');
 
-    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $limitedUser->assignRole('limited');
 
     $response = $this->actingAs($limitedUser)

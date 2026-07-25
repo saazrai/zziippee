@@ -28,7 +28,11 @@ beforeEach(function () {
     $this->adminRole = Role::create(['name' => 'admin']);
     $this->adminRole->givePermissionTo(['manage exam settings']);
 
-    $this->adminUser = User::factory()->create(['is_active' => true]);
+    $this->adminUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $this->adminUser->assignRole('admin');
 
     $this->userRole = Role::create(['name' => 'user']);

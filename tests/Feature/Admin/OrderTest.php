@@ -29,7 +29,11 @@ beforeEach(function () {
     $this->adminRole = Role::create(['name' => 'admin']);
     $this->adminRole->givePermissionTo(['access admin panel', 'view orders', 'update orders']);
 
-    $this->adminUser = User::factory()->create(['is_active' => true]);
+    $this->adminUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $this->adminUser->assignRole('admin');
 
     $this->userRole = Role::create(['name' => 'user']);
@@ -243,7 +247,11 @@ test('admin without view orders permission cannot view orders index', function (
     $limitedRole = Role::create(['name' => 'limited-admin']);
     $limitedRole->givePermissionTo(['access admin panel']);
 
-    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $limitedUser->assignRole('limited-admin');
 
     $response = $this->actingAs($limitedUser)
@@ -256,7 +264,11 @@ test('admin without view orders permission cannot view single order', function (
     $limitedRole = Role::create(['name' => 'limited-admin']);
     $limitedRole->givePermissionTo(['access admin panel']);
 
-    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $limitedUser->assignRole('limited-admin');
 
     $order = Order::factory()->create();
@@ -271,7 +283,11 @@ test('admin without update orders permission cannot update order status', functi
     $limitedRole = Role::create(['name' => 'limited-admin']);
     $limitedRole->givePermissionTo(['access admin panel', 'view orders']);
 
-    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $limitedUser->assignRole('limited-admin');
 
     $order = Order::factory()->create(['status' => 'pending']);

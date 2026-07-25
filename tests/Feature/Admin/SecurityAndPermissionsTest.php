@@ -54,12 +54,16 @@ beforeEach(function () {
     $this->adminUser = User::factory()->create([
         'email' => 'admin@example.com',
         'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
     ]);
     $this->adminUser->assignRole('admin');
 
     $this->moderatorUser = User::factory()->create([
         'email' => 'moderator@example.com',
         'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
     ]);
     $this->moderatorUser->assignRole('moderator');
 
@@ -234,7 +238,11 @@ test('permission inheritance works correctly', function () {
     $viewerRole = Role::create(['name' => 'viewer']);
     $viewerRole->givePermissionTo(['access admin panel', 'view users']);
 
-    $viewerUser = User::factory()->create(['is_active' => true]);
+    $viewerUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $viewerUser->assignRole('viewer');
 
     // Should be able to view
@@ -310,6 +318,10 @@ test('admin access works correctly after role changes', function () {
 
     // Give admin permissions
     $this->regularUser->assignRole('admin');
+    $this->regularUser->forceFill([
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ])->save();
 
     // Should now have access
     $response = $this->actingAs($this->regularUser)

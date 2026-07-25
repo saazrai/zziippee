@@ -27,7 +27,11 @@ beforeEach(function () {
     $this->adminRole = Role::create(['name' => 'admin']);
     $this->adminRole->givePermissionTo(['access admin panel', 'manage system settings']);
 
-    $this->adminUser = User::factory()->create(['is_active' => true]);
+    $this->adminUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $this->adminUser->assignRole('admin');
 
     $this->userRole = Role::create(['name' => 'user']);
@@ -214,7 +218,11 @@ test('admin without manage system settings permission cannot create product type
     $limitedRole = Role::create(['name' => 'limited-admin']);
     $limitedRole->givePermissionTo(['access admin panel']);
 
-    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $limitedUser->assignRole('limited-admin');
 
     $response = $this->actingAs($limitedUser)
@@ -230,7 +238,11 @@ test('admin without manage system settings permission cannot update product type
     $limitedRole = Role::create(['name' => 'limited-admin']);
     $limitedRole->givePermissionTo(['access admin panel']);
 
-    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $limitedUser->assignRole('limited-admin');
 
     $productType = ProductType::factory()->create(['name' => 'Original']);
@@ -248,7 +260,11 @@ test('admin without manage system settings permission cannot delete product type
     $limitedRole = Role::create(['name' => 'limited-admin']);
     $limitedRole->givePermissionTo(['access admin panel']);
 
-    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $limitedUser->assignRole('limited-admin');
 
     $productType = ProductType::factory()->create();
@@ -263,7 +279,11 @@ test('admin without manage system settings permission cannot toggle product type
     $limitedRole = Role::create(['name' => 'limited-admin']);
     $limitedRole->givePermissionTo(['access admin panel']);
 
-    $limitedUser = User::factory()->create(['is_active' => true]);
+    $limitedUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $limitedUser->assignRole('limited-admin');
 
     $productType = ProductType::factory()->create(['is_active' => true]);

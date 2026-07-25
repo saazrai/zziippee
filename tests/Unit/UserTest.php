@@ -89,6 +89,7 @@ test('user fillable fields are correct', function () {
     expect($user->getFillable())->toBe([
         'name',
         'email',
+        'country_code',
         'password',
         'google_id',
         'avatar',
@@ -98,6 +99,9 @@ test('user fillable fields are correct', function () {
         'last_login_at',
         'login_count',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_confirmed_at',
     ]);
 });
 

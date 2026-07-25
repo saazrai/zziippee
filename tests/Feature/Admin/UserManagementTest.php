@@ -46,6 +46,8 @@ beforeEach(function () {
     $this->adminUser = User::factory()->create([
         'email' => 'admin@example.com',
         'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
     ]);
     $this->adminUser->assignRole('admin');
 
@@ -320,7 +322,10 @@ test('user management respects view users permission', function () {
     $limitedAdminRole = Role::create(['name' => 'limited_admin']);
     $limitedAdminRole->givePermissionTo('access admin panel');
 
-    $limitedAdmin = User::factory()->create();
+    $limitedAdmin = User::factory()->create([
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $limitedAdmin->assignRole('limited_admin');
 
     $response = $this->actingAs($limitedAdmin)

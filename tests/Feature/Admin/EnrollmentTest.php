@@ -46,7 +46,11 @@ beforeEach(function () {
         'expire enrollments',
     ]);
 
-    $this->adminUser = User::factory()->create(['is_active' => true]);
+    $this->adminUser = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $this->adminUser->assignRole('admin');
 
     $this->userRole = Role::create(['name' => 'user']);
@@ -71,7 +75,11 @@ test('users with admin panel access but without view enrollments cannot list enr
     Permission::create(['name' => 'view diagnostics']);
     $role = Role::create(['name' => 'moderator-like']);
     $role->givePermissionTo(['access admin panel', 'view diagnostics']);
-    $user = User::factory()->create(['is_active' => true]);
+    $user = User::factory()->create([
+        'is_active' => true,
+        'two_factor_confirmed_at' => now(),
+        'two_factor_secret' => 'test-secret',
+    ]);
     $user->assignRole('moderator-like');
 
     $this->actingAs($user)
