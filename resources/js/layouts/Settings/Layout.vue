@@ -22,6 +22,12 @@ const sidebarNavItems: NavItem[] = [
         description: 'Security settings',
     },
     {
+        title: 'Two-Factor Auth',
+        href: '/settings/two-factor',
+        icon: '🛡️',
+        description: 'Extra login security',
+    },
+    {
         title: 'Appearance',
         href: '/settings/appearance',
         icon: '🎨',

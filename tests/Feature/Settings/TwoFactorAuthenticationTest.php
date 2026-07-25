@@ -1,0 +1,86 @@
+<?php
+
+use App\Models\PrivacyConsent;
+use App\Models\User;
+use PragmaRX\Google2FA\Google2FA;
+
+/**
+ * Every authenticated route is gated by CheckPrivacyConsent, which redirects to
+ * /privacy/consent until the user has a recorded, given consent — see
+ * tests/Feature/Settings/PasswordUpdateTest.php for the established pattern.
+ */
+function givePrivacyConsentTo(User $user): void
+{
+    PrivacyConsent::factory()->given()->create(['user_id' => $user->id]);
+}
+
+test('user can start MFA enrollment and receive a QR code', function () {
+    $user = User::factory()->create();
+    givePrivacyConsentTo($user);
+
+    $response = $this->actingAs($user)->post(route('settings.two-factor.enable'));
+
+    $response->assertOk();
+    $user->refresh();
+    expect($user->two_factor_secret)->not->toBeNull();
+    expect($user->hasTwoFactorEnabled())->toBeFalse(); // not confirmed yet
+});
+
+test('user can confirm MFA enrollment with a valid code and receives recovery codes', function () {
+    $user = User::factory()->create();
+    givePrivacyConsentTo($user);
+    $this->actingAs($user)->post(route('settings.two-factor.enable'));
+    $user->refresh();
+
+    $validCode = (new Google2FA)->getCurrentOtp($user->two_factor_secret);
+
+    $response = $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => $validCode]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('recovery_codes');
+    $user->refresh();
+    expect($user->hasTwoFactorEnabled())->toBeTrue();
+    expect($user->two_factor_recovery_codes)->toHaveCount(8);
+});
+
+test('confirming with an invalid code fails and does not enable MFA', function () {
+    $user = User::factory()->create();
+    givePrivacyConsentTo($user);
+    $this->actingAs($user)->post(route('settings.two-factor.enable'));
+
+    $response = $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => '000000']);
+
+    $response->assertSessionHasErrors('code');
+    expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
+});
+
+test('user can disable MFA with their current password', function () {
+    $user = User::factory()->create(['password' => bcrypt('correct-password-123456')]);
+    givePrivacyConsentTo($user);
+    $this->actingAs($user)->post(route('settings.two-factor.enable'));
+    $user->refresh();
+    $validCode = (new Google2FA)->getCurrentOtp($user->two_factor_secret);
+    $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => $validCode]);
+
+    $response = $this->actingAs($user->fresh())
+        ->delete(route('settings.two-factor.disable'), ['current_password' => 'correct-password-123456']);
+
+    $response->assertRedirect();
+    expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
+    expect($user->fresh()->two_factor_secret)->toBeNull();
+});
+
+test('disabling MFA fails with an incorrect current password', function () {
+    $user = User::factory()->create(['password' => bcrypt('correct-password-123456')]);
+    givePrivacyConsentTo($user);
+    $this->actingAs($user)->post(route('settings.two-factor.enable'));
+    $user->refresh();
+    $validCode = (new Google2FA)->getCurrentOtp($user->two_factor_secret);
+    $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => $validCode]);
+
+    $response = $this->actingAs($user->fresh())
+        ->delete(route('settings.two-factor.disable'), ['current_password' => 'wrong-password']);
+
+    $response->assertSessionHasErrors('current_password');
+    expect($user->fresh()->hasTwoFactorEnabled())->toBeTrue();
+});

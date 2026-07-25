@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -16,6 +17,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('settings.password');
     Route::put('settings/password', [PasswordController::class, 'update'])->name('settings.password.update');
+
+    Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'edit'])->name('settings.two-factor');
+    Route::post('settings/two-factor/enable', [TwoFactorAuthenticationController::class, 'enable'])->name('settings.two-factor.enable');
+    Route::post('settings/two-factor/confirm', [TwoFactorAuthenticationController::class, 'confirm'])->name('settings.two-factor.confirm');
+    Route::delete('settings/two-factor', [TwoFactorAuthenticationController::class, 'disable'])->name('settings.two-factor.disable');
 
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/Appearance');

@@ -56,6 +56,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'enrollment_code' => fn () => $request->session()->get('enrollment_code'),
+                'recovery_codes' => fn () => $request->session()->get('recovery_codes'),
             ],
         ];
     }
