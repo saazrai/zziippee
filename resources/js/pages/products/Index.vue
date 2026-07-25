@@ -1,5 +1,5 @@
 <template>
-    <div class="min-h-screen bg-white transition-colors duration-300 dark:bg-gray-950">
+    <div class="min-h-screen bg-gray-100 transition-colors duration-300 dark:bg-gray-950">
         <Head>
             <title>Certifications — zziippee</title>
             <meta name="description" content="Browse certification prep products. Flexible plans and full course access." />
@@ -22,7 +22,7 @@
                     <div
                         v-for="product in products.data"
                         :key="product.id"
-                        class="group flex flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white transition-all duration-200 hover:border-gray-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700"
+                        class="group flex flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:border-gray-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-600"
                     >
                         <!-- Header -->
                         <div class="p-6 pb-4">
@@ -58,7 +58,7 @@
                         </div>
 
                         <!-- Pricing -->
-                        <div class="flex-1 border-t border-gray-100 px-6 py-4 dark:border-gray-800">
+                        <div class="flex-1 border-t border-gray-100 px-6 py-4 dark:border-gray-700">
                             <div v-if="product.active_prices && product.active_prices.length" class="space-y-2">
                                 <div
                                     v-for="price in sortedPrices(product.active_prices)"
