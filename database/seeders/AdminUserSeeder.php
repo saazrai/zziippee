@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
 class AdminUserSeeder extends Seeder
@@ -15,12 +16,15 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         try {
-            // Create or find Saaz Rai as super admin - use email as unique identifier instead of ID
+            // To access this account after seeding, use "Forgot Password" at /forgot-password
+            // with this email address — there is no known password for this account by design.
             $superAdmin = User::firstOrCreate(
                 ['email' => 'saaz.rai@gmail.com'], // Search criteria
                 [
                     'name' => 'Saaz Rai',
-                    'password' => Hash::make('Password'), // Secure default password
+                    // Random, unknown password — this account is only ever accessed via the
+                    // "Forgot Password" flow (Password::sendResetLink), never this literal value.
+                    'password' => Hash::make(Str::random(40)),
                     'email_verified_at' => now(),
                     'is_active' => true,
                 ]
