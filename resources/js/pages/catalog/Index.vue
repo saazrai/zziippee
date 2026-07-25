@@ -1,12 +1,12 @@
 <template>
-    <div class="min-h-screen bg-white transition-colors duration-300 dark:bg-gray-950">
+    <div :class="['transition-colors duration-300', isAuthed ? '' : 'min-h-screen bg-white dark:bg-gray-950']">
         <Head>
             <title>Certifications — zziippee</title>
             <meta name="description" content="Browse certification prep products. Flexible plans and full course access." />
         </Head>
 
-        <!-- Hero -->
-        <section class="px-6 pt-16 pb-8 sm:pt-24">
+        <!-- Hero (marketing hero for guests; members get the dashboard header + a compact heading) -->
+        <section v-if="!isAuthed" class="px-6 pt-16 pb-8 sm:pt-24">
             <div class="mx-auto max-w-3xl text-center">
                 <div
                     class="mb-6 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white/60 px-3.5 py-1.5 text-xs font-medium text-gray-600 dark:border-gray-800 dark:bg-gray-900/60 dark:text-gray-300"
@@ -21,8 +21,14 @@
             </div>
         </section>
 
+        <section v-else class="mb-2">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                Browse and enroll in certification prep courses — {{ products.total ?? products.data.length }} available.
+            </p>
+        </section>
+
         <!-- Vendor filter pills -->
-        <section v-if="vendors.length" class="px-6 pb-8">
+        <section v-if="vendors.length" :class="isAuthed ? 'pb-6' : 'px-6 pb-8'">
             <div class="mx-auto flex max-w-5xl flex-wrap justify-center gap-2">
                 <Link
                     :href="route('catalog.index')"
@@ -54,7 +60,7 @@
         </section>
 
         <!-- Product grid -->
-        <section class="px-6 pb-24">
+        <section :class="isAuthed ? '' : 'px-6 pb-24'">
             <div class="mx-auto max-w-6xl">
                 <div v-if="products.data.length" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <div
@@ -236,8 +242,9 @@
 </template>
 
 <script setup lang="ts">
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import StorefrontLayout from '@/layouts/StorefrontLayout.vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { route } from 'ziggy-js';
 
 interface PriceRow {
@@ -275,7 +282,10 @@ defineProps<{
     selectedVendorId: number | null;
 }>();
 
-defineOptions({ layout: AppLayout });
+defineOptions({ layout: StorefrontLayout });
+
+const page = usePage();
+const isAuthed = computed(() => !!page.props.auth?.user);
 
 const planOrder: Record<string, number> = { monthly: 0, annual: 1, lifetime: 2 };
 

@@ -15,7 +15,7 @@ const learnActive = computed(() => {
     return url === '/learn' || url.startsWith('/learn/');
 });
 
-const certificationsActive = computed(() => (page.url || '').startsWith('/certifications'));
+const catalogActive = computed(() => (page.url || '').startsWith('/catalog'));
 
 const settingsActive = computed(() => (page.url || '').startsWith('/settings'));
 
@@ -80,7 +80,7 @@ const navActiveClass = 'border border-gray-200 bg-gray-100 font-medium text-gray
                 preserve-scroll
                 :class="[
                     'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
-                    certificationsActive
+                    catalogActive
                         ? navActiveClass
                         : 'border border-transparent text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white',
                 ]"
@@ -88,9 +88,9 @@ const navActiveClass = 'border border-gray-200 bg-gray-100 font-medium text-gray
             >
                 <RectangleStackIcon
                     class="h-5 w-5 shrink-0"
-                    :class="certificationsActive ? 'text-gray-700 dark:text-gray-200' : 'text-gray-500 dark:text-gray-400'"
+                    :class="catalogActive ? 'text-gray-700 dark:text-gray-200' : 'text-gray-500 dark:text-gray-400'"
                 />
-                Certifications
+                Browse Catalog
             </Link>
         </nav>
 

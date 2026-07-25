@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppLayout from '@/layouts/AppLayout.vue';
+import StorefrontLayout from '@/layouts/StorefrontLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
@@ -35,7 +35,7 @@ const props = defineProps<{
     userEnrollment?: { id: number; status: string; purchased_at: string | null } | null;
 }>();
 
-defineOptions({ layout: AppLayout });
+defineOptions({ layout: StorefrontLayout });
 
 const planOrder: Record<string, number> = { monthly: 0, annual: 1, lifetime: 2 };
 
