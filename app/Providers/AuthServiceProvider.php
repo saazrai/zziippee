@@ -9,7 +9,10 @@ use App\Policies\CoursePolicy;
 use App\Policies\EnrollmentPolicy;
 use App\Policies\PaymentPolicy;
 use App\Rules\NotContextSpecificWord;
+use App\Services\LoggingService;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Password;
 
 class AuthServiceProvider extends ServiceProvider
@@ -36,6 +39,16 @@ class AuthServiceProvider extends ServiceProvider
             return Password::min(12)
                 ->uncompromised()
                 ->rules([new NotContextSpecificWord]);
+        });
+
+        Gate::after(function ($user, $ability, $result, $arguments) {
+            if ($result === false || ($result instanceof Response && $result->denied())) {
+                LoggingService::permission("Authorization denied for ability '{$ability}'", [
+                    'ability' => $ability,
+                    // Convert objects to class names to avoid huge log payloads
+                    'arguments' => collect((array) $arguments)->map(fn ($arg) => is_object($arg) ? get_class($arg) : $arg)->toArray(),
+                ]);
+            }
         });
     }
 }

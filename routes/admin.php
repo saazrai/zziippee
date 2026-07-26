@@ -86,6 +86,7 @@ Route::get('pbq-builder/{pbq?}', function (?PBQ $pbq = null) {
 // User Management
 Route::resource('users', UserController::class);
 Route::post('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+Route::post('users/{user}/terminate-sessions', [UserController::class, 'terminateSessions'])->name('users.terminate-sessions');
 Route::post('users/bulk-delete', [UserController::class, 'bulkDelete'])->name('users.bulk-delete');
 
 // Permission Management
@@ -202,7 +203,7 @@ Route::prefix('content')->name('content.')->group(function () {
                 ->orderBy('name')
                 ->first()
                 ?? Product::query()->where('course_id', $course->id)->orderBy('name')->first();
-            abort_unless($product, 404);
+            abort_unless($product !== null, 404);
 
             return redirect()->route('admin.learn.study-notes.workspace', ['product' => $product->slug], 301);
         })->name('study-notes.workspace-redirect');
@@ -213,7 +214,7 @@ Route::prefix('content')->name('content.')->group(function () {
                 ->orderBy('name')
                 ->first()
                 ?? Product::query()->where('course_id', $course->id)->orderBy('name')->first();
-            abort_unless($product, 404);
+            abort_unless($product !== null, 404);
 
             return redirect()->route('admin.learn.study-notes.workspace.topic', [
                 'product' => $product->slug,

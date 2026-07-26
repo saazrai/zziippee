@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Inertia\Response as InertiaResponse;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class PaymentTransactionController extends Controller
 {
@@ -144,10 +145,17 @@ class PaymentTransactionController extends Controller
      */
     public function export(Request $request): Response
     {
-        $status = $request->get('status');
-        $gateway = $request->get('gateway');
-        $startDate = $request->get('start_date');
-        $endDate = $request->get('end_date');
+        $validated = $request->validate([
+            'status' => 'nullable|string',
+            'gateway' => 'nullable|string',
+            'start_date' => 'nullable|date_format:Y-m-d',
+            'end_date' => 'nullable|date_format:Y-m-d',
+        ]);
+
+        $status = $validated['status'] ?? null;
+        $gateway = $validated['gateway'] ?? null;
+        $startDate = $validated['start_date'] ?? null;
+        $endDate = $validated['end_date'] ?? null;
 
         $query = Payment::with(['order.user', 'order.items'])
             ->withTrashed();
@@ -178,8 +186,22 @@ class PaymentTransactionController extends Controller
             $csv .= "{$transaction->id},{$transaction->order_id},{$transaction->order?->order_number},{$user?->name},{$user?->email},{$transaction->payment_gateway},{$transaction->amount},{$transaction->currency_code},{$transaction->status->value},{$transaction->created_at}\n";
         }
 
+        // ASVS V5.4.1/V5.4.2: Sanitize filename and use HeaderUtils for RFC 6266 compliance
+        $filename = 'transactions';
+        if ($startDate) {
+            $filename .= "_{$startDate}";
+        }
+        if ($endDate) {
+            $filename .= "_{$endDate}";
+        }
+        $filename .= '.csv';
+        $disposition = HeaderUtils::makeDisposition(
+            HeaderUtils::DISPOSITION_ATTACHMENT,
+            $filename
+        );
+
         return response($csv, 200)
-            ->header('Content-Type', 'text/csv')
-            ->header('Content-Disposition', "attachment; filename=\"transactions_{$startDate}_{$endDate}.csv\"");
+            ->header('Content-Type', 'text/csv; charset=utf-8') // ASVS V4.1.1
+            ->header('Content-Disposition', $disposition);
     }
 }

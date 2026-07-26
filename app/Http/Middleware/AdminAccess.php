@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\LoggingService;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -34,7 +34,7 @@ class AdminAccess
 
             // Rate limiting for unauthorized admin attempts: 5 attempts per 10 minutes per user+IP
             if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
-                Log::channel('security')->error('Unauthorized admin access rate limit exceeded', [
+                LoggingService::securityError('Unauthorized admin access rate limit exceeded', [
                     'user_id' => $userId,
                     'email' => auth()->user()->email,
                     'ip' => $ip,
@@ -49,7 +49,7 @@ class AdminAccess
             RateLimiter::hit($rateLimitKey, 600); // 10 minutes = 600 seconds
 
             // Log unauthorized admin access attempt
-            Log::channel('security')->warning('Unauthorized admin access attempt', [
+            LoggingService::security('Unauthorized admin access attempt', [
                 'user_id' => $userId,
                 'email' => auth()->user()->email,
                 'ip' => $ip,

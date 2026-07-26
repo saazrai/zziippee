@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Inertia\Inertia;
@@ -247,6 +248,9 @@ class UserController extends Controller
      * Quick action to activate or deactivate a user account.
      * Prevents deactivating the current user's account.
      *
+     * ASVS V7.4.2: When deactivating, proactively purge all sessions
+     * and tokens immediately rather than waiting for next request.
+     *
      * @return JsonResponse
      */
     public function toggleStatus(User $user)
@@ -260,11 +264,51 @@ class UserController extends Controller
 
         $user->update(['is_active' => ! $user->is_active]);
 
+        // V7.4.2: Proactively purge sessions when deactivating
+        if (! $user->is_active) {
+            $this->purgeUserSessions($user);
+        }
+
         return response()->json([
             'success' => true,
             'is_active' => $user->is_active,
             'message' => $user->is_active ? 'User activated.' : 'User deactivated.',
         ]);
+    }
+
+    /**
+     * Terminate all sessions for a specific user.
+     *
+     * ASVS V7.4.5: Admins can terminate sessions for an individual user.
+     *
+     * @return JsonResponse
+     */
+    public function terminateSessions(User $user)
+    {
+        $this->authorize('edit users');
+
+        $this->purgeUserSessions($user);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'All sessions terminated for '.$user->name.'.',
+        ]);
+    }
+
+    /**
+     * Purge all web sessions and API tokens for a user.
+     *
+     * Used by both toggleStatus (deactivation) and terminateSessions.
+     */
+    private function purgeUserSessions(User $user): void
+    {
+        // Delete web sessions from the database session store
+        DB::table('sessions')
+            ->where('user_id', $user->id)
+            ->delete();
+
+        // Revoke all Sanctum API tokens (mobile devices)
+        $user->tokens()->delete();
     }
 
     /**

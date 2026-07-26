@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\OrderStatus;
+use App\Events\PaymentConfirmedEvent;
 use App\Models\Order;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -129,9 +130,35 @@ class AdminOrderController extends InertiaController
             'status' => 'required|in:'.implode(',', OrderStatus::values()),
         ]);
 
+        $newStatus = $request->status;
+        $oldStatus = $order->status->value;
+
+        if ($newStatus === $oldStatus) {
+            return $this->successRedirect('Order status updated successfully');
+        }
+
+        // ASVS V2.3.2: Enforce valid state transitions
+        $validTransitions = [
+            'pending' => ['processing', 'paid', 'cancelled', 'failed'],
+            'processing' => ['paid', 'cancelled', 'failed'],
+            'paid' => ['refunded'],
+            'failed' => ['pending', 'cancelled'],
+            'cancelled' => ['pending'],
+            'refunded' => [],
+        ];
+
+        if (! in_array($newStatus, $validTransitions[$oldStatus] ?? [])) {
+            return back()->with('error', "Invalid transition from {$oldStatus} to {$newStatus}.");
+        }
+
         $order->update([
-            'status' => $request->status,
+            'status' => $newStatus,
+            'paid_at' => $newStatus === 'paid' && ! $order->paid_at ? now() : $order->paid_at,
         ]);
+
+        if ($newStatus === 'paid') {
+            event(new PaymentConfirmedEvent($order));
+        }
 
         return $this->successRedirect('Order status updated successfully');
     }

@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\LoggingService;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -28,7 +28,7 @@ class LogAdminAttempts
                 // Rate limiting: 50 attempts per 15 minutes per IP (more lenient for development)
                 if (RateLimiter::tooManyAttempts($rateLimitKey, 50)) {
                     // Log rate limit exceeded
-                    Log::channel('security')->error('Admin route rate limit exceeded', [
+                    LoggingService::securityError('Admin route rate limit exceeded', [
                         'ip' => $ip,
                         'user_agent' => $request->userAgent(),
                         'url' => $request->fullUrl(),
@@ -44,7 +44,7 @@ class LogAdminAttempts
                 RateLimiter::hit($rateLimitKey, 900); // 15 minutes = 900 seconds
 
                 // Log the attempt
-                Log::channel('security')->warning('Unauthenticated admin route attempt', [
+                LoggingService::security('Unauthenticated admin route attempt', [
                     'ip' => $ip,
                     'user_agent' => $request->userAgent(),
                     'url' => $request->fullUrl(),
@@ -57,7 +57,7 @@ class LogAdminAttempts
                 // Log warning if approaching rate limit
                 $attempts = RateLimiter::attempts($rateLimitKey);
                 if ($attempts >= 40) { // Warn at 80% of limit
-                    Log::channel('security')->warning('Admin route attempts approaching limit', [
+                    LoggingService::security('Admin route attempts approaching limit', [
                         'ip' => $ip,
                         'attempts' => $attempts,
                         'limit' => 50,
