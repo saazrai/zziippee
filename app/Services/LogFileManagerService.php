@@ -45,6 +45,7 @@ class LogFileManagerService
     public function getLogEntries(string $logPath, string $filename, ?string $date = null, ?string $dateFrom = null, ?string $dateTo = null): array
     {
         $entries = [];
+        $filename = basename($filename); // V16.4.2: Prevent path traversal
         $filePath = $logPath.DIRECTORY_SEPARATOR.$filename;
 
         if ($date && ! str_contains($filename, $date)) {

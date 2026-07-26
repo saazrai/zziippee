@@ -208,9 +208,15 @@ class PayPalGateway implements PaymentGatewayInterface
 
             $payment->update([
                 'status' => 'refunded',
-                'response_data' => array_merge($payment->response_data ?? [], [
-                    'refund' => $capturedPayment->toArray(),
-                ]),
+                'response_data' => array_merge(
+                    PIIRedaction::redactNestedData($payment->response_data ?? [], [
+                        'email_address', 'phone', 'address', 'name', 'payer',
+                    ]),
+                    [
+                        'refund' => PIIRedaction::redactNestedData($capturedPayment->toArray(), [
+                            'email_address', 'phone', 'address', 'name', 'payer',
+                        ]),
+                    ]),
             ]);
 
             return [

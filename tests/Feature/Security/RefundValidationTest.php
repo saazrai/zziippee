@@ -26,6 +26,8 @@ beforeEach(function () {
 
     $this->admin = User::factory()->create(['is_active' => true]);
     $this->admin->assignRole('admin');
+    // AdminAccess middleware requires MFA for admin-panel access (ASVS 6.3.3).
+    $this->admin->forceFill(['two_factor_confirmed_at' => now(), 'two_factor_secret' => 'test-secret'])->save();
 
     $this->order = Order::factory()->create(['status' => 'paid', 'total_amount' => 100.00]);
     $this->payment = Payment::factory()->create([

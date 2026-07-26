@@ -77,9 +77,13 @@ class ProductImportController extends Controller
             $writer->save(Storage::path($storedPath));
             $spreadsheet->disconnectWorksheets();
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            \Log::error('Product sheet import error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Import failed due to a runtime error.'], 422);
         } catch (\Throwable $e) {
-            return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
+            \Log::error('Product sheet import error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Failed to read from Google Sheets.'], 422);
         }
 
         $totalRows = max(0, count($productRows) - 1) + max(0, count($priceRows) - 1) + max(0, count($typeRows) - 1);
@@ -184,7 +188,7 @@ class ProductImportController extends Controller
                 sleep(1);
             }
         }, 200, [
-            'Content-Type' => 'text/event-stream',
+            'Content-Type' => 'text/event-stream; charset=utf-8',
             'Cache-Control' => 'no-cache, no-transform',
             'Connection' => 'keep-alive',
             'X-Accel-Buffering' => 'no',

@@ -54,9 +54,13 @@ class VendorImportController extends Controller
             $writer->save(Storage::path($storedPath));
             $spreadsheet->disconnectWorksheets();
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            \Log::error('Vendor sheet import error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Import failed due to a runtime error.'], 422);
         } catch (\Throwable $e) {
-            return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
+            \Log::error('Vendor sheet import error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Failed to read from Google Sheets.'], 422);
         }
 
         try {
@@ -154,7 +158,7 @@ class VendorImportController extends Controller
                 sleep(1);
             }
         }, 200, [
-            'Content-Type' => 'text/event-stream',
+            'Content-Type' => 'text/event-stream; charset=utf-8',
             'Cache-Control' => 'no-cache, no-transform',
             'Connection' => 'keep-alive',
             'X-Accel-Buffering' => 'no',

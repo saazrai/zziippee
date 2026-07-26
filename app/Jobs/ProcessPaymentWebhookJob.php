@@ -37,7 +37,7 @@ class ProcessPaymentWebhookJob implements ShouldQueue
         match ($this->gateway) {
             'razorpay' => $this->handleRazorpay($orderService),
             'stripe' => $this->handleStripe($orderService),
-            default => Log::warning("Unknown gateway in webhook job: {$this->gateway}"),
+            default => Log::warning('Unknown gateway in webhook job', ['gateway' => $this->gateway]),
         };
     }
 
@@ -58,7 +58,7 @@ class ProcessPaymentWebhookJob implements ShouldQueue
 
             $payment = Payment::where('gateway_order_id', $rzpOrderId)->with('order')->first();
             if (! $payment || ! $payment->order) {
-                Log::error("Razorpay webhook: no payment record for gateway_order_id={$rzpOrderId}");
+                Log::error('Razorpay webhook: no payment record found', ['gateway_order_id' => $rzpOrderId]);
 
                 return;
             }
@@ -69,7 +69,13 @@ class ProcessPaymentWebhookJob implements ShouldQueue
             $expectedCurrency = strtoupper((string) $payment->order->currency_code);
 
             if (abs($gatewayAmount - $expectedAmount) > 0.01 || $gatewayCurrency !== $expectedCurrency) {
-                Log::error("Razorpay amount/currency mismatch on order {$payment->order_id}");
+                Log::error('Razorpay amount/currency mismatch', [
+                    'order_id' => $payment->order_id,
+                    'gateway_amount' => $gatewayAmount,
+                    'expected_amount' => $expectedAmount,
+                    'gateway_currency' => $gatewayCurrency,
+                    'expected_currency' => $expectedCurrency,
+                ]);
 
                 return;
             }
@@ -121,7 +127,13 @@ class ProcessPaymentWebhookJob implements ShouldQueue
             $expectedCurrency = strtoupper((string) $payment->order->currency_code);
 
             if (abs($gatewayAmount - $expectedAmount) > 0.01 || $gatewayCurrency !== $expectedCurrency) {
-                Log::error("Stripe amount/currency mismatch on order {$payment->order_id}");
+                Log::error('Stripe amount/currency mismatch', [
+                    'order_id' => $payment->order_id,
+                    'gateway_amount' => $gatewayAmount,
+                    'expected_amount' => $expectedAmount,
+                    'gateway_currency' => $gatewayCurrency,
+                    'expected_currency' => $expectedCurrency,
+                ]);
 
                 return;
             }

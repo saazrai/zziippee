@@ -141,7 +141,7 @@ class ConceptImportController
                 ]).'\\n\\n';
                 flush();
             }, 404, [
-                'Content-Type' => 'text/event-stream',
+                'Content-Type' => 'text/event-stream; charset=utf-8',
                 'Cache-Control' => 'no-cache',
                 'Connection' => 'keep-alive',
                 'X-Accel-Buffering' => 'no',
@@ -205,7 +205,7 @@ class ConceptImportController
                 sleep(1);
             }
         }, 200, [
-            'Content-Type' => 'text/event-stream',
+            'Content-Type' => 'text/event-stream; charset=utf-8',
             'Cache-Control' => 'no-cache, no-transform',
             'Connection' => 'keep-alive',
             'X-Accel-Buffering' => 'no',

@@ -14,7 +14,7 @@ use Razorpay\Api\Api;
 class RazorpayGateway implements PaymentGatewayInterface
 {
     /**
-     * @var \Razorpay\Api\Api
+     * @var Api
      */
     protected $api;
 
@@ -168,7 +168,7 @@ class RazorpayGateway implements PaymentGatewayInterface
                 'response_data' => array_merge(
                     $this->sanitizePaymentResponse($payment->response_data ?? []),
                     [
-                        'refund' => $refund->toArray(),
+                        'refund' => $this->sanitizePaymentResponse($refund->toArray()),
                     ]),
             ]);
 
@@ -198,7 +198,7 @@ class RazorpayGateway implements PaymentGatewayInterface
     /**
      * Sanitize payment response data to remove sensitive PII before logging/storage.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     private function sanitizePaymentResponse(array $data): array

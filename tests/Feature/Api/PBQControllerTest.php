@@ -44,6 +44,19 @@ test('index can filter pbqs by status', function () {
     $response->assertJsonPath('total', 1);
 });
 
+test('index only reads filters from the query string, not the request body', function () {
+    // ASVS V15.3.7: filters must come from $request->query(), not the merged
+    // query+body input bag, so a POST-body value can't masquerade as a filter
+    // on an endpoint that only expects query-string parameters.
+    PBQ::factory()->published()->create(['status' => 'archived', 'is_published' => false]);
+    PBQ::factory()->published()->count(2)->create();
+
+    $response = $this->json('GET', route('api.pbqs.index'), ['status' => 'archived']);
+
+    $response->assertOk();
+    $response->assertJsonPath('total', 2); // body 'status' must be ignored; falls back to ->active()
+});
+
 // ── Show ──────────────────────────────────────────────────────────────────────
 
 test('show returns a published pbq by slug', function () {

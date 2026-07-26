@@ -14,7 +14,7 @@ use Stripe\StripeClient;
 class StripeGateway implements PaymentGatewayInterface
 {
     /**
-     * @var \Stripe\StripeClient
+     * @var StripeClient
      */
     protected $stripe;
 
@@ -158,9 +158,11 @@ class StripeGateway implements PaymentGatewayInterface
 
             $payment->update([
                 'status' => 'refunded',
-                'response_data' => array_merge($payment->response_data ?? [], [
-                    'refund' => $refund->toArray(),
-                ]),
+                'response_data' => array_merge(
+                    $this->sanitizePaymentResponse($payment->response_data ?? []),
+                    [
+                        'refund' => $this->sanitizePaymentResponse($refund->toArray()),
+                    ]),
             ]);
 
             return [
@@ -189,7 +191,7 @@ class StripeGateway implements PaymentGatewayInterface
     /**
      * Sanitize payment response data to remove sensitive PII before logging/storage.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     private function sanitizePaymentResponse(array $data): array

@@ -36,6 +36,17 @@ class QuestionImportController
             $importId = (string) Str::uuid();
             $file = $request->file('file');
             $extension = strtolower($file->getClientOriginalExtension());
+
+            if ($extension === 'xlsx') {
+                try {
+                    $this->validateXlsxSafety($file->path());
+                } catch (\Exception $e) {
+                    Log::warning('XLSX safety check failed', ['error' => $e->getMessage()]);
+
+                    return response()->json(['message' => $e->getMessage()], 422);
+                }
+            }
+
             $storedFilename = sprintf('%s.%s', $importId, $extension);
             $filePath = 'imports/'.$storedFilename;
             $estimatedRows = $this->estimateTotalRows($file->path(), $extension);
@@ -225,9 +236,13 @@ class QuestionImportController
             $writer->save(Storage::path($storedPath));
             $spreadsheet->disconnectWorksheets();
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            \Log::error('Question sheet import error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Import failed due to a runtime error.'], 422);
         } catch (\Throwable $e) {
-            return response()->json(['message' => 'Failed to read from Google Sheets: '.$e->getMessage()], 422);
+            \Log::error('Question sheet import error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Failed to read from Google Sheets.'], 422);
         }
 
         try {
@@ -331,7 +346,7 @@ class QuestionImportController
                 ])."\n\n";
                 flush();
             }, 404, [
-                'Content-Type' => 'text/event-stream',
+                'Content-Type' => 'text/event-stream; charset=utf-8',
                 'Cache-Control' => 'no-cache',
                 'Connection' => 'keep-alive',
                 'X-Accel-Buffering' => 'no',
@@ -395,7 +410,7 @@ class QuestionImportController
                 sleep(1);
             }
         }, 200, [
-            'Content-Type' => 'text/event-stream',
+            'Content-Type' => 'text/event-stream; charset=utf-8',
             'Cache-Control' => 'no-cache, no-transform',
             'Connection' => 'keep-alive',
             'X-Accel-Buffering' => 'no',
@@ -417,9 +432,6 @@ class QuestionImportController
         ]);
     }
 
-    /**
-     * Convert exception to a user-friendly message.
-     */
     private function getUserFriendlyErrorMessage(\Exception $e): string
     {
 
@@ -428,6 +440,32 @@ class QuestionImportController
         }
 
         return 'Import failed. Please check logs and try again.';
+    }
+
+    private function validateXlsxSafety(string $path): void
+    {
+        $zip = new \ZipArchive;
+        if ($zip->open($path) === true) {
+            $totalSize = 0;
+            $fileCount = $zip->numFiles;
+
+            if ($fileCount > 1000) {
+                $zip->close();
+                throw new \RuntimeException('Too many files inside the archive (potential zip bomb).');
+            }
+
+            for ($i = 0; $i < $fileCount; $i++) {
+                $stat = $zip->statIndex($i);
+                if ($stat) {
+                    $totalSize += $stat['size'];
+                }
+            }
+            $zip->close();
+
+            if ($totalSize > 50 * 1024 * 1024) { // 50MB limit
+                throw new \RuntimeException('Uncompressed size of the archive exceeds the safety limit (potential zip bomb).');
+            }
+        }
     }
 
     private function estimateTotalRows(string $path, string $extension): int

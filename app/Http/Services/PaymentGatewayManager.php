@@ -15,7 +15,7 @@ class PaymentGatewayManager
     protected array $gatewayClasses = [];
 
     /**
-     * @var array<string, \App\Contracts\PaymentGatewayInterface>
+     * @var array<string, PaymentGatewayInterface>
      */
     protected array $gateways = [];
 
@@ -62,7 +62,7 @@ class PaymentGatewayManager
     }
 
     /**
-     * @param array<string, mixed> $paymentDetails
+     * @param  array<string, mixed>  $paymentDetails
      */
     public function verifyPayment(string $gateway, array $paymentDetails): bool
     {
@@ -89,7 +89,7 @@ class PaymentGatewayManager
 
             return $result;
         } catch (Exception $e) {
-            \Log::error("Order creation failed: {$e->getMessage()}");
+            \Log::error('Order creation failed', ['error' => $e->getMessage()]);
             $order->update(['status' => Order::STATUS_FAILED]);
 
             return [

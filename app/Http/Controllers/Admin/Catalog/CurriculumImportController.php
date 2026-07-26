@@ -83,9 +83,13 @@ class CurriculumImportController extends Controller
             $googleSheets = app(GoogleSheetsService::class);
             $spreadsheetId = $googleSheets->findSpreadsheetByName($sheetName);
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            \Log::error('Curriculum sync error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Import failed due to a runtime error.'], 422);
         } catch (\Throwable $e) {
-            return response()->json(['message' => 'Failed to connect to Google Sheets: '.$e->getMessage()], 422);
+            \Log::error('Curriculum sync error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Failed to connect to Google Sheets.'], 422);
         }
 
         $importId = (string) Str::uuid();
@@ -145,9 +149,13 @@ class CurriculumImportController extends Controller
             $googleSheets = app(GoogleSheetsService::class);
             $spreadsheetId = $googleSheets->findSpreadsheetByName($sheetName);
         } catch (\RuntimeException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            \Log::error('Curriculum sync global error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Import failed due to a runtime error.'], 422);
         } catch (\Throwable $e) {
-            return response()->json(['message' => 'Failed to connect to Google Sheets: '.$e->getMessage()], 422);
+            \Log::error('Curriculum sync global error: '.$e->getMessage(), ['exception' => $e]);
+
+            return response()->json(['message' => 'Failed to connect to Google Sheets.'], 422);
         }
 
         if ($request->filled('course_id')) {
@@ -264,7 +272,7 @@ class CurriculumImportController extends Controller
                 sleep(1);
             }
         }, 200, [
-            'Content-Type' => 'text/event-stream',
+            'Content-Type' => 'text/event-stream; charset=utf-8',
             'Cache-Control' => 'no-cache, no-transform',
             'Connection' => 'keep-alive',
             'X-Accel-Buffering' => 'no',
@@ -346,7 +354,7 @@ class CurriculumImportController extends Controller
                 sleep(1);
             }
         }, 200, [
-            'Content-Type' => 'text/event-stream',
+            'Content-Type' => 'text/event-stream; charset=utf-8',
             'Cache-Control' => 'no-cache, no-transform',
             'Connection' => 'keep-alive',
             'X-Accel-Buffering' => 'no',

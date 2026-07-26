@@ -221,14 +221,18 @@ class CourseCompareController extends Controller
 
                 Cache::put($cacheKey, $sheetData, now()->addMinutes(15));
             } catch (RuntimeException $e) {
+                \Log::error('Course compare sync error: '.$e->getMessage(), ['exception' => $e]);
+
                 return response()->json([
                     'error' => true,
-                    'message' => $e->getMessage(),
+                    'message' => 'Import failed due to a runtime error.',
                 ], 422);
             } catch (Throwable $e) {
+                \Log::error('Course compare sync error: '.$e->getMessage(), ['exception' => $e]);
+
                 return response()->json([
                     'error' => true,
-                    'message' => 'Failed to connect to Google Sheets: '.$e->getMessage(),
+                    'message' => 'Failed to connect to Google Sheets.',
                 ], 422);
             }
         }

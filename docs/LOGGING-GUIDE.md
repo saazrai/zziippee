@@ -145,3 +145,26 @@ context: {
     "method": "POST"
 }
 ```
+
+## Required Security Events (ASVS V16.3)
+
+All of the following security events **must** be logged to the `security` channel (`LoggingService::security()` or `LoggingService::authEvent()`):
+
+- **Authentication events:** Successful logins, failed logins, logouts, password resets, account lockouts.
+- **Authorization failures:** Access denied by Gates, Policies, or Role middleware.
+- **Session management:** Session revocation, token generation/revocation, MFA setup/changes.
+- **Critical operations:** Admin panel access, role/permission changes, user impersonation (if implemented).
+
+## Stack-Layer Logging Coverage (ASVS V16.1)
+
+Our architecture requires logging at all stack boundaries:
+- **Application Layer:** Covered by Laravel `LoggingService` (Auth, Business Logic, DB Queries via Telescope).
+- **Web Server Layer:** Covered by Nginx access/error logs (`/var/log/nginx/access.log`).
+- **Database Layer:** Covered by PostgreSQL statement logging for slow queries and connection errors.
+
+## Log Viewer Access Control
+
+System logs contain sensitive operational context. Access to the built-in Log Viewer (`/admin/system/logs`) is strictly controlled:
+- **Authorization:** Only users with the `view system logs` permission (assigned to `Super Admin`) can access the UI or API endpoints.
+- **Audit:** All access to the log viewer is itself logged.
+- **File System Protection:** Raw `.log` files in `storage/logs` are restricted (`chmod 640`), with ownership scoped to the `www-data` web server user.

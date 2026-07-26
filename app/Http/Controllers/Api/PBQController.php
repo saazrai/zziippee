@@ -36,17 +36,17 @@ class PBQController extends Controller
     {
         $query = PBQ::query();
 
-        if ($request->filled('type')) {
-            $query->where('type', $request->input('type'));
+        if (filled($request->query('type'))) {
+            $query->where('type', $request->query('type'));
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
+        if (filled($request->query('status'))) {
+            $query->where('status', $request->query('status'));
         } else {
             $query->active();
         }
 
-        $pbqs = $query->paginate($request->input('per_page', 10));
+        $pbqs = $query->paginate($request->query('per_page', 10));
 
         return response()->json([
             'pbqs' => $pbqs->items(),
@@ -149,11 +149,11 @@ class PBQController extends Controller
             $query->where('user_id', Auth::id());
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
+        if (filled($request->query('status'))) {
+            $query->where('status', $request->query('status'));
         }
 
-        $attempts = $query->latest()->paginate($request->input('per_page', 10));
+        $attempts = $query->latest()->paginate($request->query('per_page', 10));
 
         return response()->json([
             'attempts' => $attempts->items(),
@@ -170,11 +170,11 @@ class PBQController extends Controller
         $query = PBQAttempt::where('user_id', Auth::id())
             ->with(['pbq:id,title']);
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
+        if (filled($request->query('status'))) {
+            $query->where('status', $request->query('status'));
         }
 
-        $attempts = $query->latest()->paginate($request->input('per_page', 10));
+        $attempts = $query->latest()->paginate($request->query('per_page', 10));
 
         return response()->json([
             'attempts' => $attempts->items(),

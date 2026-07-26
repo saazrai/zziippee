@@ -14,7 +14,7 @@ parameters:
     treatPhpDocTypesAsCertain: false
     ignoreErrors:
           # Pest macros inject methods dynamically (withToken, postJson, getJson, etc.)
-          - '#Call to an undefined method .*::(withToken|postJson|getJson|putJson|patchJson|deleteJson|withoutMiddleware|mock|get|post|put|delete|patch|actingAs|withHeader|withMiddleware|assertGuest|assertAuthenticated|assertAuthenticatedAs|assertDatabaseHas|assertDatabaseMissing|assertSoftDeleted|assertTrue|assertFalse|assertEquals|assertNotEquals|assertGreaterThan|assertLessThan|markTestSkipped|seed|withoutVite)\(\)#'
+          - '#Call to an undefined method .*::(withToken|postJson|getJson|putJson|patchJson|deleteJson|json|withoutMiddleware|mock|get|post|put|delete|patch|actingAs|withHeader|withMiddleware|assertGuest|assertAuthenticated|assertAuthenticatedAs|assertDatabaseHas|assertDatabaseMissing|assertSoftDeleted|assertTrue|assertFalse|assertEquals|assertNotEquals|assertGreaterThan|assertLessThan|markTestSkipped|seed|withoutVite)\(\)#'
           # Mockery macros inject once() dynamically
           - '#Call to an undefined method Mockery\\(ExpectationInterface|HigherOrderMessage)(\|Mockery\\(ExpectationInterface|HigherOrderMessage))?::once\(\)#'
           # Log facade static methods (fake, assertLogged) are Laravel test helpers
