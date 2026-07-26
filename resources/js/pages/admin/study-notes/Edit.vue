@@ -217,6 +217,7 @@ import BlockEditor from '@/components/study-notes/BlockEditor.vue';
 import { useTheme } from '@/composables/useTheme';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import DOMPurify from 'dompurify';
 import { Eye, EyeOff, Plus, X } from 'lucide-vue-next';
 import { marked } from 'marked';
 import { computed, ref } from 'vue';
@@ -254,7 +255,7 @@ const togglePreview = () => {
     showPreview.value = !showPreview.value;
 };
 
-const markdownToHtml = (markdown) => marked(markdown);
+const markdownToHtml = (markdown) => DOMPurify.sanitize(marked(markdown));
 
 const previewMarkdown = computed(() => {
     if (!blocks.value.length) return '';

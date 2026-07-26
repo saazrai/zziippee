@@ -2,15 +2,35 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Auth;
+
 class GoogleAnalyticsService
 {
     /**
      * Check if Google Analytics is enabled.
+     *
+     * ASVS V14.2.3: GA must not load before analytics consent is confirmed.
+     * Consent itself lives in two places depending on who's asking:
+     *   - Authenticated users: a real PrivacyConsent DB record (source of truth
+     *     for CheckCookieConsent/EnforceConsentForAnalyticsAndMarketing), so we
+     *     can check it here, server-side, for every page render.
+     *   - Guests: consent only exists in the browser's localStorage
+     *     (CookieConsentBanner.vue) — nothing server-side can see it (no cookie
+     *     is ever set for it), so this method must NOT report enabled for a
+     *     guest. Loading GA for a consenting guest is the existing client-side
+     *     loadCookieScripts() call in CookieConsentBanner.vue's job, not this
+     *     server-rendered tag.
      */
     public static function isEnabled(): bool
     {
+        $user = Auth::user();
+        $hasConsent = $user
+            ? (bool) ($user->getConsentStatus()['categories']['analytics'] ?? false)
+            : false;
+
         return ! config('app.debug') &&
-               ! empty(config('services.google_analytics.measurement_id'));
+               ! empty(config('services.google_analytics.measurement_id')) &&
+               $hasConsent;
     }
 
     /**

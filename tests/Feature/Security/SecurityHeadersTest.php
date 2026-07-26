@@ -76,5 +76,7 @@ test('Content-Security-Policy header is present', function () {
     expect($response->headers->get('Content-Security-Policy'))
         ->toContain("default-src 'self'")
         ->toContain("object-src 'none'")
-        ->toContain("base-uri 'self'");
+        // ASVS V3.4.3: tightened from 'self' to 'none' — a <base> tag can no
+        // longer redirect relative resource loads even via same-origin injection.
+        ->toContain("base-uri 'none'");
 });

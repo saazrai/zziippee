@@ -35,21 +35,6 @@ use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-// Debug route to test auth
-Route::get('/debug/auth', function () {
-    $user = auth()->user();
-
-    return response()->json([
-        'authenticated' => auth()->check(),
-        'user' => $user ? [
-            'id' => $user->id,
-            'name' => $user->name,
-            'roles' => $user->roles->pluck('name'),
-        ] : null,
-        'session_id' => session()->getId(),
-    ]);
-})->middleware(['web', 'auth']);
-
 // RSA Encryption/Decryption Tool
 Route::get('/tools/rsa', function () {
     return Inertia::render('tools/RSA');

@@ -102,6 +102,23 @@ createInertiaApp({
             applyAdminThemeFromPage(event.detail.page);
         });
 
+        // ASVS V14.6.1: Intercept POST to /logout and clear sensitive storage on success
+        router.on('finish', (event) => {
+            if (event.detail.visit.method === 'post' && event.detail.visit.url.pathname === '/logout') {
+                // Preserve UI preferences
+                const theme = localStorage.getItem('theme');
+                const adminTheme = localStorage.getItem('adminTheme');
+                const adminDarkMode = localStorage.getItem('adminDarkMode');
+
+                localStorage.clear();
+                sessionStorage.clear();
+
+                if (theme) localStorage.setItem('theme', theme);
+                if (adminTheme) localStorage.setItem('adminTheme', adminTheme);
+                if (adminDarkMode) localStorage.setItem('adminDarkMode', adminDarkMode);
+            }
+        });
+
         const pinia = createPinia();
 
         createApp({ render: () => h(App, props) })

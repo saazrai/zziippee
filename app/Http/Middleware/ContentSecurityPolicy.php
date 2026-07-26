@@ -64,7 +64,7 @@ class ContentSecurityPolicy
             'font-src '.implode(' ', $fontSrc),
             "img-src 'self' data: https: blob:",
             "object-src 'none'",
-            "base-uri 'self'",
+            "base-uri 'none'",
             "form-action 'self'",
             "frame-ancestors 'none'",
         ];
@@ -91,16 +91,13 @@ class ContentSecurityPolicy
         $cspDirectives[] = 'connect-src '.implode(' ', $connectSrc);
 
         $response->headers->set('Content-Security-Policy', implode('; ', $cspDirectives));
-        $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
 
-        // HSTS on production (zziippee.com) and UAT (zziippee.laravel.cloud). Not on localhost.
-        if (! $isLocal) {
-            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-        }
+        // Note: HSTS, nosniff, and Referrer-Policy are now set by the global
+        // SecurityHeaders middleware (ASVS V3.4.1/V3.4.4/V3.4.5) on both
+        // web and API responses, so they are not duplicated here.
 
         return $response;
     }

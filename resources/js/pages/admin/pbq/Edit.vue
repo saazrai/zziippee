@@ -385,7 +385,7 @@ watch(jsonText, (text) => {
 // Send to popup whenever previewPbq is set/updated — handles all timing scenarios
 watch(previewPbq, (pbq) => {
     if (!pbq || !previewDetached.value || !previewWindowHandle.value || previewWindowHandle.value.closed) return;
-    previewWindowHandle.value.postMessage({ type: 'pbq_update', pbq: JSON.parse(JSON.stringify(pbq)) }, '*');
+    previewWindowHandle.value.postMessage({ type: 'pbq_update', pbq: JSON.parse(JSON.stringify(pbq)) }, window.location.origin);
 });
 
 onUnmounted(() => {
@@ -432,10 +432,13 @@ function openDesigner() {
 }
 
 function onPreviewMessage(e: MessageEvent) {
+    // ASVS V3.5.5: Discard messages from untrusted origins
+    if (e.origin !== window.location.origin) return;
+
     if (e.data?.type === 'preview_ready') {
         // Send immediately if data is ready; otherwise watch(previewPbq) will send when it arrives
         if (previewPbq.value && previewWindowHandle.value && !previewWindowHandle.value.closed) {
-            previewWindowHandle.value.postMessage({ type: 'pbq_update', pbq: JSON.parse(JSON.stringify(previewPbq.value)) }, '*');
+            previewWindowHandle.value.postMessage({ type: 'pbq_update', pbq: JSON.parse(JSON.stringify(previewPbq.value)) }, window.location.origin);
         }
     } else if (e.data?.type === 'preview_closed') {
         previewDetached.value = false;

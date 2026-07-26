@@ -93,6 +93,9 @@ const mode = ref<'practice' | 'review'>('practice');
 const isDark = ref(document.documentElement.classList.contains('dark'));
 
 function onMessage(e: MessageEvent) {
+    // ASVS V3.5.5: Discard messages from untrusted origins
+    if (e.origin !== window.location.origin) return;
+
     if (e.data?.type === 'pbq_update' && e.data.pbq) {
         pbq.value = e.data.pbq as PBQ;
         renderKey.value++;
@@ -101,7 +104,7 @@ function onMessage(e: MessageEvent) {
 
 function onBeforeUnload() {
     try {
-        window.opener?.postMessage({ type: 'preview_closed' }, '*');
+        window.opener?.postMessage({ type: 'preview_closed' }, window.location.origin);
     } catch {
         // opener may be gone
     }
@@ -111,7 +114,7 @@ onMounted(() => {
     window.addEventListener('message', onMessage);
     window.addEventListener('beforeunload', onBeforeUnload);
     try {
-        window.opener?.postMessage({ type: 'preview_ready' }, '*');
+        window.opener?.postMessage({ type: 'preview_ready' }, window.location.origin);
     } catch {
         // opener may be gone
     }
