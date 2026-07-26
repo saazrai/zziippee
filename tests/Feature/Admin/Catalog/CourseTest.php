@@ -29,9 +29,20 @@ beforeEach(function () {
 
     Permission::create(['name' => 'access admin panel']);
     Permission::create(['name' => 'manage catalog']);
+    Permission::create(['name' => 'view courses']);
+    Permission::create(['name' => 'create courses']);
+    Permission::create(['name' => 'update courses']);
+    Permission::create(['name' => 'delete courses']);
 
     $this->adminRole = Role::create(['name' => 'admin']);
-    $this->adminRole->givePermissionTo(['access admin panel', 'manage catalog']);
+    $this->adminRole->givePermissionTo([
+        'access admin panel',
+        'manage catalog',
+        'view courses',
+        'create courses',
+        'update courses',
+        'delete courses',
+    ]);
 
     $this->adminUser = User::factory()->create([
         'is_active' => true,

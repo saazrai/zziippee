@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\CheckCookieConsent;
+use App\Http\Middleware\CheckPrivacyConsent;
+use App\Http\Middleware\CheckUserActive;
 use App\Models\Bloom;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,14 +15,17 @@ beforeEach(function () {
     // Disable problematic middleware for testing
     $this->withoutMiddleware([
         CheckCookieConsent::class,
+        CheckPrivacyConsent::class,
+        CheckUserActive::class,
     ]);
 
     // Create permissions
+    Permission::create(['name' => 'access admin panel']);
     Permission::create(['name' => 'manage master data']);
 
     // Create admin role with permissions
     $this->adminRole = Role::create(['name' => 'admin']);
-    $this->adminRole->givePermissionTo(['manage master data']);
+    $this->adminRole->givePermissionTo(['access admin panel', 'manage master data']);
 
     // Create admin user
     $this->adminUser = User::factory()->create([
@@ -32,6 +37,7 @@ beforeEach(function () {
     $this->adminUser->assignRole('admin');
 
     // Create regular user
+    Role::create(['name' => 'user']);
     $this->regularUser = User::factory()->create([
         'email' => 'user@example.com',
         'is_active' => true,

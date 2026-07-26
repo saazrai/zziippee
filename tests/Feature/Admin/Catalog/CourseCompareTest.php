@@ -67,7 +67,10 @@ test('compare endpoint returns 422 error when google sheet is not found', functi
 
     $response->assertStatus(422);
     $response->assertJsonPath('error', true);
-    $response->assertJsonPath('message', "Google Sheets document 'SY0-701' not found.");
+    // ASVS V7.4: CourseCompareController no longer echoes the raw exception
+    // message back to the client (info disclosure) — it logs server-side and
+    // returns a generic message instead.
+    $response->assertJsonPath('message', 'Import failed due to a runtime error.');
 });
 
 test('compare endpoint inspects google sheets tabs and computes accurate database readiness statistics', function () {

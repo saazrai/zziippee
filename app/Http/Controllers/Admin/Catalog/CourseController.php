@@ -45,7 +45,15 @@ class CourseController extends Controller
         // Apply filters using FilterBuilderService
         $query = $this->filterBuilder->applySearch($query, $request->string('search')->trim()->toString(), ['name', 'code'], ['enrollments.user' => ['name']]);
         $query = $this->filterBuilder->applyFilter($query, $request->input('vendor_id') ?: null, 'vendor_id');
-        $query = $this->filterBuilder->applyStatusFilter($query, $request->string('status'), 'is_active');
+        // is_active is a boolean column, not a string status — applyStatusFilter()
+        // is built for string-valued status columns, so translate here rather
+        // than have it write an invalid `is_active = 'active'` comparison.
+        $status = $request->string('status')->toString();
+        if ($status === 'active') {
+            $query->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $query->where('is_active', false);
+        }
 
         $courses = $query->paginate(15)->through(fn (Course $course) => $this->transformCourseRow($course));
 

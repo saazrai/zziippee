@@ -74,7 +74,7 @@ class DashboardController extends Controller
                 ] : null,
             ]);
 
-        return Inertia::render('Admin/Inventory/Dashboard', [
+        return Inertia::render('admin/Inventory/Dashboard', [
             'metrics' => [
                 'courses_count' => $coursesCount,
                 'production_ready_count' => $productionReadyCount,

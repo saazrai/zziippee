@@ -56,7 +56,9 @@ test('syncFromSheets returns 422 when spreadsheet is not found', function () {
         ->postJson(route('admin.catalog.courses.sync-from-sheets', $this->course));
 
     $response->assertStatus(422);
-    $response->assertJsonFragment(['message' => "Google Sheets document 'SY0-701' not found in Drive."]);
+    // ASVS V7.4: raw exception messages are no longer echoed to the client
+    // (info disclosure) — logged server-side, generic message returned instead.
+    $response->assertJsonFragment(['message' => 'Import failed due to a runtime error.']);
 });
 
 test('syncFromSheets queues job and returns importId', function () {

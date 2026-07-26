@@ -62,7 +62,7 @@ class ConceptController extends Controller
         );
         $courses = Course::orderBy('name')->get(['id', 'name']);
 
-        return Inertia::render('Admin/Catalog/concepts/Index', [
+        return Inertia::render('admin/catalog/concepts/Index', [
             'concepts' => $concepts,
             'courses' => $courses,
             'filters' => $request->only(['search', 'status', 'course_id']),
@@ -71,7 +71,7 @@ class ConceptController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Admin/Catalog/concepts/Edit', [
+        return Inertia::render('admin/catalog/concepts/Edit', [
             'concept' => null,
             'topicsTree' => [],
             'selectedByCourse' => [],
@@ -100,7 +100,7 @@ class ConceptController extends Controller
             }
         }
 
-        return Inertia::render('Admin/Catalog/concepts/Edit', [
+        return Inertia::render('admin/catalog/concepts/Edit', [
             'concept' => $concept,
             'topicsTree' => $this->buildTopicsTree(),
             'selectedByCourse' => $selectedByCourse,
@@ -179,7 +179,7 @@ class ConceptController extends Controller
 
     public function importForm(int $courseId): Response
     {
-        return Inertia::render('Admin/Catalog/concepts/Import', [
+        return Inertia::render('admin/catalog/concepts/Import', [
             'courseId' => $courseId,
         ]);
     }

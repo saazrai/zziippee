@@ -41,14 +41,13 @@ class CoursePolicy
 
     /**
      * Determine whether the user can delete the course.
+     *
+     * The has-enrollments check lives in CourseController::destroy(), which
+     * redirects with a friendly flash message — not here, which would
+     * surface as a raw 403 authorization page instead of that message.
      */
     public function delete(User $user, Course $course): bool
     {
-        // Prevent deletion if course has enrollments
-        if ($course->enrollments()->exists()) {
-            return false;
-        }
-
         return $user->can('delete courses');
     }
 

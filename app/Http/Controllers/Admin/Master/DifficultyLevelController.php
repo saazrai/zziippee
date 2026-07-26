@@ -54,8 +54,8 @@ class DifficultyLevelController extends Controller
             'name' => ['required', 'string', 'max:255', 'unique:difficulty_levels,name'],
             'description' => ['nullable', 'string'],
             'difficulty_score' => ['required', 'integer', 'min:1', 'max:5', 'unique:difficulty_levels,difficulty_score'],
-            'sort_order' => ['integer', 'min:0', 'default:0'],
-            'is_active' => ['boolean', 'default:true'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'is_active' => ['nullable', 'boolean'],
         ]);
 
         DifficultyLevel::create($validated);

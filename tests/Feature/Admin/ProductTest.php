@@ -29,7 +29,7 @@ beforeEach(function () {
     Permission::create(['name' => 'manage products']);
 
     $this->adminRole = Role::create(['name' => 'admin']);
-    $this->adminRole->givePermissionTo(['manage products']);
+    $this->adminRole->givePermissionTo(['access admin panel', 'manage products']);
 
     $this->adminUser = User::factory()->create([
         'is_active' => true,

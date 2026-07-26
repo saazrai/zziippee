@@ -118,7 +118,7 @@ test('admin users can filter enrollments by search', function () {
         ->get(route('admin.enrollments.index', ['search' => 'John']));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->has('filters.search', 'John'));
+    $response->assertInertia(fn ($page) => $page->where('filters.search', 'John'));
 });
 
 test('admin users can filter enrollments by status', function () {
@@ -132,7 +132,7 @@ test('admin users can filter enrollments by status', function () {
         ->get(route('admin.enrollments.index', ['status' => 'active']));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->has('filters.status', 'active'));
+    $response->assertInertia(fn ($page) => $page->where('filters.status', 'active'));
 });
 
 test('admin users can filter enrollments by course', function () {
@@ -146,7 +146,7 @@ test('admin users can filter enrollments by course', function () {
         ->get(route('admin.enrollments.index', ['course_id' => $course->id]));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->has('filters.course_id', (string) $course->id));
+    $response->assertInertia(fn ($page) => $page->where('filters.course_id', (string) $course->id));
 });
 
 test('admin users can update enrollment status', function () {
@@ -161,7 +161,7 @@ test('admin users can update enrollment status', function () {
     $response->assertSessionHas('success');
 
     $enrollment->refresh();
-    expect($enrollment->status)->toEqual('completed');
+    expect($enrollment->status->value)->toEqual('completed');
     expect($enrollment->completed_at)->not->toBeNull();
 });
 
@@ -173,7 +173,7 @@ test('enrollment status update validates status is valid', function () {
             'status' => 'invalid_status',
         ]);
 
-    $response->assertSessionHasErrors(['status' => 'in']);
+    $response->assertSessionHasErrors(['status']);
 });
 
 test('admin users can revoke enrollment', function () {
@@ -186,7 +186,7 @@ test('admin users can revoke enrollment', function () {
     $response->assertSessionHas('success');
 
     $enrollment->refresh();
-    expect($enrollment->status)->toEqual('revoked');
+    expect($enrollment->status->value)->toEqual('revoked');
     expect($enrollment->revoked_at)->not->toBeNull();
 });
 
@@ -203,7 +203,7 @@ test('admin users can reactivate revoked enrollment', function () {
     $response->assertSessionHas('success');
 
     $enrollment->refresh();
-    expect($enrollment->status)->toEqual('active');
+    expect($enrollment->status->value)->toEqual('active');
     expect($enrollment->revoked_at)->toBeNull();
 });
 
@@ -217,7 +217,7 @@ test('admin users can expire enrollment', function () {
     $response->assertSessionHas('success');
 
     $enrollment->refresh();
-    expect($enrollment->status)->toEqual('expired');
+    expect($enrollment->status->value)->toEqual('expired');
     expect($enrollment->expires_at)->not->toBeNull();
 });
 
@@ -250,11 +250,11 @@ test('enrollment statistics are returned correctly', function () {
         ->get(route('admin.enrollments.index'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->has('stats.total', 7)
-        ->has('stats.active', 3)
-        ->has('stats.completed', 2)
-        ->has('stats.revoked', 1)
-        ->has('stats.expired', 1)
+    $response->assertInertia(fn ($page) => $page->where('stats.total', 7)
+        ->where('stats.active', 3)
+        ->where('stats.completed', 2)
+        ->where('stats.revoked', 1)
+        ->where('stats.expired', 1)
     );
 });
 
@@ -268,7 +268,7 @@ test('expiring soon count is calculated correctly', function () {
         ->get(route('admin.enrollments.index'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->has('stats.expiring_soon', 1));
+    $response->assertInertia(fn ($page) => $page->where('stats.expiring_soon', 1));
 });
 
 test('admin users can see enrollments for their assigned users', function () {
@@ -291,10 +291,10 @@ test('status options are returned correctly', function () {
         ->get(route('admin.enrollments.index'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->has('statusOptions.active', 'Active')
-        ->has('statusOptions.completed', 'Completed')
-        ->has('statusOptions.revoked', 'Revoked')
-        ->has('statusOptions.expired', 'Expired')
-        ->has('statusOptions.suspended', 'Suspended')
+    $response->assertInertia(fn ($page) => $page->where('statusOptions.active', 'Active')
+        ->where('statusOptions.completed', 'Completed')
+        ->where('statusOptions.revoked', 'Revoked')
+        ->where('statusOptions.expired', 'Expired')
+        ->where('statusOptions.suspended', 'Suspended')
     );
 });

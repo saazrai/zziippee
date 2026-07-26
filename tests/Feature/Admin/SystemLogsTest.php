@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckCookieConsent;
+use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,6 +16,7 @@ beforeEach(function () {
     // Disable problematic middleware for testing
     $this->withoutMiddleware([
         CheckCookieConsent::class,
+        CheckPrivacyConsent::class,
         CheckUserActive::class,
     ]);
 
@@ -73,7 +75,7 @@ test('system logs index displays correctly for admin', function () {
         ->get(route('admin.system.logs.index'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/System/Logs/Index')
+    $response->assertInertia(fn ($page) => $page->component('admin/system/logs/Index')
         ->has('entries')
         ->has('logFiles')
         ->has('filters')

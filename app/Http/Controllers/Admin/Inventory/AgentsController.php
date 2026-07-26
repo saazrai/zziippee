@@ -89,7 +89,7 @@ class AgentsController extends Controller
                 ] : null,
             ]);
 
-        return Inertia::render('Admin/Inventory/Agents', [
+        return Inertia::render('admin/Inventory/Agents', [
             'agents' => $agents,
             'pending_tasks' => $pendingTasks,
             'assigned_tasks' => $assignedTasks,

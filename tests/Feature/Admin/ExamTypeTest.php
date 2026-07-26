@@ -26,7 +26,7 @@ beforeEach(function () {
     Permission::create(['name' => 'manage exam types']);
 
     $this->adminRole = Role::create(['name' => 'admin']);
-    $this->adminRole->givePermissionTo(['manage exam types']);
+    $this->adminRole->givePermissionTo(['access admin panel', 'manage exam types']);
 
     $this->adminUser = User::factory()->create([
         'is_active' => true,

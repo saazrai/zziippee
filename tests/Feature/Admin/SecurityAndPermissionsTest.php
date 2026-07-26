@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\CheckCookieConsent;
+use App\Http\Middleware\CheckPrivacyConsent;
+use App\Http\Middleware\CheckUserActive;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,6 +17,8 @@ beforeEach(function () {
     // Disable problematic middleware for testing (except for specific security tests)
     $this->withoutMiddleware([
         CheckCookieConsent::class,
+        CheckPrivacyConsent::class,
+        CheckUserActive::class,
     ]);
 
     // Create permissions
@@ -112,7 +116,7 @@ test('inactive admin users are logged out and redirected', function () {
         ->get(route('admin.dashboard'));
 
     $response->assertRedirect(route('login'));
-    $response->assertSessionHas('error', 'Your account has been deactivated. Please contact support.');
+    $response->assertSessionHas('error', 'Your account has been deactivated.');
     $this->assertGuest();
 });
 

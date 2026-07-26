@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckCookieConsent;
+use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,6 +15,7 @@ beforeEach(function () {
     // Disable problematic middleware for testing
     $this->withoutMiddleware([
         CheckCookieConsent::class,
+        CheckPrivacyConsent::class,
         CheckUserActive::class,
     ]);
 
@@ -60,7 +62,7 @@ test('admin dashboard displays correctly for admin user', function () {
         ->get(route('admin.dashboard'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Dashboard')
+    $response->assertInertia(fn ($page) => $page->component('admin/Dashboard')
         ->has('stats')
         ->has('recentUsers')
     );
@@ -94,6 +96,7 @@ test('admin dashboard shows recent users', function () {
             ->has('name')
             ->has('email')
             ->has('created_at')
+            ->has('last_login_at')
         )
     );
 });

@@ -22,7 +22,11 @@ class DifficultyLevelFactory extends Factory
         return [
             'name' => $this->faker->unique()->word,
             'description' => $this->faker->sentence(10),
-            'difficulty_score' => $this->faker->numberBetween(1, 5),
+            // difficulty_score is unique with only 5 valid values (1-5 scale) —
+            // faker's unique() modifier prevents collisions across factory calls
+            // within a test instead of a random numberBetween() that would
+            // eventually violate the DB's unique constraint.
+            'difficulty_score' => $this->faker->unique()->numberBetween(1, 5),
             'sort_order' => $this->faker->numberBetween(1, 100),
             'is_active' => $this->faker->boolean(80),
         ];

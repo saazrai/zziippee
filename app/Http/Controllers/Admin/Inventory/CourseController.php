@@ -79,7 +79,7 @@ class CourseController extends Controller
             ];
         });
 
-        return Inertia::render('Admin/Inventory/Courses', [
+        return Inertia::render('admin/Inventory/Courses', [
             'courses' => $courses,
             'filters' => $request->only(['search', 'vendor_id', 'status']),
         ]);
@@ -169,7 +169,7 @@ class CourseController extends Controller
                 'completed_at' => $t->completed_at?->toDateTimeString(),
             ]);
 
-        return Inertia::render('Admin/Inventory/CourseDetail', [
+        return Inertia::render('admin/Inventory/CourseDetail', [
             'course' => [
                 'id' => $course->id,
                 'name' => $course->name,

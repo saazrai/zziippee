@@ -71,7 +71,7 @@ test('user index displays paginated users', function () {
         ->get(route('admin.users.index'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Users/Index')
+    $response->assertInertia(fn ($page) => $page->component('admin/users/Index')
         ->has('users')
         ->has('users.data', 6) // 5 test users + 1 admin user
         ->has('roles')
@@ -120,7 +120,7 @@ test('user create form displays correctly', function () {
         ->get(route('admin.users.create'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Users/Create')
+    $response->assertInertia(fn ($page) => $page->component('admin/users/Create')
         ->has('roles')
     );
 });
@@ -129,8 +129,8 @@ test('user can be created with valid data', function () {
     $userData = [
         'name' => 'New Test User',
         'email' => 'newuser@example.com',
-        'password' => 'SuperSecurePassword2025!',
-        'password_confirmation' => 'SuperSecurePassword2025!',
+        'password' => 'Xk9$mQr7Vt2wZp5L!',
+        'password_confirmation' => 'Xk9$mQr7Vt2wZp5L!',
         'is_active' => true,
         'role' => 'user',
     ];
@@ -165,8 +165,8 @@ test('user creation validates unique email', function () {
     $userData = [
         'name' => 'Duplicate Email User',
         'email' => $existingUser->email,
-        'password' => 'SuperSecurePassword2025!',
-        'password_confirmation' => 'SuperSecurePassword2025!',
+        'password' => 'Xk9$mQr7Vt2wZp5L!',
+        'password_confirmation' => 'Xk9$mQr7Vt2wZp5L!',
         'role' => 'user',
     ];
 
@@ -188,7 +188,7 @@ test('user edit form displays correctly', function () {
         ->get(route('admin.users.edit', $user));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Users/Edit')
+    $response->assertInertia(fn ($page) => $page->component('admin/users/Edit')
         ->has('user')
         ->has('roles')
     );
@@ -251,8 +251,8 @@ test('user password can be updated', function () {
         ->put(route('admin.users.update', $user), [
             'name' => $user->name,
             'email' => $user->email,
-            'password' => 'NewSuperSecurePassword2025!',
-            'password_confirmation' => 'NewSuperSecurePassword2025!',
+            'password' => 'NewXk9$mQr7Vt2wZp5L!',
+            'password_confirmation' => 'NewXk9$mQr7Vt2wZp5L!',
             'is_active' => true,
         ]);
 
