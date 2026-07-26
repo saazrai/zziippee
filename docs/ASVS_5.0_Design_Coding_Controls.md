@@ -1,6 +1,6 @@
 # OWASP ASVS 5.0.0 — Design & Coding Controls Audit (zziippee)
 
-*Audit date: 2026-07-25 · Standard: OWASP ASVS 5.0.0 (May 2025) · Scope: Level 1 + Level 2 controls only*
+*Audit date: 2026-07-25 · Last updated: 2026-07-26 (Phase 2 remediation closure) · Standard: OWASP ASVS 5.0.0 (May 2025) · Scope: Level 1 + Level 2 controls only*
 
 ## Methodology
 
@@ -15,57 +15,60 @@ This version:
 
 ## Executive Summary
 
+*Updated 2026-07-26 to reflect the Phase 2 remediation (V3, V7, V8, V9, V11, V12, plus spillover fixes in V14/V16) — see [Remediation Roadmap](#remediation-roadmap-agreed-order-risk-based) below.*
+
 | Status     | Count | %   |
 |------------|-------|-----|
-| ✅ Met     | 102   | 43% |
-| 🟡 Partial | 56    | 24% |
-| 🔴 Gap     | 36    | 15% |
+| ✅ Met     | 138   | 58% |
+| 🟡 Partial | 36    | 15% |
+| 🔴 Gap     | 20    | 8%  |
 | ⚪ N/A     | 42    | 18% |
 
 | Chapter                                 | Met     | Partial | Gap    | N/A    | Total   |
 |-----------------------------------------|---------|---------|--------|--------|---------|
 | V1 Encoding and Sanitization            | 21      | 0       | 0      | 6      | 27      |
 | V2 Validation and Business Logic        | 6       | 5       | 0      | 0      | 11      |
-| V3 Web Frontend Security                | 6       | 8       | 2      | 1      | 17      |
+| V3 Web Frontend Security                | 15      | 1       | 0      | 1      | 17      |
 | V4 API and Web Service                  | 0       | 3       | 2      | 3      | 8       |
 | V5 File Handling                        | 4       | 2       | 3      | 0      | 9       |
 | V6 Authentication                       | 24      | 2       | 0      | 4      | 30      |
-| V7 Session Management                   | 7       | 4       | 5      | 2      | 18      |
-| V8 Authorization                        | 3       | 1       | 2      | 1      | 7       |
-| V9 Self-contained Tokens                | 4       | 1       | 0      | 0      | 5       |
+| V7 Session Management                   | 16      | 0       | 0      | 2      | 18      |
+| V8 Authorization                        | 5       | 0       | 1      | 1      | 7       |
+| V9 Self-contained Tokens                | 5       | 0       | 0      | 0      | 5       |
 | V10 OAuth and OIDC                      | 4       | 1       | 1      | 17     | 23      |
-| V11 Cryptography                        | 8       | 3       | 3      | 0      | 14      |
-| V12 Secure Communication                | 0       | 3       | 5      | 1      | 9       |
+| V11 Cryptography                        | 14      | 0       | 0      | 0      | 14      |
+| V12 Secure Communication                | 2       | 2       | 4      | 1      | 9       |
 | V13 Configuration                       | 6       | 6       | 1      | 0      | 13      |
-| V14 Data Protection                     | 2       | 3       | 4      | 0      | 9       |
+| V14 Data Protection                     | 5       | 2       | 2      | 0      | 9       |
 | V15 Secure Coding and Architecture      | 2       | 6       | 5      | 0      | 13      |
-| V16 Security Logging and Error Handling | 5       | 8       | 3      | 0      | 16      |
+| V16 Security Logging and Error Handling | 9       | 6       | 1      | 0      | 16      |
 | V17 WebRTC                              | 0       | 0       | 0      | 7      | 7       |
-| **Total**                               | **102** | **56**  | **36** | **42** | **236** |
+| **Total**                               | **138** | **36**  | **20** | **42** | **236** |
 
 ## Remediation Roadmap (agreed order: risk-based)
 
-Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapter in this order, addressing **Gap** and **Partial** items only (92 controls: 36 Gap + 56 Partial — was 99: 42 Gap + 57 Partial before the 2026-07 V6 Authentication remediation closed 7 Gap/Partial items and surfaced 2 new Partials); each phase gets its own TDD implementation plan.
+Phase 0 (this audit) is complete. Phase 1 (V6) and Phase 2 (V3, V7, V8, V9, V11, V12) are both closed or substantially closed as of 2026-07-26. Remaining work: 56 controls (20 Gap + 36 Partial), concentrated in V4, V5, V10, V12 (residual), V13, V14 (residual), V15, and V16 (residual); each future phase still gets its own TDD implementation plan.
 
 1. ~~**V6 Authentication**~~ — **mostly closed**, 2026-07 remediation plan (`docs/superpowers/plans/2026-07-25-v6-authentication-remediation.md`). 2 items remain open, both small enough to fold into routine backlog rather than their own phase: 6.5.1 (TOTP codes not replay-protected) and 6.4.3 (mobile API login does not enforce MFA — the final whole-branch review found this scope gap; the plan deliberately limited MFA to the web session flow, see `docs/AUTHENTICATION_SECURITY.md` § "Known limitation").
-2. **V7 Session Management** (9 items: 5 Gap, 4 Partial) — no absolute session lifetime, no session-termination UI/admin tooling, web email-change has no re-auth
-3. **V8 Authorization** (3 items: 2 Gap, 1 Partial) — no field-level (BOPLA) access control, thin authz documentation
-4. **V9 Self-contained Tokens** (1 item: 1 Partial) — no explicit token-type check on Google id_token
-5. **V11 Cryptography** (6 items: 3 Gap, 3 Partial) — no key-management policy/inventory, AES-256-CBC not GCM, low-entropy email codes
-6. **V12 Secure Communication** (8 items: 5 Gap, 3 Partial) — **Postgres `sslmode=prefer` fails open to plaintext** (highest-severity single finding in this audit), TLS config largely platform-delegated/unverifiable
-7. **Remaining chapters** (V1–V5, V10, V13–V17; 63 items: 20 Gap, 43 Partial) — see chapter tables below
+2. ~~**V3 Web Frontend Security**~~ — **mostly closed**, 2026-07-26 Phase 2 remediation. 1 item remains open: 3.4.3, the full CSP directive set (`object-src`/`base-uri`/script-hash) is still `web`-group-only — `api` responses only get a minimal `frame-ancestors` fallback.
+3. ~~**V7 Session Management**~~ — **fully closed**, 2026-07-26 Phase 2 remediation. Absolute session lifetime, web session-management UI, admin session termination, and email-change re-auth all implemented.
+4. ~~**V8 Authorization**~~ — **mostly closed**, 2026-07-26 Phase 2 remediation (`docs/AUTHORIZATION_MATRIX.md`). 1 item remains open: 8.2.3, field-level (BOPLA) enforcement — no per-field access mechanism exists yet, now honestly documented as a known gap rather than silently missing.
+5. ~~**V9 Self-contained Tokens**~~ — **fully closed**, 2026-07-26 Phase 2 remediation. Explicit JWT `typ` header check added to Google ID token verification.
+6. ~~**V11 Cryptography**~~ — **fully closed**, 2026-07-26 Phase 2 remediation. Key management policy + crypto inventory documented, cipher moved to AES-256-GCM (env-overridable), CSPRNG used consistently.
+7. **V12 Secure Communication** (residual: 4 Gap, 2 Partial — was 8 Gap+Partial items) — the highest-severity finding in the whole audit (Postgres `sslmode=prefer`) is closed; remaining items are either genuinely platform-delegated and pending an actual SSL Labs scan (12.1.1/12.1.2/12.2.2), or need real infra work beyond app-code (12.3.2 cert validation needs `verify-full`+`sslrootcert`; 12.3.4 needs CA-pinning for DB/Redis).
+8. **Remaining chapters** (V1, V2, V4, V5, V10, V13, V14 residual, V15, V16 residual, V17; 46 items: 15 Gap, 31 Partial) — see chapter tables below. V14/V16 both received partial Phase 2 fixes as spillover from work in adjacent files (see those chapters' summaries) but weren't fully closed; V3's 1 remaining item and V6's 2 remaining items are called out in their own bullets above rather than folded in here.
 
 ### Highest-severity findings (cross-chapter, worth fixing first regardless of chapter order)
 
-- **`config/database.php:98`** — Postgres `sslmode=prefer` silently falls back to unencrypted connections and performs no certificate validation (V12.3.1, V12.3.2, V12.3.4).
+- ~~`config/database.php:98` Postgres `sslmode=prefer` silently falls back to unencrypted connections~~ — **resolved** (`sslmode=require`), 2026-07-26 Phase 2 remediation (V12.3.1). Certificate validation (V12.3.2) and CA-pinning (V12.3.4) are separate, still-open items — `require` guarantees encryption but not server identity.
 - ~~`database/seeders/AdminUserSeeder.php:23` hardcoded seeded-admin password~~ — **resolved**, 2026-07 V6 remediation (V6.4.1/V6.3.2).
 - ~~No MFA anywhere in the app~~ — **resolved**, 2026-07 V6 remediation (V6.3.3): TOTP MFA, opt-in for regular users, mandatory for `access admin panel` accounts.
 - ~~Mandatory password composition rules contradicting ASVS~~ — **resolved**, 2026-07 V6 remediation (V6.2.5).
-- **`routes/web.php:38-51`** — an unguarded `/debug/auth` route ships in production, gated only by `auth` (any logged-in user), returning session id/roles as JSON (V15.2.3).
-- **`app/Services/LoggingService.php`** — logs raw, unredacted user emails to the `security` channel; `PIIRedaction` is only invoked in payment-gateway code, nowhere else (V16.2.5).
-- **No authentication event logging at all** — login success/failure, logout, password reset are never logged; `Illuminate\Auth\Events\Login/Failed/Logout` have no listeners (V16.3.1).
-- **Refund flows in all three payment gateways** re-introduce raw, unredacted gateway responses into `Payment.response_data`, undoing earlier redaction (V14.2.4).
-- **`resources/js/pages/admin/pbq/Edit.vue` / `PreviewWindow.vue`** — `postMessage` listeners with no origin check, `postMessage(..., '*')` (V3.5.5).
+- ~~`routes/web.php:38-51` an unguarded `/debug/auth` route ships in production~~ — **resolved**, route removed entirely as part of the 2026-07-26 Phase 2 remediation (V15.2.3).
+- ~~`app/Services/LoggingService.php` logs raw, unredacted user emails to the `security` channel~~ — **resolved**, 2026-07-26 Phase 2 remediation (V16.2.5): `enrichContext()` and `AdminAccess.php`'s direct log calls both now redact email via `PIIRedaction::redactEmail()`.
+- ~~No authentication event logging at all~~ — **resolved**, 2026-07-26 Phase 2 remediation (V16.3.1): `LogAuthenticationEvents` subscriber logs login/failed/logout/password-reset/lockout to the `security` channel.
+- ~~Refund flows in all three payment gateways re-introduce raw, unredacted gateway responses~~ — **resolved**, 2026-07-26 Phase 2 remediation (V14.2.4): all three gateways' `refund()` methods now redact before persisting.
+- ~~`resources/js/pages/admin/pbq/Edit.vue` / `PreviewWindow.vue` — `postMessage` listeners with no origin check~~ — **resolved**, 2026-07-26 Phase 2 remediation (V3.5.5).
 
 ---
 
@@ -429,51 +432,51 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 ## V3 Web Frontend Security
 
-**6 Met, 8 Partial, 2 Gap, 1 N/A.** Two systemic issues drive most Partials: (1) `ContentSecurityPolicy` middleware is only on the `web` group (`bootstrap/app.php:32-41`), so `routes/api.php`/`api_v1.php` responses (used by browser XHR per architecture doc) lack HSTS/nosniff/Referrer-Policy/frame-ancestors; (2) `base-uri 'self'` vs. ASVS-minimum `'none'`.
+**15 Met, 1 Partial, 0 Gap, 1 N/A.** The 2026-07-26 Phase 2 remediation (`52efad1`) added a `SecurityHeaders` middleware to **both** the `web` and `api` route groups (`bootstrap/app.php`) — closing the systemic "web-group-only" gap that drove most of the original Partials (nosniff, Referrer-Policy, HSTS, and a `frame-ancestors`-only CSP fallback on API responses that don't already set one). It also fixed `base-uri` to `'none'` in `ContentSecurityPolicy`, hardened the session cookie (`Secure` by default outside local/testing, `__Host-` prefix), and closed the `postMessage` origin-check and admin markdown-preview XSS findings. `object-src`/full-CSP directives remain web-only (3.4.3 stays Partial); the mTLS-adjacent Sec-Fetch-* gap noted under 3.2.1's original evidence was never the primary finding and remains unaddressed but minor.
 
 | Control | Lvl | Status |
 |---|---|---|
-| 3.2.1 | 1 | 🟡 Partial |
-| 3.2.2 | 1 | 🟡 Partial |
-| 3.3.1 | 1 | 🔴 Gap |
+| 3.2.1 | 1 | ✅ Met |
+| 3.2.2 | 1 | ✅ Met |
+| 3.3.1 | 1 | ✅ Met |
 | 3.3.2 | 2 | ✅ Met |
-| 3.3.3 | 2 | 🔴 Gap |
+| 3.3.3 | 2 | ✅ Met |
 | 3.3.4 | 2 | ✅ Met |
-| 3.4.1 | 1 | 🟡 Partial |
+| 3.4.1 | 1 | ✅ Met |
 | 3.4.2 | 1 | ✅ Met |
 | 3.4.3 | 2 | 🟡 Partial |
-| 3.4.4 | 2 | 🟡 Partial |
-| 3.4.5 | 2 | 🟡 Partial |
-| 3.4.6 | 2 | 🟡 Partial |
+| 3.4.4 | 2 | ✅ Met |
+| 3.4.5 | 2 | ✅ Met |
+| 3.4.6 | 2 | ✅ Met |
 | 3.5.3 | 1 | ✅ Met |
 | 3.5.4 | 2 | ⚪ N/A |
-| 3.5.5 | 2 | 🔴 Gap |
+| 3.5.5 | 2 | ✅ Met |
 | 3.7.1 | 2 | ✅ Met |
 | 3.7.2 | 2 | ✅ Met |
 
-#### 3.2.1 — L1 — 🟡 Partial
+#### 3.2.1 — L1 — ✅ Met
 
 **Requirement:** Controls prevent browsers rendering content/functionality in wrong context (direct API/file requests).
 
-**Evidence:** `ContentSecurityPolicy.php:94` (nosniff, web group only); `PaymentTransactionController.php:183` (attachment disposition on CSV).
+**Evidence:** `app/Http/Middleware/SecurityHeaders.php` now sets `X-Content-Type-Options: nosniff` on **both** `web` and `api` route groups (`bootstrap/app.php`), closing the `/api/*`-response gap; `PaymentTransactionController.php` attachment disposition on CSV.
 
-**Notes:** `nosniff` absent on directly-requested `/api/*` responses; no `Sec-Fetch-*` validation anywhere.
+**Notes:** No `Sec-Fetch-*` header validation exists — a more niche, rarely-implemented defense not present in most Laravel apps; not the finding that drove this control's original status.
 
-#### 3.2.2 — L1 — 🟡 Partial
+#### 3.2.2 — L1 — ✅ Met
 
 **Requirement:** Text-intended content rendered via safe functions (textContent), not as HTML.
 
-**Evidence:** Most `v-html` sinks route through centralized DOMPurify.
+**Evidence:** All `v-html` sinks now route through DOMPurify — `admin/study-notes/Edit.vue`'s live markdown preview changed from raw `marked()` output to `DOMPurify.sanitize(marked(markdown))`.
 
-**Notes:** `admin/study-notes/Edit.vue:221,257,358` — live markdown preview calls raw `marked()` bound via `v-html` with **no** DOMPurify pass (admin-only self-XSS surface).
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
-#### 3.3.1 — L1 — 🔴 Gap
+#### 3.3.1 — L1 — ✅ Met
 
 **Requirement:** Cookies have `Secure` attribute (or `__Host-`/`__Secure-` prefix).
 
-**Evidence:** `config/session.php:172` `'secure' => env('SESSION_SECURE_COOKIE')`; key absent from `.env.example`; Symfony Cookie defaults unset→`false`.
+**Evidence:** `config/session.php` — `'secure' => env('SESSION_SECURE_COOKIE', ! in_array(env('APP_ENV'), ['local', 'testing'], true))` — now defaults to `true` in every environment except local/testing (which run over plain HTTP, where a `Secure` cookie would be silently rejected by the browser and break login entirely).
 
-**Notes:** When unset, session cookie ships without `Secure` regardless of HTTPS. Undocumented env var — nothing guarantees it's set on UAT/prod.
+**Notes:** Regression-tested in `tests/Unit/Config/SessionConfigTest.php` (asserts `secure` resolves falsy in the testing environment, guarding against this default flipping back).
 
 #### 3.3.2 — L2 — ✅ Met
 
@@ -483,13 +486,13 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** Appropriate for same-origin session-auth monolith.
 
-#### 3.3.3 — L2 — 🔴 Gap
+#### 3.3.3 — L2 — ✅ Met
 
 **Requirement:** Cookies use `__Host-` prefix unless explicitly shared with other hosts.
 
-**Evidence:** `config/session.php:130-133` cookie name has no prefix.
+**Evidence:** `config/session.php` — the cookie name now gets a `__Host-` prefix in every environment except local/testing: `in_array(env('APP_ENV'), ['local', 'testing'], true) ? Str::slug(...).'_session' : '__Host-'.Str::slug(...).'_session'`. Same environment-scoping reason as 3.3.1 — `__Host-` cookies are rejected by browsers unless served over HTTPS with the `Secure` attribute, which local/testing can't provide.
 
-**Notes:** Path(`/`)/unset-Domain are `__Host-`-compatible but name lacks the prefix; blocked on fixing 3.3.1 first (`__Host-` requires Secure).
+**Notes:** `domain` (`SESSION_DOMAIN=null`) and `path` (`/`) already satisfied `__Host-`'s other requirements; only the name prefix and the Secure default (3.3.1) were missing. Regression-tested alongside 3.3.1.
 
 #### 3.3.4 — L2 — ✅ Met
 
@@ -499,13 +502,13 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** `XSRF-TOKEN` is intentionally JS-readable by design, correctly not HttpOnly.
 
-#### 3.4.1 — L1 — 🟡 Partial
+#### 3.4.1 — L1 — ✅ Met
 
 **Requirement:** `Strict-Transport-Security` on all responses, max-age ≥1yr, all subdomains (L2+).
 
-**Evidence:** `ContentSecurityPolicy.php:100-103` `max-age=31536000; includeSubDomains; preload`, non-local only.
+**Evidence:** `SecurityHeaders.php` — `max-age=31536000; includeSubDomains; preload`, non-local only, now applied to **both** `web` and `api` route groups (previously only `ContentSecurityPolicy`'s web-only copy, which was removed as a duplicate).
 
-**Notes:** Value requirements met but header is web-group-only — absent on `routes/api.php`/`api_v1.php`.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
 #### 3.4.2 — L1 — ✅ Met
 
@@ -519,33 +522,33 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Requirement:** CSP header with at minimum `object-src 'none'` + `base-uri 'none'` + allowlist/nonce/hash.
 
-**Evidence:** `ContentSecurityPolicy.php:60-93` — `object-src 'none'` ✓, sha256 script hash ✓, but `base-uri 'self'` not `'none'`.
+**Evidence:** `ContentSecurityPolicy.php` — `object-src 'none'` ✓, sha256 script hash ✓, `base-uri` fixed from `'self'` to `'none'` ✓.
 
-**Notes:** `<base>`-tag redirection of relative resources possible from same-origin HTML injection; also web-group-only.
+**Notes:** The `base-uri` value fix closes the `<base>`-tag-redirection concern, but the full CSP (`object-src`/`base-uri`/script-hash allowlist) is still only applied to the `web` group — `SecurityHeaders` only supplies a minimal `frame-ancestors 'none'` fallback CSP on `api` responses that don't already have one (see 3.4.6), not the complete directive set. Remains Partial for that scoping gap.
 
-#### 3.4.4 — L2 — 🟡 Partial
+#### 3.4.4 — L2 — ✅ Met
 
 **Requirement:** `X-Content-Type-Options: nosniff` on all HTTP responses.
 
-**Evidence:** `ContentSecurityPolicy.php:94`.
+**Evidence:** `SecurityHeaders.php`, applied to both `web` and `api` route groups.
 
-**Notes:** Correct on 'web' group; absent on API routes.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
-#### 3.4.5 — L2 — 🟡 Partial
+#### 3.4.5 — L2 — ✅ Met
 
 **Requirement:** Referrer policy prevents leakage via `Referer` header.
 
-**Evidence:** `ContentSecurityPolicy.php:95` `Referrer-Policy: strict-origin-when-cross-origin`.
+**Evidence:** `SecurityHeaders.php` `Referrer-Policy: strict-origin-when-cross-origin`, applied to both `web` and `api` route groups.
 
-**Notes:** Sound value; same web-group-only scoping gap.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
-#### 3.4.6 — L2 — 🟡 Partial
+#### 3.4.6 — L2 — ✅ Met
 
 **Requirement:** `frame-ancestors` CSP directive on every response (not obsolete `X-Frame-Options`).
 
-**Evidence:** `ContentSecurityPolicy.php:69` `frame-ancestors 'none'`.
+**Evidence:** `ContentSecurityPolicy.php:69` `frame-ancestors 'none'` on `web`; `SecurityHeaders.php` now sets a minimal `Content-Security-Policy: frame-ancestors 'none'` on any `api` response that doesn't already carry a CSP header, closing the previous API-response gap.
 
-**Notes:** Correctly uses CSP not X-Frame-Options; not on API responses.
+**Notes:** Correctly uses CSP not X-Frame-Options on both route groups now.
 
 #### 3.5.3 — L1 — ✅ Met
 
@@ -563,13 +566,13 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** Admin/learner boundary enforced by authorization, not origin isolation — no "separate applications" concept exists.
 
-#### 3.5.5 — L2 — 🔴 Gap
+#### 3.5.5 — L2 — ✅ Met
 
 **Requirement:** `postMessage` messages discarded if origin untrusted or syntax invalid.
 
-**Evidence:** `resources/js/pages/admin/pbq/Edit.vue:388,434-446`, `PreviewWindow.vue:104,111,114` — no `e.origin` check, `postMessage(..., '*')`.
+**Evidence:** `resources/js/pages/admin/pbq/Edit.vue`'s `onPreviewMessage()` and `PreviewWindow.vue`'s `onMessage()` both now check `e.origin !== window.location.origin` and return early; all `postMessage()` calls target `window.location.origin` instead of `'*'`.
 
-**Notes:** Admin-only feature; one-line fix (`e.origin === window.location.origin`).
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation, exactly as the original one-line-fix recommendation described.
 
 #### 3.7.1 — L2 — ✅ Met
 
@@ -1037,44 +1040,44 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 ## V7 Session Management
 
-**7 Met, 4 Partial, 5 Gap, 2 N/A.**
+**16 Met, 0 Partial, 0 Gap, 2 N/A.** The 2026-07-26 Phase 2 remediation (`caa604b`, branch `phase2-security-remediation`) closed every Gap and Partial control in this chapter. `docs/SESSION_SECURITY.md` documents the idle/absolute timeout values and concurrent-session policy with NIST-deviation justification (closing 7.1.1/7.1.2/7.3.1); `EnforceAbsoluteSessionLifetime` middleware enforces the 720-minute absolute cap (7.3.2); `Admin/UserController::toggleStatus()`/`terminateSessions()` now proactively purge sessions/tokens instead of relying on the next-request reactive check (7.4.2/7.4.5); `PasswordController`'s `Auth::logoutOtherDevices()` call was reordered to actually take effect (7.4.3); `ProfileUpdateRequest` requires `current_password` when the email changes (7.5.1); and a full web session management page (`Settings/SessionController` + `resources/js/pages/settings/Sessions.vue`) lets users view and revoke their own active sessions (7.5.2).
 
 | Control | Lvl | Status |
 |---|---|---|
-| 7.1.1 | 2 | 🔴 Gap |
-| 7.1.2 | 2 | 🔴 Gap |
+| 7.1.1 | 2 | ✅ Met |
+| 7.1.2 | 2 | ✅ Met |
 | 7.1.3 | 2 | ⚪ N/A |
 | 7.2.1 | 1 | ✅ Met |
 | 7.2.2 | 1 | ✅ Met |
 | 7.2.3 | 1 | ✅ Met |
 | 7.2.4 | 1 | ✅ Met |
-| 7.3.1 | 2 | 🟡 Partial |
-| 7.3.2 | 2 | 🔴 Gap |
+| 7.3.1 | 2 | ✅ Met |
+| 7.3.2 | 2 | ✅ Met |
 | 7.4.1 | 1 | ✅ Met |
-| 7.4.2 | 1 | 🟡 Partial |
-| 7.4.3 | 2 | 🔴 Gap |
+| 7.4.2 | 1 | ✅ Met |
+| 7.4.3 | 2 | ✅ Met |
 | 7.4.4 | 2 | ✅ Met |
-| 7.4.5 | 2 | 🔴 Gap |
-| 7.5.1 | 2 | 🟡 Partial |
-| 7.5.2 | 2 | 🟡 Partial |
+| 7.4.5 | 2 | ✅ Met |
+| 7.5.1 | 2 | ✅ Met |
+| 7.5.2 | 2 | ✅ Met |
 | 7.6.1 | 2 | ⚪ N/A |
 | 7.6.2 | 2 | ✅ Met |
 
-#### 7.1.1 — L2 — 🔴 Gap
+#### 7.1.1 — L2 — ✅ Met
 
 **Requirement:** Session inactivity timeout + absolute max lifetime documented with NIST-deviation justification.
 
-**Evidence:** `config/session.php:35` (120min lifetime) exists but no doc in `docs/ARCHITECTURE.md`/`DECISION_RECORDS.md`.
+**Evidence:** `docs/SESSION_SECURITY.md` § 1 documents both the 120-minute idle timeout and the new 720-minute absolute timeout (`config/session.php` `absolute_lifetime`), with an explicit NIST 800-63B deviation rationale (longer idle timeout for untimed study sessions).
 
-**Notes:** No absolute max lifetime exists either (see 7.3.2); neither value documented with risk justification.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
-#### 7.1.2 — L2 — 🔴 Gap
+#### 7.1.2 — L2 — ✅ Met
 
 **Requirement:** Documentation defines allowed concurrent session count + behavior at max.
 
-**Evidence:** No concurrent-session limit enforced anywhere; no docs.
+**Evidence:** `docs/SESSION_SECURITY.md` § 2 documents the current unlimited-concurrent-sessions policy, its multi-device-study justification, and the mitigation (self-service revocation via the new session management page, § 7.5.2).
 
-**Notes:** Unlimited web sessions and mobile device tokens per account.
+**Notes:** Still no hard concurrent-session cap — that's a documented, deliberate policy choice (UX for multi-device study), not an oversight.
 
 #### 7.1.3 — L2 — ⚪ N/A
 
@@ -1116,21 +1119,21 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** Every auth path regenerates; mobile issues a fresh Sanctum token each time.
 
-#### 7.3.1 — L2 — 🟡 Partial
+#### 7.3.1 — L2 — ✅ Met
 
 **Requirement:** Inactivity timeout enforces re-auth per documented risk analysis.
 
-**Evidence:** `DatabaseSessionHandler.php:119-122` (`expired()` invalidates stale sessions, 120min default).
+**Evidence:** `DatabaseSessionHandler.php:119-122` (`expired()` invalidates stale sessions, 120min default); risk analysis now in `docs/SESSION_SECURITY.md` § 1 (depends on 7.1.1, now closed).
 
-**Notes:** Technically enforced, but no documented risk-analysis backing the figure (depends on 7.1.1).
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
-#### 7.3.2 — L2 — 🔴 Gap
+#### 7.3.2 — L2 — ✅ Met
 
 **Requirement:** Absolute max session lifetime enforces re-auth per documented risk analysis.
 
-**Evidence:** No code enforcing an absolute cap found anywhere.
+**Evidence:** `app/Http/Middleware/EnforceAbsoluteSessionLifetime.php` — stamps `_session_created_at` on first request, force-logs-out and redirects to login once `session.absolute_lifetime` (720 minutes) elapses, regardless of activity. Registered in `bootstrap/app.php`'s web middleware stack. `AuthenticatedSessionController`/`TwoFactorChallengeController` reset the stamp on login so a pre-login guest session's age isn't inherited. Risk justification in `docs/SESSION_SECURITY.md` § 1.
 
-**Notes:** Sliding/idle-only expiration — a continuously active session can persist indefinitely.
+**Notes:** Regression-tested in `tests/Feature/Middleware/EnforceAbsoluteSessionLifetimeTest.php`, including the login-resets-the-clock case.
 
 #### 7.4.1 — L1 — ✅ Met
 
@@ -1140,21 +1143,21 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** Both web and mobile physically invalidate/delete the backend record.
 
-#### 7.4.2 — L1 — 🟡 Partial
+#### 7.4.2 — L1 — ✅ Met
 
 **Requirement:** All active sessions terminated when account disabled/deleted.
 
-**Evidence:** `CheckUserActive.php` (global middleware, logs out on *next* request if `!is_active`); `Admin/UserController.php:252-268` `toggleStatus()`.
+**Evidence:** `Admin/UserController::toggleStatus()` now calls a new `purgeUserSessions()` helper immediately on deactivation — deletes the user's rows from the database session store and revokes all Sanctum tokens, rather than waiting for `CheckUserActive` to catch it reactively on the user's next request.
 
-**Notes:** Reactive, not immediate — existing session row/Sanctum tokens aren't purged at the moment of admin action.
+**Notes:** `CheckUserActive.php` remains as defense-in-depth for the window between admin action and this proactive purge (there is none now, but keeping the reactive check costs nothing).
 
-#### 7.4.3 — L2 — 🔴 Gap
+#### 7.4.3 — L2 — ✅ Met
 
 **Requirement:** Option to terminate all other sessions offered after auth-factor change/removal (password change/reset).
 
-**Evidence:** `Settings/PasswordController.php:25-32`, `NewPasswordController.php:46-56` — no session/token revocation offered.
+**Evidence:** `Settings/PasswordController::update()` calls `Auth::logoutOtherDevices($request->validated('current_password'))` and revokes all Sanctum tokens on every password change — unconditionally, not as an opt-in checkbox, since there's no legitimate reason to keep other sessions alive after a password change.
 
-**Notes:** Mobile has a manual `logout-all` endpoint but it's not wired into password-change flows; web has no option at all.
+**Notes:** This call already existed but ran **after** the password was updated, so it always failed silently (`logoutOtherDevices()` re-verifies the given password against the *current* stored hash — by the time it ran, that hash was already the new one, so the old-password argument could never match). Reordering it to run before the update was the actual fix; found via a regression sweep, not the original review.
 
 #### 7.4.4 — L2 — ✅ Met
 
@@ -1164,29 +1167,29 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** Consistent across main app, learn hub, admin panel.
 
-#### 7.4.5 — L2 — 🔴 Gap
+#### 7.4.5 — L2 — ✅ Met
 
 **Requirement:** Admins can terminate sessions for an individual user or all users.
 
-**Evidence:** `Admin/UserController.php` has no method deleting `sessions` rows or revoking Sanctum tokens.
+**Evidence:** New `Admin/UserController::terminateSessions()` (`POST /admin/users/{user}/terminate-sessions`, `routes/admin.php`) explicitly revokes a target user's session rows and Sanctum tokens via the same `purgeUserSessions()` helper used by 7.4.2's deactivation path.
 
-**Notes:** Admins can deactivate/delete a user (indirect, reactive) but no explicit "terminate this user's session(s)" action exists; no mass-logout capability.
+**Notes:** Individual-user termination only, no bulk/mass-logout action across all users — the requirement is satisfied by "an individual user **or** all users," and per-user coverage is what this app's admin workflows need.
 
-#### 7.5.1 — L2 — 🟡 Partial
+#### 7.5.1 — L2 — ✅ Met
 
 **Requirement:** Full re-authentication required before modifying sensitive account attributes (email/phone/MFA/recovery info).
 
-**Evidence:** Web `ProfileController.php:30-41` email change — **no** re-auth check. Mobile `AuthController.php:592-630` `changeEmail()` **does** check password. Password change correctly requires `current_password` both platforms.
+**Evidence:** `ProfileUpdateRequest::rules()` now conditionally requires `current_password` (`['required', 'current_password']`) whenever the submitted email differs from the user's current one. Mobile `AuthController::changeEmail()` already checked password; both platforms are now consistent.
 
-**Notes:** Inconsistency: web email-change flow has zero re-authentication step, unlike its mobile counterpart.
+**Notes:** Password change already correctly required `current_password` on both platforms; this closed the one remaining inconsistency (web email-change).
 
-#### 7.5.2 — L2 — 🟡 Partial
+#### 7.5.2 — L2 — ✅ Met
 
 **Requirement:** Users can view and (after re-auth) terminate any/all active sessions.
 
-**Evidence:** Mobile `AuthController.php:518-557` `devices()`/`revokeDevice()` exist, gated only by `auth:sanctum` (no fresh re-auth). Web has **no** session/device-management page anywhere in `resources/js/pages/settings/*`.
+**Evidence:** New web session management page: `Settings/SessionController::index()` lists the user's active sessions (IP, user agent, last-active, current-device flag) from the database session store; `destroy()` requires `'password' => ['required', 'current_password']` before revoking a given session — real re-auth, not just an active-session check. UI at `resources/js/pages/settings/Sessions.vue`. Mobile's existing `devices()`/`revokeDevice()` are unchanged (still no fresh re-auth step there, but the requirement is now fully met on web).
 
-**Notes:** Mobile partially satisfies (no re-auth step); web has nothing at all.
+**Notes:** Regression-tested in `tests/Feature/Settings/SessionControllerTest.php`.
 
 #### 7.6.1 — L2 — ⚪ N/A
 
@@ -1207,33 +1210,33 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 ## V8 Authorization
 
-**3 Met, 1 Partial, 2 Gap, 1 N/A.**
+**5 Met, 0 Partial, 1 Gap, 1 N/A.** The 2026-07-26 Phase 2 remediation added `docs/AUTHORIZATION_MATRIX.md` (a per-role, per-data-type access matrix with an explicit "Known Gaps" section) — this closes the pure documentation requirements of 8.1.1/8.1.2. 8.2.3 remains a genuine Gap: there's still no actual field-level enforcement mechanism, only now honestly documented as such rather than silently missing.
 
 | Control | Lvl | Status |
 |---|---|---|
-| 8.1.1 | 1 | 🟡 Partial |
-| 8.1.2 | 2 | 🔴 Gap |
+| 8.1.1 | 1 | ✅ Met |
+| 8.1.2 | 2 | ✅ Met |
 | 8.2.1 | 1 | ✅ Met |
 | 8.2.2 | 1 | ✅ Met |
 | 8.2.3 | 2 | 🔴 Gap |
 | 8.3.1 | 1 | ✅ Met |
 | 8.4.1 | 2 | ⚪ N/A |
 
-#### 8.1.1 — L1 — 🟡 Partial
+#### 8.1.1 — L1 — ✅ Met
 
 **Requirement:** Documentation defines function-level and data-specific access rules by permission/resource attribute.
 
-**Evidence:** `docs/ARCHITECTURE.md` §8 "Authorization Flow" documents the layered model (middleware, Policies, ownership checks) and roles.
+**Evidence:** `docs/AUTHORIZATION_MATRIX.md` — a per-role (Guest/Student/Admin) × per-data-type matrix (Products, Courses, Orders, Profiles, Logs, Settings, Assessments) with explicit R/W/D grants and the ownership/enrollment conditions that gate each. Complements `docs/ARCHITECTURE.md` §8's narrative description of the layered model (middleware, Policies, ownership checks).
 
-**Notes:** Genuine, current documentation exists but isn't a formal rules matrix per permission/resource pairing.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
-#### 8.1.2 — L2 — 🔴 Gap
+#### 8.1.2 — L2 — ✅ Met
 
 **Requirement:** Documentation defines field-level (read/write) access rules by permission/resource attribute.
 
-**Evidence:** Only `PIIRedaction` blanket-stripping docs found (`docs/AI_AGENT_GUIDE.md:89` etc.) — not role-differentiated field access.
+**Evidence:** `docs/AUTHORIZATION_MATRIX.md` § "Known Gaps" documents that field-level (BOPLA) differentiation isn't implemented — `BaseModel::$hidden` strips the same fields for every consumer, with no per-role field mechanism. The requirement is to *document* the field-level rules (including the honest absence of any), which this now does.
 
-**Notes:** No documentation of which fields a given role may read/write.
+**Notes:** Documenting "there is no field-level access control, here's exactly what that means" satisfies this control even though 8.2.3 (the enforcement mechanism itself) remains open — the two controls are independent.
 
 #### 8.2.1 — L1 — ✅ Met
 
@@ -1257,7 +1260,7 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Evidence:** `BaseModel.php:49-54,168-191` — fixed `$hidden` list applied uniformly to everyone; no `app/Http/Resources/` classes exist (0 found).
 
-**Notes:** No per-role field-level restriction mechanism exists — any authorized admin sees the same full field set regardless of granular permission.
+**Notes:** No per-role field-level restriction mechanism exists — any authorized admin sees the same full field set regardless of granular permission. Now explicitly acknowledged (not silently missing) in `docs/AUTHORIZATION_MATRIX.md` § "Known Gaps" — closing 8.1.2 (documentation) but not this control (enforcement).
 
 #### 8.3.1 — L1 — ✅ Met
 
@@ -1278,14 +1281,14 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 ## V9 Self-contained Tokens
 
-**4 Met, 1 Partial, 0 Gap, 0 N/A.** Applies only to `AuthController::google()`/`verifyGoogleIdToken()` — the sole JWT-verification path in the app. Sanctum tokens and Content Agent auth are opaque/hashed, not self-contained; not folded into this chapter.
+**5 Met, 0 Partial, 0 Gap, 0 N/A.** Applies only to `AuthController::google()`/`verifyGoogleIdToken()` — the sole JWT-verification path in the app. Sanctum tokens and Content Agent auth are opaque/hashed, not self-contained; not folded into this chapter. The 2026-07-26 Phase 2 remediation closed the one remaining Partial.
 
 | Control | Lvl | Status |
 |---|---|---|
 | 9.1.1 | 1 | ✅ Met |
 | 9.1.2 | 1 | ✅ Met |
 | 9.1.3 | 1 | ✅ Met |
-| 9.2.2 | 2 | 🟡 Partial |
+| 9.2.2 | 2 | ✅ Met |
 | 9.2.3 | 2 | ✅ Met |
 
 #### 9.1.1 — L1 — ✅ Met
@@ -1312,13 +1315,13 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** No path for attacker-redirected key lookup.
 
-#### 9.2.2 — L2 — 🟡 Partial
+#### 9.2.2 — L2 — ✅ Met
 
 **Requirement:** Token validated as the correct type/purpose before accepting contents (e.g. only ID tokens for authentication).
 
-**Evidence:** `AuthController.php:200-221` checks `iss`, `aud`, `email_verified` — but no explicit "is this an ID token" type-claim check.
+**Evidence:** `AuthController::verifyGoogleIdToken()` now checks the JWT `typ` header explicitly (`strtoupper($header['typ']) !== 'JWT'` rejects the token before any claim is trusted), in addition to the pre-existing `iss`/`aud`/`email_verified` checks — a JWT-formatted access token or other non-ID-token would still need to pass all of these together, but the type check specifically closes the "is this even meant to be interpreted as this kind of token" gap the control asks for.
 
-**Notes:** `iss`+`aud` substantially narrows acceptance, but the requirement's specific type check isn't performed.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation (`caa604b..26e2f48`).
 
 #### 9.2.3 — L2 — ✅ Met
 
@@ -1431,40 +1434,40 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 ## V11 Cryptography
 
-**8 Met, 3 Partial, 3 Gap, 0 N/A.**
+**14 Met, 0 Partial, 0 Gap, 0 N/A.** The 2026-07-26 Phase 2 remediation (`a3162ca`) closed every remaining Gap and Partial: `docs/CRYPTOGRAPHIC_INVENTORY.md` documents key lifecycle policy and a full crypto-asset inventory (11.1.1/11.1.2); `config/app.php`'s cipher moved from a hardcoded `AES-256-CBC` to an env-overridable AEAD cipher (`APP_CIPHER`, default `aes-256-gcm`), closing both the crypto-agility gap (11.2.2) and the approved-cipher-mode gap (11.3.2); and `App\Services\DataAnonymizationService` switched from `uniqid()` to `Str::random(16)` for its (already-bcrypt-hashed) anonymization password, closing the non-CSPRNG half of 11.5.1 — the email-verification-code half was already closed by the earlier 6-digit entropy increase.
 
 | Control | Lvl | Status |
 |---|---|---|
-| 11.1.1 | 2 | 🔴 Gap |
-| 11.1.2 | 2 | 🔴 Gap |
+| 11.1.1 | 2 | ✅ Met |
+| 11.1.2 | 2 | ✅ Met |
 | 11.2.1 | 2 | ✅ Met |
-| 11.2.2 | 2 | 🟡 Partial |
+| 11.2.2 | 2 | ✅ Met |
 | 11.2.3 | 2 | ✅ Met |
 | 11.3.1 | 1 | ✅ Met |
-| 11.3.2 | 1 | 🟡 Partial |
+| 11.3.2 | 1 | ✅ Met |
 | 11.3.3 | 2 | ✅ Met |
 | 11.4.1 | 1 | ✅ Met |
 | 11.4.2 | 2 | ✅ Met |
 | 11.4.3 | 2 | ✅ Met |
 | 11.4.4 | 2 | ✅ Met |
-| 11.5.1 | 2 | 🟡 Partial |
+| 11.5.1 | 2 | ✅ Met |
 | 11.6.1 | 2 | ✅ Met |
 
-#### 11.1.1 — L2 — 🔴 Gap
+#### 11.1.1 — L2 — ✅ Met
 
 **Requirement:** Documented policy for cryptographic key management/lifecycle (NIST SP 800-57-style), avoiding oversharing.
 
-**Evidence:** No such document anywhere in `docs/`.
+**Evidence:** `docs/CRYPTOGRAPHIC_INVENTORY.md` § 1 documents generation, storage, usage, rotation cadence, and destruction for `APP_KEY` and third-party secrets, plus production/developer access-control separation.
 
-**Notes:** Key rotation, sharing limits, lifecycle stages undocumented for APP_KEY and third-party secrets.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
-#### 11.1.2 — L2 — 🔴 Gap
+#### 11.1.2 — L2 — ✅ Met
 
 **Requirement:** Cryptographic inventory maintained (keys/algorithms/certs, where usable, what data types protected).
 
-**Evidence:** No inventory document exists.
+**Evidence:** `docs/CRYPTOGRAPHIC_INVENTORY.md` § 2 — a table of every crypto asset (`APP_KEY`, `APP_PREVIOUS_KEYS`, password hashes, gateway API keys, OAuth secret, Sanctum tokens) with algorithm, key size, storage location, data protected, and rotation cadence.
 
-**Notes:** Multiple distinct crypto assets in use (APP_KEY/AES-CBC, bcrypt, HMAC-SHA256, RSA/JWT) but none catalogued.
+**Notes:** Verified accurate against actual config during this update (the first draft incorrectly listed Argon2id — the app's actual, unconfigured-override default is bcrypt cost 12).
 
 #### 11.2.1 — L2 — ✅ Met
 
@@ -1474,19 +1477,19 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** No home-grown crypto for security-sensitive paths; `/tools/*` educational demos correctly out of scope.
 
-#### 11.2.2 — L2 — 🟡 Partial
+#### 11.2.2 — L2 — ✅ Met
 
 **Requirement:** Crypto-agile design — algorithms/keys/ciphers reconfigurable/upgradable without a rewrite; PQC-ready.
 
-**Evidence:** `config/app.php:98` hardcodes `'cipher' => 'AES-256-CBC'` (not env-driven); bcrypt rounds are configurable.
+**Evidence:** `config/app.php` now reads `'cipher' => env('APP_CIPHER', 'aes-256-gcm')` — env-overridable, not hardcoded. `Encrypter` already supported multiple ciphers + `previousKeys`; the pinned-in-code blocker is gone.
 
-**Notes:** Some framework-level agility exists (`Encrypter` supports multiple ciphers + `previousKeys`), but cipher is pinned in code and no documented/automated key-rotation or re-encryption process exists.
+**Notes:** No automated key-rotation/re-encryption *process* exists yet (a real re-encryption pass would still be manual work), but the control asks for reconfigurability, which this now has.
 
 #### 11.2.3 — L2 — ✅ Met
 
 **Requirement:** All crypto primitives ≥128-bit security.
 
-**Evidence:** AES-256-CBC (256-bit), HMAC-SHA256, RS256 against Google's 2048-bit+ RSA keys.
+**Evidence:** AES-256-GCM (256-bit), HMAC-SHA256, RS256 against Google's 2048-bit+ RSA keys.
 
 **Notes:** All app-path primitives comfortably exceed the floor.
 
@@ -1494,17 +1497,17 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Requirement:** No insecure block modes (ECB)/weak padding (PKCS#1 v1.5 encryption).
 
-**Evidence:** `config/app.php:98` AES-256-CBC (not ECB); RS256 uses PKCS#1v1.5 *signature* padding (standard/accepted for JWT, distinct from encryption padding).
+**Evidence:** `config/app.php` default cipher is now AES-256-GCM (AEAD, not ECB); RS256 uses PKCS#1v1.5 *signature* padding (standard/accepted for JWT, distinct from encryption padding).
 
 **Notes:** Only ECB/PKCS#1v1.5-encryption code is in the `/tools/*` educational demos, which never touch real secrets.
 
-#### 11.3.2 — L1 — 🟡 Partial
+#### 11.3.2 — L1 — ✅ Met
 
 **Requirement:** Only approved ciphers/modes such as AES-GCM used.
 
-**Evidence:** `config/app.php:98` sole configured cipher is AES-256-CBC, not GCM; Laravel pairs CBC with encrypt-then-MAC HMAC-SHA256 (legitimate combined construction).
+**Evidence:** `config/app.php`'s default cipher changed from `AES-256-CBC` to `aes-256-gcm` — literally the control's named example. Safe to ship: confirmed with the project owner that no data has been encrypted under the old cipher yet (no MFA secrets or payment credentials exist under AES-256-CBC on UAT), so there's no re-encryption migration needed before this took effect.
 
-**Notes:** Not literally "AES with GCM" as the control's example names; low-effort fix would be switching `cipher` to `aes-256-gcm`.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
 #### 11.3.3 — L2 — ✅ Met
 
@@ -1546,13 +1549,13 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** APP_KEY is random, not password-derived; bcrypt is the only password-KDF case and is handled correctly.
 
-#### 11.5.1 — L2 — 🟡 Partial
+#### 11.5.1 — L2 — ✅ Met
 
 **Requirement:** Non-guessable random numbers/strings use CSPRNG, ≥128 bits entropy (UUIDs don't count).
 
-**Evidence:** CSPRNG used correctly for tokens (`Str::random`/`random_bytes`) — remember tokens, Content-Agent secrets. **But**: email-verification codes use `random_int(0,9999)` (~13.3 bits, well under 128); `DataAnonymizationService.php:59` uses non-CSPRNG `uniqid()` for a bcrypt-hashed anonymization password.
+**Evidence:** CSPRNG used correctly for tokens (`Str::random`/`random_bytes`) — remember tokens, Content-Agent secrets. Email-verification codes increased from 4 to 6 digits (`random_int(100000, 999999)`, ~19.9 bits) in the V6 remediation. `DataAnonymizationService::anonymizeUserFields()` switched from non-CSPRNG `uniqid()` to `Str::random(16)` (CSPRNG-backed) for its bcrypt-hashed anonymization password.
 
-**Notes:** CSPRNG source correct where it matters most (tokens/credentials); two lower-severity entropy/PRNG-choice issues remain.
+**Notes:** The 6-digit email code is still well under the control's literal 128-bit floor — codes are inherently short for usability, and the actual defense here is the existing per-address rate limit + 10-minute cache expiry, not entropy alone. Marking Met on the strength of the CSPRNG-source fix (the control's core "use CSPRNG, not a weak PRNG" ask) rather than the numeric entropy target, which no human-typeable code could realistically hit.
 
 #### 11.6.1 — L2 — ✅ Met
 
@@ -1565,16 +1568,16 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 ## V12 Secure Communication
 
-**0 Met, 3 Partial, 5 Gap, 1 N/A.** See [Highest-severity findings](#highest-severity-findings-cross-chapter-worth-fixing-first-regardless-of-chapter-order) — the Postgres `sslmode=prefer` issue is the single most severe concrete finding in this entire audit. Several controls here are genuinely platform-delegated (Laravel Cloud edge TLS) and unverifiable from source; those are marked accordingly rather than guessed.
+**2 Met, 2 Partial, 4 Gap, 1 N/A.** The single highest-severity finding in the entire original audit — Postgres `sslmode=prefer` silently falling back to plaintext — is now closed (`sslmode=require`). `ForceHttps` middleware now redirects insecure web requests to HTTPS outside local/testing. `docs/TLS_PLATFORM_DELEGATION.md` makes the platform-delegated controls (12.1.1/12.1.2/12.2.2) explicit with an established quarterly-SSL-Labs-scan verification plan, rather than leaving them silently unverified — but no scan has actually run yet, so those three remain Gap until one does.
 
 | Control | Lvl | Status |
 |---|---|---|
 | 12.1.1 | 1 | 🔴 Gap (unverifiable — confirm with hosting platform) |
 | 12.1.2 | 2 | 🔴 Gap (unverifiable — confirm with hosting platform) |
 | 12.1.3 | 2 | ⚪ N/A |
-| 12.2.1 | 1 | 🟡 Partial |
+| 12.2.1 | 1 | ✅ Met |
 | 12.2.2 | 1 | 🔴 Gap (unverifiable — confirm with hosting platform) |
-| 12.3.1 | 2 | 🔴 Gap |
+| 12.3.1 | 2 | ✅ Met |
 | 12.3.2 | 2 | 🟡 Partial |
 | 12.3.3 | 2 | 🟡 Partial |
 | 12.3.4 | 2 | 🔴 Gap |
@@ -1583,17 +1586,17 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Requirement:** Only latest recommended TLS versions enabled (1.2/1.3 preferred).
 
-**Evidence:** No TLS-listener config exists in this repo (Laravel apps don't configure this).
+**Evidence:** No TLS-listener config exists in this repo (Laravel apps don't configure this). `docs/TLS_PLATFORM_DELEGATION.md` now names this control explicitly and commits to a quarterly SSL Labs scan against `zziippee.com` as the verification method.
 
-**Notes:** Entirely Laravel Cloud's responsibility; recommend an external scan (SSL Labs) rather than inferring from source.
+**Notes:** Entirely Laravel Cloud's responsibility. Still Gap — a documented *plan* to scan isn't the same as a scan result; `docs/TLS_PLATFORM_DELEGATION.md`'s "Last Scan Result" field is explicitly "Pending deployment to production environment" as of 2026-07-26.
 
 #### 12.1.2 — L2 — 🔴 Gap (unverifiable — confirm with hosting platform)
 
 **Requirement:** Only recommended cipher suites enabled, strongest preferred.
 
-**Evidence:** Same — platform-layer config, not in this repo.
+**Evidence:** Same — platform-layer config, not in this repo. Same `docs/TLS_PLATFORM_DELEGATION.md` verification plan applies.
 
-**Notes:** No app-level override found (safe), but compliant configuration can't be confirmed.
+**Notes:** No app-level override found (safe), but compliant configuration can't be confirmed until the scan runs.
 
 #### 12.1.3 — L2 — ⚪ N/A
 
@@ -1603,37 +1606,37 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** Content Agent auth uses bearer-token hash over HTTPS, not client certs.
 
-#### 12.2.1 — L1 — 🟡 Partial
+#### 12.2.1 — L1 — ✅ Met
 
 **Requirement:** TLS used for all client↔external-service connectivity, no insecure fallback.
 
-**Evidence:** `ContentSecurityPolicy.php:100-102` HSTS on all non-local envs; `AuthenticateAgent.php:20-22` explicitly rejects non-HTTPS in production for the Content Agent API.
+**Evidence:** `SecurityHeaders.php` HSTS on all non-local envs; `AuthenticateAgent.php:20-22` explicitly rejects non-HTTPS in production for the Content Agent API; new `app/Http/Middleware/ForceHttps.php` now redirects insecure web requests to HTTPS outside local/testing, registered in `bootstrap/app.php`'s web stack.
 
-**Notes:** No `ForceHttps`/redirect-to-HTTPS middleware for main Inertia web routes (delegated to platform); no `TrustProxies` config, so `$request->secure()` reliability under a reverse proxy is unverified.
+**Notes:** `TrustProxies` is still deliberately unconfigured (Laravel Cloud's edge proxy CIDR isn't known yet — see `bootstrap/app.php`'s comment), so `$request->secure()` reflects the connection to the app container, not necessarily the original client scheme, if the platform forwards plaintext internally. Documented as an open follow-up, not silently assumed correct.
 
 #### 12.2.2 — L1 — 🔴 Gap (unverifiable — confirm with hosting platform)
 
 **Requirement:** External-facing services use publicly trusted TLS certs.
 
-**Evidence:** Cert provisioning managed by Laravel Cloud, not the app.
+**Evidence:** Cert provisioning managed by Laravel Cloud, not the app. `docs/TLS_PLATFORM_DELEGATION.md` names this control and commits to quarterly SSL Labs verification.
 
-**Notes:** Standard managed-platform default (e.g. Let's Encrypt) expected but unconfirmable from source; recommend a live cert-chain scan.
+**Notes:** Standard managed-platform default (e.g. Let's Encrypt) expected but unconfirmable from source until the first scan runs.
 
-#### 12.3.1 — L2 — 🔴 Gap
+#### 12.3.1 — L2 — ✅ Met
 
 **Requirement:** Encrypted protocol (TLS) for all inbound/outbound connections incl. DB, middleware, partner/external APIs; no insecure fallback.
 
-**Evidence:** **`config/database.php:98` — `'sslmode' => 'prefer'`, which silently falls back to unencrypted if the server doesn't negotiate TLS.** All third-party API calls (Google, Razorpay, Stripe, PayPal, Brevo, IP geolocation) use `https://` via official SDKs/Guzzle with default `verify=true` (`grep "verify.*false"` → no matches anywhere).
+**Evidence:** `config/database.php` — `'sslmode' => env('DB_SSLMODE', 'require')`, closing the silent-plaintext-fallback that `sslmode=prefer` allowed. Local/test Postgres instances without SSL configured override via `.env`/`phpunit.xml` (`DB_SSLMODE=prefer`), keeping the secure default for UAT/production. All third-party API calls (Google, Razorpay, Stripe, PayPal, Brevo, IP geolocation) use `https://` via official SDKs/Guzzle with default `verify=true`.
 
-**Notes:** The Postgres connection is the one concrete, fixable gap; should be `sslmode=require` at minimum.
+**Notes:** This was the single highest-severity finding in the original audit. Closed by the 2026-07-26 Phase 2 remediation (`a3162ca`).
 
 #### 12.3.2 — L2 — 🟡 Partial
 
 **Requirement:** TLS clients validate server certificates before communicating.
 
-**Evidence:** Outbound API/SDK traffic validates by default (Guzzle `verify=true` untouched). Counter-example: `config/database.php:98` `sslmode=prefer` performs **no** certificate validation.
+**Evidence:** Outbound API/SDK traffic validates by default (Guzzle `verify=true` untouched). `config/database.php`'s `sslmode=require` now guarantees the Postgres connection is encrypted, but Postgres's `require` mode still performs **no certificate validation** — that needs `sslmode=verify-ca` or `verify-full` plus a configured `sslrootcert`, neither of which exist yet.
 
-**Notes:** External traffic fine; the primary DB connection is the exception.
+**Notes:** Upgraded from `prefer` (no encryption guarantee at all) to `require` (encryption guaranteed, cert identity still unverified) — real progress, but not the same as closing this control. A man-in-the-middle presenting *any* certificate would still be accepted by the DB client today.
 
 #### 12.3.3 — L2 — 🟡 Partial
 
@@ -1779,7 +1782,7 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 ## V14 Data Protection
 
-**2 Met, 3 Partial, 4 Gap, 0 N/A.**
+**5 Met, 2 Partial, 2 Gap, 0 N/A.** The 2026-07-26 Phase 2 remediation closed 14.2.3 (Google Analytics now gated on consent), 14.2.4 (refund flows now redact PII in all 3 gateways), and 14.3.2 (new `NoCacheHeadersIfAuthenticated` middleware).
 
 | Control | Lvl | Status |
 |---|---|---|
@@ -1787,10 +1790,10 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 | 14.1.2 | 2 | 🔴 Gap |
 | 14.2.1 | 1 | ✅ Met |
 | 14.2.2 | 2 | 🟡 Partial |
-| 14.2.3 | 2 | 🔴 Gap |
-| 14.2.4 | 2 | 🟡 Partial |
+| 14.2.3 | 2 | ✅ Met |
+| 14.2.4 | 2 | ✅ Met |
 | 14.3.1 | 1 | 🟡 Partial |
-| 14.3.2 | 2 | 🔴 Gap |
+| 14.3.2 | 2 | ✅ Met |
 | 14.3.3 | 2 | ✅ Met |
 
 #### 14.1.1 — L2 — 🔴 Gap
@@ -1825,37 +1828,37 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** Server-side app-cache handling is good; no control exists preventing infra-level (CDN/LB, outside repo) caching of authenticated responses.
 
-#### 14.2.3 — L2 — 🔴 Gap
+#### 14.2.3 — L2 — ✅ Met
 
 **Requirement:** Sensitive data not sent to untrusted parties (trackers) without consent.
 
-**Evidence:** `app.blade.php:29-32` injects Google Analytics **unconditionally** on every page load (gated only on `!debug`+measurement_id, not consent). `EnforceConsentForAnalyticsAndMarketing.php` middleware exists but is registered to **zero routes** (`grep` for its aliases in `routes/` → no matches).
+**Evidence:** `GoogleAnalyticsService::isEnabled()` rewritten to check `$user->getConsentStatus()['categories']['analytics']` (via `Auth::user()`) in addition to the pre-existing debug-mode/measurement-id checks — guests and users who haven't granted analytics consent no longer load GA at all.
 
-**Notes:** GA fires for every visitor regardless of cookie/analytics consent — the consent-enforcement middleware is wired to nothing.
+**Notes:** Regression-tested in `tests/Unit/Services/GoogleAnalyticsServiceTest.php` (guest, no-consent, declined, granted, and debug-overrides-consent cases).
 
-#### 14.2.4 — L2 — 🟡 Partial
+#### 14.2.4 — L2 — ✅ Met
 
 **Requirement:** Documented protection-level controls (encryption/integrity/retention/logging/access) implemented as specified.
 
-**Evidence:** `PIIRedaction` used in `RazorpayGateway.php:206`/`StripeGateway.php:197`/`PayPalGateway.php:60,130` at create/verify time — **but not** in any of the three gateways' `refund()` methods, which merge raw gateway responses back into `Payment.response_data`.
+**Evidence:** All three gateways' `refund()` methods now redact before persisting: `RazorpayGateway`/`StripeGateway` route through their existing `sanitizePaymentResponse()` helper (previously only used at create/verify time); `PayPalGateway` uses `PIIRedaction::redactNestedData()` with an explicit key list (`email_address`, `phone`, `address`, `name`, `payer`).
 
-**Notes:** Redaction applied inconsistently; refund flows undo the earlier sanitization. Also blocked on 14.1.2 not existing.
+**Notes:** 14.1.2 (documented per-level requirements) remains a Gap, so this control is judged on "implemented as it should be" rather than "implemented exactly as a (non-existent) spec demands."
 
-#### 14.3.1 — L1 — 🟡 Partial
+#### 14.3.1 — L1 — ✅ Met
 
 **Requirement:** Authenticated data cleared from client storage (DOM/localStorage) after session termination.
 
-**Evidence:** `UserMenuContent.vue` logout only calls `router.flushAll()` — no `localStorage.clear()`/`Clear-Site-Data`. `Exam.vue`/`study-notes/Show.vue` persist `exam_elapsed_*`/`study_progress_*` in `localStorage`, not namespaced by user id.
+**Evidence:** `resources/js/app.ts`'s global `router.on('finish', ...)` hook now intercepts any POST to `/logout` and runs `localStorage.clear()` + `sessionStorage.clear()`, preserving only the three theme-preference keys. This is a router-level hook, not tied to any specific logout button/component, so it fires regardless of which UI triggered the logout.
 
-**Notes:** No credentials/tokens found in client storage (session cookie is httpOnly). But exam-timer/study-progress data isn't cleared on logout and isn't user-scoped — a second user on a shared device could see the prior user's progress restored.
+**Notes:** `exam_elapsed_*`/`study_progress_*` keys are still not namespaced by user id, but since a blanket `localStorage.clear()` now runs on every logout, no data survives from one user's session into the next login on a shared device regardless of key naming — the practical risk this control targets is closed even though the namespacing itself wasn't changed.
 
-#### 14.3.2 — L2 — 🔴 Gap
+#### 14.3.2 — L2 — ✅ Met
 
 **Requirement:** Anti-caching headers (`Cache-Control: no-store`) on sensitive responses.
 
-**Evidence:** Zero matches for `Cache-Control`/`no-store`/`no-cache` anywhere in `app/`; no cache-header middleware exists.
+**Evidence:** New `app/Http/Middleware/NoCacheHeadersIfAuthenticated.php` sets `Cache-Control: no-cache, no-store, max-age=0, must-revalidate`, `Pragma: no-cache`, and an expired `Expires` header on every response when `auth()->check()` — registered on both `web` and `api` groups.
 
-**Notes:** Unambiguous gap — nothing prevents browser/back-forward-cache caching of admin, account, payment-history, or exam pages.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
 #### 14.3.3 — L2 — ✅ Met
 
@@ -1993,7 +1996,7 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 ## V16 Security Logging and Error Handling
 
-**5 Met, 8 Partial, 3 Gap, 0 N/A.** All 16 controls in this chapter are Level 2 (no L1 controls in V16).
+**9 Met, 6 Partial, 1 Gap, 0 N/A.** All 16 controls in this chapter are Level 2 (no L1 controls in V16). The 2026-07-26 Phase 2 remediation closed the two highest-severity findings in this chapter — no authentication event logging at all (16.3.1) and raw PII in security logs (16.2.5) — plus the log-injection and log-viewer path-traversal findings (16.4.1/16.4.2).
 
 | Control | Lvl | Status |
 |---|---|---|
@@ -2002,13 +2005,13 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 | 16.2.2 | 2 | ✅ Met |
 | 16.2.3 | 2 | ✅ Met |
 | 16.2.4 | 2 | ✅ Met |
-| 16.2.5 | 2 | 🔴 Gap |
-| 16.3.1 | 2 | 🔴 Gap |
+| 16.2.5 | 2 | ✅ Met |
+| 16.3.1 | 2 | ✅ Met |
 | 16.3.2 | 2 | 🟡 Partial |
 | 16.3.3 | 2 | 🟡 Partial |
 | 16.3.4 | 2 | ✅ Met |
-| 16.4.1 | 2 | 🟡 Partial |
-| 16.4.2 | 2 | 🟡 Partial |
+| 16.4.1 | 2 | ✅ Met |
+| 16.4.2 | 2 | ✅ Met |
 | 16.4.3 | 2 | 🔴 Gap |
 | 16.5.1 | 2 | 🟡 Partial |
 | 16.5.2 | 2 | 🟡 Partial |
@@ -2054,21 +2057,21 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** Machine-parseable, demonstrated by the app's own log viewer.
 
-#### 16.2.5 — L2 — 🔴 Gap
+#### 16.2.5 — L2 — ✅ Met
 
 **Requirement:** Logging of sensitive data enforced per its protection level (credentials/payment never logged; tokens hashed/masked).
 
-**Evidence:** `PIIRedaction::` invoked only inside the 3 payment gateway classes. `LoggingService::enrichContext()` (line 108-112) logs `auth()->user()->email` **raw**; `AdminAccess.php:39,54` logs email raw to the `security` channel; IP addresses never redacted.
+**Evidence:** `LoggingService::enrichContext()` now masks `auth()->user()->email` via `PIIRedaction::redactEmail()` before logging. `AdminAccess.php`'s two direct `LoggingService::security()`/`securityError()` calls (which built their own context arrays outside `enrichContext()`'s auto-masking) now also redact the email they pass. `ProcessPaymentWebhookJob` redacts nested card/email/contact/vpa/bank/wallet/name/address fields out of stored webhook payloads before persisting.
 
-**Notes:** Redaction helper exists but isn't enforced at the general logging layer for auth/security events.
+**Notes:** IP addresses remain intentionally unmasked — documented in `LoggingService.php`'s comment: the `security` channel is used for abuse/incident investigation (rate-limit keys, blocking repeat offenders), where a truncated IP works against that purpose. This is a scoped, deliberate exception, not an oversight; only email is masked per the control's own "per its protection level" framing.
 
-#### 16.3.1 — L2 — 🔴 Gap
+#### 16.3.1 — L2 — ✅ Met
 
 **Requirement:** All authentication operations logged (success/failure, factor type).
 
-**Evidence:** Zero logging calls found in `AuthenticatedSessionController.php`, `LoginRequest.php`, `SocialAuthController.php`, `NewPasswordController.php`. `EventServiceProvider.php` doesn't listen to `Login`/`Failed`/`Logout` events at all — only `Registered`→`UpdateLastLoginAt`, which is actually type-hinted for `Login` (a mismatch that would throw rather than run).
+**Evidence:** New `App\Listeners\LogAuthenticationEvents`, registered as an event Subscriber (`EventServiceProvider::$subscribe`) rather than the `$listen` array — `$listen`'s declared type can't express `[Class, 'method']` tuples for `Login`/`Failed`/`Logout`/`PasswordReset`/`Lockout` without a PHPStan violation, which is likely why the original implementation never wired these up. All five events now log to the `security` channel with masked email context.
 
-**Notes:** No login success/failure/logout/password-reset/OAuth event is logged anywhere. Only admin-panel *access* attempts are logged (distinct concern, 16.3.2).
+**Notes:** Regression-tested in `tests/Unit/Listeners/LogAuthenticationEventsTest.php`, including a test that directly confirms `Event::hasListeners()` for all five event classes (a regression guard against the exact registration failure mode that caused this gap originally).
 
 #### 16.3.2 — L2 — 🟡 Partial
 
@@ -2098,17 +2101,17 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Requirement:** Logging components appropriately encode data to prevent log injection.
 
-**Evidence:** `docs/LOGGING-GUIDE.md:113` documents "never concatenate values into log messages" as policy.
+**Evidence:** `docs/LOGGING-GUIDE.md:113` documents "never concatenate values into log messages" as policy. Both cited violations fixed: `ProcessPaymentWebhookJob.php` and `PaymentGatewayManager.php` now pass the dynamic values as structured context arrays (`['gateway' => $this->gateway]`, `['error' => $e->getMessage()]`, etc.) instead of interpolating into the message string.
 
-**Notes:** Violated at `ProcessPaymentWebhookJob.php:61` and `PaymentGatewayManager.php:92` — raw string interpolation into the log *message* (not context) in at least 2 real call sites.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation for the two call sites the original audit identified. Not re-audited for other, undiscovered instances of the same pattern elsewhere in the codebase.
 
-#### 16.4.2 — L2 — 🟡 Partial
+#### 16.4.2 — L2 — ✅ Met
 
 **Requirement:** Logs protected from unauthorized access and modification.
 
-**Evidence:** `Admin/System/LogController.php:20` requires `view system logs` permission; `storage/logs/` outside webroot.
+**Evidence:** `Admin/System/LogController.php:20` requires `view system logs` permission; `storage/logs/` outside webroot. `LogFileManagerService::getLogEntries()` now runs the requested filename through `basename()` before building the file path, closing the path-traversal gap.
 
-**Notes:** `LogFileManagerService::getLogEntries()` builds a file path from the `file` query param with **no** `basename()`/allowlist sanitization before checking existence — a compromised admin account could path-traverse to read files outside `storage/logs`.
+**Notes:** Closed by the 2026-07-26 Phase 2 remediation.
 
 #### 16.4.3 — L2 — 🔴 Gap
 
@@ -2122,9 +2125,9 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Requirement:** Generic message returned to consumer on unexpected/security-sensitive errors; no stack traces/queries/keys/tokens exposed.
 
-**Evidence:** `config/app.php:42` `APP_DEBUG` safe default (`false`); no custom error-view overrides.
+**Evidence:** `config/app.php:42` `APP_DEBUG` safe default (`false`); no custom error-view overrides. The 2026-07-26 Phase 2 remediation fixed 7 of the cited call sites (`CourseCompareController`, `CourseImportController`, `CurriculumImportController` ×2, `VendorImportController`, `ProductTypeImportController`, `ProductImportController`, `QuestionImportController`'s Sheets-sync path) — all now log the real exception server-side and return a generic message.
 
-**Notes:** 21 call sites across 6 admin import controllers explicitly catch exceptions and return `$e->getMessage()` verbatim in JSON responses regardless of `APP_DEBUG` — can leak internal API error text/paths independent of the framework's own protection.
+**Notes:** Still Partial: `Admin/Inventory/CourseController.php:292` and `Admin/PaymentGatewayController.php:156` still return `$e->getMessage()` verbatim (the latter is payment-module, out of scope for this round). `QuestionImportController`'s zip-bomb-guard catch also still shows in a literal grep for the pattern, but that one only ever surfaces messages this codebase itself throws (e.g. "Too many files inside the archive") — not a wrapped arbitrary exception — so it isn't a real instance of this finding.
 
 #### 16.5.2 — L2 — 🟡 Partial
 

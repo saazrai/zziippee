@@ -6,10 +6,11 @@ This document addresses ASVS 5.0 Chapter 12 controls that are delegated to the u
 
 The following controls cannot be verified via the source code in this repository:
 
-- **V12.1.1**: Use strong, modern cryptographic ciphers for all TLS connections.
-- **V12.1.2**: Ensure that TLS certificates are valid, not expired, and issued by a trusted CA.
-- **V12.2.2**: Ensure that the server prefers strong cipher suites and does not support weak ones.
-- **V12.3.4**: Ensure that HSTS is enforced globally at the edge (though we also enforce it via application middleware as defense-in-depth).
+- **V12.1.1**: Only latest recommended TLS versions enabled (1.2/1.3 preferred).
+- **V12.1.2**: Only recommended cipher suites enabled, strongest preferred.
+- **V12.2.2**: External-facing services use publicly trusted TLS certs.
+
+HSTS is enforced at the application layer regardless of edge configuration — see `app/Http/Middleware/SecurityHeaders.php` — as defense-in-depth; this isn't itself a delegated control.
 
 ## Platform Responsibility (Laravel Cloud)
 

@@ -21,12 +21,12 @@ This document fulfills ASVS 5.0 controls **V11.1.1** and **V11.1.2**.
 
 | Asset Name | Algorithm | Key Size | Storage Location | Data Protected | Rotation Cadence |
 |------------|-----------|----------|------------------|----------------|------------------|
-| `APP_KEY` | AES-256-GCM | 256-bit | `.env` / Env Vars | Session cookies, `EncryptedCast` DB columns, MFA secrets | Annual / On-Compromise |
-| `APP_PREVIOUS_KEYS` | AES-256-CBC | 256-bit | `.env` / Env Vars | Legacy encrypted DB columns | Retired (read-only) |
-| Password Hashes | Argon2id | 256-bit | Database (`users` table) | User authentication | N/A (User rotated) |
+| `APP_KEY` | AES-256-GCM (env-overridable via `APP_CIPHER`, default `aes-256-gcm`) | 256-bit | `.env` / Env Vars | Session cookies, `EncryptedCast` DB columns, MFA secrets | Annual / On-Compromise |
+| `APP_PREVIOUS_KEYS` | Laravel's built-in key-rotation mechanism (`config/app.php:104`) | 256-bit | `.env` / Env Vars | Decrypting data written under a prior `APP_KEY`/cipher during rotation | Not currently populated — no data has been encrypted under a prior key yet; available for the eventual AES-256-CBC → GCM migration (see V11.2.2) |
+| Password Hashes | Bcrypt, cost 12 (`.env.example` `BCRYPT_ROUNDS=12`; Laravel's default hash driver — no `HASH_DRIVER` override configured) | N/A (adaptive work factor, not a fixed key size) | Database (`users` table) | User authentication | N/A (user-rotated) |
 | Stripe Secret Key | N/A (API Key) | > 128-bit | `.env` / Env Vars | Payment Gateway Access | Annual |
 | Razorpay Key Secret| N/A (API Key)| > 128-bit | `.env` / Env Vars | Payment Gateway Access | Annual |
 | Google OAuth Secret| N/A (API Key)| > 128-bit | `.env` / Env Vars | Google Login | Annual |
-| Laravel Passport/Sanctum Tokens | SHA-256 | 256-bit | Database (`personal_access_tokens`) | API Access | Expiry-based |
+| Sanctum Personal Access Tokens | SHA-256 | 256-bit | Database (`personal_access_tokens`) | Mobile API Access | Expiry-based (no Passport in use — Sanctum only) |
 
 *Note: TLS certificates and cipher suites are managed by the Laravel Cloud platform layer.*
