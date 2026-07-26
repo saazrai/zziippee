@@ -101,7 +101,7 @@ test('inventory dashboard renders component with correct metrics from DB only', 
 
     $response->assertStatus(200);
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Admin/Inventory/Dashboard')
+        ->component('admin/Inventory/Dashboard')
         ->has('metrics')
         ->where('metrics.courses_count', 1)
         ->where('metrics.production_ready_count', 6)

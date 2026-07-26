@@ -84,7 +84,7 @@ test('courses list index page renders with progress calculation', function () {
 
     $response->assertStatus(200);
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Admin/Inventory/Courses')
+        ->component('admin/Inventory/Courses')
         ->has('courses.data', 1)
         ->where('courses.data.0.progress', 75)
     );
@@ -163,7 +163,7 @@ test('course detail page show renders ontology summary and question worksheets w
 
     $response->assertStatus(200);
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Admin/Inventory/CourseDetail')
+        ->component('admin/Inventory/CourseDetail')
         ->has('course')
         ->has('ontology_summary')
         ->where('ontology_summary.domains', 5)

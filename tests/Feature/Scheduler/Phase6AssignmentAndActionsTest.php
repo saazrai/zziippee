@@ -142,7 +142,7 @@ test('dashboard returns live count of online agents and pending tasks from DB', 
 
     $response->assertStatus(200);
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Admin/Inventory/Dashboard')
+        ->component('admin/Inventory/Dashboard')
         ->where('metrics.agents_online_count', 1)
         ->where('metrics.pending_tasks_count', 2)
     );

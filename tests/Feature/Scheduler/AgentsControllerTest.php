@@ -61,7 +61,7 @@ test('agents index renders registered agents and pending tasks from db', functio
 
     $response->assertStatus(200);
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Admin/Inventory/Agents')
+        ->component('admin/Inventory/Agents')
         ->has('agents', 1)
         ->where('agents.0.name', 'agent-online')
         ->where('agents.0.status', 'online')
@@ -85,7 +85,7 @@ test('agents index excludes non-pending tasks', function () {
     $response = $this->actingAs($this->admin)->get(route('admin.inventory.agents.index'));
 
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Admin/Inventory/Agents')
+        ->component('admin/Inventory/Agents')
         ->has('pending_tasks', 0)
     );
 });
