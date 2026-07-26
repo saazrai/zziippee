@@ -5,11 +5,15 @@ use App\Http\Middleware\CheckCookieConsent;
 use App\Http\Middleware\CheckPrivacyConsent;
 use App\Http\Middleware\CheckUserActive;
 use App\Http\Middleware\ContentSecurityPolicy;
+use App\Http\Middleware\EnforceAbsoluteSessionLifetime;
 use App\Http\Middleware\EnforceConsentForAnalyticsAndMarketing;
 use App\Http\Middleware\EnsureUserEnrolled;
+use App\Http\Middleware\ForceHttps;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LogAdminAttempts;
+use App\Http\Middleware\NoCacheHeadersIfAuthenticated;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,13 +28,30 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         api: [__DIR__.'/../routes/api.php', __DIR__.'/../routes/api_v1.php'],
         commands: __DIR__.'/../routes/console.php',
+        channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'cookie_consent']);
 
+        // ASVS V12.2.1 / V15.3.4: intentionally NOT calling $middleware->trustProxies()
+        // here. Laravel Cloud's specific edge/load-balancer IP range is not yet known —
+        // trustProxies(at: '*') was tried and reverted because it trusts a
+        // client-forged X-Forwarded-For/X-Forwarded-Proto from ANY source, which lets
+        // an attacker spoof $request->ip() (defeating LoginRequest's per-IP rate limit)
+        // and $request->secure() (defeating ForceHttps below). Once the platform's real
+        // proxy CIDR is known, configure it explicitly here (or via a new
+        // `security.trusted_proxies` config value read from env — see CLAUDE.md's env()
+        // rule) rather than trusting '*'. Until then, $request->ip() reports the LB's
+        // address rather than the true client — a known, documented limitation, not a
+        // spoofing hole.
+
         $middleware->web(append: [
+            ForceHttps::class,
+            SecurityHeaders::class,
             ContentSecurityPolicy::class,
+            EnforceAbsoluteSessionLifetime::class,
+            NoCacheHeadersIfAuthenticated::class,
             HandleAppearance::class,
             LogAdminAttempts::class,
             HandleInertiaRequests::class,
@@ -38,6 +59,11 @@ return Application::configure(basePath: dirname(__DIR__))
             CheckPrivacyConsent::class,
             CheckCookieConsent::class,
             CheckUserActive::class,
+        ]);
+
+        $middleware->api(append: [
+            SecurityHeaders::class,
+            NoCacheHeadersIfAuthenticated::class,
         ]);
 
         // Single alias() call: each invocation replaces the entire custom alias map.
