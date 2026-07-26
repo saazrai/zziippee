@@ -37,7 +37,8 @@ class EmailVerificationController extends Controller
         }
 
         // Generate 4-digit code
-        $code = str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+        // ASVS V11.5.1: Increase code entropy to 6 digits
+        $code = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
         // Store code in cache for 10 minutes
         $cacheKey = "email_verification_code_{$email}";
@@ -131,7 +132,8 @@ class EmailVerificationController extends Controller
         }
 
         // Generate new 4-digit code
-        $code = str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+        // ASVS V11.5.1: Increase code entropy to 6 digits
+        $code = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
         // Store code in cache for 10 minutes
         $cacheKey = "email_verification_code_{$email}";

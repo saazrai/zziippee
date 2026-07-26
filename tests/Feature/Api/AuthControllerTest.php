@@ -352,7 +352,7 @@ test('sendVerificationCode returns 422 for missing email/consent', function () {
         ->assertJsonValidationErrors(['email', 'consent']);
 });
 
-test('sendVerificationCode generates a 4-digit code and stores it in cache', function () {
+test('sendVerificationCode generates a 6-digit code and stores it in cache', function () {
     Cache::forget('temp_registration_data_verify@example.com');
 
     $response = $this->postJson('/api/v1/auth/email/send-code', [
@@ -363,10 +363,11 @@ test('sendVerificationCode generates a 4-digit code and stores it in cache', fun
     $response->assertStatus(200)
         ->assertJsonStructure(['success', 'data', 'message', 'timestamp']);
 
-    // Code should be a 4-digit string in cache.
+    // Code should be a 6-digit string in cache (ASVS V11.5.1: increased from
+    // 4 to 6 digits for entropy).
     $code = Cache::get('email_verification_code_verify@example.com');
     expect($code)->not->toBeNull()
-        ->and(strlen($code))->toBe(4)
+        ->and(strlen($code))->toBe(6)
         ->and(is_numeric($code))->toBeTrue();
 
     // Temp registration data should also be stored.
@@ -712,8 +713,9 @@ test('changeEmail requires password verification and sends code to new email', f
     expect($user->fresh()->email)->toBe('new-email@example.com')
         ->and($user->fresh()->email_verified_at)->toBeNull();
 
-    // Verification code should have been sent to the new email.
+    // Verification code should have been sent to the new email (6 digits —
+    // ASVS V11.5.1).
     $code = Cache::get('email_verification_code_new-email@example.com');
     expect($code)->not->toBeNull()
-        ->and(strlen($code))->toBe(4);
+        ->and(strlen($code))->toBe(6);
 });

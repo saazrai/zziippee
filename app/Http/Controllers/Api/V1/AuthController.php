@@ -87,6 +87,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'id_token' => 'required|string',
             'device_name' => 'sometimes|string|max:255',
+            'nonce' => 'sometimes|string', // ASVS V10.5.1
         ]);
 
         if (strlen(trim($validated['id_token'])) === 0) {
@@ -94,7 +95,8 @@ class AuthController extends Controller
         }
 
         try {
-            $payload = $this->verifyGoogleIdToken($validated['id_token']);
+            // ASVS V10.5.1: Pass nonce for validation
+            $payload = $this->verifyGoogleIdToken($validated['id_token'], $validated['nonce'] ?? null);
         } catch (\UnexpectedValueException $e) {
             return ApiResponse::unprocessable('Invalid or tampered id token.');
         } catch (\RuntimeException $e) {
@@ -153,13 +155,19 @@ class AuthController extends Controller
      * @throws \UnexpectedValueException Token is invalid, tampered, expired, or wrong audience/issuer.
      * @throws \RuntimeException Google JWKS endpoint unreachable.
      */
-    private function verifyGoogleIdToken(string $idToken): object
+    private function verifyGoogleIdToken(string $idToken, ?string $nonce = null): object
     {
         // Decode header (unverified) to get kid for key lookup.
         $header = json_decode(base64_decode(strtr(explode('.', $idToken)[0], '-_', '+/')), true);
 
         if (! is_array($header) || ! isset($header['kid'])) {
             throw new \UnexpectedValueException('Invalid token header.');
+        }
+
+        // ASVS V9.2.2: Prevent cross-JWT confusion by verifying the explicit typ header
+        // or OIDC-specific claims. Google id_tokens always use typ=JWT.
+        if (! isset($header['typ']) || strtoupper($header['typ']) !== 'JWT') {
+            throw new \UnexpectedValueException('Invalid token type.');
         }
 
         // Fetch Google's public keys.
@@ -219,6 +227,11 @@ class AuthController extends Controller
         // Google must have verified the email.
         if (! ($verified->email_verified ?? false)) {
             throw new \UnexpectedValueException('Google email not verified.');
+        }
+
+        // ASVS V10.5.1: Verify nonce to prevent replay attacks
+        if ($nonce !== null && ($verified->nonce ?? '') !== $nonce) {
+            throw new \UnexpectedValueException('Invalid token nonce.');
         }
 
         return $verified;
@@ -382,7 +395,8 @@ class AuthController extends Controller
         }
 
         // Generate and store the code.
-        $code = (string) str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+        // ASVS V11.5.1: Increase code entropy to 6 digits
+        $code = (string) str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
         Cache::put("email_verification_code_{$email}", $code, now()->addMinutes(10));
 
         // Store temp registration data (mirrors EmailVerificationController).
@@ -600,7 +614,8 @@ class AuthController extends Controller
         $user->save();
 
         // Send a 4-digit verification code to the new email address.
-        $code = (string) str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+        // ASVS V11.5.1: Increase code entropy to 6 digits
+        $code = (string) str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
         Cache::put("email_verification_code_{$newEmail}", $code, now()->addMinutes(10));
 
         // Store temp registration data so the code can be verified.
