@@ -19,11 +19,19 @@ Route::middleware('auth')->group(function () {
     Route::put('settings/password', [PasswordController::class, 'update'])->name('settings.password.update');
 
     Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'edit'])->name('settings.two-factor');
-    Route::post('settings/two-factor/enable', [TwoFactorAuthenticationController::class, 'enable'])->name('settings.two-factor.enable');
+    Route::post('settings/two-factor/enable', [TwoFactorAuthenticationController::class, 'enable'])
+        // Laravel's bare `throttle:max,decay` keys solely on the authenticated user ID (see
+        // ThrottleRequests::resolveRequestSignature) — every route using it for the same user
+        // shares one bucket unless given a distinct prefix (3rd param), so each two-factor
+        // action gets its own to avoid enable/confirm/disable throttling each other.
+        ->middleware('throttle:6,1,two-factor-enable')
+        ->name('settings.two-factor.enable');
     Route::post('settings/two-factor/confirm', [TwoFactorAuthenticationController::class, 'confirm'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:5,1,two-factor-confirm')
         ->name('settings.two-factor.confirm');
-    Route::delete('settings/two-factor', [TwoFactorAuthenticationController::class, 'disable'])->name('settings.two-factor.disable');
+    Route::delete('settings/two-factor', [TwoFactorAuthenticationController::class, 'disable'])
+        ->middleware('throttle:6,1,two-factor-disable')
+        ->name('settings.two-factor.disable');
 
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/Appearance');

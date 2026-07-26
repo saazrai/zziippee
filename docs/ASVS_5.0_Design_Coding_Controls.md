@@ -17,8 +17,8 @@ This version:
 
 | Status     | Count | %   |
 |------------|-------|-----|
-| ✅ Met     | 103   | 44% |
-| 🟡 Partial | 55    | 23% |
+| ✅ Met     | 102   | 43% |
+| 🟡 Partial | 56    | 24% |
 | 🔴 Gap     | 36    | 15% |
 | ⚪ N/A     | 42    | 18% |
 
@@ -29,7 +29,7 @@ This version:
 | V3 Web Frontend Security                | 6       | 8       | 2      | 1      | 17      |
 | V4 API and Web Service                  | 0       | 3       | 2      | 3      | 8       |
 | V5 File Handling                        | 4       | 2       | 3      | 0      | 9       |
-| V6 Authentication                       | 25      | 1       | 0      | 4      | 30      |
+| V6 Authentication                       | 24      | 2       | 0      | 4      | 30      |
 | V7 Session Management                   | 7       | 4       | 5      | 2      | 18      |
 | V8 Authorization                        | 3       | 1       | 2      | 1      | 7       |
 | V9 Self-contained Tokens                | 4       | 1       | 0      | 0      | 5       |
@@ -41,13 +41,13 @@ This version:
 | V15 Secure Coding and Architecture      | 2       | 6       | 5      | 0      | 13      |
 | V16 Security Logging and Error Handling | 5       | 8       | 3      | 0      | 16      |
 | V17 WebRTC                              | 0       | 0       | 0      | 7      | 7       |
-| **Total**                               | **103** | **55**  | **36** | **42** | **236** |
+| **Total**                               | **102** | **56**  | **36** | **42** | **236** |
 
 ## Remediation Roadmap (agreed order: risk-based)
 
-Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapter in this order, addressing **Gap** and **Partial** items only (91 controls: 36 Gap + 55 Partial — was 99: 42 Gap + 57 Partial before the 2026-07 V6 Authentication remediation closed 8 Gap/Partial items and surfaced 1 new Partial); each phase gets its own TDD implementation plan.
+Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapter in this order, addressing **Gap** and **Partial** items only (92 controls: 36 Gap + 56 Partial — was 99: 42 Gap + 57 Partial before the 2026-07 V6 Authentication remediation closed 7 Gap/Partial items and surfaced 2 new Partials); each phase gets its own TDD implementation plan.
 
-1. ~~**V6 Authentication**~~ — **closed**, 2026-07 remediation plan (`docs/superpowers/plans/2026-07-25-v6-authentication-remediation.md`). 1 item remains open: 6.5.1 (TOTP codes not replay-protected) — small enough to fold into routine backlog rather than its own phase.
+1. ~~**V6 Authentication**~~ — **mostly closed**, 2026-07 remediation plan (`docs/superpowers/plans/2026-07-25-v6-authentication-remediation.md`). 2 items remain open, both small enough to fold into routine backlog rather than their own phase: 6.5.1 (TOTP codes not replay-protected) and 6.4.3 (mobile API login does not enforce MFA — the final whole-branch review found this scope gap; the plan deliberately limited MFA to the web session flow, see `docs/AUTHENTICATION_SECURITY.md` § "Known limitation").
 2. **V7 Session Management** (9 items: 5 Gap, 4 Partial) — no absolute session lifetime, no session-termination UI/admin tooling, web email-change has no re-auth
 3. **V8 Authorization** (3 items: 2 Gap, 1 Partial) — no field-level (BOPLA) access control, thin authz documentation
 4. **V9 Self-contained Tokens** (1 item: 1 Partial) — no explicit token-type check on Google id_token
@@ -759,7 +759,7 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 ## V6 Authentication
 
-**25 Met, 1 Partial, 0 Gap, 4 N/A.** The 2026-07 authentication remediation plan (8 tasks, `docs/superpowers/plans/2026-07-25-v6-authentication-remediation.md`) closed every Gap and Partial control originally identified in this chapter's password-policy, admin-credential, and MFA findings; see [docs/AUTHENTICATION_SECURITY.md](AUTHENTICATION_SECURITY.md) for the rate-limiting, context-word-blocklist, and MFA-rollout design this section cites. Closing 6.3.3 (MFA now exists, via TOTP) made the previously-N/A 6.4.4/6.5.1/6.5.3/6.5.4/6.5.5 controls applicable for the first time; re-assessing them against the actual `pragmarx/google2fa`-based implementation surfaced one new finding — 6.5.1 (TOTP codes are not replay-protected) — now this chapter's sole open item. 6.6.1–6.6.3 remain N/A (this MFA implementation is TOTP-only; no SMS/PSTN/OOB mechanism exists to assess).
+**24 Met, 2 Partial, 0 Gap, 4 N/A.** The 2026-07 authentication remediation plan (8 tasks, `docs/superpowers/plans/2026-07-25-v6-authentication-remediation.md`) closed every Gap and Partial control originally identified in this chapter's password-policy, admin-credential, and MFA findings; see [docs/AUTHENTICATION_SECURITY.md](AUTHENTICATION_SECURITY.md) for the rate-limiting, context-word-blocklist, and MFA-rollout design this section cites. Closing 6.3.3 (MFA now exists, via TOTP) made the previously-N/A 6.4.4/6.5.1/6.5.3/6.5.4/6.5.5 controls applicable for the first time; re-assessing them against the actual `pragmarx/google2fa`-based implementation surfaced one new finding — 6.5.1 (TOTP codes are not replay-protected). The final whole-branch review surfaced a second open item: this MFA implementation was scoped to the web session flow only (see the remediation plan's Global Constraints) — the mobile API login (`AuthController::login()`) does not enforce MFA, so an enrolled user's second factor can be bypassed via mobile, which also downgrades 6.4.3 back to Partial (the reset-token-leak part of that finding is closed; the "doesn't bypass MFA" part isn't fully true across both platforms). Both open items are documented as known limitations rather than silently left inconsistent with the docs. 6.6.1–6.6.3 remain N/A (this MFA implementation is TOTP-only; no SMS/PSTN/OOB mechanism exists to assess).
 
 | Control | Lvl | Status |
 |---|---|---|
@@ -782,7 +782,7 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 | 6.3.3 | 2 | ✅ Met |
 | 6.4.1 | 1 | ✅ Met |
 | 6.4.2 | 1 | ✅ Met |
-| 6.4.3 | 2 | ✅ Met |
+| 6.4.3 | 2 | 🟡 Partial |
 | 6.4.4 | 2 | ✅ Met |
 | 6.5.1 | 2 | 🟡 Partial |
 | 6.5.3 | 2 | ✅ Met |
@@ -928,7 +928,7 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Evidence:** TOTP-based MFA now exists end-to-end: schema (`users.two_factor_secret/_recovery_codes/_confirmed_at`), enrollment/management (`App\Http\Controllers\Settings\TwoFactorAuthenticationController`, `App\Services\TwoFactorAuthenticationService` wrapping `pragmarx/google2fa`), login challenge (`App\Http\Controllers\Auth\TwoFactorChallengeController`), and — this task — enforcement: `App\Http\Middleware\AdminAccess` redirects any user with the `access admin panel` permission to `settings.two-factor` until `User::hasTwoFactorEnabled()` is true. Regular (non-admin) users remain opt-in. The risk-based rationale for this split is documented in `docs/AUTHENTICATION_SECURITY.md` § "Multi-factor authentication rollout".
 
-**Notes:** Closed by Tasks 5–8. This satisfies the control's "documented combination of single-factor and multi-factor mechanisms, based on a documented risk-based rationale" allowance rather than requiring MFA universally: single-factor remains acceptable for the lower-blast-radius learner population, MFA is mandatory for the highest-risk (admin-panel) accounts, and it's backed by the existing mitigating controls (6.3.1 rate limiting, 6.2.4/6.2.12 breach-checking, 6.1.2/6.2.11 context-word blocklist). Closing this made 6.4.4/6.5.1/6.5.3/6.5.4/6.5.5 applicable for the first time — see below.
+**Notes:** Closed by Tasks 5–8. This satisfies the control's "documented combination of single-factor and multi-factor mechanisms, based on a documented risk-based rationale" allowance rather than requiring MFA universally: single-factor remains acceptable for the lower-blast-radius learner population, MFA is mandatory for the highest-risk (admin-panel) accounts, and it's backed by the existing mitigating controls (6.3.1 rate limiting, 6.2.4/6.2.12 breach-checking, 6.1.2/6.2.11 context-word blocklist). Closing this made 6.4.4/6.5.1/6.5.3/6.5.4/6.5.5 applicable for the first time — see below. **Scope caveat (found in final whole-branch review):** this enforcement applies to the web session flow only. `App\Http\Controllers\Api\V1\AuthController::login()` (mobile API) issues a Sanctum bearer token on password verification alone, with no MFA challenge, even for users who have enrolled — see `docs/AUTHENTICATION_SECURITY.md` § "Known limitation — mobile API login does not enforce MFA". Bounded blast radius: mobile-issued tokens cannot reach `/admin/*` (those routes require a web session), so this cannot be used to defeat the admin-mandatory enforcement above, but it does mean an opt-in regular user's own MFA can be silently bypassed via the mobile API. Tracked as follow-up work, same as 6.5.1.
 
 #### 6.4.1 — L1 — ✅ Met
 
@@ -946,13 +946,13 @@ Phase 0 (this audit) is complete. Phase 1+ remediation proceeds chapter-by-chapt
 
 **Notes:** —
 
-#### 6.4.3 — L2 — ✅ Met
+#### 6.4.3 — L2 — 🟡 Partial
 
 **Requirement:** Secure forgotten-password reset process that doesn't bypass MFA.
 
-**Evidence:** Web (`NewPasswordController::store`) and mobile (`AuthController.php` `forgotPassword`/`resetPassword`) both now use Laravel's standard `Password::sendResetLink()`/`Password::reset()` broker — the mobile endpoint no longer returns the raw reset token in the JSON response (Task 3). Neither reset action calls `Auth::login()`; both redirect/respond and require the normal login flow afterward, which now includes the Task 7 MFA challenge step for any user who has it enabled — the reset process cannot be used to bypass MFA.
+**Evidence:** Web (`NewPasswordController::store`) and mobile (`AuthController.php` `forgotPassword`/`resetPassword`) both now use Laravel's standard `Password::sendResetLink()`/`Password::reset()` broker — the mobile endpoint no longer returns the raw reset token in the JSON response (Task 3). Neither reset action calls `Auth::login()`; both redirect/respond and require the normal login flow afterward. For the **web** flow, that normal login now includes the Task 7 MFA challenge step for any user who has it enabled. For the **mobile** flow, the normal login (`AuthController::login()`) does not enforce MFA at all (see 6.3.3's scope caveat) — so on mobile, resetting a password and logging back in effectively does bypass MFA, not because the reset process itself is unsafe, but because mobile login was never gated by MFA to begin with.
 
-**Notes:** Closed by Task 3 (mobile token leak) plus the pre-existing (now actually meaningful, since MFA exists per 6.3.3) design of never auto-logging in on reset.
+**Notes:** Task 3's specific finding (raw reset token leaked in the API response) is fully closed. The broader control statement ("doesn't bypass MFA") is not fully true across both platforms — downgraded from Met to Partial to reflect the mobile gap honestly rather than overclaim. Tracked as the same follow-up as 6.3.3's mobile caveat and 6.5.1.
 
 #### 6.4.4 — L2 — ✅ Met
 

@@ -154,3 +154,38 @@ test('disabling MFA fails with an incorrect current password', function () {
     $response->assertSessionHasErrors('current_password');
     expect($user->fresh()->hasTwoFactorEnabled())->toBeTrue();
 });
+
+test('enable is rate limited after 6 attempts in a window', function () {
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
+    givePrivacyConsentTo($user);
+
+    // Exhaust the 6-per-minute limit with an incorrect password.
+    for ($i = 0; $i < 6; $i++) {
+        $response = $this->actingAs($user)->post(route('settings.two-factor.enable'), ['current_password' => 'wrong-password']);
+        $response->assertStatus(302);
+    }
+
+    // 7th attempt should be rate limited.
+    $response = $this->actingAs($user)->post(route('settings.two-factor.enable'), ['current_password' => 'wrong-password']);
+    $response->assertStatus(429);
+});
+
+test('disable is rate limited after 6 attempts in a window', function () {
+    $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
+    givePrivacyConsentTo($user);
+    startMfaEnrollmentFor($user);
+    $user->refresh();
+    $validCode = (new Google2FA)->getCurrentOtp($user->two_factor_secret);
+    $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => $validCode]);
+    $user->refresh();
+
+    // Exhaust the 6-per-minute limit with an incorrect password.
+    for ($i = 0; $i < 6; $i++) {
+        $response = $this->actingAs($user)->delete(route('settings.two-factor.disable'), ['current_password' => 'wrong-password']);
+        $response->assertStatus(302);
+    }
+
+    // 7th attempt should be rate limited.
+    $response = $this->actingAs($user)->delete(route('settings.two-factor.disable'), ['current_password' => 'wrong-password']);
+    $response->assertStatus(429);
+});
