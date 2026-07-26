@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Helpers\PIIRedaction;
 use App\Services\LoggingService;
 use Closure;
 use Illuminate\Http\Request;
@@ -36,7 +37,7 @@ class AdminAccess
             if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
                 LoggingService::securityError('Unauthorized admin access rate limit exceeded', [
                     'user_id' => $userId,
-                    'email' => auth()->user()->email,
+                    'email' => PIIRedaction::redactEmail(auth()->user()->email),
                     'ip' => $ip,
                     'attempts' => RateLimiter::attempts($rateLimitKey),
                     'timestamp' => now()->toDateTimeString(),
@@ -51,7 +52,7 @@ class AdminAccess
             // Log unauthorized admin access attempt
             LoggingService::security('Unauthorized admin access attempt', [
                 'user_id' => $userId,
-                'email' => auth()->user()->email,
+                'email' => PIIRedaction::redactEmail(auth()->user()->email),
                 'ip' => $ip,
                 'user_agent' => $request->userAgent(),
                 'url' => $request->fullUrl(),

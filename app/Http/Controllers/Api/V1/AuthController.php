@@ -416,13 +416,13 @@ class AuthController extends Controller
     }
 
     /**
-     * Verify the 4-digit email verification code and mark the email as verified.
+     * Verify the 6-digit email verification code and mark the email as verified.
      */
     public function verifyCode(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'email' => 'required|email',
-            'verification_code' => 'required|string|size:4',
+            'verification_code' => 'required|string|size:6',
         ]);
 
         $email = $validated['email'];

@@ -2,6 +2,8 @@
 
 namespace App\Jobs;
 
+use App\Enums\PaymentStatus;
+use App\Helpers\PIIRedaction;
 use App\Models\Payment;
 use App\Services\OrderService;
 use Illuminate\Bus\Queueable;
@@ -82,11 +84,17 @@ class ProcessPaymentWebhookJob implements ShouldQueue
 
             $payment->update([
                 'gateway_payment_id' => $rzpPaymentId,
-                'status' => 'paid',
+                'status' => PaymentStatus::Captured,
                 'paid_at' => now(),
                 'webhook_event_id' => $this->eventId,
                 'webhook_processed_at' => now(),
-                'response_data' => array_merge($payment->response_data ?? [], $this->payload),
+                // ASVS V14.2.4: raw gateway webhook payloads carry card/billing PII
+                // nested under payload.payment.entity.* — redactPaymentData() only
+                // checks top-level keys, so this needs the recursive variant.
+                'response_data' => array_merge(
+                    $payment->response_data ?? [],
+                    PIIRedaction::redactNestedData($this->payload, ['card', 'cvc', 'email', 'contact', 'vpa', 'bank', 'wallet', 'name', 'address'])
+                ),
             ]);
 
             $orderService->handlePaymentConfirmed($payment->order);
@@ -139,7 +147,7 @@ class ProcessPaymentWebhookJob implements ShouldQueue
             }
 
             $payment->update([
-                'status' => 'paid',
+                'status' => PaymentStatus::Captured,
                 'paid_at' => now(),
                 'webhook_event_id' => $this->eventId,
                 'webhook_processed_at' => now(),
