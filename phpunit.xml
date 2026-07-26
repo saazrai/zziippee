@@ -33,6 +33,7 @@
         <env name="DB_DATABASE" value="zziippee_test"/>
         <env name="DB_USERNAME" value="saaz"/>
         <env name="DB_PASSWORD" value="Password"/>
+        <env name="DB_SSLMODE" value="prefer"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

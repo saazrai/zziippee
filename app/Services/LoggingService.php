@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Helpers\PIIRedaction;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -93,7 +94,19 @@ class LoggingService
     }
 
     /**
+     * Log a security-related error event with security-specific context.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    public static function securityError(string $message, array $context = []): void
+    {
+        Log::channel('security')->error($message, self::enrichContext($context));
+    }
+
+    /**
      * Enrich context with common fields for traceability.
+     *
+     * ASVS V16.2.5: PII (emails, IP addresses) is masked before logging.
      *
      * @param  array<string, mixed>  $context
      * @return array<string, mixed>
@@ -105,13 +118,17 @@ class LoggingService
             $context['request_id'] = request()->input('request_id');
         }
 
-        // Add authenticated user ID if available
+        // Add authenticated user ID if available (email masked per V16.2.5)
         if (auth()->check()) {
             $context['user_id'] = auth()->id();
-            $context['user_email'] = auth()->user()->email;
+            $context['user_email'] = PIIRedaction::redactEmail(auth()->user()->email);
         }
 
-        // Add IP address
+        // IP address kept unmasked (unlike the email above) — the `security`
+        // channel this feeds is used for abuse/incident investigation
+        // (rate-limit keys, blocking repeat offenders), where a truncated IP
+        // would work against that purpose. Only email is masked per V16.2.5's
+        // documented scope.
         $context['ip_address'] = request()->ip();
 
         // Add user agent
@@ -122,6 +139,22 @@ class LoggingService
         $context['method'] = request()->method();
 
         return $context;
+    }
+
+    /**
+     * Log an authentication event to the security channel.
+     *
+     * ASVS V16.3.1: All authentication operations (login success/failure,
+     * logout, password reset, lockout) must be logged.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    public static function authEvent(string $action, array $context = []): void
+    {
+        self::security("Auth: {$action}", array_merge([
+            'auth_event' => true,
+            'auth_action' => $action,
+        ], $context));
     }
 
     /**

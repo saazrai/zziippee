@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class DataAnonymizationService
 {
@@ -56,7 +57,7 @@ class DataAnonymizationService
         }
 
         if (! in_array('password', $preserveFields)) {
-            $updates['password'] = Hash::make('anonymized_'.uniqid());
+            $updates['password'] = Hash::make('anonymized_'.Str::random(16));
         }
 
         if (! in_array('remember_token', $preserveFields)) {
