@@ -84,6 +84,8 @@ test('profile information can be updated', function () {
     $response = $this->actingAs($user)->patch('/settings/profile', [
         'name' => 'Test User',
         'email' => 'test@example.com',
+        // ASVS V7.5.1: current_password is required when the email changes.
+        'current_password' => 'password',
     ]);
 
     $response
