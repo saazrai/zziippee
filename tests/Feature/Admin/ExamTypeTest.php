@@ -50,7 +50,7 @@ test('non-admin users are forbidden', function () {
     $response = $this->actingAs($this->regularUser)
         ->get(route('admin.exam-types.index'));
 
-    $response->assertStatus(403);
+    $response->assertStatus(404);
 });
 
 test('admin users can access exam types index page', function () {

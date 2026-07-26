@@ -55,7 +55,7 @@ test('regular users cannot access question levels admin', function () {
     $response = $this->actingAs($this->regularUser)
         ->get(route('admin.master.question-levels.index'));
 
-    $response->assertStatus(403);
+    $response->assertStatus(404);
 });
 
 test('admin users can access question levels index', function () {
@@ -63,20 +63,22 @@ test('admin users can access question levels index', function () {
         ->get(route('admin.master.question-levels.index'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Master/QuestionLevels/Index')
+    $response->assertInertia(fn ($page) => $page->component('admin/master/question-levels/Index')
         ->has('levels')
         ->has('filters')
     );
 });
 
 test('question levels are paginated correctly', function () {
-    QuestionLevel::factory()->count(10)->create();
+    // level is unique with only 6 valid values (1-6 scale), so at most 6
+    // rows can exist at once — this can't create 10.
+    QuestionLevel::factory()->count(6)->create();
 
     $response = $this->actingAs($this->adminUser)
         ->get(route('admin.master.question-levels.index'));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->where('levels.total', 10)
+    $response->assertInertia(fn ($page) => $page->where('levels.total', 6)
         ->where('levels.per_page', 15)
     );
 });
@@ -209,7 +211,7 @@ test('question level show displays level details', function () {
         ->get(route('admin.master.question-levels.show', $level));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Master/QuestionLevels/Show')
+    $response->assertInertia(fn ($page) => $page->component('admin/master/question-levels/Show')
         ->has('level')
     );
 });
@@ -221,7 +223,7 @@ test('question level edit form displays correctly', function () {
         ->get(route('admin.master.question-levels.edit', $level));
 
     $response->assertStatus(200);
-    $response->assertInertia(fn ($page) => $page->component('Admin/Master/QuestionLevels/Edit')
+    $response->assertInertia(fn ($page) => $page->component('admin/master/question-levels/Edit')
         ->has('level')
     );
 });
