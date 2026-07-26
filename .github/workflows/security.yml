@@ -32,12 +32,17 @@ jobs:
         run: composer audit --format=json --no-interaction 2>&1 | tee composer-audit.json
         continue-on-error: false
 
-      - name: Upload audit results
+      - name: Generate PHP SBOM
+        run: composer show --all --format=json > sbom-php.json
+
+      - name: Upload audit and SBOM results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: composer-audit
-          path: composer-audit.json
+          name: php-security-reports
+          path: |
+            composer-audit.json
+            sbom-php.json
 
   npm-audit:
     name: JS dependency CVE scan
@@ -57,12 +62,17 @@ jobs:
         run: npm audit --audit-level=high --json 2>&1 | tee npm-audit.json
         continue-on-error: false
 
-      - name: Upload audit results
+      - name: Generate JS SBOM
+        run: npm list --all --json > sbom-js.json || true
+
+      - name: Upload audit and SBOM results
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: npm-audit
-          path: npm-audit.json
+          name: js-security-reports
+          path: |
+            npm-audit.json
+            sbom-js.json
 
   secret-scan:
     name: Secret scanning (trufflehog)

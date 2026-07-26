@@ -20,6 +20,7 @@ class CountryDetectionService
 
         try {
             $response = Http::timeout(3)
+                ->withoutRedirecting()
                 ->get('https://ipapi.co/'.$ip.'/country/', [
                     'format' => 'json',
                 ]);
