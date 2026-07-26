@@ -38,6 +38,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Absolute Session Lifetime
+    |--------------------------------------------------------------------------
+    |
+    | ASVS V7.3.2: Maximum absolute session lifetime in minutes, regardless
+    | of activity. A continuously active session will be terminated after
+    | this period and the user must re-authenticate. Set to 0 to disable.
+    |
+    */
+
+    'absolute_lifetime' => (int) env('SESSION_ABSOLUTE_LIFETIME', 720),
+
+    /*
+    |--------------------------------------------------------------------------
     | Session Encryption
     |--------------------------------------------------------------------------
     |
@@ -127,9 +140,16 @@ return [
     |
     */
 
+    // The __Host- prefix requires the Secure attribute and is only honored
+    // by browsers on responses served over HTTPS. Local dev (`php artisan
+    // serve`) and the test environment run over plain HTTP, so the prefixed
+    // cookie would be silently rejected there — breaking session persistence
+    // without any visible error. Only apply it outside local/testing.
     'cookie' => env(
         'SESSION_COOKIE',
-        Str::slug(env('APP_NAME', 'laravel'), '_').'_session'
+        in_array(env('APP_ENV'), ['local', 'testing'], true)
+            ? Str::slug(env('APP_NAME', 'laravel'), '_').'_session'
+            : '__Host-'.Str::slug(env('APP_NAME', 'laravel'), '_').'_session'
     ),
 
     /*
@@ -169,7 +189,10 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    // Defaults to true in every environment except local/testing, which run
+    // over plain HTTP — see the __Host- cookie note above for why this must
+    // stay in sync with that prefix.
+    'secure' => env('SESSION_SECURE_COOKIE', ! in_array(env('APP_ENV'), ['local', 'testing'], true)),
 
     /*
     |--------------------------------------------------------------------------

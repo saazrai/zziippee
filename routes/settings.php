@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\SessionController;
 use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -36,4 +37,10 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/Appearance');
     })->name('settings.appearance');
+
+    Route::get('settings/sessions', [SessionController::class, 'index'])->name('settings.sessions');
+    Route::delete('settings/sessions/{id}', [SessionController::class, 'destroy'])
+        // Same unthrottled-password-oracle class of issue as two-factor enable/disable above.
+        ->middleware('throttle:6,1,settings-sessions-destroy')
+        ->name('settings.sessions.destroy');
 });

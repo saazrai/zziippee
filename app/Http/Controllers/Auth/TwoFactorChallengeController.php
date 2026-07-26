@@ -62,6 +62,9 @@ class TwoFactorChallengeController extends Controller
         $request->session()->forget('login.2fa.user_id');
         Auth::login($user);
         $request->session()->regenerate();
+        // ASVS V7.3.2: see AuthenticatedSessionController::store() for why this
+        // is needed — regenerate() doesn't clear the absolute-lifetime stamp.
+        $request->session()->put('_session_created_at', now()->timestamp);
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdatePasswordRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,12 +22,27 @@ class PasswordController extends Controller
 
     /**
      * Update the user's password.
+     *
+     * ASVS V7.4.3: Terminate all other sessions after password change
+     * so a compromised session cannot outlive the credential rotation.
      */
     public function update(UpdatePasswordRequest $request): RedirectResponse
     {
+        // V7.4.3: Terminate all other web sessions — must run BEFORE the
+        // password update below. Auth::logoutOtherDevices() re-verifies the
+        // given password against the user's currently stored hash; calling it
+        // after update() would always fail (comparing the old current_password
+        // against the just-changed hash), even though UpdatePasswordRequest's
+        // 'current_password' rule already confirmed it was correct at the
+        // start of this request.
+        Auth::logoutOtherDevices($request->validated('current_password'));
+
         $request->user()->update([
             'password' => Hash::make($request->validated('password')),
         ]);
+
+        // V7.4.3: Revoke all Sanctum API tokens (mobile devices)
+        $request->user()->tokens()->delete();
 
         return back();
     }

@@ -12,11 +12,14 @@ class ProfileUpdateRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
+     * ASVS V7.5.1: Require current_password re-authentication when
+     * changing the email address (a sensitive account attribute).
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -28,5 +31,12 @@ class ProfileUpdateRequest extends FormRequest
             ],
             'country_code' => ['nullable', 'string', 'size:2', 'regex:/^[A-Z]{2}$/'],
         ];
+
+        // V7.5.1: Re-auth required when modifying sensitive account attributes
+        if ($this->input('email') !== $this->user()->email) {
+            $rules['current_password'] = ['required', 'current_password'];
+        }
+
+        return $rules;
     }
 }

@@ -43,6 +43,11 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
+        // ASVS V7.3.2: session()->regenerate() keeps existing session data, so
+        // without this the absolute-lifetime clock (EnforceAbsoluteSessionLifetime)
+        // would keep counting from whenever this session cookie was first issued
+        // (e.g. anonymous browsing before login) rather than from authentication.
+        $request->session()->put('_session_created_at', now()->timestamp);
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
