@@ -39,6 +39,7 @@ yarn-error.log
 /.config/
 /.superpowers/
 /memory/
+/.claude/scheduled_tasks.lock
 
 
 # Local git worktrees (superpowers:using-git-worktrees)
