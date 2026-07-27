@@ -86,9 +86,17 @@ jobs:
         uses: trufflesecurity/trufflehog@main
         with:
           path: ./
-          base: ${{ github.event.repository.default_branch }}
-          head: HEAD
           extra_args: --only-verified
+          # No base/head: this job runs on push, pull_request, AND a weekly
+          # schedule (which has no before/after context at all). Passing
+          # base: default_branch + head: HEAD broke whenever the checked-out
+          # commit happened to already equal the default branch's tip (e.g.
+          # a manual re-run, or a push landing directly on that branch) —
+          # TruffleHog errors out with "BASE and HEAD commits are the same"
+          # instead of scanning. Omitting both makes it scan full git
+          # history every run: slightly slower, but correct for every
+          # trigger type and actually more thorough (catches secrets from
+          # any past commit, not just this push's diff).
 
   semgrep:
     name: Semgrep SAST
