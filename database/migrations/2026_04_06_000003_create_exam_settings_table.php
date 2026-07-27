@@ -30,6 +30,24 @@ return new class extends Migration
             $table->unsignedInteger('cooldown_minutes')->default(0)
                 ->comment('Minutes to wait between attempts');
 
+            // Question/result presentation
+            $table->boolean('randomize_questions')->default(true)
+                ->comment('Present questions in randomized order');
+            $table->boolean('randomize_answers')->default(true)
+                ->comment('Present answer options in randomized order');
+            $table->boolean('show_results')->default(true)
+                ->comment('Show pass/fail and score immediately after submission');
+            $table->boolean('show_correct_answers')->default(false)
+                ->comment('Reveal correct answers in the results (off by default to protect item bank)');
+            $table->boolean('allow_review')->default(true)
+                ->comment('Allow reviewing answers before final submission');
+
+            // Optional scheduling window
+            $table->timestamp('available_from')->nullable()
+                ->comment('Exam not available before this time (null = no lower bound)');
+            $table->timestamp('available_until')->nullable()
+                ->comment('Exam not available after this time (null = no upper bound)');
+
             // Status and timestamps
             $table->boolean('is_active')->default(true);
             $table->timestamps();

@@ -30,6 +30,13 @@ class ExamSettingFactory extends Factory
             'passing_percentage' => fake()->numberBetween(60, 80),
             'max_attempts' => fake()->numberBetween(1, 5),
             'cooldown_minutes' => 0,
+            'randomize_questions' => true,
+            'randomize_answers' => true,
+            'show_results' => true,
+            'show_correct_answers' => false,
+            'allow_review' => true,
+            'available_from' => null,
+            'available_until' => null,
             'is_active' => true,
         ];
     }

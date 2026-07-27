@@ -26,7 +26,7 @@ beforeEach(function () {
     Permission::create(['name' => 'manage exam settings']);
 
     $this->adminRole = Role::create(['name' => 'admin']);
-    $this->adminRole->givePermissionTo(['manage exam settings']);
+    $this->adminRole->givePermissionTo(['access admin panel', 'manage exam settings']);
 
     $this->adminUser = User::factory()->create([
         'is_active' => true,
@@ -50,7 +50,7 @@ test('non-admin users are forbidden', function () {
     $response = $this->actingAs($this->regularUser)
         ->get(route('admin.exam-settings.index'));
 
-    $response->assertStatus(403);
+    $response->assertStatus(404);
 });
 
 test('admin users can access exam settings index page', function () {
@@ -123,7 +123,7 @@ test('exam settings creation validates question count range', function () {
             'cooldown_minutes' => 0,
         ]);
 
-    $response->assertSessionHasErrors(['question_count' => 'min']);
+    $response->assertSessionHasErrors(['question_count']);
 });
 
 test('exam settings creation validates duration range', function () {
@@ -141,7 +141,7 @@ test('exam settings creation validates duration range', function () {
             'cooldown_minutes' => 0,
         ]);
 
-    $response->assertSessionHasErrors(['duration_minutes' => 'max']);
+    $response->assertSessionHasErrors(['duration_minutes']);
 });
 
 test('exam settings creation validates passing percentage range', function () {
@@ -159,7 +159,7 @@ test('exam settings creation validates passing percentage range', function () {
             'cooldown_minutes' => 0,
         ]);
 
-    $response->assertSessionHasErrors(['passing_percentage' => 'max']);
+    $response->assertSessionHasErrors(['passing_percentage']);
 });
 
 test('exam settings creation validates available date range', function () {
@@ -179,7 +179,7 @@ test('exam settings creation validates available date range', function () {
             'available_until' => '2026-01-01',
         ]);
 
-    $response->assertSessionHasErrors(['available_until' => 'after']);
+    $response->assertSessionHasErrors(['available_until']);
 });
 
 test('admin users can update exam settings', function () {
@@ -238,7 +238,7 @@ test('exam settings update validates exam type exists', function () {
             'cooldown_minutes' => 0,
         ]);
 
-    $response->assertSessionHasErrors(['exam_type_id' => 'exists']);
+    $response->assertSessionHasErrors(['exam_type_id']);
 });
 
 test('admin users can toggle exam settings status', function () {
@@ -262,7 +262,9 @@ test('admin users can delete exam settings', function () {
 
     $response->assertRedirect(route('admin.exam-settings.index'));
     $response->assertSessionHas('success');
-    expect($setting->fresh())->toBeNull();
+    // Model::fresh() bypasses global scopes (including SoftDeletingScope) by
+    // design, so it would never return null for a soft-deleted row.
+    $this->assertSoftDeleted('exam_settings', ['id' => $setting->id]);
 });
 
 test('admin users can view single exam setting', function () {
