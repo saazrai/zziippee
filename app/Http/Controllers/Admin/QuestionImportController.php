@@ -193,10 +193,13 @@ class QuestionImportController
                 $tabNames = array_values(array_filter(array_map('trim', explode(',', $sheetNameInput))));
             }
 
-            // Read each tab; first tab supplies the header, subsequent tabs contribute data rows only.
-            $mergedRows = [];
+            // Read each tab and align columns by header name — tabs are not guaranteed
+            // to share the same column layout (e.g. one tab has an extra leading
+            // column, or columns in a different order), so merging by position would
+            // silently misalign every column for any tab after the first.
             $loadedTabs = [];
-            foreach ($tabNames as $index => $tabName) {
+            $tabsData = [];
+            foreach ($tabNames as $tabName) {
                 $tabRows = $googleSheets->readTab($spreadsheetId, $tabName);
 
                 if (empty($tabRows)) {
@@ -208,13 +211,10 @@ class QuestionImportController
                 }
 
                 $loadedTabs[] = $tabName;
-                if (empty($mergedRows)) {
-                    $mergedRows = $tabRows;
-                } else {
-                    // Skip the header row of subsequent tabs
-                    array_push($mergedRows, ...array_slice($tabRows, 1));
-                }
+                $tabsData[] = $tabRows;
             }
+
+            $mergedRows = $this->mergeTabsByColumnName($tabsData);
 
             if (empty($mergedRows) || count($mergedRows) <= 1) {
                 return response()->json(['message' => 'No question rows found across the sheets ('.implode(', ', $tabNames).') in spreadsheet "'.$spreadsheetName.'".'], 422);
@@ -415,6 +415,54 @@ class QuestionImportController
             'Connection' => 'keep-alive',
             'X-Accel-Buffering' => 'no',
         ]);
+    }
+
+    /**
+     * Merge multiple sheet tabs' rows into a single row set, aligning columns by
+     * header name rather than position. Each tab keeps its own header/column
+     * order; the merged header is the union of all tabs' column names in
+     * first-seen order, and each row is remapped into that shared layout.
+     *
+     * @param  array<int, array<int, array<int, mixed>>>  $tabsData  each entry is [header, ...dataRows] for one tab
+     * @return array<int, array<int, mixed>>
+     */
+    private function mergeTabsByColumnName(array $tabsData): array
+    {
+        $masterHeader = [];
+        $masterIndexByName = [];
+
+        foreach ($tabsData as $tabRows) {
+            foreach ($tabRows[0] as $cell) {
+                $name = trim((string) $cell);
+                if ($name === '' || isset($masterIndexByName[$name])) {
+                    continue;
+                }
+                $masterIndexByName[$name] = count($masterHeader);
+                $masterHeader[] = $name;
+            }
+        }
+
+        $merged = [$masterHeader];
+
+        foreach ($tabsData as $tabRows) {
+            $tabColumnIndexByName = [];
+            foreach ($tabRows[0] as $i => $cell) {
+                $name = trim((string) $cell);
+                if ($name !== '' && ! isset($tabColumnIndexByName[$name])) {
+                    $tabColumnIndexByName[$name] = $i;
+                }
+            }
+
+            foreach (array_slice($tabRows, 1) as $row) {
+                $mergedRow = array_fill(0, count($masterHeader), '');
+                foreach ($tabColumnIndexByName as $name => $tabColIdx) {
+                    $mergedRow[$masterIndexByName[$name]] = $row[$tabColIdx] ?? '';
+                }
+                $merged[] = $mergedRow;
+            }
+        }
+
+        return $merged;
     }
 
     /**

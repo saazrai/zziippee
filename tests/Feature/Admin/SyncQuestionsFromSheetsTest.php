@@ -10,6 +10,7 @@ use App\Services\GoogleSheetsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -118,6 +119,63 @@ test('multiple tabs: subsequent tabs have their header row stripped before merge
 
     // 1 header + 2 data rows → total_rows = 2
     $this->assertDatabaseHas('question_import_runs', ['total_rows' => 2]);
+});
+
+test('multiple tabs: aligns columns by header name when tabs have different layouts', function () {
+    Queue::fake();
+    Storage::fake();
+
+    // "D1" mirrors the AAISM "Copy"/"QnA" tabs: content is column 0, is_exam is column 5.
+    $d1Header = ['content', 'type_id', 'difficulty', 'options', 'correct_options', 'is_exam'];
+    $d1Row = ['Q1 content', '1', '2', '["A","B"]', '["A"]', '1'];
+
+    // "D2" mirrors the AAISM "ET" tab: an extra leading "url" column shifts every
+    // other column one position to the right relative to D1.
+    $d2Header = ['url', 'content', 'type_id', 'difficulty', 'options', 'correct_options', 'is_exam'];
+    $d2Row = ['https://example.com/q2', 'Q2 content', '1', '2', '["C","D"]', '["C"]', '1'];
+
+    $this->mock(GoogleSheetsService::class, function ($mock) use ($d1Header, $d1Row, $d2Header, $d2Row) {
+        $mock->shouldReceive('findSpreadsheetByName')->andReturn('sheet-id');
+        $mock->shouldReceive('readTab')->with('sheet-id', 'D1')->andReturn([$d1Header, $d1Row]);
+        $mock->shouldReceive('readTab')->with('sheet-id', 'D2')->andReturn([$d2Header, $d2Row]);
+    });
+
+    $response = $this->actingAs($this->adminUser)
+        ->postJson(route('admin.content.questions.sync-from-sheets'), [
+            'spreadsheet_name' => 'AAISM',
+            'sheet_name' => 'D1, D2',
+        ]);
+
+    $response->assertStatus(200);
+
+    $importId = $response->json('importId');
+    $storedPath = 'imports/'.$importId.'.xlsx';
+    Storage::assertExists($storedPath);
+
+    $sheet = IOFactory::createReaderForFile(Storage::path($storedPath))
+        ->load(Storage::path($storedPath))
+        ->getActiveSheet();
+    $rows = $sheet->toArray();
+
+    $mergedHeader = $rows[0];
+    $contentIdx = array_search('content', $mergedHeader, true);
+    $isExamIdx = array_search('is_exam', $mergedHeader, true);
+
+    expect($contentIdx)->not->toBeFalse();
+    expect($isExamIdx)->not->toBeFalse();
+    // Exactly one "is_exam" column in the merged header — not shifted into a
+    // different name by D2's extra "url" column.
+    $nonEmptyHeader = array_map('strval', array_filter($mergedHeader, fn ($v) => $v !== null && $v !== ''));
+    expect(array_count_values($nonEmptyHeader)['is_exam'] ?? 0)->toBe(1);
+
+    // D1's row (no url column) keeps its own values under the shared header.
+    expect($rows[1][$contentIdx])->toBe('Q1 content');
+    expect($rows[1][$isExamIdx])->toBe('1');
+
+    // D2's row (with the extra leading url column) must NOT have its content
+    // shifted into the url slot, and its is_exam value must land correctly.
+    expect($rows[2][$contentIdx])->toBe('Q2 content');
+    expect($rows[2][$isExamIdx])->toBe('1');
 });
 
 test('multiple tabs: returns 422 with tab name when one tab is empty', function () use ($header, $row1) {
