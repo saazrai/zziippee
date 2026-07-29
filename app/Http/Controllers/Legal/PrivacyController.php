@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Legal;
 
 use App\Http\Controllers\Controller;
 use App\Services\DataAnonymizationService;
+use App\Services\PrivacyConsentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,9 +16,12 @@ class PrivacyController extends Controller
 {
     protected DataAnonymizationService $anonymizationService;
 
-    public function __construct(DataAnonymizationService $anonymizationService)
+    protected PrivacyConsentService $privacyConsentService;
+
+    public function __construct(DataAnonymizationService $anonymizationService, PrivacyConsentService $privacyConsentService)
     {
         $this->anonymizationService = $anonymizationService;
+        $this->privacyConsentService = $privacyConsentService;
     }
 
     /**
@@ -46,22 +50,7 @@ class PrivacyController extends Controller
             return back()->withErrors(['consent_given' => 'You must agree to continue.']);
         }
 
-        // Store privacy consent
-        $user->privacyConsents()->create([
-            'regulation' => 'GDPR',
-            'consent_version' => config('privacy.current_version'),
-            'is_consent_given' => true,
-            'consent_given_at' => now(),
-            'consented_at' => now(),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'consent_preferences' => [
-                'cookie_consent_given' => true,
-                'essential' => true,
-                'analytics' => false,
-                'marketing' => false,
-            ],
-        ]);
+        $this->privacyConsentService->grantConsent($user, $request->ip(), $request->userAgent());
 
         // Redirect to intended URL or dashboard
         return redirect()->intended(route('dashboard'))->with('success', 'Privacy policy accepted.');

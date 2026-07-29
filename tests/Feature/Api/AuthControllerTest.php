@@ -96,6 +96,12 @@ test('register creates user and returns token when email is verified', function 
     expect($response->json('data.user.email'))->toBe('new@example.com');
     expect($response->json('data.user.name'))->toBe('Test User');
 
+    // The `consent` field on this request is a ToS/Privacy-Policy checkbox gate
+    // validated by ApiRegisterUserRequest — it does not itself persist a
+    // PrivacyConsent row, so this must reflect actual DB state (false here),
+    // not just echo the submitted `consent` value back as true.
+    expect($response->json('data.user.privacy_consent_given'))->toBeFalse();
+
     // Token format is "{id}|{plainHash}" — contains pipe separator
     expect($response->json('data.token'))->toContain('|');
 
@@ -512,6 +518,43 @@ test('me returns user data for authenticated user', function () {
 
     expect($response->json('data.email'))->toBe('me@example.com')
         ->and($response->json('data.name'))->toBe('Me Test User');
+});
+
+// ── privacy_consent_given (mobile equivalent of the web CheckPrivacyConsent gate) ──
+
+test('me reports privacy_consent_given false until consent is recorded, then true', function () {
+    $user = User::factory()->create();
+    $token = $user->createToken('Test Device');
+
+    $before = $this->withToken($token->plainTextToken)->getJson('/api/v1/auth/me');
+    expect($before->json('data.privacy_consent_given'))->toBeFalse();
+
+    $this->withToken($token->plainTextToken)
+        ->postJson('/api/v1/account/privacy-consent', ['consent_given' => true])
+        ->assertStatus(201);
+
+    $after = $this->withToken($token->plainTextToken)->getJson('/api/v1/auth/me');
+    expect($after->json('data.privacy_consent_given'))->toBeTrue();
+});
+
+test('login reports privacy_consent_given true for a user with an existing consent record', function () {
+    $user = User::factory()->create();
+    $user->privacyConsents()->create([
+        'regulation' => 'GDPR',
+        'consent_version' => '1.0',
+        'is_consent_given' => true,
+        'consent_given_at' => now(),
+        'consented_at' => now(),
+        'consent_preferences' => ['cookie_consent_given' => true, 'essential' => true, 'analytics' => false, 'marketing' => false],
+    ]);
+
+    $response = $this->postJson('/api/v1/auth/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertStatus(200);
+    expect($response->json('data.user.privacy_consent_given'))->toBeTrue();
 });
 
 test('logout revokes the current Sanctum token', function () {

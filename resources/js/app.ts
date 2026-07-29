@@ -1,6 +1,5 @@
 import '../css/app.css';
 import '../css/neo-theme.css';
-import '../css/theme.css';
 import './bootstrap';
 
 import { createInertiaApp, router } from '@inertiajs/vue3';
@@ -10,6 +9,7 @@ import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from 'ziggy-js';
 import { initializeTheme } from './config/theme';
+import { installGlobalRoute } from './lib/route';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 const discoveredPages = import.meta.glob<DefineComponent>([
@@ -33,6 +33,8 @@ const pages = {
     './pages/learn/exams/Report.vue': () => import('./pages/learn/exams/Report.vue'),
     './pages/learn/exams/Review.vue': () => import('./pages/learn/exams/Review.vue'),
 };
+
+installGlobalRoute();
 
 function syncZiggyFromPage(ziggy: unknown): void {
     if (ziggy && typeof ziggy === 'object') {

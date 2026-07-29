@@ -51,6 +51,7 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'privacy_consent_given' => $user->hasGivenPrivacyConsent(),
             ],
             'token' => $tokenResult->plainTextToken,
         ]);
@@ -74,6 +75,7 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'privacy_consent_given' => $user->hasGivenPrivacyConsent(),
             ],
             'token' => $tokenResult->plainTextToken,
         ]);
@@ -144,6 +146,7 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'privacy_consent_given' => $user->hasGivenPrivacyConsent(),
             ],
             'token' => $tokenResult->plainTextToken,
         ]);
@@ -471,6 +474,7 @@ class AuthController extends Controller
             'email_verified_at' => optional($user->email_verified_at)->toIso8601String(),
             'avatar' => $user->avatar,
             'google_id' => $user->google_id ? 'linked' : null,
+            'privacy_consent_given' => $user->hasGivenPrivacyConsent(),
         ]);
     }
 

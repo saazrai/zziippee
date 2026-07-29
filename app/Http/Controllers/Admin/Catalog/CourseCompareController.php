@@ -11,6 +11,7 @@ use App\Models\Objective;
 use App\Models\Question;
 use App\Models\Topic;
 use App\Services\GoogleSheetsService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -30,12 +31,67 @@ class CourseCompareController extends Controller
         $courses = Course::with('vendor:id,name,code')
             ->where('is_active', true)
             ->orderBy('code')
-            ->get(['id', 'vendor_id', 'name', 'code', 'slug']);
+            ->get(['id', 'vendor_id', 'name', 'code', 'slug'])
+            ->map(function (Course $course) {
+                $course->setAttribute('stats', $this->courseStatCounts($course));
+
+                return $course;
+            });
 
         return Inertia::render('admin/catalog/courses/Compare', [
             'courses' => $courses,
             'initialCourseId' => $request->input('course_id') ? (int) $request->input('course_id') : null,
         ]);
+    }
+
+    /**
+     * Cheap, DB-only curriculum/question counts for a course, used to render its status
+     * card on the index page without contacting Google Sheets.
+     *
+     * @return array{domains: int, topics: int, questions_total: int, questions_published: int, questions_draft: int}
+     */
+    private function courseStatCounts(Course $course): array
+    {
+        $domainsCount = $course->domains()->count();
+
+        $topicsCount = Topic::where(function ($q) use ($course) {
+            $q->whereHas('objective.domain', fn ($d) => $d->where('course_id', $course->id))
+                ->orWhereHas('lessons', fn ($l) => $l->where('course_id', $course->id));
+        })->count();
+
+        $questions = $this->courseQuestionsQuery($course)->get(['id', 'status']);
+
+        return [
+            'domains' => $domainsCount,
+            'topics' => $topicsCount,
+            'questions_total' => $questions->count(),
+            'questions_published' => $questions->where('status', 'published')->count(),
+            'questions_draft' => $questions->where('status', 'draft')->count(),
+        ];
+    }
+
+    /**
+     * Questions attached to a course's curriculum hierarchy, whether directly, via domains,
+     * objectives, topics, or concepts. Shared by the index stat cards and the sheet compare.
+     *
+     * @return Builder<Question>
+     */
+    private function courseQuestionsQuery(Course $course): Builder
+    {
+        return Question::query()
+            ->where(function ($q) use ($course) {
+                $q->whereHas('courses', fn ($c) => $c->where('courses.id', $course->id))
+                    ->orWhereHas('domains', fn ($d) => $d->where('domains.course_id', $course->id))
+                    ->orWhereHas('objectives.domain', fn ($d) => $d->where('domains.course_id', $course->id))
+                    ->orWhereHas('topics', fn ($t) => $t->where(function ($t2) use ($course) {
+                        $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
+                            ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
+                    }))
+                    ->orWhereHas('concepts.topics', fn ($t) => $t->where(function ($t2) use ($course) {
+                        $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
+                            ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
+                    }));
+            });
     }
 
     /**
@@ -80,21 +136,7 @@ class CourseCompareController extends Controller
                 $totalSheetDraftMcqs = 0;
 
                 // Build fast lookups of existing DB questions by uuid and content stem to check per-tab presence
-                $allCourseQuestions = Question::query()
-                    ->where(function ($q) use ($course) {
-                        $q->whereHas('courses', fn ($c) => $c->where('courses.id', $course->id))
-                            ->orWhereHas('domains', fn ($d) => $d->where('domains.course_id', $course->id))
-                            ->orWhereHas('objectives.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                            ->orWhereHas('topics', fn ($t) => $t->where(function ($t2) use ($course) {
-                                $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                                    ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
-                            }))
-                            ->orWhereHas('concepts.topics', fn ($t) => $t->where(function ($t2) use ($course) {
-                                $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                                    ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
-                            }));
-                    })
-                    ->get(['id', 'uuid', 'content']);
+                $allCourseQuestions = $this->courseQuestionsQuery($course)->get(['id', 'uuid', 'content']);
 
                 $dbUuids = [];
                 $dbContents = [];
@@ -285,21 +327,7 @@ class CourseCompareController extends Controller
             ->get(['id', 'number', 'description', 'is_active']);
 
         // Query all questions linked to this course hierarchy
-        $allQuestions = Question::query()
-            ->where(function ($q) use ($course) {
-                $q->whereHas('courses', fn ($c) => $c->where('courses.id', $course->id))
-                    ->orWhereHas('domains', fn ($d) => $d->where('domains.course_id', $course->id))
-                    ->orWhereHas('objectives.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                    ->orWhereHas('topics', fn ($t) => $t->where(function ($t2) use ($course) {
-                        $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                            ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
-                    }))
-                    ->orWhereHas('concepts.topics', fn ($t) => $t->where(function ($t2) use ($course) {
-                        $t2->whereHas('objective.domain', fn ($d) => $d->where('domains.course_id', $course->id))
-                            ->orWhereHas('lessons', fn ($l) => $l->where('lessons.course_id', $course->id));
-                    }));
-            })
-            ->get(['id', 'status', 'difficulty_id', 'bloom_id', 'is_exam']);
+        $allQuestions = $this->courseQuestionsQuery($course)->get(['id', 'status', 'difficulty_id', 'bloom_id', 'is_exam']);
 
         $totalDbQuestions = $allQuestions->count();
         $publishedCount = $allQuestions->where('status', 'published')->count();

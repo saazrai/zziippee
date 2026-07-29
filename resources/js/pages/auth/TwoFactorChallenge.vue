@@ -3,16 +3,24 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/shadcn/ui/button';
 import { Input } from '@/components/shadcn/ui/input';
 import { Label } from '@/components/shadcn/ui/label';
+import { PinInput, PinInputGroup, PinInputInput } from '@/components/shadcn/ui/pin-input';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
 
 const usingRecoveryCode = ref(false);
 const form = useForm({
     code: '',
     recovery_code: '',
+});
+
+const codeDigits = computed({
+    get: () => form.code.split(''),
+    set: (digits: string[]) => {
+        form.code = digits.join('');
+    },
 });
 
 const submit = () => {
@@ -46,15 +54,16 @@ const toggleRecoveryCode = () => {
             <div class="space-y-6">
                 <div class="grid gap-2">
                     <Label for="code">Authentication code</Label>
-                    <Input
-                        id="code"
-                        v-model="form.code"
-                        type="text"
-                        inputmode="numeric"
-                        maxlength="6"
-                        autocomplete="one-time-code"
-                        autofocus
-                    />
+                    <PinInput id="code" v-model="codeDigits" otp type="number" placeholder="○" autofocus @complete="submit">
+                        <PinInputGroup class="gap-2">
+                            <PinInputInput
+                                v-for="index in 6"
+                                :key="index"
+                                :index="index - 1"
+                                class="h-12 w-12 rounded-xl border border-gray-300 bg-white text-center text-lg text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                            />
+                        </PinInputGroup>
+                    </PinInput>
                     <InputError :message="form.errors.code" />
                 </div>
 

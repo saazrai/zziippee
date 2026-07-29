@@ -12,6 +12,12 @@
     --admin-nav-active-text: #111827;
     --admin-shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
     --admin-sidebar-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+
+    /* Admin accent — graphite/slate (matches the sidebar logo mark) instead of the
+       learner site's brand blue, so shadcn buttons/rings/links read as admin, not learner. */
+    --primary: 215.3 25% 26.7%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 215.4 16.3% 46.9%;
 }
 
 :root[data-admin-theme='light'] body,

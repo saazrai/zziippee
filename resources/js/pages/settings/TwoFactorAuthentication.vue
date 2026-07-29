@@ -3,6 +3,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/shadcn/ui/button';
 import { Input } from '@/components/shadcn/ui/input';
 import { Label } from '@/components/shadcn/ui/label';
+import { PinInput, PinInputGroup, PinInputInput } from '@/components/shadcn/ui/pin-input';
 import MainLayout from '@/layouts/MainLayout.vue';
 import SettingsLayout from '@/layouts/Settings/Layout.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
@@ -28,6 +29,13 @@ const recoveryCodes = computed<string[] | null>(() => (page.props.flash as any)?
 
 const confirmForm = useForm({ code: '' });
 const disableForm = useForm({ current_password: '' });
+
+const confirmCodeDigits = computed({
+    get: () => confirmForm.code.split(''),
+    set: (digits: string[]) => {
+        confirmForm.code = digits.join('');
+    },
+});
 
 async function startEnrollment() {
     enrollError.value = null;
@@ -134,14 +142,16 @@ function disableTwoFactor() {
                                 <Label for="code" class="text-sm font-medium text-gray-700 dark:text-gray-300">
                                     Enter the 6-digit code from your app
                                 </Label>
-                                <Input
-                                    id="code"
-                                    v-model="confirmForm.code"
-                                    maxlength="6"
-                                    inputmode="numeric"
-                                    autocomplete="one-time-code"
-                                    class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                                />
+                                <PinInput id="code" v-model="confirmCodeDigits" otp type="number" placeholder="○">
+                                    <PinInputGroup class="gap-2">
+                                        <PinInputInput
+                                            v-for="index in 6"
+                                            :key="index"
+                                            :index="index - 1"
+                                            class="h-12 w-12 rounded-xl border border-gray-300 bg-white text-center text-lg text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                                        />
+                                    </PinInputGroup>
+                                </PinInput>
                                 <InputError class="text-sm" :message="confirmForm.errors.code" />
                                 <Button type="submit" :disabled="confirmForm.processing">Confirm</Button>
                             </form>

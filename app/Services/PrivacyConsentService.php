@@ -7,6 +7,30 @@ use App\Models\User;
 class PrivacyConsentService
 {
     /**
+     * Record that a user has accepted the Privacy Policy / Terms of Service.
+     * Shared by the web consent gate (PrivacyController) and the mobile API
+     * equivalent (AccountController) so both write an identical consent shape.
+     */
+    public function grantConsent(User $user, ?string $ip, ?string $userAgent): void
+    {
+        $user->privacyConsents()->create([
+            'regulation' => 'GDPR',
+            'consent_version' => config('privacy.current_version'),
+            'is_consent_given' => true,
+            'consent_given_at' => now(),
+            'consented_at' => now(),
+            'ip_address' => $ip,
+            'user_agent' => $userAgent,
+            'consent_preferences' => [
+                'cookie_consent_given' => true,
+                'essential' => true,
+                'analytics' => false,
+                'marketing' => false,
+            ],
+        ]);
+    }
+
+    /**
      * Get the user's full consent status for the cookie banner.
      *
      * @return array{consent_given: bool, consent_date: mixed, categories: array{strictly_necessary: bool, functional: bool, analytics: bool, marketing: bool}}

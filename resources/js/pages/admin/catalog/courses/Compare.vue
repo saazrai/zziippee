@@ -6,7 +6,7 @@
                 <div>
                     <Link
                         v-if="selectedCourse"
-                        :href="route('admin.catalog.courses.show', selectedCourse)"
+                        :href="route('admin.catalog.courses.show', selectedCourse.slug)"
                         class="mb-2 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
                     >
                         <ChevronLeft class="h-4 w-4" />
@@ -31,23 +31,76 @@
                 </div>
             </div>
 
-            <!-- Controls Card (Course & Sheet Selector) -->
+            <!-- Course Status Cards -->
+            <div class="mb-8">
+                <h2 class="mb-3 text-xs font-bold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+                    Select a Course to Sync ({{ courses.length }})
+                </h2>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <button
+                        v-for="course in courses"
+                        :key="course.id"
+                        type="button"
+                        @click="selectCourse(course)"
+                        class="flex flex-col rounded-xl border p-4 text-left shadow-sm transition hover:shadow-md"
+                        :class="
+                            selectedCourseId === course.id
+                                ? 'border-blue-500 bg-blue-50/80 ring-1 ring-blue-500/50 dark:border-blue-500 dark:bg-blue-950/30'
+                                : 'border-gray-200 bg-white hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-600'
+                        "
+                    >
+                        <div class="mb-2 flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="truncate text-[11px] font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500">
+                                    {{ course.vendor?.name || 'Unassigned' }}
+                                </div>
+                                <div class="truncate text-sm font-bold text-gray-900 dark:text-white">{{ course.code || course.slug }}</div>
+                            </div>
+                            <CheckCircle2 v-if="selectedCourseId === course.id" class="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                        </div>
+                        <div class="mb-3 line-clamp-2 text-xs text-gray-600 dark:text-gray-400">{{ course.name }}</div>
+                        <div class="mt-auto grid grid-cols-3 gap-1.5 border-t border-gray-100 pt-2.5 text-center dark:border-gray-700/60">
+                            <div>
+                                <div class="text-sm font-extrabold text-gray-900 dark:text-white">{{ course.stats?.domains ?? 0 }}</div>
+                                <div class="text-[9px] font-semibold tracking-wide text-gray-400 uppercase dark:text-gray-500">Domains</div>
+                            </div>
+                            <div>
+                                <div class="text-sm font-extrabold text-gray-900 dark:text-white">{{ course.stats?.topics ?? 0 }}</div>
+                                <div class="text-[9px] font-semibold tracking-wide text-gray-400 uppercase dark:text-gray-500">Topics</div>
+                            </div>
+                            <div>
+                                <div class="text-sm font-extrabold text-blue-600 dark:text-blue-400">
+                                    {{ course.stats?.questions_published ?? 0 }}/{{ course.stats?.questions_total ?? 0 }}
+                                </div>
+                                <div class="text-[9px] font-semibold tracking-wide text-gray-400 uppercase dark:text-gray-500">Ready MCQs</div>
+                            </div>
+                        </div>
+                    </button>
+                    <div
+                        v-if="courses.length === 0"
+                        class="col-span-full rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400"
+                    >
+                        No active courses found.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Card (Selected Course & Sheet Name) -->
             <div class="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <form @submit.prevent="runComparison(false)" class="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
                     <div class="md:col-span-5">
                         <label class="mb-1.5 block text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                            Select Course
+                            Selected Course
                         </label>
-                        <select
-                            v-model="selectedCourseId"
-                            @change="onCourseChange"
-                            class="block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        <div
+                            class="flex h-[42px] items-center truncate rounded-lg border border-gray-300 bg-gray-50 px-3.5 text-sm font-medium text-gray-900 dark:border-gray-600 dark:bg-gray-900/40 dark:text-white"
                         >
-                            <option :value="null" disabled>-- Choose a course --</option>
-                            <option v-for="course in courses" :key="course.id" :value="course.id">
-                                {{ course.code ? `[${course.code}] ` : '' }}{{ course.name }} {{ course.vendor ? `(${course.vendor.name})` : '' }}
-                            </option>
-                        </select>
+                            <span v-if="selectedCourse" class="truncate">
+                                {{ selectedCourse.code ? `[${selectedCourse.code}] ` : '' }}{{ selectedCourse.name }}
+                                <span v-if="selectedCourse.vendor" class="text-gray-500 dark:text-gray-400">({{ selectedCourse.vendor.name }})</span>
+                            </span>
+                            <span v-else class="text-gray-400 dark:text-gray-500">Select a course card above</span>
+                        </div>
                     </div>
 
                     <div class="md:col-span-4">
@@ -1423,15 +1476,26 @@ import {
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
+interface CourseStats {
+    domains: number;
+    topics: number;
+    questions_total: number;
+    questions_published: number;
+    questions_draft: number;
+}
+
+interface CourseListItem {
+    id: number;
+    vendor_id?: number;
+    name: string;
+    code?: string;
+    slug: string;
+    vendor?: { id: number; name: string; code?: string };
+    stats?: CourseStats;
+}
+
 const props = defineProps<{
-    courses: Array<{
-        id: number;
-        vendor_id?: number;
-        name: string;
-        code?: string;
-        slug: string;
-        vendor?: { id: number; name: string; code?: string };
-    }>;
+    courses: CourseListItem[];
     initialCourseId?: number | null;
 }>();
 
@@ -1520,6 +1584,13 @@ const onCourseChange = () => {
     if (selectedCourse.value) {
         sheetNameInput.value = selectedCourse.value.code || selectedCourse.value.slug || '';
     }
+};
+
+const selectCourse = (course: CourseListItem) => {
+    if (loading.value) return;
+    selectedCourseId.value = course.id;
+    onCourseChange();
+    runComparison(false);
 };
 
 onMounted(() => {

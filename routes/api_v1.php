@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CommerceController;
 use App\Http\Controllers\Api\V1\CurriculumController;
@@ -61,6 +62,11 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum'])->group(function () {
         // Throttle group — default 60/min; exam endpoints override below
         Route::middleware('throttle:api')->group(function () {
+
+            // Account (GDPR export + anonymize)
+            Route::get('/account/export', [AccountController::class, 'export']);
+            Route::delete('/account', [AccountController::class, 'destroy']);
+            Route::post('/account/privacy-consent', [AccountController::class, 'storePrivacyConsent']);
 
             // Dashboard / enrollments
             Route::get('/dashboard', [CurriculumController::class, 'dashboard']);

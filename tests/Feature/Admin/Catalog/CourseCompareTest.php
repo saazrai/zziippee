@@ -44,6 +44,49 @@ test('compare index renders comparison dashboard page', function () {
     );
 });
 
+test('compare index includes db-only stat counts per course for the status cards', function () {
+    $domain = Domain::factory()->create([
+        'course_id' => $this->course->id,
+        'number' => 1,
+        'name' => 'General Security Concepts',
+    ]);
+
+    $objective = Objective::factory()->create([
+        'domain_id' => $domain->id,
+        'code' => '1.1',
+        'name' => 'Compare and contrast security controls',
+    ]);
+
+    $q1 = Question::factory()->create(['status' => 'published']);
+    $q2 = Question::factory()->create(['status' => 'draft']);
+    $domain->questions()->attach([$q1->id, $q2->id]);
+
+    $response = $this->actingAs($this->adminUser)
+        ->get(route('admin.sync.courses.index'));
+
+    $response->assertStatus(200);
+    $response->assertInertia(fn ($page) => $page
+        ->component('admin/catalog/courses/Compare')
+        ->has('courses.0.stats')
+        ->where('courses.0.stats.domains', 1)
+        ->where('courses.0.stats.questions_total', 2)
+        ->where('courses.0.stats.questions_published', 1)
+        ->where('courses.0.stats.questions_draft', 1)
+    );
+});
+
+test('compare index does not contact google sheets to build the status cards', function () {
+    $this->mock(GoogleSheetsService::class, function ($mock) {
+        $mock->shouldNotReceive('findSpreadsheetByName');
+        $mock->shouldNotReceive('readTab');
+    });
+
+    $response = $this->actingAs($this->adminUser)
+        ->get(route('admin.sync.courses.index'));
+
+    $response->assertStatus(200);
+});
+
 test('legacy compare index redirects to new sync courses index', function () {
     $response = $this->actingAs($this->adminUser)
         ->get(route('admin.catalog.courses.compare.index', ['course_id' => $this->course->id]));

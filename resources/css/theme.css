@@ -8,8 +8,8 @@
     --color-background-tertiary: #fafafa;
     --color-surface: #ffffff;
     --color-surface-hover: #f5f5f7;
-    --color-border: rgba(0, 0, 0, 0.1);
-    --color-border-light: rgba(0, 0, 0, 0.05);
+    --legacy-border: rgba(0, 0, 0, 0.1);
+    --legacy-border-light: rgba(0, 0, 0, 0.05);
 
     /* Text colors */
     --color-text-primary: #1d1d1f;
@@ -18,9 +18,9 @@
     --color-text-inverse: #ffffff;
 
     /* Brand colors */
-    --color-primary: #0071e3;
-    --color-primary-hover: #0077ed;
-    --color-primary-active: #006edb;
+    --legacy-primary: #0071e3;
+    --legacy-primary-hover: #0077ed;
+    --legacy-primary-active: #006edb;
     --color-success: #34c759;
     --color-warning: #ff9500;
     --color-danger: #ff3b30;
@@ -152,17 +152,17 @@
     --color-background-tertiary: #1c1c1e;
     --color-surface: #2c2c2e;
     --color-surface-hover: #3c3c3e;
-    --color-border: rgba(255, 255, 255, 0.15);
-    --color-border-light: rgba(255, 255, 255, 0.08);
+    --legacy-border: rgba(255, 255, 255, 0.15);
+    --legacy-border-light: rgba(255, 255, 255, 0.08);
 
     --color-text-primary: #f5f5f7;
     --color-text-secondary: #a1a1a6;
     --color-text-tertiary: #6e6e73;
     --color-text-inverse: #000000;
 
-    --color-primary: #0a84ff;
-    --color-primary-hover: #409cff;
-    --color-primary-active: #0071e3;
+    --legacy-primary: #0a84ff;
+    --legacy-primary-hover: #409cff;
+    --legacy-primary-active: #0071e3;
     --color-success: #30d158;
     --color-warning: #ff9f0a;
     --color-danger: #ff453a;
@@ -350,18 +350,18 @@ body {
 }
 
 .btn-primary {
-    background-color: var(--color-primary);
+    background-color: var(--legacy-primary);
     color: var(--color-text-inverse);
 }
 
 .btn-primary:hover {
-    background-color: var(--color-primary-hover);
+    background-color: var(--legacy-primary-hover);
     transform: scale(1.02);
     box-shadow: var(--shadow-md);
 }
 
 .btn-primary:active {
-    background-color: var(--color-primary-active);
+    background-color: var(--legacy-primary-active);
     transform: scale(1);
 }
 
@@ -377,7 +377,7 @@ body {
 
 .btn-ghost {
     background-color: transparent;
-    color: var(--color-primary);
+    color: var(--legacy-primary);
 }
 
 .btn-ghost:hover {
@@ -390,7 +390,7 @@ body {
     border-radius: var(--radius-xl);
     padding: var(--space-lg);
     box-shadow: var(--shadow-sm);
-    border: 1px solid var(--color-border-light);
+    border: 1px solid var(--legacy-border-light);
     transition: all var(--transition-base);
 }
 
@@ -423,7 +423,7 @@ body {
     width: 100%;
     padding: var(--space-sm) var(--space-md);
     background-color: var(--color-background-secondary);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--legacy-border);
     border-radius: var(--radius-md);
     font-size: 17px;
     color: var(--color-text-primary);
@@ -434,7 +434,7 @@ body {
 .select:focus,
 .textarea:focus {
     outline: none;
-    border-color: var(--color-primary);
+    border-color: var(--legacy-primary);
     box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
 }
 
@@ -454,7 +454,7 @@ body {
 
 .progress-bar {
     height: 100%;
-    background-color: var(--color-primary);
+    background-color: var(--legacy-primary);
     transition: width var(--transition-slow);
 }
 
@@ -495,7 +495,7 @@ body {
     background-color: var(--color-background);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--color-border-light);
+    border-bottom: 1px solid var(--legacy-border-light);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -515,7 +515,7 @@ body {
 }
 
 .nav-link.active {
-    color: var(--color-primary);
+    color: var(--legacy-primary);
 }
 
 /* Containers */
