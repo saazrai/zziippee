@@ -39,6 +39,7 @@ class UserRegistrationService
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make((string) $data['password']),
+            'password_set_at' => now(),
             'country_code' => $finalCountryCode,
             'email_verified_at' => now(),
         ]);

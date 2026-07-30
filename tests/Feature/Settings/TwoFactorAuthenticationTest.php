@@ -170,6 +170,37 @@ test('enable is rate limited after 6 attempts in a window', function () {
     $response->assertStatus(429);
 });
 
+test('oauth-only user can start MFA enrollment without a current password', function () {
+    $user = User::factory()->create([
+        'google_id' => 'google-12345',
+        'password_set_at' => null,
+    ]);
+    givePrivacyConsentTo($user);
+
+    $response = $this->actingAs($user)->post(route('settings.two-factor.enable'));
+
+    $response->assertOk();
+    $response->assertJsonStructure(['svg', 'secret']);
+    expect($user->fresh()->two_factor_secret)->not->toBeNull();
+});
+
+test('oauth-only user can disable MFA without a current password', function () {
+    $user = User::factory()->create([
+        'google_id' => 'google-12345',
+        'password_set_at' => null,
+    ]);
+    givePrivacyConsentTo($user);
+    $this->actingAs($user)->post(route('settings.two-factor.enable'));
+    $user->refresh();
+    $validCode = (new Google2FA)->getCurrentOtp($user->two_factor_secret);
+    $this->actingAs($user)->post(route('settings.two-factor.confirm'), ['code' => $validCode]);
+
+    $response = $this->actingAs($user->fresh())->delete(route('settings.two-factor.disable'));
+
+    $response->assertRedirect();
+    expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
+});
+
 test('disable is rate limited after 6 attempts in a window', function () {
     $user = User::factory()->create(['password' => bcrypt(MFA_TEST_PASSWORD)]);
     givePrivacyConsentTo($user);

@@ -91,6 +91,7 @@ test('user fillable fields are correct', function () {
         'email',
         'country_code',
         'password',
+        'password_set_at',
         'google_id',
         'avatar',
         'email_verified_at',
@@ -103,6 +104,21 @@ test('user fillable fields are correct', function () {
         'two_factor_recovery_codes',
         'two_factor_confirmed_at',
     ]);
+});
+
+test('user with a self-chosen password has a usable password', function () {
+    $user = User::factory()->create(['password_set_at' => now()]);
+
+    expect($user->hasUsablePassword())->toBeTrue();
+});
+
+test('oauth-only user without a chosen password has no usable password', function () {
+    $user = User::factory()->create([
+        'google_id' => '123456789',
+        'password_set_at' => null,
+    ]);
+
+    expect($user->hasUsablePassword())->toBeFalse();
 });
 
 test('user audit excludes sensitive fields', function () {

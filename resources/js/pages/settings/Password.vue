@@ -9,6 +9,12 @@ import { Badge } from '@/components/shadcn/ui/badge';
 import { Button } from '@/components/shadcn/ui/button';
 import { Input } from '@/components/shadcn/ui/input';
 import { Label } from '@/components/shadcn/ui/label';
+interface Props {
+    hasPassword: boolean;
+}
+
+const props = defineProps<Props>();
+
 const passwordInput = ref<HTMLInputElement | null>(null);
 const currentPasswordInput = ref<HTMLInputElement | null>(null);
 
@@ -120,7 +126,7 @@ const securityTips = [
                     >
                         <div class="space-y-6 p-6 sm:p-8">
                             <!-- Current Password -->
-                            <div class="space-y-2">
+                            <div v-if="props.hasPassword" class="space-y-2">
                                 <Label for="current_password" class="text-sm font-medium text-gray-700 dark:text-gray-300"> Current Password </Label>
                                 <div class="relative">
                                     <Input
@@ -163,6 +169,9 @@ const securityTips = [
                                 </div>
                                 <InputError class="text-sm" :message="form.errors.current_password" />
                             </div>
+                            <p v-else class="text-sm text-gray-600 dark:text-gray-400">
+                                You signed in with Google and don't have a password yet — set one below.
+                            </p>
 
                             <!-- New Password -->
                             <div class="space-y-2">
@@ -369,7 +378,7 @@ const securityTips = [
                                         </svg>
                                         Updating Password...
                                     </span>
-                                    <span v-else>Update Password</span>
+                                    <span v-else>{{ props.hasPassword ? 'Update Password' : 'Set Password' }}</span>
                                 </Button>
                             </div>
                         </div>

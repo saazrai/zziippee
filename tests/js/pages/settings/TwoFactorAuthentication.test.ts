@@ -57,7 +57,7 @@ describe('TwoFactorAuthentication enable flow', () => {
 
         mockAxiosPost.mockResolvedValue({ data: { svg: '<svg></svg>', secret: 'SECRET123' } });
 
-        const wrapper = mount(TwoFactorAuthentication, { props: { enabled: false }, global: globalConfig });
+        const wrapper = mount(TwoFactorAuthentication, { props: { enabled: false, hasPassword: true }, global: globalConfig });
 
         await wrapper.find('#enroll_current_password').setValue('correct-password');
         await wrapper.find('form').trigger('submit.prevent');
@@ -70,7 +70,7 @@ describe('TwoFactorAuthentication enable flow', () => {
     });
 
     it('throws "route is not defined" if the global route() is never wired (reproduces the real bug)', async () => {
-        const wrapper = mount(TwoFactorAuthentication, { props: { enabled: false }, global: globalConfig });
+        const wrapper = mount(TwoFactorAuthentication, { props: { enabled: false, hasPassword: true }, global: globalConfig });
 
         await wrapper.find('#enroll_current_password').setValue('correct-password');
         await wrapper.find('form').trigger('submit.prevent');
@@ -92,7 +92,7 @@ describe('TwoFactorAuthentication enable flow', () => {
         installGlobalRoute();
         mockAxiosPost.mockResolvedValue({ data: { svg: '<svg></svg>', secret: 'SECRET123' } });
 
-        const wrapper = mount(TwoFactorAuthentication, { props: { enabled: false }, global: globalConfig });
+        const wrapper = mount(TwoFactorAuthentication, { props: { enabled: false, hasPassword: true }, global: globalConfig });
         await wrapper.find('#enroll_current_password').setValue('correct-password');
         await wrapper.find('form').trigger('submit.prevent');
         await flushPromises();
@@ -104,5 +104,30 @@ describe('TwoFactorAuthentication enable flow', () => {
         await pinInputs[0].vm.$emit('update:modelValue', ['1', '2', '3', '4', '5', '6']);
 
         expect(mockConfirmForm.code).toBe('123456');
+    });
+
+    it('skips the password field and posts without current_password for an oauth-only user', async () => {
+        globalThis.Ziggy = {
+            url: 'http://localhost:8000',
+            port: 8000,
+            defaults: {},
+            routes: {
+                'settings.two-factor.enable': { uri: 'settings/two-factor/enable', methods: ['POST'] },
+            },
+        } as unknown as typeof globalThis.Ziggy;
+        installGlobalRoute();
+        mockAxiosPost.mockResolvedValue({ data: { svg: '<svg></svg>', secret: 'SECRET123' } });
+
+        const wrapper = mount(TwoFactorAuthentication, { props: { enabled: false, hasPassword: false }, global: globalConfig });
+
+        expect(wrapper.find('#enroll_current_password').exists()).toBe(false);
+
+        await wrapper.find('form').trigger('submit.prevent');
+        await flushPromises();
+
+        expect(mockAxiosPost).toHaveBeenCalledWith('http://localhost:8000/settings/two-factor/enable', {
+            current_password: '',
+        });
+        expect(wrapper.text()).toContain('SECRET123');
     });
 });

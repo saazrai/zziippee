@@ -35,6 +35,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
         'email',
         'country_code',
         'password',
+        'password_set_at',
         'google_id',
         'avatar',
         'email_verified_at',
@@ -70,6 +71,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'password_set_at' => 'datetime',
             'ui_preferences' => 'array',
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
@@ -169,6 +171,18 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail
     public function hasTwoFactorEnabled(): bool
     {
         return $this->two_factor_confirmed_at !== null;
+    }
+
+    /**
+     * Whether this user knows a real password they can confirm with. False for
+     * OAuth-only signups, which are assigned an unguessable random password
+     * (see SocialAuthController, AdminUserSeeder) — sensitive settings actions
+     * should skip the current_password check for these users rather than lock
+     * them out of a credential they can never know.
+     */
+    public function hasUsablePassword(): bool
+    {
+        return $this->password_set_at !== null;
     }
 
     public function hasAccessToProduct(Product $product): bool

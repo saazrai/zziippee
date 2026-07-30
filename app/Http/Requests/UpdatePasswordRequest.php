@@ -14,9 +14,17 @@ class UpdatePasswordRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'current_password' => ['required', 'current_password'],
+        $rules = [
             'password' => ['required', Password::defaults(), 'confirmed'],
         ];
+
+        // OAuth-only accounts don't know their (randomly generated) password yet —
+        // don't ask them to confirm a credential they can never have. See
+        // User::hasUsablePassword().
+        if ($this->user()->hasUsablePassword()) {
+            $rules['current_password'] = ['required', 'current_password'];
+        }
+
+        return $rules;
     }
 }

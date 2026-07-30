@@ -22,6 +22,7 @@ class TwoFactorAuthenticationController extends Controller
 
         return Inertia::render('settings/TwoFactorAuthentication', [
             'enabled' => $user->hasTwoFactorEnabled(),
+            'hasPassword' => $user->hasUsablePassword(),
         ]);
     }
 
@@ -33,9 +34,14 @@ class TwoFactorAuthenticationController extends Controller
      */
     public function enable(Request $request): JsonResponse
     {
-        $request->validate(['current_password' => ['required', 'current_password']]);
-
         $user = $request->user();
+
+        // OAuth-only accounts don't know their (randomly generated) password —
+        // don't ask them to confirm a credential they can never have. See
+        // User::hasUsablePassword().
+        if ($user->hasUsablePassword()) {
+            $request->validate(['current_password' => ['required', 'current_password']]);
+        }
 
         if ($user->hasTwoFactorEnabled()) {
             throw ValidationException::withMessages([
@@ -72,7 +78,9 @@ class TwoFactorAuthenticationController extends Controller
 
     public function disable(Request $request): RedirectResponse
     {
-        $request->validate(['current_password' => ['required', 'current_password']]);
+        if ($request->user()->hasUsablePassword()) {
+            $request->validate(['current_password' => ['required', 'current_password']]);
+        }
 
         $request->user()->update([
             'two_factor_secret' => null,

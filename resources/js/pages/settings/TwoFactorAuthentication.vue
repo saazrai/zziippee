@@ -12,6 +12,7 @@ import { computed, ref } from 'vue';
 
 interface Props {
     enabled: boolean;
+    hasPassword: boolean;
 }
 
 const props = defineProps<Props>();
@@ -97,17 +98,19 @@ function disableTwoFactor() {
                     <div v-if="enabled" class="space-y-4">
                         <p class="text-sm font-medium text-green-600 dark:text-green-400">Two-factor authentication is enabled.</p>
                         <form @submit.prevent="disableTwoFactor" class="space-y-3">
-                            <Label for="current_password" class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Current password to disable
-                            </Label>
-                            <Input
-                                id="current_password"
-                                v-model="disableForm.current_password"
-                                type="password"
-                                autocomplete="current-password"
-                                class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                            />
-                            <InputError class="text-sm" :message="disableForm.errors.current_password" />
+                            <template v-if="props.hasPassword">
+                                <Label for="current_password" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    Current password to disable
+                                </Label>
+                                <Input
+                                    id="current_password"
+                                    v-model="disableForm.current_password"
+                                    type="password"
+                                    autocomplete="current-password"
+                                    class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                                />
+                                <InputError class="text-sm" :message="disableForm.errors.current_password" />
+                            </template>
                             <Button type="submit" variant="destructive" :disabled="disableForm.processing">
                                 Disable two-factor authentication
                             </Button>
@@ -116,17 +119,19 @@ function disableTwoFactor() {
 
                     <div v-else class="space-y-4">
                         <form v-if="!qrSvg" @submit.prevent="startEnrollment" class="space-y-3">
-                            <Label for="enroll_current_password" class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Enter your current password to begin
-                            </Label>
-                            <Input
-                                id="enroll_current_password"
-                                v-model="enrollPassword"
-                                type="password"
-                                autocomplete="current-password"
-                                class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                            />
-                            <InputError class="text-sm" :message="enrollPasswordError ?? undefined" />
+                            <template v-if="props.hasPassword">
+                                <Label for="enroll_current_password" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    Enter your current password to begin
+                                </Label>
+                                <Input
+                                    id="enroll_current_password"
+                                    v-model="enrollPassword"
+                                    type="password"
+                                    autocomplete="current-password"
+                                    class="h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                                />
+                                <InputError class="text-sm" :message="enrollPasswordError ?? undefined" />
+                            </template>
                             <Button type="submit" :disabled="enrolling">Enable two-factor authentication</Button>
                         </form>
                         <InputError class="text-sm" :message="enrollError ?? undefined" />
