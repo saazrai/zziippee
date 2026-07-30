@@ -575,6 +575,16 @@ async function runComparison() {
             product_types_sheet: productTypesSheetName.value,
         });
         comparisonData.value = res.data;
+
+        // The endpoint returns 200 even when a sheet failed to load (bad credentials,
+        // spreadsheet not found, etc.) — the failure is embedded per-sheet instead of
+        // surfacing as an HTTP error. Surface it here so it isn't silently swallowed.
+        const sheetErrors = Object.values(res.data?.sheets ?? {})
+            .filter((sheet: any) => sheet?.error)
+            .map((sheet: any) => `${sheet.sheet_name}: ${sheet.error}`);
+        if (sheetErrors.length > 0) {
+            comparisonError.value = sheetErrors.join(' | ');
+        }
     } catch (err: any) {
         comparisonError.value =
             axios.isAxiosError(err) && err.response?.data?.message ? err.response.data.message : 'Failed to inspect Google Sheets and compare data.';
@@ -620,22 +630,30 @@ function getSheetRowCount(tabKey: string): number {
     return 0;
 }
 
+// When a whole sheet fails to load (bad credentials, spreadsheet not found), its `tabs`
+// come back empty and the failure reason is on the sheet itself, not any individual tab.
+// Fall back to that so the preview pane shows why, instead of a bare "no rows" message.
+function sheetPreviewFallback(sheet: any) {
+    return { header: [], rows: [], row_count: 0, error: sheet?.error ?? null };
+}
+
 const activeSheetPreview = computed(() => {
     if (!comparisonData.value?.sheets) return { header: [], rows: [], row_count: 0, error: null };
     const s = comparisonData.value.sheets;
-    if (activeTab.value === 'vendors') return s.vendors?.tabs?.Vendors ?? { header: [], rows: [], row_count: 0 };
-    if (activeTab.value === 'courses') return s.courses?.tabs?.Courses ?? { header: [], rows: [], row_count: 0 };
-    if (activeTab.value === 'exam_settings') return s.courses?.tabs?.['Exam Settings'] ?? { header: [], rows: [], row_count: 0 };
-    if (activeTab.value === 'products') return s.products?.tabs?.Products ?? { header: [], rows: [], row_count: 0 };
-    if (activeTab.value === 'prices') return s.products?.tabs?.Prices ?? { header: [], rows: [], row_count: 0 };
+    if (activeTab.value === 'vendors') return s.vendors?.tabs?.Vendors ?? sheetPreviewFallback(s.vendors);
+    if (activeTab.value === 'courses') return s.courses?.tabs?.Courses ?? sheetPreviewFallback(s.courses);
+    if (activeTab.value === 'exam_settings') return s.courses?.tabs?.['Exam Settings'] ?? sheetPreviewFallback(s.courses);
+    if (activeTab.value === 'products') return s.products?.tabs?.Products ?? sheetPreviewFallback(s.products);
+    if (activeTab.value === 'prices') return s.products?.tabs?.Prices ?? sheetPreviewFallback(s.products);
     if (activeTab.value === 'product_types')
         return (
             (s.product_types?.tabs?.['Product Types']?.row_count ? s.product_types.tabs['Product Types'] : null) ??
             s.product_types?.tabs?.['Types'] ??
-            s.product_types?.tabs?.['Product Types'] ?? { header: [], rows: [], row_count: 0 }
+            s.product_types?.tabs?.['Product Types'] ??
+            sheetPreviewFallback(s.product_types)
         );
-    if (activeTab.value === 'product_type_links') return s.products?.tabs?.Types ?? { header: [], rows: [], row_count: 0 };
-    return { header: [], rows: [], row_count: 0 };
+    if (activeTab.value === 'product_type_links') return s.products?.tabs?.Types ?? sheetPreviewFallback(s.products);
+    return { header: [], rows: [], row_count: 0, error: null };
 });
 
 const activeDbItems = computed(() => {
