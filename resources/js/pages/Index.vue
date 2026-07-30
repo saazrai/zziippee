@@ -342,19 +342,19 @@ const testimonials = [
     {
         name: 'Sarah Johnson',
         role: 'Security Professional',
-        quote: 'The diagnostic assessment provided clear insights into my security knowledge gaps. The detailed reports helped me understand exactly where to focus.',
+        quote: 'SaazAcademy helped me identify exactly where my preparation was falling short. The diagnostic assessment and detailed performance insights allowed me to focus my study time on the areas that mattered most.',
         avatar: 'https://ui-avatars.com/api/?name=Sarah+Johnson&background=6366F1&color=fff',
     },
     {
         name: 'Michael Chen',
         role: 'Cloud Security Specialist',
-        quote: 'The enterprise compliance features are exactly what we needed. Audit logging and privacy management tools save us significant time.',
+        quote: 'The practice questions go beyond simple recall and challenge you to apply security concepts in realistic scenarios. The explanations helped me understand not just the correct answer, but the reasoning behind it.',
         avatar: 'https://ui-avatars.com/api/?name=Michael+Chen&background=A855F7&color=fff',
     },
     {
         name: 'Emily Rodriguez',
         role: 'Security Analyst',
-        quote: 'The diagnostic assessments give me confidence in my preparation. The detailed reporting shows exactly where I need to focus.',
+        quote: 'The detailed performance reports made my preparation much more structured. I could track my progress, identify weaker domains, and focus my revision where I needed it most.',
         avatar: 'https://ui-avatars.com/api/?name=Emily+Rodriguez&background=10B981&color=fff',
     },
 ];
