@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verify Your Email - SecureStart™</title>
+    <title>Verify Your Email - SaazAcademy</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -98,7 +98,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>SecureStart™</h1>
+            <h1>SaazAcademy</h1>
             <p style="margin: 10px 0 0 0; opacity: 0.9;">Email Verification</p>
         </div>
         
@@ -106,7 +106,7 @@
             <h2 style="color: #1e3a8a; margin-bottom: 20px;">Welcome, {{ $user->name }}!</h2>
             
             <p style="font-size: 16px; margin-bottom: 30px;">
-                Thank you for joining SecureStart™. To complete your registration and secure your account, 
+                Thank you for joining SaazAcademy. To complete your registration and secure your account,
                 please verify your email address using the code below.
             </p>
             
@@ -124,17 +124,17 @@
             </p>
             
             <div class="security-note">
-                <strong>🔒 Security Notice:</strong> If you didn't create an account with SecureStart™, 
+                <strong>🔒 Security Notice:</strong> If you didn't create an account with SaazAcademy,
                 please ignore this email. Your security is important to us.
             </div>
         </div>
         
         <div class="footer">
             <p>
-                This email was sent to {{ $user->email }} because you registered for a SecureStart™ account.
+                This email was sent to {{ $user->email }} because you registered for a SaazAcademy account.
             </p>
             <p style="margin: 10px 0 0 0;">
-                © {{ date('Y') }} SecureStart™. All rights reserved.
+                © {{ date('Y') }} SaazAcademy. All rights reserved.
             </p>
         </div>
     </div>

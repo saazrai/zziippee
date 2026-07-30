@@ -646,7 +646,7 @@ class AuthController extends Controller
                 'code' => $code,
             ], function ($message) use ($email) {
                 $message->to($email)
-                    ->subject('Verify Your Email - SecureStart™');
+                    ->subject('Verify Your Email - SaazAcademy');
             });
         } catch (\Exception $e) {
             // Log error but don't throw — the code is still stored in cache.

@@ -204,11 +204,11 @@ class EmailVerificationController extends Controller
     {
         try {
             Mail::send('emails.verification-code', [
-                'user' => (object) ['email' => $email, 'name' => 'Future SecureStart™ User'],
+                'user' => (object) ['email' => $email, 'name' => 'Future SaazAcademy User'],
                 'code' => $code,
             ], function ($message) use ($email) {
                 $message->to($email)
-                    ->subject('Verify Your Email - SecureStart™');
+                    ->subject('Verify Your Email - SaazAcademy');
             });
         } catch (\Exception $e) {
             // Log error but don't throw - user can request resend
