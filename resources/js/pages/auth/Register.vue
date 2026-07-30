@@ -6,6 +6,7 @@ import TextInput from '@/components/TextInput.vue';
 import { useCountries } from '@/composables/useCountries';
 import Layout from '@/layouts/AppLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import axios from 'axios';
 import { ref } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -32,6 +33,11 @@ const verificationForm = useForm({
 // Step 3: Complete registration
 const { COUNTRY_CODES, displayName } = useCountries();
 
+// Radix/reka-ui Select reserves the empty string to mean "cleared, show placeholder" —
+// a SelectItem can't itself use "" as its value, so the "Prefer not to say" option uses
+// this sentinel and we translate it back to '' before it reaches the form.
+const NO_COUNTRY_SELECTED = 'none';
+
 const registrationForm = useForm({
     name: '',
     password: '',
@@ -39,6 +45,10 @@ const registrationForm = useForm({
     country_code: '',
     _form_start_time: formStartTime.value,
 });
+
+const onCountryCodeSelect = (value: string) => {
+    registrationForm.country_code = value === NO_COUNTRY_SELECTED ? '' : value;
+};
 
 const submitEmail = () => {
     if (!emailForm.consent) {
@@ -65,8 +75,20 @@ const verifyEmail = () => {
             onSuccess: () => {
                 // Move to final registration step
                 step.value = 3;
+                detectCountry();
             },
         });
+};
+
+const detectCountry = async () => {
+    try {
+        const response = await axios.get(route('geo.country'));
+        if (response.data.country_code) {
+            registrationForm.country_code = response.data.country_code;
+        }
+    } catch {
+        // Best-effort only — user can still pick a country manually.
+    }
 };
 
 const completeRegistration = () => {
@@ -245,7 +267,7 @@ const goBackToStep = (targetStep) => {
             <div v-else-if="step === 2">
                 <h2 class="text-center text-2xl font-bold text-gray-900 dark:text-white">Verify Your Email</h2>
                 <p class="mb-6 text-center text-sm text-gray-500 dark:text-gray-400">
-                    We've sent a 4-digit verification code to <strong>{{ emailForm.email }}</strong>
+                    We've sent a 6-digit verification code to <strong>{{ emailForm.email }}</strong>
                 </p>
 
                 <form @submit.prevent="verifyEmail">
@@ -258,8 +280,8 @@ const goBackToStep = (targetStep) => {
                             v-model="verificationForm.verification_code"
                             required
                             autofocus
-                            maxlength="4"
-                            placeholder="0000"
+                            maxlength="6"
+                            placeholder="000000"
                         />
                         <InputError class="mt-2" :message="verificationForm.errors.verification_code" />
                     </div>
@@ -329,20 +351,17 @@ const goBackToStep = (targetStep) => {
                     <!-- Country Field -->
                     <div class="mb-4">
                         <InputLabel for="country_code" value="Country (optional)" />
-                        <Select v-model="registrationForm.country_code">
+                        <Select :model-value="registrationForm.country_code" @update:model-value="onCountryCodeSelect">
                             <SelectTrigger id="country_code" class="mt-1 block w-full">
                                 <SelectValue placeholder="Select a country" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="">Prefer not to say</SelectItem>
+                                <SelectItem :value="NO_COUNTRY_SELECTED">Prefer not to say</SelectItem>
                                 <template v-for="code in COUNTRY_CODES" :key="code">
                                     <SelectItem :value="code">{{ displayName(code) }}</SelectItem>
                                 </template>
                             </SelectContent>
                         </Select>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            Leave blank to auto-detect your country from your IP address. You can change or clear this later in settings.
-                        </p>
                         <InputError class="mt-2" :message="registrationForm.errors.country_code" />
                     </div>
 

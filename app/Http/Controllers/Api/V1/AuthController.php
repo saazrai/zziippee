@@ -377,7 +377,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Send a 4-digit verification code to the user's email.
+     * Send a 6-digit verification code to the user's email.
      */
     public function sendVerificationCode(Request $request): JsonResponse
     {
@@ -617,7 +617,7 @@ class AuthController extends Controller
         $user->email_verified_at = null;
         $user->save();
 
-        // Send a 4-digit verification code to the new email address.
+        // Send a 6-digit verification code to the new email address.
         // ASVS V11.5.1: Increase code entropy to 6 digits
         $code = (string) str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
         Cache::put("email_verification_code_{$newEmail}", $code, now()->addMinutes(10));
@@ -636,7 +636,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Send a 4-digit verification code email. Shared helper used by sendVerificationCode and changeEmail.
+     * Send a 6-digit verification code email. Shared helper used by sendVerificationCode and changeEmail.
      */
     private function sendVerificationCodeEmail(string $email, string $code): void
     {

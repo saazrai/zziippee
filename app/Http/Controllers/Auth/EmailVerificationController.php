@@ -36,8 +36,7 @@ class EmailVerificationController extends Controller
             ]);
         }
 
-        // Generate 4-digit code
-        // ASVS V11.5.1: Increase code entropy to 6 digits
+        // Generate 6-digit code (ASVS V11.5.1: increased entropy)
         $code = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
         // Store code in cache for 10 minutes
@@ -62,13 +61,13 @@ class EmailVerificationController extends Controller
     }
 
     /**
-     * Verify the 4-digit email verification code (Step 2 of registration)
+     * Verify the 6-digit email verification code (Step 2 of registration)
      */
     public function verifyCode(Request $request): RedirectResponse
     {
         $request->validate([
             'email' => 'required|email',
-            'verification_code' => 'required|string|size:4',
+            'verification_code' => 'required|string|size:6',
         ]);
 
         $email = $request->email;
@@ -131,8 +130,7 @@ class EmailVerificationController extends Controller
             ]);
         }
 
-        // Generate new 4-digit code
-        // ASVS V11.5.1: Increase code entropy to 6 digits
+        // Generate new 6-digit code (ASVS V11.5.1: increased entropy)
         $code = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
         // Store code in cache for 10 minutes

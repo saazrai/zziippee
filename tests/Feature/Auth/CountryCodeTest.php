@@ -404,3 +404,38 @@ test('CountryDetectionService handles network errors gracefully', function () {
     // Call with localhost which should return null without making HTTP requests
     expect($service->detectFromIp('127.0.0.1'))->toBeNull();
 });
+
+/*
+|--------------------------------------------------------------------------
+| GET /geo/country Tests
+|--------------------------------------------------------------------------
+*/
+
+test('geo/country returns the detected country_code for the requesting IP', function () {
+    Http::fake([
+        'ipapi.co/*' => Http::response(['country_code' => 'ca'], 200),
+    ]);
+
+    $response = $this->withServerVariables(['REMOTE_ADDR' => '8.8.8.8'])->get('/geo/country');
+
+    $response->assertOk()
+        ->assertJson(['country_code' => 'CA']);
+});
+
+test('geo/country returns null country_code when detection fails', function () {
+    Http::fake([
+        'ipapi.co/*' => Http::response(['error' => 'rate limited'], 429),
+    ]);
+
+    $response = $this->withServerVariables(['REMOTE_ADDR' => '8.8.8.8'])->get('/geo/country');
+
+    $response->assertOk()
+        ->assertJson(['country_code' => null]);
+});
+
+test('geo/country returns null country_code for localhost requests', function () {
+    $response = $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])->get('/geo/country');
+
+    $response->assertOk()
+        ->assertJson(['country_code' => null]);
+});
