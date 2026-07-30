@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Modal from '@/Components/Modal.vue';
+import Modal from '@/components/Modal.vue';
 import { useScanStatus, type ScanPayload } from '@/composables/useScanStatus';
 import { AlertCircle, CheckCircle2, Loader2, Radio } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';

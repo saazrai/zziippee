@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ScanStatusModal from '@/Components/Inventory/ScanStatusModal.vue';
+import ScanStatusModal from '@/components/Inventory/ScanStatusModal.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import axios from 'axios';
