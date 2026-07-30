@@ -568,7 +568,8 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
-            'email' => ['sometimes', 'required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($request->user()->id)],
+            // ignore() value is the auth guard's own user id, not raw request input; Rule::unique always parameter-binds it, so no injection is possible.
+            'email' => ['sometimes', 'required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($request->user()->id)], // nosemgrep: php.laravel.security.laravel-unsafe-validator.laravel-unsafe-validator
         ]);
 
         $user = $request->user();
