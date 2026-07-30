@@ -118,4 +118,19 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Support Contact Address
+    |--------------------------------------------------------------------------
+    |
+    | Shown to users on pages that invite them to reach out with questions
+    | (privacy consent, refund policy, etc). Kept separate from the "from"
+    | address above, which is used for outbound transactional mail.
+    |
+    */
+
+    'support' => [
+        'address' => env('MAIL_SUPPORT_ADDRESS', 'info@zziippee.com'),
+    ],
+
 ];

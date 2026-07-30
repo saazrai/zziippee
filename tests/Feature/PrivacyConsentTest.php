@@ -38,6 +38,20 @@ class PrivacyConsentTest extends TestCase
     }
 
     /**
+     * Consent page should show the support contact email, not the transactional "from" address
+     */
+    public function test_consent_page_shows_support_contact_email(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/privacy/consent');
+
+        $response->assertStatus(200);
+        $response->assertInertia(fn ($page) => $page->where('contactEmail', config('mail.support.address'))
+        );
+    }
+
+    /**
      * User can accept privacy policy and access app
      */
     public function test_user_can_accept_privacy_policy(): void

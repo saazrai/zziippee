@@ -31,7 +31,7 @@ class PrivacyController extends Controller
     {
         return Inertia::render('privacy/Consent', [
             'policyVersion' => config('privacy.current_version'),
-            'contactEmail' => config('mail.from.address'),
+            'contactEmail' => config('mail.support.address'),
         ]);
     }
 
