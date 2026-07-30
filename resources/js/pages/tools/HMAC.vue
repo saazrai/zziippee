@@ -881,7 +881,7 @@
 					<h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200">
 						Why is a Secret Key Needed?
 					</h3>
-					<p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+					<div class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
 						A regular hash (like SHA-256) only provides integrity — anyone can compute it. HMAC requires a secret key,
 						which means:
 						<ul class="list-disc list-inside mt-2 space-y-1 ml-2">
@@ -889,7 +889,7 @@
 							<li>Receivers can verify the sender's identity</li>
 							<li>Man-in-the-middle attacks are prevented</li>
 						</ul>
-					</p>
+					</div>
 				</div>
 
 				<!-- Integrity vs Authentication -->

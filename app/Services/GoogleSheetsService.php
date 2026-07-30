@@ -272,6 +272,41 @@ class GoogleSheetsService
             return $this->googleClient;
         }
 
+        $client = new Client;
+        $client->setAuthConfig($this->resolveAuthConfig());
+        $client->setScopes([
+            Sheets::SPREADSHEETS_READONLY,
+            Drive::DRIVE_READONLY,
+        ]);
+
+        return $this->googleClient = $client;
+    }
+
+    /**
+     * Resolve the service account credentials, preferring the base64-encoded
+     * JSON env var (used on hosts like Laravel Cloud with no writable file
+     * storage for secrets) and falling back to a credentials file on disk
+     * for local development.
+     *
+     * @return array<string, mixed>|string
+     */
+    private function resolveAuthConfig(): array|string
+    {
+        $encoded = config('services.google.sheets_credentials_json');
+
+        if ($encoded) {
+            $decoded = base64_decode($encoded, true);
+            $credentials = $decoded !== false ? json_decode($decoded, true) : null;
+
+            if (! is_array($credentials)) {
+                throw new RuntimeException(
+                    'GOOGLE_SHEETS_CREDENTIALS_JSON is not valid base64-encoded JSON.'
+                );
+            }
+
+            return $credentials;
+        }
+
         $credentialsPath = config('services.google.sheets_credentials_path');
         $absolutePath = $credentialsPath ? base_path($credentialsPath) : null;
 
@@ -281,13 +316,6 @@ class GoogleSheetsService
             );
         }
 
-        $client = new Client;
-        $client->setAuthConfig($absolutePath);
-        $client->setScopes([
-            Sheets::SPREADSHEETS_READONLY,
-            Drive::DRIVE_READONLY,
-        ]);
-
-        return $this->googleClient = $client;
+        return $absolutePath;
     }
 }
