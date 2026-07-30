@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CommerceController;
 use App\Http\Controllers\Api\V1\CurriculumController;
 use App\Http\Controllers\Api\V1\ExamController;
@@ -71,6 +72,10 @@ Route::prefix('v1')->group(function () {
             // Dashboard / enrollments
             Route::get('/dashboard', [CurriculumController::class, 'dashboard']);
             Route::get('/enrollments', [CurriculumController::class, 'enrollments']);
+
+            // Catalog (browse products; not enrollment-gated — access is a flag, not a 403)
+            Route::get('/products', [CatalogController::class, 'index']);
+            Route::get('/products/{product:slug}', [CatalogController::class, 'show']);
 
             // Curriculum (course home, domains, objectives)
             Route::prefix('learn/{product}')->middleware(EnsureEnrolledApi::class)->group(function () {
