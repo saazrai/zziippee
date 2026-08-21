@@ -1,0 +1,147 @@
+---
+import { site } from '@/data/site'
+import ThemeToggle from './ThemeToggle.astro'
+
+const nav = [
+  { href: '/services', label: 'Services' },
+  { href: '/expertise', label: 'Expertise' },
+  { href: '/experience', label: 'Experience' },
+  { href: '/about', label: 'About' },
+  { href: site.saazAcademy, label: 'SaazAcademy', external: true },
+]
+
+const currentPath = Astro.url?.pathname ?? '/'
+
+const mobileNav = [
+  { href: '/services', label: 'Services' },
+  { href: '/expertise', label: 'Expertise' },
+  { href: '/experience', label: 'Experience' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+  { href: site.saazAcademy, label: 'SaazAcademy', external: true },
+]
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-40 w-full border-b border-border/60 bg-background/72 backdrop-blur-xl transition-colors duration-300"
+>
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+    <a href="/" class="flex items-center transition-opacity hover:opacity-80" aria-label={`${site.name} home`}>
+      <img
+        src="/logo.png"
+        alt={site.name}
+        width="174"
+        height="50"
+        class="h-10 w-auto object-contain transition-all duration-300 sm:h-11 dark:brightness-0 dark:invert"
+      />
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">
+      {
+        nav.map((item) =>
+          item.external ? (
+            <a href={item.href} class="nav-link" target="_blank" rel="noopener noreferrer">
+              {item.label}
+            </a>
+          ) : (
+            <a href={item.href} class="nav-link" aria-current={item.href === currentPath ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ),
+        )
+      }
+      <ThemeToggle />
+      <a href="/contact" class="btn-pill btn-pill-primary ml-2"> Book a Consultation </a>
+    </nav>
+
+    <div class="flex items-center gap-2 lg:hidden">
+      <button
+        id="mobile-menu-toggle"
+        class="inline-flex items-center justify-center rounded-full p-2 text-foreground transition-colors hover:bg-muted"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile nav -->
+  <div
+    id="mobile-menu"
+    class="hidden border-t border-border/60 bg-background/90 backdrop-blur-xl lg:hidden"
+    aria-label="Mobile"
+  >
+    <nav class="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-4">
+      {
+        mobileNav.map((item) =>
+          item.external ? (
+            <a
+              href={item.href}
+              class="rounded-lg px-3 py-2.5 text-base font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {item.label}
+            </a>
+          ) : (
+            <a
+              href={item.href}
+              class="rounded-lg px-3 py-2.5 text-base font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {item.label}
+            </a>
+          ),
+        )
+      }
+      <div class="flex items-center gap-2">
+        <ThemeToggle />
+        <a href="/contact" class="btn-pill btn-pill-primary flex-1 text-center"> Book a Consultation </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('mobile-menu-toggle')
+  const menu = document.getElementById('mobile-menu')
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      menu.classList.toggle('hidden', !open)
+      toggle.setAttribute('aria-expanded', String(open))
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
+    }
+    toggle.addEventListener('click', () => setOpen(!menu.classList.contains('hidden')))
+    // Close after following a link.
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false)
+    })
+  }
+</script>
+
+<style>
+  .nav-link {
+    padding: 0.5rem 0.875rem;
+    border-radius: 9999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
+    transition:
+      color 160ms ease,
+      background-color 160ms ease;
+  }
+  .nav-link:hover {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--accent));
+  }
+  /* Active state for in-site nav items. */
+  .nav-link[aria-current='page'] {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--accent));
+  }
+</style>

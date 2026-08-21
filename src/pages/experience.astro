@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import ExperienceLogo from '@/components/ExperienceLogo.astro'
+import CTA from '@/components/CTA.astro'
+import { displayableClients } from '@/data/clients'
+import { testimonials } from '@/data/testimonials'
+import TestimonialCard from '@/components/TestimonialCard.astro'
+import { site } from '@/data/site'
+import { breadcrumbSchema } from '@/lib/schema'
+
+const title = 'Experience - ' + site.name
+const description = 'Enterprise cybersecurity consulting and training delivered by ZZIIPPEE DIGITAL LLP.'
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  dark={Astro.props.dark ?? 'false'}
+  head={`
+    <link rel="canonical" href="${site.domain}/experience" />
+    <script type="application/ld+json">${breadcrumbSchema([
+      { name: site.name, url: site.domain },
+      { name: 'Experience', url: site.domain + '/experience' },
+    ])}</script>
+  `}
+>
+  {/* Page header */}
+  <section class="page-section border-b border-border/60 bg-background">
+    <div class="mx-auto max-w-4xl px-6 text-center">
+      <p class="reveal eyebrow">Experience</p>
+      <h1 class="reveal headline mt-4 text-foreground">Trusted by organizations building real security capability</h1>
+      <p class="reveal mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+        Cybersecurity training and consulting delivered across global enterprises - from financial services to
+        telecommunications.
+      </p>
+    </div>
+  </section>
+
+  {/* Client logos - only approved clients are rendered */}
+  {
+    displayableClients.length > 0 && (
+      <section class="page-section border-t border-border/60 bg-background">
+        <div class="mx-auto max-w-6xl px-6">
+          <div class="reveal grid gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {displayableClients.map((client) => (
+              <ExperienceLogo client={client} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* Testimonials - only rendered when approved content exists */}
+  {
+    testimonials.length > 0 && (
+      <section class="page-section border-t border-border/60 bg-muted/40">
+        <div class="mx-auto max-w-6xl px-6">
+          <div class="mx-auto max-w-2xl text-center">
+            <p class="reveal eyebrow">Testimonials</p>
+            <h2 class="reveal section-title mt-3 text-foreground">What our clients say</h2>
+          </div>
+          <div class="reveal mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((testimonial) => (
+              <TestimonialCard testimonial={testimonial} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CTA
+    eyebrow="Let's add you to our track record"
+    heading="Ready to join our clients?"
+    ctaLabel="Book a Consultation"
+    ctaHref="/contact"
+  />
+</BaseLayout>

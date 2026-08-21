@@ -1,0 +1,68 @@
+---
+interface Props {
+  eyebrow: string
+  headline: string
+  subhead: string
+  primaryCta: { href: string; label: string }
+  secondaryCta?: { href: string; label: string }
+}
+
+const { eyebrow, headline, subhead, primaryCta, secondaryCta } = Astro.props
+
+// Highlight the last word of the headline in brand blue.
+const lastWord = headline.split(' ').slice(-1)[0]
+---
+
+<section class="relative overflow-hidden">
+  <!-- Depth glow -->
+  <div
+    class="pointer-events-none absolute inset-x-0 -top-48 mx-auto h-[42rem] w-[42rem] rounded-full bg-brand-500/10 blur-3xl dark:bg-brand-500/15"
+  >
+  </div>
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent"
+  >
+  </div>
+
+  <div class="relative mx-auto max-w-4xl px-6 py-28 text-center sm:py-36">
+    <div
+      class="reveal mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur"
+    >
+      <span class="h-1.5 w-1.5 rounded-full bg-brand-600"></span>
+      {eyebrow}
+    </div>
+
+    <h1 class="reveal headline text-foreground" style="animation-delay: 60ms">
+      {
+        headline
+          .split(' ')
+          .map((word) =>
+            word === lastWord ? <span class="text-brand-600 dark:text-brand-400">{word}</span> : word + ' ',
+          )
+      }
+    </h1>
+
+    <p
+      class="reveal mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl"
+      style="animation-delay: 120ms"
+    >
+      {subhead}
+    </p>
+
+    <div
+      class="reveal mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
+      style="animation-delay: 180ms"
+    >
+      <a href={primaryCta.href} class="btn-pill btn-pill-primary">
+        {primaryCta.label}
+      </a>
+      {
+        secondaryCta && (
+          <a href={secondaryCta.href} class="btn-pill btn-pill-secondary">
+            {secondaryCta.label}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>

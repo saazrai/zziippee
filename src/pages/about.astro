@@ -1,0 +1,121 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import CTA from '@/components/CTA.astro'
+import { site } from '@/data/site'
+import { breadcrumbSchema } from '@/lib/schema'
+
+const title = 'About - ' + site.name
+const description =
+  'ZZIIPPEE DIGITAL LLP is a cybersecurity consultancy delivering consulting and training to enterprises, online and onsite.'
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  dark={Astro.props.dark ?? 'false'}
+  head={`
+    <link rel="canonical" href="${site.domain}/about" />
+    <script type="application/ld+json">${breadcrumbSchema([
+      { name: site.name, url: site.domain },
+      { name: 'About', url: site.domain + '/about' },
+    ])}</script>
+  `}
+>
+  {/* Page header */}
+  <section class="page-section border-b border-border/60 bg-background">
+    <div class="mx-auto max-w-4xl px-6 text-center">
+      <p class="reveal eyebrow">About</p>
+      <h1 class="reveal headline mt-4 text-foreground">About {site.name}</h1>
+      <p class="reveal mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+        A cybersecurity consultancy built on decades of enterprise security leadership.
+      </p>
+    </div>
+  </section>
+
+  {/* Content */}
+  <article class="page-section border-t border-border/60 bg-background">
+    <div class="mx-auto grid max-w-6xl gap-12 px-6 md:grid-cols-5">
+      <div class="md:col-span-3">
+        <div class="space-y-7 text-lg leading-relaxed text-muted-foreground">
+          <p>
+            {site.name} is a cybersecurity consultancy providing consulting and training to organizations that need to manage
+            risk without compromising on capability.
+          </p>
+          <h2 class="text-2xl font-semibold tracking-tight text-foreground">Our mission</h2>
+          <p>
+            We make security a business enabler rather than a bottleneck. Our work helps organizations protect what
+            matters, satisfy their regulatory obligations, and build lasting internal capability that outlives any
+            single engagement.
+          </p>
+          <h2 class="text-2xl font-semibold tracking-tight text-foreground">Why cybersecurity</h2>
+          <p>
+            The threat landscape shifts constantly, but the fundamentals of risk, governance, and accountability don't.
+            Our leadership has spent decades at the front line - as CISO and CTO at global enterprises across financial
+            services and telecommunications - which gives us a practical, business-first perspective on every
+            engagement.
+          </p>
+          <h2 class="text-2xl font-semibold tracking-tight text-foreground">Credentials &amp; approach</h2>
+          <p>
+            Our leadership carries 25+ years of executive security experience, with certifications including CISSP,
+            CISM, CEH, CHRM, VCP, ITIL, and Prince2. We operate across governance and risk, security architecture,
+            cloud, application security, AI security, and security leadership.
+          </p>
+        </div>
+      </div>
+      <aside class="md:col-span-2">
+        <div class="glass sticky top-20 flex flex-col gap-4 p-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">At a glance</p>
+          <ul class="space-y-4 text-sm">
+            <li class="flex gap-3">
+              <span class="text-brand-600">—</span>
+              <span class="text-muted-foreground">25+ years of CISO/CTO-level experience</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-brand-600">—</span>
+              <span class="text-muted-foreground">Consulting, training, and workshops</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-brand-600">—</span>
+              <span class="text-muted-foreground">Online &amp; onsite delivery</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-brand-600">—</span>
+              <span class="text-muted-foreground">Financial services &amp; telecommunications</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  {/* Learning powered by SaazAcademy */}
+  <section class="page-section depth-band border-t border-border/60">
+    <div class="mx-auto flex max-w-5xl flex-col items-center gap-10 px-6 text-center md:flex-row md:text-left">
+      <div class="flex-1">
+        <p class="eyebrow">Learning powered by SaazAcademy</p>
+        <h2 class="reveal section-title mt-3 text-foreground">
+          Our training is backed by a dedicated learning platform
+        </h2>
+        <p class="reveal mt-5 text-lg leading-relaxed text-muted-foreground">
+          SaazAcademy is ZZIIPPEE DIGITAL's cybersecurity learning platform, supporting structured certification and
+          competency development.
+        </p>
+      </div>
+      <div class="flex shrink-0 md:justify-end">
+        <a href={site.saazAcademy} target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-primary">
+          Explore SaazAcademy
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CTA
+    eyebrow="Let's talk"
+    heading="Curious how we'd work together?"
+    ctaLabel="Book a Consultation"
+    ctaHref="/contact"
+  />
+</BaseLayout>

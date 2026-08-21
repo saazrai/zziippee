@@ -1,0 +1,54 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import ServiceCard from '@/components/ServiceCard.astro'
+import CTA from '@/components/CTA.astro'
+import { services } from '@/data/services'
+import { site } from '@/data/site'
+import { serviceSchema, breadcrumbSchema } from '@/lib/schema'
+
+const title = 'Services - ' + site.name
+const description =
+  'Consulting and training services from ZZIIPPEE DIGITAL LLP: advisory, assessments, corporate training, workshops, and awareness programs.'
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  dark={Astro.props.dark ?? 'false'}
+  head={`
+    <link rel="canonical" href="${site.domain}/services" />
+    <script type="application/ld+json">${serviceSchema(site.domain + '/services', 'Cybersecurity Consulting & Training', description)}</script>
+    <script type="application/ld+json">${breadcrumbSchema([
+      { name: site.name, url: site.domain },
+      { name: 'Services', url: site.domain + '/services' },
+    ])}</script>
+  `}
+>
+  {/* Page header */}
+  <section class="page-section border-b border-border/60 bg-background">
+    <div class="mx-auto max-w-4xl px-6 text-center">
+      <p class="reveal eyebrow">Services</p>
+      <h1 class="reveal headline mt-4 text-foreground">What we can do for you</h1>
+      <p class="reveal mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+        Consulting and training delivered online or onsite, tailored to your organization's risk profile and business
+        goals.
+      </p>
+    </div>
+  </section>
+
+  {/* Services grid */}
+  <section class="page-section border-t border-border/60 bg-background">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="reveal grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {services.map((service) => <ServiceCard service={service} />)}
+      </div>
+    </div>
+  </section>
+
+  <CTA
+    eyebrow="Work with us"
+    heading="Not sure which service fits?"
+    ctaLabel="Book a Consultation"
+    ctaHref="/contact"
+  />
+</BaseLayout>

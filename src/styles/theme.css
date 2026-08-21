@@ -1,0 +1,63 @@
+/* Color tokens for the ZZIIPPEE corporate site.
+ *
+ * Same *convention* as ../saazacademy/resources/css/theme.css (shadcn-style
+ * HSL triples, `.dark` class strategy) but NOT the same values — this site's
+ * Apple-style redesign intentionally uses a larger corner radius and a
+ * different primary/foreground hue than SaazAcademy's. Don't copy the two
+ * files 1:1; the dark-mode --border value here was deliberately lightened
+ * for card contrast, matching (but not copying the exact number of)
+ * SaazAcademy's crisper card outlines — see the "Theme toggle" note in
+ * SPEC.md §5. Single source of truth for *this site's* color; do not add a
+ * parallel token system alongside it. */
+:root {
+  --background: 0 0% 100%;
+  --foreground: 240 3% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 3% 12%;
+  --primary: 211 100% 45%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 240 5% 96%;
+  --secondary-foreground: 240 3% 12%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 2% 45%;
+  --accent: 240 5% 94%;
+  --accent-foreground: 240 3% 12%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 3% 88%;
+  --input: 240 3% 78%;
+  --ring: 211 100% 45%;
+  --radius: 1.125rem;
+}
+
+.dark {
+  /* SaazAcademy dark palette: slate base, surface, and elevation layers. */
+  --background: 222.2 47.4% 11.8%;
+  --foreground: 210 40% 98%;
+  --card: 217.2 32.6% 17.5%;
+  --card-foreground: 210 40% 98%;
+  --primary: 217 91% 60%;
+  --primary-foreground: 222.2 47.4% 11.8%;
+  --secondary: 220.9 39.3% 25.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 220.9 39.3% 25.5%;
+  --muted-foreground: 214.3 31.8% 83.9%;
+  --accent: 215 25% 27%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 215 25% 39%;
+  --input: 215 25% 27%;
+  --ring: 217 91% 60%;
+}
+
+/* Apple-style subtle theme transition. */
+@layer base {
+  * {
+    transition:
+      background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}

@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+
+/*
+ * Brand tokens for the ZZIIPPEE DIGITAL LLP corporate site.
+ *
+ * These mirror the canonical SaazAcademy guest-surface tokens in
+ * ../saazacademy/resources/css/theme.css (and the @theme bridge in its
+ * app.css). The design language is shared by contract, not by code: the two
+ * sites keep their own build. If a token changes, edit SaazAcademy first and
+ * mirror the value here.
+ *
+ * See ../SPEC.md §5 for the rationale.
+ */
+
+/* Brand accent scale — Apple-inspired brand blue (#0171e3 at 600). */
+@theme {
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9ebff;
+  --color-brand-200: #b6d8ff;
+  --color-brand-300: #7abaf9;
+  --color-brand-400: #3d95ec;
+  --color-brand-500: #0a7be8;
+  --color-brand-600: #0171e3;
+  --color-brand-700: #015bc0;
+  --color-brand-800: #0a4c99;
+  --color-brand-900: #0e3f7a;
+}
+
+/* shadcn/ui semantic tokens — bridges the HSL triples in theme.css into
+   Tailwind v4's @theme namespace (Tailwind v4 doesn't auto-load
+   tailwind.config.js like v3 did). */
+@theme {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+/* Enable class-based dark mode for Tailwind v4. */
+@variant dark (&:where(.dark, .dark *));
+
+/* Reading-width container for marketing/legal prose (about, privacy). */
+.content-prose {
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------------ *
+ * Apple-style design system
+ * Clarity > chrome. Generous whitespace, tight headlines, frosted
+ * glass, and pill CTAs. Depth comes from layering, not decoration.
+ * ------------------------------------------------------------------ */
+
+/* Headline ramp — tight tracking, large scale. */
+.headline {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.section-title {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+
+/* Frosted-glass surface card. */
+.glass {
+  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 1px 2px hsl(var(--foreground) / 0.04),
+    0 8px 24px hsl(var(--foreground) / 0.06);
+}
+
+.dark .glass {
+  border-color: hsl(var(--border) / 0.7);
+  box-shadow:
+    0 1px 2px rgb(2 6 23 / 0.28),
+    0 14px 32px rgb(2 6 23 / 0.22);
+}
+
+/* Depth band — full-width section with subtle surface to layer content. */
+.depth-band {
+  background: radial-gradient(120% 120% at 50% 0%, hsl(var(--secondary)) 0%, transparent 60%);
+}
+
+.dark .depth-band {
+  background:
+    radial-gradient(90% 120% at 50% 0%, hsl(var(--secondary) / 0.7) 0%, transparent 68%), hsl(var(--background));
+}
+
+/* CTA pill button. */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.6rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  transition:
+    transform 180ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.btn-pill:hover {
+  transform: translateY(-1px);
+}
+.btn-pill-primary {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.btn-pill-primary:hover {
+  background: hsl(var(--primary) / 0.9);
+  box-shadow: 0 6px 20px hsl(var(--primary) / 0.3);
+}
+.btn-pill-secondary {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+.btn-pill-secondary:hover {
+  background: hsl(var(--accent) / 0.85);
+}
+
+/* Page section wrapper — consistent vertical rhythm. */
+.page-section {
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+/* Subtle fade-up entrance. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal {
+  animation: fade-up 600ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+    outline-color: hsl(var(--ring) / 0.5);
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button {
+    color: inherit;
+  }
+  label {
+    color: hsl(var(--foreground));
+  }
+  ::selection {
+    background-color: hsl(var(--primary) / 0.2);
+  }
+
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  input[type='number'],
+  select,
+  textarea {
+    background-color: hsl(var(--background)) !important;
+    border-color: hsl(var(--input)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: hsl(var(--ring)) !important;
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2) !important;
+  }
+}

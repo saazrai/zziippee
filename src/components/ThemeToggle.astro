@@ -1,0 +1,74 @@
+---
+/* Theme toggle — sun/moon button that flips the .dark class on <html>,
+   persists the choice to localStorage, and swaps the icon.
+   See SPEC.md §5 "Theme toggle". */
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-accent"
+  aria-label="Switch to dark theme"
+  aria-pressed="false"
+>
+  <!-- Sun (shown in dark theme → switch to light) -->
+  <svg
+    class="h-5 w-5 dark:text-amber-400"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    aria-hidden="true"
+    stroke-width="1.75"
+  >
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M3 12h2.25m.386-6.364 1.591 1.591M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z"
+    ></path>
+  </svg>
+  <!-- Moon (shown in light theme → switch to dark) -->
+  <svg
+    class="h-5 w-5 hidden"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    aria-hidden="true"
+    stroke-width="1.75"
+  >
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M21.752 15.002A9.72 9.72 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 008.002-4.248z"
+    ></path>
+  </svg>
+</button>
+
+<script>
+  const toggle = document.getElementById('theme-toggle')
+  if (toggle) {
+    const html = document.documentElement
+    const sun = toggle.querySelector<SVGElement>('svg:first-child')
+    const moon = toggle.querySelector<SVGElement>('svg:last-child')
+
+    const apply = (dark: boolean) => {
+      html.classList.toggle('dark', dark)
+      // Icon shows the theme you'll switch TO, not the current one: sun while
+      // dark (press for light), moon while light (press for dark).
+      if (sun && moon) sun.classList.toggle('hidden', !dark)
+      if (sun && moon) moon.classList.toggle('hidden', dark)
+      toggle.setAttribute('aria-pressed', String(dark))
+      toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme')
+    }
+
+    toggle.addEventListener('click', () => {
+      const willBeDark = !html.classList.contains('dark')
+      apply(willBeDark)
+      try {
+        localStorage.setItem('theme', willBeDark ? 'dark' : 'light')
+      } catch (e) {}
+    })
+
+    // Reflect the initial resolved theme (set by BaseLayout's inline script).
+    apply(html.classList.contains('dark'))
+  }
+</script>

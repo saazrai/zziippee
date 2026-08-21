@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import ExpertiseCard from '@/components/ExpertiseCard.astro'
+import CTA from '@/components/CTA.astro'
+import { expertise } from '@/data/expertise'
+import { site } from '@/data/site'
+import { breadcrumbSchema } from '@/lib/schema'
+
+const title = 'Expertise - ' + site.name
+const description =
+  'Cybersecurity expertise domains from ZZIIPPEE DIGITAL LLP: governance, risk and compliance, security architecture, cloud, application security, AI security, and leadership.'
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  dark={Astro.props.dark ?? 'false'}
+  head={`
+    <link rel="canonical" href="${site.domain}/expertise" />
+    <script type="application/ld+json">${breadcrumbSchema([
+      { name: site.name, url: site.domain },
+      { name: 'Expertise', url: site.domain + '/expertise' },
+    ])}</script>
+  `}
+>
+  {/* Page header */}
+  <section class="page-section border-b border-border/60 bg-background">
+    <div class="mx-auto max-w-4xl px-6 text-center">
+      <p class="reveal eyebrow">Expertise</p>
+      <h1 class="reveal headline mt-4 text-foreground">Where we have deep capability</h1>
+      <p class="reveal mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+        Our value lives in these specialist domains — each delivered online or onsite.
+      </p>
+    </div>
+  </section>
+
+  {/* Expertise grid */}
+  <section class="page-section border-t border-border/60 bg-background">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="reveal grid gap-6 md:grid-cols-2">
+        {expertise.map((item) => <ExpertiseCard expertiseItem={item} />)}
+      </div>
+    </div>
+  </section>
+
+  <CTA
+    eyebrow="Explore deeper"
+    heading="How our expertise maps to your challenges?"
+    ctaLabel="Book a Consultation"
+    ctaHref="/contact"
+  />
+</BaseLayout>

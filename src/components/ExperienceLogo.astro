@@ -1,0 +1,21 @@
+---
+import type { Client } from '@/data/clients'
+
+interface Props {
+  client: Client
+}
+
+const { client } = Astro.props
+---
+
+<figure class="glass flex h-24 items-center justify-center px-6">
+  {
+    client.logo ? (
+      <img src={client.logo} alt={`${client.name} logo`} width="120" height="40" class="max-h-12 object-contain" />
+    ) : (
+      <figcaption class="text-center">
+        <span class="text-lg font-semibold text-card-foreground">{client.name}</span>
+      </figcaption>
+    )
+  }
+</figure>

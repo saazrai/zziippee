@@ -1,0 +1,141 @@
+---
+const action = Astro.props.action ?? import.meta.env.PUBLIC_CONTACT_API_URL ?? '/api/contact'
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? ''
+---
+
+<form
+  method="POST"
+  action={action}
+  class="space-y-5"
+  data-contact-form
+  data-api-url={action}
+  data-turnstile-site-key={turnstileSiteKey || undefined}
+>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="name" class="mb-2 block text-sm font-medium text-foreground">Name *</label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        required
+        autocomplete="name"
+        class="w-full rounded-lg border border-input bg-background px-3.5 py-3 text-foreground placeholder:text-muted-foreground"
+        placeholder="Your name"
+      />
+    </div>
+    <div>
+      <label for="email" class="mb-2 block text-sm font-medium text-foreground">Email *</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        required
+        autocomplete="email"
+        class="w-full rounded-lg border border-input bg-background px-3.5 py-3 text-foreground placeholder:text-muted-foreground"
+        placeholder="you@company.com"
+      />
+    </div>
+  </div>
+
+  <div>
+    <label for="organization" class="mb-2 block text-sm font-medium text-foreground">Organization</label>
+    <input
+      type="text"
+      id="organization"
+      name="organization"
+      autocomplete="organization"
+      class="w-full rounded-lg border border-input bg-background px-3.5 py-3 text-foreground placeholder:text-muted-foreground"
+      placeholder="Company or organization"
+    />
+  </div>
+
+  <div>
+    <label for="service-interest" class="mb-2 block text-sm font-medium text-foreground">Service interest *</label>
+    <select
+      id="service-interest"
+      name="service_interest"
+      required
+      class="w-full rounded-lg border border-input bg-background px-3.5 py-3 text-foreground"
+    >
+      <option value="">Select an option…</option>
+      <option value="consulting">Consulting</option>
+      <option value="training">Training</option>
+      <option value="both">Both</option>
+      <option value="other">Other</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="message" class="mb-2 block text-sm font-medium text-foreground">Message *</label>
+    <textarea
+      id="message"
+      name="message"
+      rows="5"
+      required
+      class="w-full resize-y rounded-lg border border-input bg-background px-3.5 py-3 text-foreground placeholder:text-muted-foreground"
+      placeholder="Tell us about your situation"></textarea>
+  </div>
+
+  <!-- Honeypot: hidden from humans, filled by bots to trip rate limiting. -->
+  <div class="relative -z-10 opacity-0" aria-hidden="true" tabindex="-1">
+    <label for="website">Leave this empty →</label>
+    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  {turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto" />}
+
+  <p class="text-sm text-muted-foreground">
+    By submitting this form, you acknowledge our
+    <a href="/privacy" class="font-medium text-brand-600 hover:text-brand-700">Privacy Policy</a>.
+  </p>
+
+  <p id="contact-form-status" class="hidden text-sm" role="status" aria-live="polite"></p>
+
+  <button type="submit" class="btn-pill btn-pill-primary w-full sm:w-auto"> Send Message </button>
+</form>
+
+{turnstileSiteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline />}
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]')
+  const status = document.querySelector<HTMLElement>('#contact-form-status')
+
+  if (form && status) {
+    form.addEventListener('submit', async (event) => {
+      const apiUrl = form.dataset.apiUrl
+      if (!apiUrl || apiUrl === '/api/contact') return
+
+      event.preventDefault()
+      status.className = 'text-sm text-muted-foreground'
+      status.textContent = 'Sending your message…'
+
+      const payload = Object.fromEntries(new FormData(form).entries())
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          mode: 'cors',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: JSON.stringify(payload),
+        })
+
+        const body = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(body.message || 'Unable to send your message.')
+
+        form.reset()
+        status.className = 'text-sm text-emerald-600 dark:text-emerald-400'
+        status.textContent = body.message || 'Thanks — your message has been sent.'
+        const turnstile = (window as typeof window & { turnstile?: { reset: () => void } }).turnstile
+        turnstile?.reset()
+      } catch (error) {
+        status.className = 'text-sm text-red-600 dark:text-red-400'
+        status.textContent = error instanceof Error ? error.message : 'Unable to send your message.'
+      }
+    })
+  }
+</script>

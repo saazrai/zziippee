@@ -1,0 +1,166 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import Hero from '@/components/Hero.astro'
+import CTA from '@/components/CTA.astro'
+import ServiceCard from '@/components/ServiceCard.astro'
+import ExperienceLogo from '@/components/ExperienceLogo.astro'
+import TestimonialCard from '@/components/TestimonialCard.astro'
+import { services } from '@/data/services'
+import { displayableClients } from '@/data/clients'
+import { testimonials } from '@/data/testimonials'
+import { site } from '@/data/site'
+import { organizationSchema, websiteSchema, breadcrumbSchema } from '@/lib/schema'
+
+const description = `${site.name} provides cybersecurity consulting and training to enterprises, online and onsite — from governance and risk to security architecture, cloud, and AI security.`
+const canonical = `${site.domain}/`
+---
+
+<BaseLayout
+  title={`${site.tagline} — ${site.name}`}
+  description={description}
+  head={`
+    <link rel="canonical" href="${canonical}" />
+    <script type="application/ld+json">${organizationSchema({ name: site.name, url: site.domain, logo: `${site.domain}/logo.png` })}</script>
+    <script type="application/ld+json">${websiteSchema(canonical)}</script>
+    <script type="application/ld+json">${breadcrumbSchema([{ name: site.name, url: site.domain }])}</script>
+  `}
+>
+  {/* Hero */}
+  <Hero
+    eyebrow="Cybersecurity Consulting & Training"
+    headline="Enterprise-grade security, delivered."
+    subhead="We help organizations manage risk, satisfy regulation, and build lasting internal capability — through consulting and training, online or onsite."
+    primaryCta={{ href: '/contact', label: 'Book a Consultation' }}
+    secondaryCta={{ href: '/services', label: 'Explore our services' }}
+  />
+
+  {/* Credibility strip */}
+  {
+    displayableClients.length > 0 && (
+      <section class="border-t border-border/60 bg-background">
+        <div class="mx-auto max-w-6xl px-6 py-14">
+          <p class="reveal text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Trusted by organizations building real security capability
+          </p>
+          <div class="reveal mt-8 grid gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {displayableClients.map((client) => (
+              <ExperienceLogo client={client} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* Services: two pillars */}
+  <section class="page-section border-t border-border/60 bg-background">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="eyebrow">What we do</p>
+        <h2 class="reveal section-title mt-3 text-foreground">Consulting &amp; training, end to end</h2>
+        <p class="reveal mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          Two pillars, delivered online or onsite, tailored to your organization's risk profile and business goals.
+        </p>
+      </div>
+      <div class="reveal mt-14 grid gap-6 md:grid-cols-2">
+        {services.map((service) => <ServiceCard service={service} />)}
+      </div>
+    </div>
+  </section>
+
+  {/* Why ZZIIPPEE */}
+  <section class="page-section depth-band border-t border-border/60">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="eyebrow">Why ZZIIPPEE</p>
+        <h2 class="reveal section-title mt-3 text-foreground">Decades of leadership, one engagement</h2>
+      </div>
+      <div class="reveal mt-12 grid gap-6 md:grid-cols-3">
+        <article class="glass flex flex-col p-7">
+          <h3 class="text-lg font-semibold text-card-foreground">Enterprise depth</h3>
+          <p class="mt-3 text-base leading-relaxed text-muted-foreground">
+            Leadership brings 25+ years of CISO- and CTO-level experience leading security at global enterprises.
+          </p>
+        </article>
+        <article class="glass flex flex-col p-7">
+          <h3 class="text-lg font-semibold text-card-foreground">Practical delivery</h3>
+          <p class="mt-3 text-base leading-relaxed text-muted-foreground">
+            We translate frameworks into decisions — security that enables the business rather than blocking it.
+          </p>
+        </article>
+        <article class="glass flex flex-col p-7">
+          <h3 class="text-lg font-semibold text-card-foreground">Built to last</h3>
+          <p class="mt-3 text-base leading-relaxed text-muted-foreground">
+            We invest in your team's lasting capability, supported by SaazAcademy's learning platform.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {/* Engagement model: Online & Onsite */}
+  <section class="page-section border-t border-border/60 bg-background">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
+        <p class="eyebrow">How we engage</p>
+        <h2 class="reveal section-title text-foreground">Online &amp; onsite</h2>
+        <p class="reveal max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          Whether your team is remote, hybrid, or on-site, we deliver where you need us — through advisory, workshops,
+          and hands-on assessment.
+        </p>
+        <a href="/contact" class="reveal btn-pill btn-pill-primary"> Start the conversation </a>
+      </div>
+    </div>
+  </section>
+
+  {/* Testimonials (hidden until approved) */}
+  {
+    testimonials.length > 0 && (
+      <section class="page-section border-t border-border/60 bg-muted/40">
+        <div class="mx-auto max-w-6xl px-6">
+          <div class="mx-auto max-w-2xl text-center">
+            <p class="eyebrow">Testimonials</p>
+            <h2 class="reveal section-title mt-3 text-foreground">What our clients say</h2>
+          </div>
+          <div class="reveal mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((testimonial) => (
+              <TestimonialCard testimonial={testimonial} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* Learning powered by SaazAcademy */}
+  <section class="page-section border-t border-border/60 bg-background">
+    <div class="mx-auto flex max-w-5xl flex-col items-center gap-10 px-6 text-center md:flex-row md:text-left">
+      <div class="flex-1">
+        <p class="eyebrow">Learning powered by SaazAcademy</p>
+        <h2 class="reveal section-title mt-3 text-foreground">
+          Structured certification, backed by a dedicated platform
+        </h2>
+        <p class="reveal mt-5 text-lg leading-relaxed text-muted-foreground">
+          Our training capabilities are supported by SaazAcademy, ZZIIPPEE DIGITAL's cybersecurity learning platform for
+          structured certification and competency development.
+        </p>
+      </div>
+      <div class="flex shrink-0 md:justify-end">
+        <a href={site.saazAcademy} target="_blank" rel="noopener noreferrer" class="reveal btn-pill btn-pill-primary">
+          Explore SaazAcademy
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* Closing CTA */}
+  <CTA
+    eyebrow="Let's talk"
+    heading="Ready to strengthen your security posture?"
+    ctaLabel="Book a Consultation"
+    ctaHref="/contact"
+  />
+</BaseLayout>

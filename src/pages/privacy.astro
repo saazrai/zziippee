@@ -1,0 +1,84 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { site } from '@/data/site'
+import { breadcrumbSchema } from '@/lib/schema'
+
+const title = 'Privacy Policy - ' + site.name
+const description = 'How ZZIIPPEE DIGITAL LLP collects, uses, and protects your personal information.'
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  dark={Astro.props.dark ?? 'false'}
+  head={`
+    <link rel="canonical" href="${site.domain}/privacy" />
+    <script type="application/ld+json">${breadcrumbSchema([
+      { name: site.name, url: site.domain },
+      { name: 'Privacy Policy', url: site.domain + '/privacy' },
+    ])}</script>
+  `}
+>
+  <section class="page-section border-t border-border/60 bg-background">
+    <article class="mx-auto max-w-3xl px-6">
+      <p class="reveal eyebrow">Legal</p>
+      <h1 class="reveal headline mt-4 text-foreground">Privacy Policy</h1>
+      <p class="reveal mt-4 text-sm text-muted-foreground">Last updated: 21 August 2026</p>
+
+      <div class="reveal content-prose mt-12 space-y-12 text-muted-foreground">
+        <section>
+          <h2 class="text-xl font-semibold text-foreground">Overview</h2>
+          <p>
+            {site.name} ("we", "us", "our") respects your privacy. This policy explains how we collect, use, and protect personal
+            information through this website and our contact process.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-foreground">Information we collect</h2>
+          <p>When you contact us, we may collect:</p>
+          <ul class="list-disc space-y-1 pl-6">
+            <li>Your name and email address</li>
+            <li>Your organization</li>
+            <li>The nature of your inquiry</li>
+            <li>Any other information you choose to provide</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-foreground">How we use it</h2>
+          <p>
+            We use the information only to respond to your inquiry and, where relevant, to evaluate a potential working
+            relationship. We do not sell, rent, or share personal information with third parties for marketing purposes.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-foreground">Storage and security</h2>
+          <p>
+            Personal information is stored securely and is not retained longer than necessary for the purpose it was
+            collected. We implement reasonable technical and organizational measures to protect it.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-foreground">Your rights</h2>
+          <p>
+            You have the right to access, correct, or request deletion of your personal information. Contact us at <a
+              href="mailto:hello@zziippee.com"
+              class="text-brand-600">hello@zziippee.com</a
+            > to exercise these rights.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-foreground">Contact</h2>
+          <p>
+            For questions about this policy, contact us at
+            <a href="mailto:hello@zziippee.com" class="text-brand-600">hello@zziippee.com</a>.
+          </p>
+        </section>
+      </div>
+    </article>
+  </section>
+</BaseLayout>
