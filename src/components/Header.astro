@@ -57,6 +57,7 @@ const mobileNav = [
     </nav>
 
     <div class="flex items-center gap-2 lg:hidden">
+      <ThemeToggle />
       <button
         id="mobile-menu-toggle"
         class="inline-flex items-center justify-center rounded-full p-2 text-foreground transition-colors hover:bg-muted"
@@ -99,10 +100,7 @@ const mobileNav = [
           ),
         )
       }
-      <div class="flex items-center gap-2">
-        <ThemeToggle />
-        <a href="/contact" class="btn-pill btn-pill-primary flex-1 text-center"> Book a Consultation </a>
-      </div>
+      <a href="/contact" class="btn-pill btn-pill-primary w-full text-center"> Book a Consultation </a>
     </nav>
   </div>
 </header>
