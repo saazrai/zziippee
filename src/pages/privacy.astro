@@ -65,8 +65,8 @@ const description = 'How ZZIIPPEE DIGITAL LLP collects, uses, and protects your 
           <h2 class="text-xl font-semibold text-foreground">Your rights</h2>
           <p>
             You have the right to access, correct, or request deletion of your personal information. Contact us at <a
-              href="mailto:hello@zziippee.com"
-              class="text-brand-600">hello@zziippee.com</a
+              href={`mailto:${site.contactEmail}`}
+              class="text-brand-600">{site.contactEmail}</a
             > to exercise these rights.
           </p>
         </section>
@@ -75,7 +75,7 @@ const description = 'How ZZIIPPEE DIGITAL LLP collects, uses, and protects your 
           <h2 class="text-xl font-semibold text-foreground">Contact</h2>
           <p>
             For questions about this policy, contact us at
-            <a href="mailto:hello@zziippee.com" class="text-brand-600">hello@zziippee.com</a>.
+            <a href={`mailto:${site.contactEmail}`} class="text-brand-600">{site.contactEmail}</a>.
           </p>
         </section>
       </div>

@@ -8,4 +8,5 @@ export const site = {
   tagline: 'Cybersecurity Consulting & Training',
   domain: 'zziippee.com',
   saazAcademy: 'https://zziippee.com',
+  contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL ?? 'hello@zziippee.com',
 }

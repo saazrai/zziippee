@@ -116,7 +116,7 @@ const mobileNav = [
       toggle.setAttribute('aria-expanded', String(open))
       toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
     }
-    toggle.addEventListener('click', () => setOpen(!menu.classList.contains('hidden')))
+    toggle.addEventListener('click', () => setOpen(menu.classList.contains('hidden')))
     // Close after following a link.
     menu.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('a')) setOpen(false)
