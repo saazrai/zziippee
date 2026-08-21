@@ -44,31 +44,33 @@
 </button>
 
 <script>
-  const toggle = document.getElementById('theme-toggle')
-  if (toggle) {
-    const html = document.documentElement
+  const toggles = document.querySelectorAll<HTMLElement>('#theme-toggle')
+  const html = document.documentElement
+
+  const apply = (toggle: HTMLElement, dark: boolean) => {
+    html.classList.toggle('dark', dark)
+    // Icon shows the theme you'll switch TO, not the current one: sun while
+    // dark (press for light), moon while light (press for dark).
     const sun = toggle.querySelector<SVGElement>('svg:first-child')
     const moon = toggle.querySelector<SVGElement>('svg:last-child')
+    if (sun && moon) sun.classList.toggle('hidden', !dark)
+    if (sun && moon) moon.classList.toggle('hidden', dark)
+    toggle.setAttribute('aria-pressed', String(dark))
+    toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme')
+  }
 
-    const apply = (dark: boolean) => {
-      html.classList.toggle('dark', dark)
-      // Icon shows the theme you'll switch TO, not the current one: sun while
-      // dark (press for light), moon while light (press for dark).
-      if (sun && moon) sun.classList.toggle('hidden', !dark)
-      if (sun && moon) moon.classList.toggle('hidden', dark)
-      toggle.setAttribute('aria-pressed', String(dark))
-      toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme')
-    }
-
+  // There may be more than one toggle (desktop nav + mobile row). Using a
+  // fixed id="theme-toggle" means getElementById only finds the first one, so
+  // listeners must be attached to every instance.
+  toggles.forEach((toggle) => {
     toggle.addEventListener('click', () => {
       const willBeDark = !html.classList.contains('dark')
-      apply(willBeDark)
+      apply(toggle, willBeDark)
       try {
         localStorage.setItem('theme', willBeDark ? 'dark' : 'light')
       } catch (e) {}
     })
-
     // Reflect the initial resolved theme (set by BaseLayout's inline script).
-    apply(html.classList.contains('dark'))
-  }
+    apply(toggle, html.classList.contains('dark'))
+  })
 </script>
